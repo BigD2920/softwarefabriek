@@ -1,6 +1,6 @@
 # Bouwplan JobHunter: de hele werkstroom in één programma
 
-**Voor:** elke AI die aan JobHunter bouwt. **Opdracht van de eigenaar:** 23-12-2026. **Status:** nog niets van dit plan is gebouwd.
+**Voor:** elke AI die aan JobHunter bouwt. **Opdracht van de eigenaar:** 23-12-2026. **Status (27-12-2026):** stap 0, 1 en 2 zijn klaar, stap 3 is de volgende. De actuele stand staat in de issue.
 **Taak nemen:** in de issue "JobHunter: hele werkstroom in één programma". Je vindt ze via issue #357, onder "Ook de andere apps".
 
 ## 1. Doel
@@ -83,16 +83,16 @@ Let ook op:
 Neem ze op volgorde, één stap per PR. Zet eerst `bezig: <naam>, stap <nr>` onder de taak. Een stap is pas af als de vorige gemerged is, tenzij er iets anders staat.
 
 ### Stap 0: JobHunter 0.4.0 op `main` (eigenaar)
-PR 13 in de privé-repo moet eerst gemerged zijn. Begin niet aan stap 1 zolang dat niet zo is.
+Klaar op 24-12-2026.
 
-### Stap 1: zelfde criteria overal
+### Stap 1: zelfde criteria overal (klaar)
 1. Neem de criteria uit de privébijlage.
 2. Pas ze aan in het profiel, de filters, de teksten in de app, de instructies en de scanprompts. Zoek ook naar de oude waarde in tekst.
 3. Bouw `index.html` opnieuw.
 
 **Klaar als:** de twee grensgevallen uit de privébijlage een test hebben (één blijft zichtbaar, één niet), en de oude waarde nergens meer staat.
 
-### Stap 2: leeslaag `tracker.js`
+### Stap 2: leeslaag `tracker.js` (klaar)
 1. Schrijf de functies uit §4: rijen omzetten, status bepalen, dubbels zoeken, controles vóór het schrijven.
 2. Voeg het bestand toe aan het bouwscript.
 3. Een dubbel is: zelfde vacaturenummer of link, of zelfde bedrijf met een sterk gelijkende functietitel.
