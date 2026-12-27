@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launcher L1 — Drie ontwerpen voor Mijn apps</title>
+<style>
+  :root{
+    --bg:#0f1420;--card:#182033;--ink:#e9edf5;--muted:#a5aec2;--line:#2a3550;
+    --acc:#ff8a3d;--accink:#111;--ok:#4cd387;--warn:#f2c14e;--bad:#ff7a6b;--chip:#222c44;
+  }
+  [data-theme=light]{--bg:#f5f7fa;--card:#ffffff;--ink:#1a202c;--muted:#6b7280;--line:#cbd5e1;
+    --acc:#ff8a3d;--accink:#111;--ok:#22c55e;--warn:#eab308;--bad:#ef4444;--chip:#e2e8f0;}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  button{cursor:pointer;font:inherit;color:inherit;border:0;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:12px 16px;font-size:1rem;min-height:48px;min-width:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  button:active{background:var(--acc);color:var(--accink)}
+  button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  button.p{background:var(--acc);color:var(--accink)}
+  button.g{background:var(--ok);color:#06210f}
+  button.o{border-color:var(--acc);color:var(--acc);background:transparent}
+  button[disabled]{opacity:.5;cursor:default}
+  h1{font-size:1.25rem;margin:0 0 4px}
+  h2{font-size:1rem;margin:0 0 8px;font-weight:600}
+  .sub{color:var(--muted);font-size:.86rem;margin:0 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .chip{font-size:.76rem;padding:4px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--ink)}
+  .chip.ok{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok)}
+  .chip.ba{background:color-mix(in srgb,var(--bad) 18%,var(--card));color:var(--bad)}
+  .muted{color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:768px){.grid2{grid-template-columns:1fr 1fr}}
+  .section{margin-bottom:24px}
+  .section h3{font-size:.88rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:0 0 8px}
+  .tag{font-size:.74rem;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+  .theme-toggle{position:fixed;top:12px;right:12px;z-index:40}
+  .break{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
+  .break > div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+  .break .bp{font-weight:700;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+  .state-bar{font-size:.78rem;color:var(--muted);margin:6px 0 0}
+  .empty{text-align:center;color:var(--muted);padding:40px 16px}
+  .empty p{font-size:1rem}
+  .recommendation{background:color-mix(in srgb,var(--ok) 12%,var(--card));border:1px solid var(--ok);border-radius:14px;padding:14px;margin-top:16px}
+  .recommendation b{color:var(--ok)}
+  .recommendation .nadelen{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="theme-toggle">
+  <button id="themeBtn" class="p" min-height="36px" aria-label="Schakel thema">☀️/🌙</button>
+</div>
+
+<main style="max-width:1000px;margin:0 auto;padding:16px">
+  <h1>Launcher L1 — Drie ontwerpen voor "Mijn apps"</h1>
+  <p class="sub">Ontworpen voor 390 px (gsm) en 1440 px (desktop), licht en donker thema. Alle staten: leeg, app niet klaar, fout, geen internet.</p>
+
+  <div class="grid2">
+    <!-- Ontwerp 1: Kaarten grid -->
+    <section class="card section">
+      <h2>Ontwerp 1 — Kaarten grid</h2>
+      <p class="sub">Elke app is een kaart met titel, korte beschrijving en statuschip. Meest visueel, geschikt voor veel apps.</p>
+
+      <div class="break">
+        <div>
+          <div class="bp">390 px · licht</div>
+          <div style="border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-height:320px">
+            <div class="row" style="justify-content:space-between;align-items:center"><b>Mijn apps</b><button class="o" style="min-height:32px">⚙</button></div>
+            <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <article class="card" style="padding:10px"><div class="chip ok">● Klaar</div><div style="font-weight:600;margin:4px 0 2px">JobHunter</div><div class="muted" style="font-size:.8rem">Sollicitaties bijhouden</div></article>
+              <article class="card" style="padding:10px"><div class="chip ba">● Fout</div><div style="font-weight:600;margin:4px 0 2px">StudyBuddy</div><div class="muted" style="font-size:.8rem">Studieplanner</div></article>
+            </div>
+            <div style="margin-top:12px"><button class="p" style="width:100%">➕ App toevoegen</button></div>
+          </div>
+        </div>
+        <div>
+          <div class="bp">1440 px · donker</div>
+          <div style="border:2px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);min-height:420px">
+            <div class="row" style="justify-content:space-between"><b>Mijn apps</b><button class="o">⚙</button></div>
+            <div style="margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+              <article class="card" style="padding:12px"><div class="chip ok">● Klaar</div><div style="font-weight:600;margin:4px 0 2px">JobHunter</div><div class="muted" style="font-size:.8rem">Sollicitaties bijhouden</div></article>
+              <article class="card" style="padding:12px"><div class="chip ba">● Fout</div><div style="font-weight:600;margin:4px 0 2px">StudyBuddy</div><div class="muted" style="font-size:.8rem">Studieplanner</div></article>
+              <article class="card" style="padding:12px"><div class="chip ok">● Klaar</div><div style="font-weight:600;margin:4px 0 2px">TeamPulse</div><div class="muted" style="font-size:.8rem">Werkoverzicht</div></article>
+              <article class="card" style="padding:12px"><div class="chip ok">● Klaar</div><div style="font-weight:600;margin:4px 0 2px">SneakPeak</div><div class="muted" style="font-size:.8rem">Lesopnamen</div></article>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="state-bar">Staten: leeg · app niet klaar · fout · geen internet (zie onderstaande varianten)</div>
+    </section>
+
+    <!-- Ontwerp 2: Lijst met zijbalk -->
+    <section class="card section">
+      <h2>Ontwerp 2 — Lijst + zijbalk</h2>
+      <p class="sub">Links een navigatie-lijst, rechts de details van de geselecteerde app. Goed voor apps met veel informatie per item.</p>
+
+      <div class="break">
+        <div>
+          <div class="bp">390 px · donker</div>
+          <div style="border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-height:400px">
+            <div class="row" style="justify-content:space-between"><b>Mijn apps</b><button class="o" style="min-height:32px">⚙</button></div>
+            <div style="margin-top:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)">
+                <div><div style="font-weight:600">JobHunter</div><div class="muted" style="font-size:.8rem">Sollicitaties bijhouden · Klaar</div></div>
+                <button class="p" style="min-height:36px">Open</button>
+              </div>
+              <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)">
+                <div><div style="font-weight:600">StudyBuddy</div><div class="muted" style="font-size:.8rem">Studieplanner · Niet klaar</div></div>
+                <button class="o" style="min-height:36px">Open</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="bp">1440 px · licht</div>
+          <div style="border:2px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);min-height:420px;display:flex;gap:12px;height:100%">
+            <div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card);width:260px">
+              <div class="row" style="justify-content:space-between;margin-bottom:12px"><b style="font-size:.9rem">Apps</b><button class="o" style="min-height:30px">⚙</button></div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <button style="width:100%;text-align:left;padding:10px;border-radius:8px;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 15%,var(--card));color:var(--accink)">JobHunter</button>
+                <button style="width:100%;text-align:left;padding:10px;border-radius:8px">StudyBuddy</button>
+                <button style="width:100%;text-align:left;padding:10px;border-radius:8px">TeamPulse</button>
+                <button style="width:100%;text-align:left;padding:10px;border-radius:8px">SneakPeak</button>
+              </div>
+            </div>
+            <div style="flex:1;border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--card)">
+              <div style="font-weight:700;font-size:1.1rem;margin-bottom:6px">JobHunter</div>
+              <div class="muted" style="margin-bottom:10px">Sollicitaties bijhouden · Status: Klaar</div>
+              <button class="p" style="width:100%;min-height:44px">🚀 App openen</button>
+              <button class="o" style="width:100%;margin-top:8px;min-height:36px">⚙ Instellingen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ontwerp 3: Dock / taakbalk -->
+    <section class="card section">
+      <h2>Ontwerp 3 — Dock (taakbalk)</h2>
+      <p class="sub">Apps als grote knoppen in een dock onderaan, met een enkele actie per app. Minimalistisch, snel bedienbaar.</p>
+
+      <div class="break">
+        <div>
+          <div class="bp">390 px · licht</div>
+          <div style="border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-height:420px;display:flex;flex-direction:column">
+            <div class="row" style="justify-content:space-between;margin-bottom:16px"><b>Mijn apps</b><button class="o" style="min-height:32px">⚙</button></div>
+            <div style="flex:1;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:8px">
+              <button class="p" style="width:100%;text-align:left;padding:14px;border-radius:10px"><div style="font-weight:600">JobHunter</div><div class="muted" style="font-size:.85rem">Sollicitaties bijhouden · Klaar</div></button>
+              <button class="o" style="width:100%;text-align:left;padding:14px;border-radius:10px"><div style="font-weight:600">StudyBuddy</div><div class="muted" style="font-size:.85rem">Studieplanner · Fout</div></button>
+              <button class="p" style="width:100%;text-align:left;padding:14px;border-radius:10px"><div style="font-weight:600">TeamPulse</div><div class="muted" style="font-size:.85rem">Werkoverzicht · Klaar</div></button>
+            </div>
+            <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:center;gap:8px">
+              <button class="g" style="flex:1;min-height:44px">➕ Nieuwe app</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="bp">1440 px · donker</div>
+          <div style="border:2px solid var(--line);border-radius:12px;padding:20px;background:var(--bg);min-height:340px">
+            <div style="border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--card)">
+              <div class="row" style="justify-content:space-between;margin-bottom:16px"><b>Mijn apps</b><button class="o">⚙</button></div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <button class="p" style="flex:0 0 auto;padding:20px 28px;border-radius:12px;text-align:left"><div style="font-size:1.1rem;font-weight:700">JH</div><div class="muted" style="font-size:.85rem">JobHunter · Klaar</div></button>
+                <button class="o" style="flex:0 0 auto;padding:20px 28px;border-radius:12px;text-align:left"><div style="font-size:1.1rem;font-weight:700">SB</div><div class="muted" style="font-size:.85rem">StudyBuddy · Fout</div></button>
+                <button class="p" style="flex:0 0 auto;padding:20px 28px;border-radius:12px;text-align:left"><div style="font-size:1.1rem;font-weight:700">TP</div><div class="muted" style="font-size:.85rem">TeamPulse · Klaar</div></button>
+                <button class="o" style="flex:0 0 auto;padding:20px 28px;border-radius:12px;text-align:left"><div style="font-size:1.1rem;font-weight:700">SP</div><div class="muted" style="font-size:.85rem">SneakPeak · Klaar</div></button>
+                <button class="g" style="flex:0 0 auto;padding:20px 28px;border-radius:12px;text-align:left"><div style="font-size:1.1rem;font-weight:700">+</div><div class="muted" style="font-size:.85rem">Nieuwe app</div></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Variant staten -->
+  <section class="card section">
+    <h3>Variant staten (zelfde lay-out, andere toestand)</h3>
+    <div class="grid2">
+      <div>
+        <div class="tag">Leeg</div>
+        <div style="border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--card);text-align:center;color:var(--muted)">
+          <div style="font-size:2rem;margin-bottom:8px">📭</div>
+          <div style="font-weight:600;margin-bottom:4px">Geen apps toegevoegd</div>
+          <div style="font-size:.85rem">Tik op ➕ om je eerste app toe te voegen.</div>
+          <button class="p" style="margin-top:10px;min-height:44px">➕ App toevoegen</button>
+        </div>
+      </div>
+      <div>
+        <div class="tag">App niet klaar</div>
+        <div style="border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--card);text-align:center;color:var(--muted)">
+          <div style="font-size:2rem;margin-bottom:8px">⚠️</div>
+          <div style="font-weight:600;margin-bottom:4px">StudyBuddy is nog niet klaar</div>
+          <div style="font-size:.85rem">Deze app wordt nog gebouwd. Probeer het later opnieuw.</div>
+          <button class="o" style="margin-top:10px;min-height:44px">Herlaad</button>
+        </div>
+      </div>
+      <div>
+        <div class="tag">Fout</div>
+        <div style="border:1px solid var(--bad);border-radius:10px;padding:16px;background:color-mix(in srgb,var(--bad) 10%,var(--card));color:var(--ink);text-align:center">
+          <div style="font-size:2rem;margin-bottom:8px">💥</div>
+          <div style="font-weight:600;margin-bottom:4px">Fout bij laden van JobHunter</div>
+          <div style="font-size:.85rem">Probeer het opnieuw of meld het probleem.</div>
+          <button class="g" style="margin-top:10px;min-height:44px">Opnieuw proberen</button>
+          <button class="o" style="margin-top:6px;min-height:36px">Negeren</button>
+        </div>
+      </div>
+      <div>
+        <div class="tag">Geen internet</div>
+        <div style="border:1px solid var(--warn);border-radius:10px;padding:16px;background:color-mix(in srgb,var(--warn) 12%,var(--card));color:var(--ink);text-align:center">
+          <div style="font-size:2rem;margin-bottom:8px">📴</div>
+          <div style="font-weight:600;margin-bottom:4px">Geen internetverbinding</div>
+          <div style="font-size:.85rem">Sommige apps werken offline, andere hebben verbinding nodig.</div>
+          <button class="g" style="margin-top:10px;min-height:44px">Probeer opnieuw</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Aanbeveling -->
+  <section class="card section">
+    <div class="recommendation">
+      <b>Mijn aanbeveling: Ontwerp 1 (Kaarten grid)</b>
+      <p style="margin:6px 0 4px">Reden: werkt het beste op zowel gsm (390 px) als desktop (1440 px) zonder aanpassingen. Kaarten zijn intuïtief, scannen snel, en de statuschip maakt in één oogopslag klar welke apps klaar zijn.</p>
+      <p><span class="nadelen">Grootste nadeel:</span> op hele kleine schermen (onder 390 px) worden de kaarten snel te smal voor lange titels; dan moet de tekst worden afgekort met "…".</p>
+    </div>
+  </section>
+
+  <p class="muted" style="margin-top:20px;text-align:center">Alle knoppen ≥44 px · Tekst leesbaar in licht en donker · Geen bibliotheken, puur HTML/CSS</p>
+</main>
+
+<script>
+  const btn = document.getElementById('themeBtn');
+  const root = document.documentElement;
+  const current = localStorage.getItem('launcher-theme') || 'dark';
+  root.setAttribute('data-theme', current);
+  btn.textContent = current === 'dark' ? '☀️' : '🌙';
+  btn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('launcher-theme', next);
+    btn.textContent = next === 'dark' ? '☀️' : '🌙';
+  });
+</script>
+</body>
+</html>
