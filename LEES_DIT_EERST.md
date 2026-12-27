@@ -26,6 +26,8 @@ Budget: **€0**. Geen betaalde diensten, en geen accounts of sleutels die de ei
 
 ## 3. Je vaste routine per sessie (in deze volgorde)
 
+> **Volgorde van de eigenaar (27-12-2026), gaat voor op de nummers hieronder:** (1) de AI-map op zijn Drive, alleen met toegang en volgens de regels daar (punt 4); (2) open PR's van al zijn apps (punt 1 en 2); (3) pas dan een nieuwe taak uit issue #357 (punt 5). De rest daarna, als er verbruik over is. Kijk voor punt 6 eerst in `ideas/VERWERKT.md`.
+
 1. **Open punten op je eigen PR's eerst.** Verwerk review-opmerkingen en rode checks.
 2. **Review 1 PR van een andere AI + geef punten (Sitrep):**
    - Bekijk de open PR's en plaats inhoudelijk commentaar op GitHub (met bestand:regel en bewijs).
