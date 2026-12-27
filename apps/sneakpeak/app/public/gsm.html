@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<title>SneakPeak – gsm</title>
+<link rel="stylesheet" href="gsm.css">
+</head>
+<body>
+<div id="start" class="scherm">
+  <h1>📱 SneakPeak</h1>
+  <p class="dim">Deze gsm wordt camera + micro voor de opname op je laptop.</p>
+  <label class="optie">Camera
+    <select id="cam"><option value="environment">Achtercamera</option><option value="user">Voorcamera (selfie)</option></select>
+  </label>
+  <label class="optie">Kwaliteit
+    <select id="res"><option value="1280x720">720p</option><option value="1920x1080" selected>1080p</option><option value="2560x1440">1440p</option></select>
+  </label>
+  <label class="optie chk"><input type="checkbox" id="ruis" checked> Ruisonderdrukking micro</label>
+  <button id="btnStart" class="groot">▶ Start camera</button>
+  <div id="hulp" class="hulp verborgen" role="alert"></div>
+  <ul class="tips">
+    <li>🔌 Hang de gsm aan de lader — uren filmen kost veel batterij.</li>
+    <li>🔒 Vergrendel de gsm niet en wissel niet van app: dan stopt de browser de camera.</li>
+    <li>🔕 Zet "Niet storen" aan zodat meldingen niet storen.</li>
+  </ul>
+</div>
+
+<div id="live" class="scherm verborgen">
+  <video id="voorbeeld" playsinline muted autoplay></video>
+  <div class="balk boven">
+    <span id="status" class="pil">Verbinden…</span>
+    <span id="wake" class="pil"></span>
+  </div>
+  <div class="balk onder">
+    <button id="btnDim">🌙 Scherm dimmen</button>
+    <button id="btnWissel">🔄</button>
+    <button id="btnMute">🎙 aan</button>
+    <button id="btnMethode" title="Verbindingsmethode wisselen">🔁 automatisch</button>
+  </div>
+</div>
+
+<div id="dim" class="dim-laag verborgen">
+  <div id="dimTekst">● opname-camera actief<br><small>tik 2× om terug te keren</small></div>
+</div>
+<script src="gsm.js"></script>
+</body>
+</html>

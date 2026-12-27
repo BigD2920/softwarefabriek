@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="nl" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JobHunter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff8a3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:search" content="JobHunter is een persoonlijke sollicitatie-app in het Nederlands. Ze verzamelt vacatures uit jobalert-mails, geeft elke vacature een score, schrijft met Claude een motivatiebrief en zet die na goedkeuring als concept in Gmail. Donkere interface met goedkeuringskaarten, een weekoverzicht, een opvolgbord en een oefenmodus voor sollicitatiegesprekken.">
+<style>/*STUDIO_CSS*/</style>
+<style>/*APP_CSS*/</style>
+</head><body>
+<div class="offline-banner" id="offlineBanner">⚠️ Offline — wijzigingen worden gesynchroniseerd zodra je weer online bent</div>
+<div class="lay"><aside class="side" id="side"></aside>
+<div><header class="top"><div class="logo">JH</div><div class="brand">JobHunter<small id="scanInfo">Laden…</small></div><div id="studioGear"></div></header>
+<main><div id="meld"></div><div id="main"><p class="muted">JobHunter laden…</p></div></main></div></div>
+<nav class="tabs" id="tabs" aria-label="Hoofdmenu"></nav>
+<script>/*STUDIO_JS*/</script>
+<script>/*TRACKER_JS*/</script>
+<script>/*SHEETS_JS*/</script>
+<script>/*APP_JS*/</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}</script>
+<script>window.addEventListener('online',()=>document.getElementById('offlineBanner')?.classList.remove('show'));window.addEventListener('offline',()=>document.getElementById('offlineBanner')?.classList.add('show'));if(!navigator.onLine)document.getElementById('offlineBanner')?.classList.add('show');</script>
+</body></html>

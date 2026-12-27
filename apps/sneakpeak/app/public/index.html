@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SneakPeak</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo">● SneakPeak</div>
+  <nav>
+    <button class="tab actief" data-view="studio">Studio</button>
+    <button class="tab" data-view="bib">Bibliotheek</button>
+  </nav>
+  <div class="spacer"></div>
+  <div id="gsmBadge" class="badge rood" title="Status gsm">📱 gsm niet verbonden</div>
+  <button id="btnKoppel" class="knop">📱 Gsm koppelen</button>
+  <button id="btnHelp" class="knop ghost" title="Sneltoetsen">⌨︎</button>
+</header>
+
+<!-- ===================== STUDIO ===================== -->
+<main id="view-studio" class="view">
+  <section class="links">
+    <div class="les-balk">
+      <select id="lesKeuze" title="Les"></select>
+      <button id="btnNieuweLes" class="knop ghost">+ Nieuwe les</button>
+      <div class="spacer"></div>
+      <span id="perf" class="dim"></span>
+    </div>
+
+    <div class="programma-wrap" id="progWrap">
+      <canvas id="programma" width="1920" height="1080"></canvas>
+      <div id="recLabel" class="rec-label verborgen">● REC <span id="recTijd">00:00:00</span></div>
+    </div>
+
+    <div class="rec-balk">
+      <div class="layout-kiezer">
+        <button id="btnLayout" class="knop" title="Beeldindeling kiezen (toetsen 1–9)" aria-haspopup="true"></button>
+        <div id="layouts" class="layout-pop verborgen" role="menu"></div>
+      </div>
+      <span class="scheiding"></span>
+      <button id="btnRec" class="rec-knop">● Opnemen</button>
+      <button id="btnPauze" class="knop" disabled>⏸ Pauze</button>
+      <button id="btnStop" class="knop" disabled>■ Stop</button>
+      <button id="btnMarkeer" class="knop" disabled title="M">📍 Markeer</button>
+      <input id="markeerTekst" placeholder="notitie bij markering (optioneel)…" disabled>
+      <button id="btnFoto" class="knop" title="F">📸 Bord vastleggen</button>
+      <div class="spacer"></div>
+      <div id="opslagStatus" class="dim">Klaar om op te nemen</div>
+    </div>
+    <div id="fotoStrip" class="foto-strip"></div>
+  </section>
+
+  <aside class="rechts">
+    <div class="paneel">
+      <h3>Bronnen</h3>
+      <div class="bron-rij">
+        <label class="sw"><input type="checkbox" id="chkLaptopCam"> 💻 Laptopcamera</label>
+        <select id="selCam"></select>
+      </div>
+      <div class="bron-rij">
+        <label class="sw"><input type="checkbox" id="chkScherm"> 🖥 Scherm delen</label>
+      </div>
+      <div class="bron-rij">
+        <span>📱 Gsm</span><span id="gsmInfo" class="dim">— niet verbonden</span>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+
+    <div class="paneel">
+      <h3>Beeld &amp; leesbaarheid</h3>
+      <div class="bron-tabs" id="bronTabs"></div>
+      <div id="instellingen"></div>
+    </div>
+
+    <div class="paneel" id="paneelHw">
+      <h3>Gsm-camera (hardware)</h3>
+      <div id="hwControls" class="dim">Verbind je gsm om camera-zoom, focus, belichting en zaklamp te bedienen.</div>
+    </div>
+
+    <div class="paneel">
+      <h3>Audio</h3>
+      <div class="audio-rij">
+        <label class="sw"><input type="checkbox" id="chkMicLaptop" checked> 💻 Laptopmicro</label>
+        <select id="selMic"></select>
+      </div>
+      <div class="audio-rij"><input type="range" id="gainLaptop" min="0" max="3" step="0.05" value="1"><meter id="vuLaptop" min="0" max="1" value="0"></meter></div>
+      <div class="audio-rij"><label class="sw"><input type="checkbox" id="chkMicGsm" checked> 📱 Gsm-micro</label></div>
+      <div class="audio-rij"><input type="range" id="gainGsm" min="0" max="3" step="0.05" value="1"><meter id="vuGsm" min="0" max="1" value="0"></meter></div>
+      <p class="tip">Tip: zet maar één micro aan als laptop en gsm dicht bij elkaar staan (anders hoor je een lichte echo). De micro het dichtst bij de docent geeft het beste resultaat.</p>
+    </div>
+
+    <div class="paneel">
+      <h3>Opname-instellingen</h3>
+      <div class="rij"><span>Kwaliteit</span>
+        <select id="selKwaliteit">
+          <option value="720">720p (±0,9 GB/uur)</option>
+          <option value="1080" selected>1080p (±1,8 GB/uur)</option>
+        </select></div>
+      <div class="rij"><span>Nieuw deel elke</span>
+        <select id="selSplits"><option value="0">nooit</option><option value="30">30 min</option><option value="60" selected>60 min</option></select></div>
+      <div class="rij"><span>Klein beeld (PiP)</span>
+        <select id="selPipHoek"><option value="ro">rechtsonder</option><option value="lo">linksonder</option><option value="rb">rechtsboven</option><option value="lb">linksboven</option></select>
+        <input type="range" id="pipGrootte" min="0.15" max="0.45" step="0.01" value="0.28" title="grootte">
+      </div>
+      <p class="tip dim" id="opslagPad"></p>
+    </div>
+  </aside>
+</main>
+
+<!-- ===================== BIBLIOTHEEK ===================== -->
+<main id="view-bib" class="view verborgen">
+  <section class="bib-lijst">
+    <div class="les-balk"><h3>Lessen</h3><div class="spacer"></div><button class="knop ghost" id="btnBibPakket" title="Alle lessen met een samenvatting naar StudyBuddy (studiepakket)" aria-label="Alle lessen met een samenvatting naar StudyBuddy">📦 Alle</button><button class="knop ghost" id="btnBibNieuw">+ Nieuw</button></div>
+    <div id="bibLessen"></div>
+  </section>
+  <section class="bib-detail" id="bibDetail"><p class="dim" style="padding:2rem">Kies een les.</p></section>
+</main>
+
+<!-- ===================== MODALS ===================== -->
+<div id="modalKoppel" class="modal verborgen">
+  <div class="modal-in">
+    <button class="sluit" data-sluit>✕</button>
+    <h2>📱 Gsm koppelen</h2>
+    <ol class="stappen">
+      <li>Zorg dat gsm en laptop op <b>hetzelfde wifi-netwerk</b> zitten.<br><span class="dim">Werkt het niet op school-wifi? Zet op je laptop <i>Instellingen → Netwerk → Mobiele hotspot</i> aan en verbind je gsm daarmee.</span></li>
+      <li>Scan de QR-code met de camera van je gsm.</li>
+      <li>Je krijgt een veiligheidswaarschuwing (eigen certificaat). Kies <b>Geavanceerd → Doorgaan</b> (Android) of <b>Toon details → Bezoek website</b> (iPhone).</li>
+      <li>Tik op <b>Start camera</b>. Laat de gsm aan de lader hangen; het scherm blijft automatisch aan.</li>
+    </ol>
+    <div id="qrLijst" class="qr-lijst"></div>
+    <div id="tunnelBlok" class="paneel" style="margin-top:.8rem"></div>
+    <p class="tip dim" id="netDiag"></p>
+    <p class="tip">Iemand heeft je QR-code gezien of gefotografeerd? <button class="knop" id="btnNieuweSleutel" type="button">🔑 Nieuwe gsm-sleutel</button></p>
+    <p class="tip">Blijft de gsm hangen op "Verbinden…"? Tik op de gsm op <b>🔁</b> om via de server te verbinden.</p>
+    <p class="tip dim">Krijg je bij de eerste start een Windows-firewallmelding voor Node.js? Vink <b>privé én openbaar</b> aan en klik Toegang toestaan.</p>
+  </div>
+</div>
+
+<div id="modalNieuw" class="modal verborgen">
+  <div class="modal-in klein">
+    <button class="sluit" data-sluit>✕</button>
+    <h2>Nieuwe les</h2>
+    <label>Vak<input id="nieuwVak" placeholder="bv. Programmeren"></label>
+    <label>Titel (optioneel)<input id="nieuwTitel" placeholder="bv. Les 5 – Arrays"></label>
+    <div class="rij eind"><button class="knop" id="btnNieuwOk">Aanmaken</button></div>
+  </div>
+</div>
+
+<div id="modalHelp" class="modal verborgen">
+  <div class="modal-in klein">
+    <button class="sluit" data-sluit>✕</button>
+    <h2>Sneltoetsen (studio)</h2>
+    <table class="sneltoetsen">
+      <tr><td>1 – 9</td><td>Layout kiezen</td></tr>
+      <tr><td>Spatie</td><td>Opnemen / pauze</td></tr>
+      <tr><td>M</td><td>Markering zetten</td></tr>
+      <tr><td>F</td><td>Bord vastleggen (foto + leesbare versie)</td></tr>
+      <tr><td>+ / −</td><td>Inzoomen / uitzoomen (gekozen bron)</td></tr>
+      <tr><td>Pijltjes</td><td>Verschuiven</td></tr>
+      <tr><td>0</td><td>Zoom resetten</td></tr>
+      <tr><td>T</td><td>Tekstmodus aan/uit (gekozen bron)</td></tr>
+      <tr><td>Scrollwiel op beeld</td><td>Zoomen rond de muis</td></tr>
+      <tr><td>Shift + slepen</td><td>Kader tekenen → daarop inzoomen</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="viewer" class="viewer verborgen">
+  <div class="viewer-balk">
+    <span id="viewerTitel"></span><div class="spacer"></div>
+    <button class="knop ghost" id="viewerWissel">Origineel / leesbaar</button>
+    <a class="knop ghost" id="viewerOpen" target="_blank">Openen</a>
+    <button class="knop ghost" data-sluitviewer>✕</button>
+  </div>
+  <div class="viewer-veld" id="viewerVeld"><img id="viewerImg" draggable="false"></div>
+</div>
+
+
+<script src="studio.js"></script>
+<script src="bibliotheek.js"></script>
+</body>
+</html>

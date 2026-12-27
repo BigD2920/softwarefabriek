@@ -1,0 +1,52 @@
+/* studio-menu 1.0.0 (gebundeld, niet met de hand aanpassen) */
+/* Studio-onderdeel: tandwiel-menu · v1.0.0. Kleuren via CSS-variabelen, zodat elke app haar eigen thema houdt. */
+.sgm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sgm-btn { all: unset; cursor: pointer; box-sizing: border-box; min-width: 40px; height: 40px; padding: 0 10px; display: inline-grid; place-items: center; border-radius: 999px; border: 1px solid var(--sgm-line, #d0d0d0); color: var(--sgm-fg, inherit); font-size: 1.05rem; line-height: 1; }
+.sgm-btn:hover, .sgm-btn.on, .sgm-btn[aria-expanded="true"] { border-color: var(--sgm-acc, #6b4eff); }
+.sgm-btn:focus-visible { outline: 2px solid var(--sgm-acc, #6b4eff); outline-offset: 2px; }
+.sgm-bar { display: inline-flex; gap: 6px; }
+.sgm-bar[hidden], .sgm-panel[hidden] { display: none; }
+.sgm-panels { flex-basis: 100%; }
+.sgm-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; }
+@media (prefers-reduced-motion: no-preference) { .sgm-bar:not([hidden]), .sgm-panel:not([hidden]) { animation: sgm-in .12s ease-out; } @keyframes sgm-in { from { opacity: 0; transform: translateY(-2px); } } }
+
+/* Studio-onderdeel: app-instellingen · v1.0.0. Kleuren via --sas-acc, --sas-line, --sas-bg. */
+.sas-paneel { display: grid; gap: 12px; padding: 6px 2px; font-size: .95rem; line-height: 1.45; max-width: 34rem; }
+.sas-rij { display: grid; gap: 6px; }
+.sas-label { font-weight: 600; }
+.sas-keuzes { display: flex; flex-wrap: wrap; gap: 6px; }
+.sas-keuze, .sas-herstel { font: inherit; cursor: pointer; min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--sas-line, #ccc); background: transparent; color: inherit; }
+.sas-keuze[aria-pressed="true"] { background: var(--sas-acc, #1f5fae); border-color: var(--sas-acc, #1f5fae); color: var(--sas-acc-ink, #fff); font-weight: 600; }
+.sas-herstel { justify-self: start; }
+.sas-stalen { display: flex; flex-wrap: wrap; gap: 8px; }
+.sas-staal { font: inherit; font-size: .85rem; cursor: pointer; display: inline-grid; justify-items: center; gap: 2px; min-width: 56px; min-height: 56px; padding: 6px 4px; border-radius: 12px; border: 2px solid transparent; background: transparent; color: inherit; }
+.sas-staal[aria-pressed="true"] { border-color: var(--sas-acc, #1f5fae); font-weight: 600; }
+.sas-bol { width: 26px; height: 26px; border-radius: 50%; background: var(--sas-staal, #888); box-shadow: inset 0 0 0 2px #fff6, 0 0 0 1px #0003; }
+.sas-schakel { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; cursor: pointer; min-height: 40px; }
+.sas-schakel input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--sas-acc, #1f5fae); cursor: pointer; }
+.sas-schakel span { display: grid; gap: 2px; } .sas-schakel small { opacity: .8; }
+.sas-info { margin: 0; font-size: .85rem; opacity: .8; }
+.sas-keuze:focus-visible, .sas-staal:focus-visible, .sas-herstel:focus-visible, .sas-schakel input:focus-visible { outline: 2px solid var(--sas-acc, #1f5fae); outline-offset: 2px; }
+
+/* Studio-onderdeel: versie en updates · v1.0.0. Kleuren via --sup-acc, --sup-line, --sup-bg, --sup-warn zodat elke app haar thema houdt. */
+.sup-paneel { display: grid; gap: 8px; padding: 8px 2px; max-width: 34rem; font-size: .95rem; line-height: 1.45; }
+.sup-kop b { font-weight: 700; }
+.sup-dim { opacity: .75; }
+.sup-klein { font-size: .85rem; margin: 0; }
+.sup-status { margin: 0; }
+.sup-let-op { color: var(--sup-warn, #a5430f); font-weight: 600; }
+.sup-knop { font: inherit; cursor: pointer; justify-self: start; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--sup-acc, #1f5fae); background: var(--sup-acc, #1f5fae); color: var(--sup-acc-ink, #fff); font-weight: 600; }
+.sup-knop:focus-visible, .sup-x:focus-visible, .sup-nieuw summary:focus-visible { outline: 2px solid var(--sup-acc, #1f5fae); outline-offset: 2px; }
+.sup-nieuw summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.sup-nieuw ul { margin: 4px 0 0; padding-left: 1.2em; }
+.sup-nieuw li { margin: 2px 0; overflow-wrap: anywhere; }
+.sup-balk { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px 12px; padding: 8px max(12px, env(safe-area-inset-left, 0px)); background: var(--sup-bg, #e3ecf8); color: var(--sup-ink, inherit); border-bottom: 1px solid var(--sup-line, #d9dcd3); font-size: .95rem; }
+.sup-balk[hidden] { display: none; }
+.sup-balk.sup-let-op { background: var(--sup-warn-bg, #fbe3d6); }
+.sup-balk-t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.sup-balk .sup-knop, .sup-x { flex: none; }
+.sup-balk .sup-knop { min-height: 36px; padding: 4px 12px; }
+.sup-balk .sup-knop[hidden] { display: none; }
+.sup-x { all: unset; cursor: pointer; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.sup-install { margin-top: 10px; display: grid; gap: 6px; justify-items: start; }
+

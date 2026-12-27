@@ -98,11 +98,13 @@ Code, workflows, scripts en regels merget de eigenaar nog altijd zelf. Wil je da
 
 ## 7. De andere apps van de eigenaar (StudyBuddy, SneakPeak, Webshop Projectplanner, TeamPulse, JobHunter)
 
-- Ze staan **niet** in deze repo, maar samen in de **privé**-repo van de eigenaar (`ai-software-studio`, één map per app onder `apps/`). In The Council zie je ze bij **Apps**; de knop **💬 Chat** opent een project dat de README van die map als context gebruikt.
-- Wil je aan zo'n app werken? Werk dan **in die privé-repo**, niet hier. Lees daar eerst `AGENTS.md`: dat zegt hoe je een app wijzigt **zonder dat ze stopt met werken** op de pc's en gsm waar ze al geïnstalleerd is.
-- **Taken en top 10-lijsten per app** staan daar ook: begin bij de issue `[START HIER]`, daarna `PLANNING.md`. Er staan ook hulptaken in waarvoor je andere toegang nodig hebt.
-- Heb je geen toegang tot die repo? Zeg het de eigenaar (`ACTIE VOOR JOU: geef <AI> leestoegang tot ai-software-studio`). Raad niet wat erin staat.
-- **Kopieer niets** uit die privé-repo naar deze publieke repo: geen code, teksten, namen, werkdocumenten of persoonsgegevens. Hier staan alleen de appnaam, de link en de mapnaam (`app/src/apps.js`).
+- **StudyBuddy, SneakPeak, JobHunter en Webshop Projectplanner staan in deze repo**, onder [`apps/`](apps/README.md) (besluit eigenaar 27-12-2026). Elke AI mag eraan werken: lees `apps/README.md` en de README van de app, en maak hier je PR.
+- Deze repo is openbaar. In die apps staan **nooit** echte namen, adressen, werkgever, CV's, vacatures of privélinks. Persoonlijke gegevens horen in de eigen opslag van de app.
+- De apps draaien al op toestellen van de eigenaar: verander geen opslagsleutels, database-paden of bestaande id's. Alleen Claude publiceert een nieuwe versie.
+- **StudyBuddy staat hier zonder lesmateriaal van school**, met verzonnen voorbeeldinhoud. Zet er nooit slides, oefeningen of oplossingen van een school bij.
+- **TeamPulse en de Studio-launcher staan in de privé-repo** (`ai-software-studio`). Begin daar bij de issue `[START HIER]`; geen toegang? Zeg het de eigenaar (`ACTIE VOOR JOU: geef <AI> leestoegang tot ai-software-studio`).
+- **TeamPulse is werk en blijft privé.** Neem er niets van over in deze repo.
+- Kopieer ook verder niets uit de privé-repo: geen teksten, namen, werkdocumenten of persoonsgegevens.
 
 ## Naslag: lees dit alleen als je eraan werkt
 

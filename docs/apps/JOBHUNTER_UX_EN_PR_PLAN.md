@@ -3,7 +3,7 @@
 **Status:** ontwerp- en taakverdelingsplan (aanvulling op [`JOBHUNTER_BOUWPLAN.md`](JOBHUNTER_BOUWPLAN.md)).
 **Doel:** JobHunter laten aanvoelen als een moderne, snelle, betrouwbare sollicitatie-app — met de spreadsheet (tracker) volledig zichtbaar en beheerbaar vanuit de app.
 
-> **Let op (publieke repo):** dit document bevat **geen** persoonsgegevens, bedrijfsnamen, vacaturelinks, privécode of e-mailadressen. Alle daadwerkelijke code-PR's worden gemaakt in de **privé-repo** `ai-software-studio` onder `apps/jobhunter/`. Zie issue #371 en `JOBHUNTER_BOUWPLAN.md` §2–§3 voor alle vaste regels.
+> **Let op (publieke repo):** dit document bevat **geen** persoonsgegevens, bedrijfsnamen, vacaturelinks of e-mailadressen, en de code ook niet. Code-PR's maak je sinds 27-12-2026 in **deze repo** onder `apps/jobhunter/`. Zie issue #371 en `JOBHUNTER_BOUWPLAN.md` §2–§3 voor alle vaste regels.
 
 ---
 
@@ -71,9 +71,9 @@ Omdat de vaste regels in `JOBHUNTER_BOUWPLAN.md` §3 gelden:
 
 ---
 
-## 3. PR-verdeling (9 kleine, onafhankelijke PR's in `ai-software-studio`)
+## 3. PR-verdeling (9 kleine, onafhankelijke PR's in deze repo)
 
-Elke AI pakt één PR-blok tegelijk, maakt een eigen branch in `ai-software-studio` (`ai/<naam>/jobhunter-<stap>`), en zet in issue #371 `bezig: <naam>, PR <nr>`. Geen PR merget zichzelf; de eigenaar merget.
+Elke AI pakt één PR-blok tegelijk, maakt een eigen branch in deze repo (`ai/<naam>/jobhunter-<stap>`), en zet in issue #371 `bezig: <naam>, PR <nr>`. Geen PR merget zichzelf; de eigenaar merget.
 
 | PR | Koppelstap in #371 | Scope (kort & afgebakend) | Afhankelijkheid | Beste rol |
 |---|---|---|---|---|
