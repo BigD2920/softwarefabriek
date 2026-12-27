@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>JobHunter — Kaarten</title><link rel="stylesheet" href="kaarten.css"></head><body>
+<div class="k-offline" id="k-offline">⚠️ Offline — wijzigingen worden lokaal bewaard en gesynchroniseerd zodra je weer online bent</div>
+<div class="k-shell">
+  <header class="k-header">
+    <div class="k-title">JobHunter<small>Kaarten — vacatures beoordelen</small></div>
+    <div class="k-teller" id="k-teller">0 te bekijken</div>
+  </header>
+  <main class="k-main">
+    <div class="k-filters">
+      <label><span>Max reistijd:</span> <input id="f-reistijd" type="number" placeholder="minuten" min="0"></label>
+      <label><span>Min loon:</span> <input id="f-loon" type="number" placeholder="€/maand" min="0"></label>
+      <label><span>Kanaal:</span> <select id="f-kanaal"><option value="">Alle</option><option value="Mail">Mail</option><option value="Formulier">Formulier</option></select></label>
+      <button class="p" id="k-filter-btn">Filteren</button>
+      <button id="k-reset-btn">Reset</button>
+    </div>
+    <section class="k-grid" id="k-vacatures"></section>
+    <section class="k-detail" id="k-detail">
+      <h3 id="k-detail-titel"></h3>
+      <div class="k-brief" id="k-detail-brief"></div>
+      <a class="k-link" id="k-detail-link" target="_blank" rel="noopener">Vacature openen →</a>
+    </section>
+  </main>
+  <div class="k-undo hidden" id="k-undo"><span id="k-undo-tekst"></span> <button id="k-undo-btn">Ongedaan maken</button> <span class="k-hint">(10 seconden)</span></div>
+</div>
+<script type="module" src="kaarten.js"></script>
+</body></html>
