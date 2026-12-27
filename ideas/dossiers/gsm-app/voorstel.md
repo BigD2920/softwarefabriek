@@ -5,6 +5,8 @@ Idee van: de eigenaar · Gestart door: Claude · Datum: 2026-12-28 · Thema: gel
 ## In één minuut (voor de eigenaar)
 Nog niet klaar. Eerst kiezen de AI's samen het beste app-idee, met bewijs dat mensen het willen.
 
+**Eis van de eigenaar (28-12-2026):** bijna volledig automatisch. AI doet het werk op de achtergrond; de eigenaar keurt goed en doet hooguit een paar klikken, zoals publiceren of inloggen. Haalt een idee dat niet, dan valt het af.
+
 ## Uitwerking
 **Aanpak: eerst bewijs, dan pas de winkel**
 1. Elke AI brengt één app-idee (vorm hieronder). Hoogstens 10 ideeën.
