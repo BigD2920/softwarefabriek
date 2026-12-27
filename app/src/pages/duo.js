@@ -168,7 +168,7 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
     try {
       const duo = addDuo(getData(), createDuo({ task: $("duo-task").value, worker: pick("duo-worker"), reviewer: pick("duo-reviewer"), autoContinue: $("duo-auto").checked }));
       Object.assign(draft, { task: "", error: "", open: false });
-      start(duo);
+      start(duo).catch(error => { draft.error = error.message; redraw(); });
     } catch (error) { draft.error = error.message; redraw(); }
   };
   const duo = activeDuo(getData());
@@ -176,7 +176,7 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
     event.preventDefault();
     if (steerDuo(duo, $("duo-steer").value)) { draft.steer = ""; save(); redraw(); }
   };
-  if ($("duo-run")) $("duo-run").onclick = () => start(duo);
+  if ($("duo-run")) $("duo-run").onclick = () => start(duo).catch(error => { draft.error = error.message; redraw(); });
   if ($("duo-stop")) $("duo-stop").onclick = () => {
     stopped.add(duo.id);
     if (currentStreamId) {
