@@ -361,7 +361,7 @@ export function bindGovernanceControls({ getData, connRuntime, govRuntime, invok
         onProgress: t => { govRuntime.impStatus = t; rerender(); },
       });
       getData().proposals.unshift(...res.proposals);
-      govRuntime.impSummary = `${res.proposals.length} verbetervoorstel(len) gegenereerd door ${res.participantCount} raadsleden en toegevoegd aan Verbeteringen.`;
+      govRuntime.impSummary = `${res.proposals.length} verbetervoorstel(len) gegenereerd door ${res.participantCount} raadsleden en toegevoegd aan Verbeteringen.${res.repeatedCount ? ` ${res.repeatedCount} overgeslagen: die wees je eerder al af.` : ""}`;
       addLog(`Improvement Cycle: ${res.proposals.length} nieuwe voorstellen toegevoegd`);
       save();
     } catch (e) {

@@ -1,3 +1,7 @@
+## Unreleased - afgewezen ideeën komen niet meer terug
+- *Opschonen* op Verbeteringen wiste afgewezen ideeën, zodat de volgende verbetercyclus ze opnieuw kon voorstellen. Nieuw `app/src/rejected-ideas.js` onthoudt de titels (hoogstens 100, 180 dagen). De raad krijgt de laatste 20 te zien, en gewone code houdt herhalingen tegen als een model ze toch voorstelt.
+- Nieuw `app/tests/rejected-ideas.test.js`. Idee uit `docs/research/2026-12-27-ai-werkwijzen-van-x.md` ("graveyard"). (claude)
+
 ## Unreleased - meerdere Duo-sessies met lokale wachtrij, AI-wissel en verwijderen (#406)
 - Nieuw `app/src/duo-queue.js`: FIFO-wachtrij met standaard hoogstens één lokale Ollama-aanroep tegelijk terwijl cloud-AI's parallel mogen lopen; annuleren haalt een wachtende sessie direct uit de rij.
 - `app/src/duo-session.js` en `app/src/pages/duo.js`: nieuwe status *Wacht op beurt* (`wacht_op_beurt`), tijdens pauze Werker of Controleur wisselen met behoud van gesprek (`swapDuoMember`, nooit dezelfde AI in beide rollen) en sessies verwijderen (`removeDuo`, ook direct uit de wachtrij).

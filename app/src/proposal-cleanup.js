@@ -1,4 +1,5 @@
 // Voorkomt en schoont dubbele voorstellen op het Verbeteringen-bord (o.a. dubbele Zetelvoorstellen).
+import { rememberRejected } from "./rejected-ideas.js";
 
 export function normalizeTitle(title) {
   return String(title || "").trim().replace(/\s+/g, " ").toLowerCase();
@@ -68,10 +69,11 @@ export function dedupeProposals(workspace) {
   return { removed: before - kept.length, remaining: kept.length };
 }
 
-/** Verwijdert afgewezen/verlopen voorstellen en ontdubbelt de rest. */
+/** Verwijdert afgewezen/verlopen voorstellen en ontdubbelt de rest. Afgewezen ideeën blijven onthouden. */
 export function clearHandledProposals(workspace) {
   if (!workspace || !Array.isArray(workspace.proposals)) return { removed: 0, remaining: 0 };
   const before = workspace.proposals.length;
+  rememberRejected(workspace);
   dedupeProposals(workspace);
   workspace.proposals = workspace.proposals.filter(p => p?.status === "Nieuw" || p?.status === "Uitgesteld" || p?.status === "Goedgekeurd");
   return { removed: before - workspace.proposals.length, remaining: workspace.proposals.length };
