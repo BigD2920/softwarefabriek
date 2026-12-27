@@ -1,0 +1,10 @@
+{
+  "id": "jobhunter",
+  "naam": "JobHunter",
+  "pictogram": "app/icon.svg",
+  "start": "app/index.html",
+  "versie": "0.4.0",
+  "toestellen": ["gsm", "desktop"],
+  "netwerk": ["https://sheets.googleapis.com", "https://www.googleapis.com"],
+  "klaar": false
+}
