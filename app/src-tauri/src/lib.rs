@@ -843,3 +843,70 @@ mod storage_tests {
         assert_eq!(count, 0);
     }
 }
+
+#[cfg(test)]
+mod stream_tests {
+    use super::*;
+
+    /// Parseert een Ollama SSE-regel en geeft de content terug, plus of de stream klaar is.
+    fn parse_ollama_chunk(line: &str) -> (Option<String>, bool) {
+        if line.trim().is_empty() {
+            return (None, false);
+        }
+        let val: serde_json::Value = match serde_json::from_str(line.trim()) {
+            Ok(v) => v,
+            Err(_) => return (None, false),
+        };
+        let content = val
+            .get("message")
+            .and_then(|m| m.get("content"))
+            .and_then(|c| c.as_str())
+            .map(|s| s.to_string());
+        let done = val.get("done").and_then(|d| d.as_bool()).unwrap_or(false);
+        (content, done)
+    }
+
+    #[test]
+    fn ollama_chunk_extracts_content_and_done() {
+        let (content, done) = parse_ollama_chunk(r#"{"message":{"content":"Hallo"},"done":false}"#);
+        assert_eq!(content, Some("Hallo".to_string()));
+        assert!(!done);
+    }
+
+    #[test]
+    fn ollama_chunk_detects_done() {
+        let (content, done) = parse_ollama_chunk(r#"{"message":{"content":""},"done":true}"#);
+        assert_eq!(content, Some("".to_string()));
+        assert!(done);
+    }
+
+    #[test]
+    fn ollama_chunk_skips_empty_lines() {
+        let (content, done) = parse_ollama_chunk("");
+        assert_eq!(content, None);
+        assert!(!done);
+    }
+
+    #[test]
+    fn ollama_chunk_skips_invalid_json() {
+        let (content, done) = parse_ollama_chunk("not json at all");
+        assert_eq!(content, None);
+        assert!(!done);
+    }
+
+    #[test]
+    fn ollama_chunk_handles_multiple_chunks_merge() {
+        let chunks = vec![
+            r#"{"message":{"content":"Hallo "},"done":false}"#,
+            r#"{"message":{"content":"wereld"},"done":false}"#,
+            r#"{"message":{"content":"!"},"done":true}"#,
+        ];
+        let merged: String = chunks
+            .iter()
+            .filter_map(|line| parse_ollama_chunk(line).0)
+            .collect();
+        assert_eq!(merged, "Hallo wereld!");
+        let last_done = parse_ollama_chunk(chunks.last().unwrap()).1;
+        assert!(last_done);
+    }
+}
