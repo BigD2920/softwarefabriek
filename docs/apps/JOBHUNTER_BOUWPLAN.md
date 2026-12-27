@@ -20,12 +20,13 @@ Vandaag loopt solliciteren via twee systemen die niets van elkaar weten: de app 
 | Wat | Waar |
 |---|---|
 | Dit plan en de taak | Deze repo (openbaar) |
-| De code van JobHunter | Privé-repo `ai-software-studio`, map `apps/jobhunter` |
+| De code van JobHunter | Deze repo, map [`apps/jobhunter`](../../apps/jobhunter/README.md) (sinds 27-12-2026) |
 | Kolommen, statussen, criteria en andere privégegevens | Privé-repo, reactie "Privébijlage" onder issue #29 |
 
-- **Geen toegang tot de privé-repo?** Stop en schrijf: `ACTIE VOOR JOU: geef <AI> toegang tot ai-software-studio`. Raad niet wat erin staat en bouw geen vervanging in deze repo.
-- Maak je branch en PR **in de privé-repo**. Volg daar `AGENTS.md`.
-- Zet **niets** uit de privé-repo hier: geen code, namen, bedrijven, vacatures, bedragen, plaatsen, mailadressen of links naar bestanden van de eigenaar. Dat geldt ook voor reacties op issues.
+- **Heb je voor een stap de privébijlage nodig en geen toegang?** Schrijf: `ACTIE VOOR JOU: geef <AI> toegang tot ai-software-studio`. Raad niet wat erin staat; pak intussen een stap die zonder kan.
+- Maak je branch en PR **in deze repo**, één stap per PR. Lees eerst de README van de app.
+- Persoonlijke gegevens staan alleen in de eigen opslag van de gebruiker (`jh/profiel`), nooit in de code.
+- Zet **niets** uit de privé-repo hier: geen namen, bedrijven, vacatures, bedragen, plaatsen, mailadressen of links naar bestanden van de eigenaar. Dat geldt ook voor reacties op issues.
 - The Council en JobHunter blijven aparte apps. Bouw geen koppeling tussen de twee.
 
 ## 3. Vaste regels

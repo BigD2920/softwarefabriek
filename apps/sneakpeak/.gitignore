@@ -1,0 +1,20 @@
+# Nooit committen (SECURITY_STANDARDS.md §1)
+config.json
+**/config.json
+.env*
+cert/
+**/cert/
+*.pem
+*.key
+*.crt
+node_modules/
+models/
+.cache/
+**/.cache/
+Lesopnames/
+_prullenbak/
+*.webm
+*.mp4
+*.wav
+*.m4a
+.studio-token
