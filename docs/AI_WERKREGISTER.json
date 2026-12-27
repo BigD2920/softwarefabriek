@@ -1,6 +1,6 @@
 {
   "_doc": "AI-werkregister: bron van waarheid voor wie waaraan werkt. Beheer met node scripts/ai-work.mjs (start|ping|klaar). Zie docs/AI_WERKAFSPRAKEN.md. Alleen publieke repo-informatie; nooit persoonlijke gegevens of geheimen.",
-  "bijgewerkt": "2026-12-27T21:52:29.052Z",
+  "bijgewerkt": "2026-12-27T21:57:13.901Z",
   "werk": [
     {
       "agent": "opencode-v2",
@@ -259,11 +259,11 @@
       "taak": "Launcher L2 (#471): app.json voor de vier apps + scripts/apps-lijst.mjs met validatie en tests",
       "claim": "changelog",
       "branch": "ai/opencode-v2/launcher-apps-lijst",
-      "pr": 0,
-      "status": "bezig",
+      "pr": 489,
+      "status": "klaar",
       "gestart": "2026-12-27T21:52:28.993Z",
-      "laatsteSignaal": "2026-12-27T21:52:29.052Z",
-      "volgendeStap": "Bezig met app.json en apps-lijst.mjs"
+      "laatsteSignaal": "2026-12-27T21:57:13.901Z",
+      "volgendeStap": "PR #489 geopend: app.json voor vier apps + apps-lijst.mjs (44 tests lokaal groen); wacht op CI en review; alleen eigenaar merget"
     }
   ]
 }
