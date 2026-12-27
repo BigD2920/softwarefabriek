@@ -1,6 +1,6 @@
 {
   "_doc": "AI-werkregister: bron van waarheid voor wie waaraan werkt. Beheer met node scripts/ai-work.mjs (start|ping|klaar). Zie docs/AI_WERKAFSPRAKEN.md. Alleen publieke repo-informatie; nooit persoonlijke gegevens of geheimen.",
-  "bijgewerkt": "2026-12-27T21:57:13.901Z",
+  "bijgewerkt": "2026-12-27T23:16:58.192Z",
   "werk": [
     {
       "agent": "opencode-v2",
@@ -264,6 +264,17 @@
       "gestart": "2026-12-27T21:52:28.993Z",
       "laatsteSignaal": "2026-12-27T21:57:13.901Z",
       "volgendeStap": "PR #489 geopend: app.json voor vier apps + apps-lijst.mjs (44 tests lokaal groen); wacht op CI en review; alleen eigenaar merget"
+    },
+    {
+      "agent": "opencode-v2",
+      "taak": "JobHunter J1 (#462): script bij de spreadsheet (lijst en beslis)",
+      "claim": "changelog",
+      "branch": "ai/opencode-v2/jobhunter-j1",
+      "pr": null,
+      "status": "bezig",
+      "gestart": "2026-12-27T23:16:58.192Z",
+      "laatsteSignaal": "2026-12-27T23:16:58.192Z",
+      "volgendeStap": "Bouwplan en tracker gelezen; Code.gs, logica.js, Node-tests en INSTALLEREN.md schrijven"
     }
   ]
 }
