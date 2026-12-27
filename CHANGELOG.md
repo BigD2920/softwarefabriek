@@ -3,6 +3,10 @@
 - `app/src/duo-session.js` en `app/src/pages/duo.js`: nieuwe status *Wacht op beurt* (`wacht_op_beurt`), tijdens pauze Werker of Controleur wisselen met behoud van gesprek (`swapDuoMember`, nooit dezelfde AI in beide rollen) en sessies verwijderen (`removeDuo`, ook direct uit de wachtrij).
 - Nieuw `app/tests/duo-queue.test.js` met 6 tests. (antigravity)
 
+## Unreleased - zelfwerk bootst een bug eerst na
+- Gaat een zelfwerktaak over een bug, dan vraagt de app een plan met *Verwacht*, *Gekregen* en *Falende test*, en eerst de regressietest, dan de fix. Ontbreekt dat in het plan, dan staat er een waarschuwing boven *Goedkeuren*. Ze blokkeert niets: de eigenaar beslist.
+- Nieuw `app/src/repro-check.js` en `app/tests/repro-check.test.js`. Idee uit `docs/research/2026-12-27-ai-werkwijzen-van-x.md` ("Repro"-stap). (claude)
+
 ## Unreleased - welke lokale modellen passen op deze pc (#404, deel 1)
 - Nieuw `app/src/local-advice.js`: deelt lokale modellen in als *past goed*, *kan traag zijn*, *past niet* of *onbekend*, en stelt een Werker en Controleur van verschillende makers voor. Nog niet gekoppeld aan een scherm.
 - Nieuw `app/tests/local-advice.test.js` met 8 tests.
