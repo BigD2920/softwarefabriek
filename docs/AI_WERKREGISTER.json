@@ -1,6 +1,6 @@
 {
   "_doc": "AI-werkregister: bron van waarheid voor wie waaraan werkt. Beheer met node scripts/ai-work.mjs (start|ping|klaar). Zie docs/AI_WERKAFSPRAKEN.md. Alleen publieke repo-informatie; nooit persoonlijke gegevens of geheimen.",
-  "bijgewerkt": "2026-12-24T01:38:34.971Z",
+  "bijgewerkt": "2026-12-27T21:52:29.052Z",
   "werk": [
     {
       "agent": "opencode-v2",
@@ -236,11 +236,12 @@
       "taak": "Geschiedenis zoeken: index, full-text zoekopdracht, snippets en filters (nieuwe werkorder 9, stap 1-4, deel)",
       "claim": "changelog",
       "branch": "ai/opencode-v2/geschiedenis-zoeken",
-      "pr": null,
-      "status": "bezig",
+      "pr": 395,
+      "status": "klaar",
       "gestart": "2026-12-24T01:38:34.971Z",
-      "laatsteSignaal": "2026-12-24T01:38:34.971Z",
-      "volgendeStap": "Pure history-search module en tests"
+      "laatsteSignaal": "2026-12-27T21:52:28.918Z",
+      "volgendeStap": "Gemerged als #395; pure zoekmodule history-search.js staat op main",
+      "afgerond": "2026-12-27T21:52:28.918Z"
     },
     {
       "agent": "opencode-v2",
@@ -252,6 +253,17 @@
       "gestart": "2026-12-23T23:40:43.144Z",
       "laatsteSignaal": "2026-12-23T23:50:21.982Z",
       "volgendeStap": "PR #380 geopend; 10/10 scoringtests + 123/123 scripttests groen, sitrep herbouwd"
+    },
+    {
+      "agent": "opencode-v2",
+      "taak": "Launcher L2 (#471): app.json voor de vier apps + scripts/apps-lijst.mjs met validatie en tests",
+      "claim": "changelog",
+      "branch": "ai/opencode-v2/launcher-apps-lijst",
+      "pr": 0,
+      "status": "bezig",
+      "gestart": "2026-12-27T21:52:28.993Z",
+      "laatsteSignaal": "2026-12-27T21:52:29.052Z",
+      "volgendeStap": "Bezig met app.json en apps-lijst.mjs"
     }
   ]
 }

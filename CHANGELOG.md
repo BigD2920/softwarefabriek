@@ -1,3 +1,8 @@
+## Unreleased - launcher: app-beschrijving en apps-lijst (#471, plan #469)
+- Nieuw `apps/<naam>/app.json` voor JobHunter, StudyBuddy, SneakPeak en Webshop Projectplanner: `id`, `naam`, `pictogram`, `start`, `versie`, `toestellen`, `netwerk` en `klaar`. Alle vier staan op `klaar: false`, omdat ze nog functies van Claude gebruiken (`claude.use(...)`). Drie nieuwe pictogrammen (`pictogram.svg` in StudyBuddy, SneakPeak en Webshop Projectplanner); JobHunter gebruikt zijn bestaande `app/icon.svg`.
+- Nieuw `scripts/apps-lijst.mjs`: controleert elke app-beschrijving en schrijft `apps/apps-lijst.json` (puur lokaal, zonder netwerk). Weigert dubbele id's, ontbrekende startbestanden of pictogrammen, adressen zonder https, paden buiten de appmap en onbekende of verkeerd getypeerde velden. StudyBuddy's start (`dist/index.html`, want `dist/` staat in `.gitignore`) wordt lokaal gebouwd met `bouw.mjs` als hij nog ontbreekt. `node scripts/apps-lijst.mjs --controleer` in de scripttests bewaakt dat de lijst actueel blijft.
+- Nieuw `scripts/apps-lijst.test.mjs`: 44 tests (o.a. elke geweigerde fout, lokaal bouwscript, CLI en de vier echte apps).
+
 ## Unreleased - gedeeld voortgangspaneel in Chat en Duo (#408)
 - Nieuw `app/src/ui/progress.js`: gedeeld `progressPanel` met stappen + "Gebruikt in deze sessie", herbruikbaar door Duo en Council-ronde. `duo.js` gebruikt het nu; `activityPanel` in `council-chat.js` toont dezelfde stijl. (kilo)
 
