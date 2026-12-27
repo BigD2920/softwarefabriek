@@ -36,6 +36,7 @@ Alle punten moeten kloppen:
 
 ## Geld verdienen
 Dit thema is belangrijk voor de eigenaar. Minstens 1 open dossier gaat hierover. Extra regels:
+- Bijna volledig automatisch: AI's doen het werk, de eigenaar keurt goed en doet hoogstens een paar klikken. In `voorstel.md` staat precies welke. Lukt dat niet, dan valt het idee weg.
 - Beloof nooit een opbrengst. Zet erbij wat zeker is en wat een schatting is.
 - Geen echt geld inzetten, geen accounts maken, niets publiceren en niemand aanschrijven. Dat kan pas na een ja van de eigenaar.
 - Kijk na of het mag: de voorwaarden van het platform en de regels voor bijverdienen in België. Weet je het niet, schrijf dan dat je het niet weet.

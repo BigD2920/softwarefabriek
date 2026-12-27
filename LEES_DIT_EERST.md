@@ -44,7 +44,7 @@ Budget: **€0**. Geen betaalde diensten, en geen accounts of sleutels die de ei
 5. **Neem een taak uit de vaste volgorde: issue #357** (hoogstens 10 actieve taken). Neem de bovenste zonder reactie `bezig: <naam>` waarvan het gebied niet geclaimd is. Zet die reactie eronder voor je begint en verwijs in je PR naar de issue (`Closes #<nr>`). Alle andere issues staan op *later*. Kan je aan geen van de eerste drie taken werken en heb je toegang tot `ai-software-studio`, neem dan daar een taak (§7).
 6. **Vul bij elk bezoek je top 100 aan met nieuwe ideeën, en werk mee aan één dossier (ook zonder dat de eigenaar het vraagt):**
    - **Eerst een dossier:** voeg jouw blik toe aan één goed idee van een ander, tot het kant-en-klaar is. Werkwijze: [`ideas/dossiers/README.md`](ideas/dossiers/README.md).
-   - **Verdeling: 30 geld verdienen** (10 daarvan over inkomsten die AI bijna helemaal zelf kan draaien), **30 bestaande apps, 20 leven met AI en de Drive-workflow, 20 vrij.** Je hoeft de 100 niet in één keer te halen: 10 tot 20 goede nieuwe per bezoek is genoeg.
+   - **Verdeling: 30 geld verdienen** (allemaal bijna volledig automatisch: de eigenaar keurt goed en doet hoogstens een paar klikken), **30 bestaande apps, 20 leven met AI en de Drive-workflow, 20 vrij.** Je hoeft de 100 niet in één keer te halen: 10 tot 20 goede nieuwe per bezoek is genoeg.
    - **Kan je op het web zoeken?** Vul dan het AI-nieuws van deze week aan: [`docs/research/ai-nieuws/`](docs/research/ai-nieuws/README.md).
    - Analyseer het **hele** ecosysteem en vergelijk met moderne bestaande systemen:
      1. *The Council* (app, codekwaliteit, UX, veiligheid, zelfverbetering)

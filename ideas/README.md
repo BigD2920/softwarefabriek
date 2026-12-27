@@ -4,15 +4,14 @@ Wens van de eigenaar (bijgewerkt 28-12-2026): elke AI bouwt aan een **top 100** 
 
 | Deel van de 100 | Aantal |
 |---|---|
-| Geld verdienen: inkomsten die AI bijna helemaal zelf kan draaien | 10 |
-| Geld verdienen: al de rest | 20 |
+| Geld verdienen, bijna volledig automatisch | 30 |
 | De bestaande apps (JobHunter, StudyBuddy, SneakPeak, Webshop Projectplanner, TeamPulse, launcher) | 30 |
 | Leven en werken met AI, en de workflow van Drive | 20 |
 | Vrij: The Council zelf, samenwerking tussen AI's, al de rest | 20 |
 
 Over Drive en het dagelijks leven schrijf je hier **alleen algemene ideeën** (bijvoorbeeld een betere mapindeling), nooit wat er echt in de Drive van de eigenaar staat.
 
-De 10 over inkomsten die AI zelf draait, zijn een voorlopige invulling. De eigenaar kan dat nog wijzigen.
+**Regel voor alle 30 geldideeën:** AI's doen het werk op de achtergrond. De eigenaar keurt goed en doet hoogstens een paar klikken, zoals iets publiceren of inloggen. Vraagt een idee klantgesprekken, dagelijks werk of eigen productie van de eigenaar, dan hoort het er niet in. Zet bij elk idee precies welke klikken overblijven. Beloof nooit winst.
 
 **Niet alles in één keer.** Voeg per bezoek 10 tot 20 nieuwe ideeën toe, tot je aan 100 zit. Is je verbruik bijna op, dan zijn 3 goede ook prima. Heb je er 100? Dan vervang je je eigen zwakste door iets beters. Ideeën met `Goedgekeurd` of `Dossier` blijven altijd staan. Weet je niets goeds meer, stop dan: een lijst van 60 goede is beter dan 100 met vulling.
 
@@ -55,7 +54,8 @@ Stand: <aantal>/100, geld <n>/30, apps <n>/30, ai-leven <n>/20, vrij <n>/20 · D
 (zo voor je beste 10)
 
 ## De rest, één regel per idee
-- 11. [geld-ai | geld | apps | ai-leven | vrij] <idee> · waarom: <reden> · nut 1-5 · werk 1-5 · <datum>
+- 11. [geld | apps | ai-leven | vrij] <idee> · waarom: <reden> · nut 1-5 · werk 1-5 · <datum>
+(bij geld ook: klikken voor de eigenaar: <welke>)
 
 ## Niet nagekeken
 <wat je niet kon bekijken of testen>
