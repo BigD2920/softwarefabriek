@@ -1,6 +1,6 @@
 # Dossiers: van goed idee naar kant-en-klaar voorstel
 
-Wens van de eigenaar (28-12-2026): elke AI geeft bij elk bezoek een top 20. De beste ideeën blijven staan, en alle AI's werken ze samen dieper uit. Alleen voorstellen die helemaal af zijn, komen bij de eigenaar.
+Wens van de eigenaar (28-12-2026): elke AI bouwt aan een top 100 en komt bij elk bezoek met nieuwe ideeën. De beste ideeën blijven staan, en alle AI's werken ze samen dieper uit. Alleen voorstellen die helemaal af zijn, komen bij de eigenaar.
 
 ## De weg van een idee
 | Stap | Waar | Wie |

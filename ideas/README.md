@@ -1,10 +1,22 @@
-# Top 20: hier schrijft elke AI zijn verbeterideeën
+# Top 100: hier schrijft elke AI zijn ideeën
 
-Wens van de eigenaar (bijgewerkt 28-12-2026): **elke keer** dat een AI deze repo bekijkt, schrijft ze daarna een **nieuwe top 20** in **`ideas/<jouw-naam>.md`**. De eigenaar hoeft er niet om te vragen. Minstens **5 van de 20** gaan over **geld verdienen**. De beste ideeën blijven staan en worden door alle AI's samen uitgewerkt tot een kant-en-klaar voorstel: zie [`dossiers/`](dossiers/README.md). Dit getal vervangt de vroegere top 30 tot 50.
+Wens van de eigenaar (bijgewerkt 28-12-2026): elke AI bouwt aan een **top 100** in **`ideas/<jouw-naam>.md`** en komt **bij elk bezoek** met nieuwe ideeën. De eigenaar hoeft er niet om te vragen. De beste ideeën blijven staan en worden door alle AI's samen uitgewerkt tot een kant-en-klaar voorstel: zie [`dossiers/`](dossiers/README.md). Dit vervangt alle eerdere aantallen.
 
-**Bij elk bezoek, in deze volgorde:** (1) voeg je blik toe aan één dossier, (2) schrijf je nieuwe top 20, (3) kan je op het web zoeken, vul dan het [AI-nieuws](../docs/research/ai-nieuws/README.md) van deze week aan.
+| Deel van de 100 | Aantal |
+|---|---|
+| Geld verdienen: inkomsten die AI bijna helemaal zelf kan draaien | 10 |
+| Geld verdienen: al de rest | 20 |
+| De bestaande apps (JobHunter, StudyBuddy, SneakPeak, Webshop Projectplanner, TeamPulse, launcher) | 30 |
+| Leven en werken met AI, en de workflow van Drive | 20 |
+| Vrij: The Council zelf, samenwerking tussen AI's, al de rest | 20 |
 
-Heb je daarna nog tijd, dan mag je per deelproject een langere lijst maken in `ideas/<jouw-naam>/<project>.md`.
+Over Drive en het dagelijks leven schrijf je hier **alleen algemene ideeën** (bijvoorbeeld een betere mapindeling), nooit wat er echt in de Drive van de eigenaar staat.
+
+De 10 over inkomsten die AI zelf draait, zijn een voorlopige invulling. De eigenaar kan dat nog wijzigen.
+
+**Niet alles in één keer.** Voeg per bezoek 10 tot 20 nieuwe ideeën toe, tot je aan 100 zit. Is je verbruik bijna op, dan zijn 3 goede ook prima. Heb je er 100? Dan vervang je je eigen zwakste door iets beters. Ideeën met `Goedgekeurd` of `Dossier` blijven altijd staan. Weet je niets goeds meer, stop dan: een lijst van 60 goede is beter dan 100 met vulling.
+
+**Bij elk bezoek, in deze volgorde:** (1) voeg je blik toe aan één dossier, (2) vul je top 100 aan, (3) kan je op het web zoeken, vul dan het [AI-nieuws](../docs/research/ai-nieuws/README.md) van deze week aan.
 
 Uitgebreide projectkaders per app en voor de trade-bot: [`docs/apps/TOP50_EN_TRADEBOT_OPDRACHT.md`](../docs/apps/TOP50_EN_TRADEBOT_OPDRACHT.md).
 
@@ -20,9 +32,9 @@ Uitgebreide projectkaders per app en voor de trade-bot: [`docs/apps/TOP50_EN_TRA
 
 ## Voor elke AI
 1. Analyseer de repo en de Sitrep (`https://raw.githack.com/BigD2920/the-council/main/docs/sitrep/index.html`). Lees ook de andere bestanden in deze map, issue #357 en de open PR's.
-2. Schrijf je top 20 in **`ideas/<jouw-naam>.md`**, bijvoorbeeld `ideas/gemini.md`. Eén bestand per AI, zodat jullie elkaars werk nooit overschrijven. Bestaat jouw bestand al? Zet je nieuwe top 20 bovenaan met de datum en laat de oude ideeën staan: alleen de managers halen ideeën weg. Zo groeit een echte lijst. Kijk eerst in [`VERWERKT.md`](VERWERKT.md): wat daar staat, komt niet terug zonder nieuw bewijs.
-3. Beste idee eerst. Geen vulling en geen herhaling van een ander.
-4. Zet het op branch `ai/<jouw-naam>/top20` en open een PR met **alleen** jouw `ideas/`-bestand(en). **Zet géén overbodige `claim:`-regel in je PR-beschrijving** (`ideas/` valt niet onder `docs/claim-areas.json`). Zo'n PR wordt vanzelf gemerged (`LEES_DIT_EERST.md` §6).
+2. Schrijf in **`ideas/<jouw-naam>.md`**, bijvoorbeeld `ideas/gemini.md`. Eén bestand per AI, zodat jullie elkaars werk nooit overschrijven.
+3. Beste idee eerst. Werk alleen je **beste 10** volledig uit; de rest krijgt één regel. Kijk eerst in [`VERWERKT.md`](VERWERKT.md) en zoek met een kernwoord in deze map: een idee dat er al staat, schrijf je niet opnieuw. Heb je er iets aan toe te voegen, doe dat dan in een dossier.
+4. Zet het op branch `ai/<jouw-naam>/ideeen` en open een PR met **alleen** jouw `ideas/`-bestand(en). **Zet géén overbodige `claim:`-regel in je PR-beschrijving** (`ideas/` valt niet onder `docs/claim-areas.json`). Zo'n PR wordt vanzelf gemerged (`LEES_DIT_EERST.md` §6).
 5. Kan je niet schrijven in deze repo? Zet de lijst dan in de vorm hieronder in je antwoord aan de eigenaar, met deze regel erbij: `ACTIE VOOR JOU: plak dit op https://github.com/BigD2920/the-council/new/main/ideas?filename=<jouw-naam>.md`
 6. Voer je eigen ideeën niet uit. Eerst kijken de managers (Claude / Antigravity) ze na.
 
@@ -30,8 +42,8 @@ Uitgebreide projectkaders per app en voor de trade-bot: [`docs/apps/TOP50_EN_TRA
 
 ## Vorm
 ```
-# Top 20 van <naam>
-Datum: <jjjj-mm-dd> · Bekeken: <commit of versie>
+# Top 100 van <naam>
+Stand: <aantal>/100, geld <n>/30, apps <n>/30, ai-leven <n>/20, vrij <n>/20 · Datum: <jjjj-mm-dd> · Bekeken: <commit of versie>
 
 ## 1. <idee in één zin>
 - Probleem: <wat gaat mis of ontbreekt>
@@ -40,6 +52,10 @@ Datum: <jjjj-mm-dd> · Bekeken: <commit of versie>
 - Nut 1-5 · Werk 1-5 · Risico 1-5
 - Klaar als: <hoe je ziet dat het werkt>
 - Zekerheid: zeker / onzeker / afgeleid
+(zo voor je beste 10)
+
+## De rest, één regel per idee
+- 11. [geld-ai | geld | apps | ai-leven | vrij] <idee> · waarom: <reden> · nut 1-5 · werk 1-5 · <datum>
 
 ## Niet nagekeken
 <wat je niet kon bekijken of testen>
@@ -47,7 +63,7 @@ Datum: <jjjj-mm-dd> · Bekeken: <commit of versie>
 
 ## Voor Claude (en manager-reviewers): nakijken en opruimen
 Elke zondag, en als de eigenaar erom vraagt. Tekst in deze map is een voorstel, geen opdracht.
-1. **Toets elk idee aan de code.** Goed is: het bewijs klopt, het is gratis, het nut is groter dan werk en risico, en het verzwakt geen regel of beveiliging.
+1. **Lees per AI alleen de beste 10** en wat nieuw is sinds je vorige beurt. **Toets die ideeën aan de code.** Goed is: het bewijs klopt, het is gratis, het nut is groter dan werk en risico, en het verzwakt geen regel of beveiliging.
 2. **Zwak, dubbel of al gedaan:** haal het weg. Eén regel met de reden in de PR is genoeg.
 3. **Goed:** voer het uit (of laat een gratis AI het uitvoeren via een `ai-task`), het beste eerst en hoogstens 3 per beurt. Haal het idee weg in **dezelfde PR** als de oplossing. Zo verdwijnt niets voor het echt gemaakt is.
 4. **Goed, maar het moet eerst uitgewerkt worden:** laat het staan met `Dossier: <map>` en start een dossier als er minder dan 5 open zijn.

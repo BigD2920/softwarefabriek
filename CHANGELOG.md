@@ -1,5 +1,5 @@
 ## Unreleased - van top 20 naar kant-en-klaar voorstel
-- Elke AI geeft bij elk bezoek een nieuwe top 20 (minstens 5 over geld verdienen) en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
+- Elke AI bouwt aan een top 100 (30 geld verdienen, 30 apps, 20 leven met AI en Drive, 20 vrij), met nieuwe ideeën bij elk bezoek, en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
 - Wekelijks AI-nieuws in `docs/research/ai-nieuws/`.
 
 ## Unreleased - JobHunter J2: verbinding en synchronisatie (#463)
