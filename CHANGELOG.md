@@ -1,3 +1,8 @@
+## Unreleased - spraakassistent "Gesprek", eerste versie (#493, #494, #495)
+- Nieuwe pagina Gesprek: zeg "Hey Nova" (naam instelbaar), stel je vraag en hoor het antwoord. Spraakherkenning is lokaal (whisper.cpp); wat je zegt zonder wekwoord wordt meteen weggegooid.
+- Router: korte vragen gaan naar één gratis model, gewone naar drie, en alleen zware vragen of "vraag Claude" naar een manager (standaard hoogstens 10 per dag). Is een manager op zijn limiet, dan neemt de beste gratis invaller over, gekozen op betrouwbaarheid, snelheid, inzet, kwaliteit en jouw duimpjes.
+- Claude draait hier met een zuinige vaste aanroep zonder tools; Antigravity staat standaard uit. (opencode, nagekeken en verbeterd door claude)
+
 ## Unreleased - launcher: app-beschrijving en apps-lijst (#471, plan #469)
 - Nieuw `apps/<naam>/app.json` voor JobHunter, StudyBuddy, SneakPeak en Webshop Projectplanner: `id`, `naam`, `pictogram`, `start`, `versie`, `toestellen`, `netwerk` en `klaar`. Alle vier staan op `klaar: false`, omdat ze nog functies van Claude gebruiken (`claude.use(...)`). Drie nieuwe pictogrammen (`pictogram.svg` in StudyBuddy, SneakPeak en Webshop Projectplanner); JobHunter gebruikt zijn bestaande `app/icon.svg`.
 - Nieuw `scripts/apps-lijst.mjs`: controleert elke app-beschrijving en schrijft `apps/apps-lijst.json` (puur lokaal, zonder netwerk). Weigert dubbele id's, ontbrekende startbestanden of pictogrammen, adressen zonder https, paden buiten de appmap en onbekende of verkeerd getypeerde velden. StudyBuddy's start (`dist/index.html`, want `dist/` staat in `.gitignore`) wordt lokaal gebouwd met `bouw.mjs` als hij nog ontbreekt. `node scripts/apps-lijst.mjs --controleer` in de scripttests bewaakt dat de lijst actueel blijft.

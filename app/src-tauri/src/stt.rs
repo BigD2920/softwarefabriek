@@ -114,9 +114,27 @@ pub async fn stt_prepare(app: tauri::AppHandle) -> Result<SttStatus, String> {
     status_of(&app)
 }
 
+fn sanitize_stt_name(name: Option<String>) -> Option<String> {
+    let name = name?.trim().to_string();
+    if name.is_empty() || name.chars().count() > 20 {
+        return None;
+    }
+    if !name.chars().all(|c| c.is_alphabetic()) {
+        return None;
+    }
+    Some(name)
+}
+
 /// Transcribeert een 16 kHz mono WAV (base64) lokaal en geeft de ruwe whisper-uitvoer terug.
 #[tauri::command]
-pub fn stt_transcribe(app: tauri::AppHandle, wav_base64: String) -> Result<String, String> {
+pub async fn stt_transcribe(app: tauri::AppHandle, wav_base64: String, naam: Option<String>) -> Result<String, String> {
+    let naam = sanitize_stt_name(naam);
+    tauri::async_runtime::spawn_blocking(move || stt_transcribe_blocking(app, wav_base64, naam))
+        .await
+        .map_err(|e| format!("Achtergrondtaak mislukt: {e}"))?
+}
+
+fn stt_transcribe_blocking(app: tauri::AppHandle, wav_base64: String, naam: Option<String>) -> Result<String, String> {
     #[cfg(windows)]
     {
         use base64::Engine;
@@ -135,11 +153,18 @@ pub fn stt_transcribe(app: tauri::AppHandle, wav_base64: String) -> Result<Strin
         }
         let wav = dir.join("opname.wav");
         std::fs::write(&wav, &bytes).map_err(|e| format!("Opname kon niet worden bewaard: {e}"))?;
+        let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4).min(8);
+        let prompt = match naam {
+            Some(n) => format!("Hey {n}, vraag Claude of de Council."),
+            None => "Hey Nova, vraag Claude of de Council.".to_string(),
+        };
         let output = std::process::Command::new(&cli)
             .arg("-m").arg(&model)
             .arg("-f").arg(&wav)
             .arg("-l").arg("nl")
             .arg("-nt")
+            .arg("-t").arg(threads.to_string())
+            .arg("--prompt").arg(prompt)
             .current_dir(&dir)
             .creation_flags(0x0800_0000)
             .output();
@@ -149,11 +174,11 @@ pub fn stt_transcribe(app: tauri::AppHandle, wav_base64: String) -> Result<Strin
             let detail: String = String::from_utf8_lossy(&output.stderr).chars().take(300).collect();
             return Err(format!("whisper stopte met een fout: {detail}"));
         }
-        return Ok(String::from_utf8_lossy(&output.stdout).to_string());
+        Ok(String::from_utf8_lossy(&output.stdout).to_string())
     }
     #[cfg(not(windows))]
     {
-        let _ = (app, wav_base64);
+        let _ = (app, wav_base64, naam);
         Err("Lokale spraakherkenning is nu alleen op Windows ingericht.".into())
     }
 }
