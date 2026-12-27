@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#eee;font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+.verborgen{display:none!important}
+.dim{color:#999}
+.scherm{min-height:100%;padding:max(1.2rem,env(safe-area-inset-top)) 1.2rem 1.2rem}
+#start{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:.8rem}
+h1{margin:.5rem 0 0}
+.optie{display:flex;flex-direction:column;gap:.3rem;color:#aaa;font-size:14px}
+.optie.chk{flex-direction:row;align-items:center;gap:.5rem;color:#ddd}
+select{font:inherit;padding:.7rem;border-radius:10px;background:#1b1e25;color:#eee;border:1px solid #333}
+button{font:inherit;color:#fff;background:#1f232c;border:1px solid #333;border-radius:12px;padding:.8rem 1rem}
+button.groot{background:#ff4d5e;border:0;font-size:20px;font-weight:700;padding:1.1rem}
+.hulp{background:#2a1215;border:1px solid #ff4d5e;border-radius:12px;padding:.9rem 1rem;color:#fff;-webkit-user-select:text;user-select:text}
+.hulp b{display:block;margin-bottom:.3rem;color:#ff8a95}
+.hulp ol{margin:.4rem 0 0;padding-left:1.2rem}.hulp li{margin:.25rem 0}
+.hulp small{display:block;margin-top:.5rem;color:#aaa}
+.tips{color:#aaa;font-size:14px;padding-left:1.1rem}
+.tips li{margin:.35rem 0}
+#live{padding:0;position:fixed;inset:0}
+#voorbeeld{width:100%;height:100%;object-fit:contain;background:#000}
+.balk{position:absolute;left:0;right:0;display:flex;gap:.5rem;padding:.7rem;justify-content:center;flex-wrap:wrap}
+.balk.boven{top:env(safe-area-inset-top)}
+.balk.onder{bottom:env(safe-area-inset-bottom)}
+.pil{background:#000a;padding:.35rem .8rem;border-radius:20px;font-size:14px}
+.pil.ok{color:#2ecc71}.pil.fout{color:#ff4d5e}.pil.let{color:#f5b942}
+.balk.onder button{background:#000b}
+.dim-laag{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:9;text-align:center;color:#333}
+#dimTekst{font-size:14px;transition:transform 30s linear}
+#dimTekst small{color:#222}

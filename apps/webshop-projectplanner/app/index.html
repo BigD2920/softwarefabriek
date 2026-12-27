@@ -1,0 +1,2104 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Webshop Projectplanner</title>
+<meta name="claude:search" content="Planner voor een webshop-schoolopdracht: een dienstregeling met deadlines, afvinklijsten per deelopdracht, vaste regels, notities en Git-afspraken. Je vinkt stappen af en ziet je voortgang; het bewaart op al je toestellen. Strak, rustig ontwerp met een donker bord voor de volgende halte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#F4F5F1; --surface:#FFFFFF; --ink:#1B2130; --muted:#5B6272; --line:#D9DCD3;
+  --accent:#1F5FAE; --accent-ink:#FFFFFF; --accent-soft:#E3ECF8;
+  --hi:#F2C230; --hi-soft:#FBF1CC; --done:#2E7D4F; --done-soft:#E1F1E7; --warn:#A5430F;
+  --sans:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#12151C; --surface:#1B1F29; --ink:#E8EAEF; --muted:#9AA1B0; --line:#2E3442;
+    --accent:#6FA3E8; --accent-ink:#0E1420; --accent-soft:#1E2A3D;
+    --hi:#F2C230; --hi-soft:#3A3217; --done:#6CC592; --done-soft:#17301F; --warn:#F09A6A;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#12151C; --surface:#1B1F29; --ink:#E8EAEF; --muted:#9AA1B0; --line:#2E3442;
+  --accent:#6FA3E8; --accent-ink:#0E1420; --accent-soft:#1E2A3D;
+  --hi:#F2C230; --hi-soft:#3A3217; --done:#6CC592; --done-soft:#17301F; --warn:#F09A6A;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:20px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:1.6rem}
+h2{font-size:1.2rem}
+h3{font-size:1rem}
+p{margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.label{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-direction:column;gap:14px}
+.board{background:var(--ink);color:var(--bg);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:end}
+.board .label{color:color-mix(in srgb,var(--bg) 65%,transparent)}
+.board .next{font-size:1.15rem;font-weight:700}
+.board .days{font-family:var(--mono);font-size:2rem;font-weight:600;line-height:1;color:var(--hi);text-align:right}
+.board .when{font-family:var(--mono);font-size:.85rem;text-align:right}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--done);width:0;transition:width .3s}
+.progress{display:flex;flex-direction:column;gap:6px}
+.progress .row{display:flex;justify-content:space-between;gap:8px}
+.sync{font-size:.8rem;color:var(--muted)}
+.timeline{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px;display:flex;flex-direction:column}
+.timeline li{position:relative;padding:8px 0 8px 18px;display:grid;grid-template-columns:4.6rem 1fr;gap:2px 10px;align-items:baseline}
+.timeline li::before{content:"";position:absolute;left:-7px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.timeline li.now::before{background:var(--hi);border-color:var(--hi)}
+.timeline li.must::before{border-color:var(--warn)}
+.timeline .d{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.timeline .t a{color:var(--ink)}
+.pill{display:inline-block;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:2px;border:1px solid var(--line);color:var(--muted)}
+.pill.fb{border-color:var(--accent);color:var(--accent)}
+.pill.must{border-color:var(--warn);color:var(--warn)}
+.timeline li.now .t{font-weight:700}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 16px;display:flex;flex-direction:column;gap:22px}
+.step-head{display:flex;flex-direction:column;gap:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.85rem;color:var(--muted)}
+.tag{font-family:var(--mono);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.tag.trein{background:var(--hi-soft);color:var(--ink)}
+.tag.laptop{background:var(--accent-soft);color:var(--ink)}
+.group{display:flex;flex-direction:column;gap:8px}
+.group-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.count{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.count.full{color:var(--done)}
+ul.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.files{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
+.files code{font-family:var(--mono);font-size:.76rem;background:var(--accent-soft);padding:0 3px;border-radius:3px}
+.files-in{margin:0 0 6px;font-size:.82rem}
+.more-row{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px 40px}
+.more{font-size:.85rem}
+.more summary{display:inline-block;cursor:pointer;font-family:var(--mono);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--line);border-radius:4px;color:var(--muted);list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more[open] summary{color:var(--ink);border-color:var(--ink)}
+.more[open]{flex-basis:100%}
+.more .body{margin-top:6px;padding:8px 10px;border-left:2px solid var(--line);color:var(--ink);line-height:1.45}
+.more ol{margin:0;padding-left:1.2rem}
+.more li{margin:2px 0}
+.more code{font-family:var(--mono);font-size:.8rem;background:var(--hi-soft);padding:0 3px;border-radius:3px;word-break:break-word}
+.check{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;padding:7px 6px;border-radius:6px;cursor:pointer}
+.check:hover{background:var(--bg)}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--done);cursor:pointer}
+.check .txt{display:flex;flex-direction:column;gap:2px}
+.check .main{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.check .sub{font-size:.85rem;color:var(--muted)}
+.check.is-done .main span:first-child{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.matrix-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.matrix{border-collapse:collapse;width:100%;min-width:520px;font-size:.85rem}
+.matrix th,.matrix td{padding:6px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.matrix tr:last-child td{border-bottom:0}
+.matrix th{font-family:var(--mono);font-weight:500;font-size:.66rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.matrix td:first-child{min-width:150px}
+.matrix input[type=text]{width:100%;font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px dashed var(--line);padding:2px 0}
+.matrix input[type=checkbox]{width:20px;height:20px;accent-color:var(--done);cursor:pointer;margin:0}
+.matrix tr.row-done td:first-child input{color:var(--done);font-weight:700}
+.hint{font-size:.85rem;color:var(--muted)}
+.rules{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:640px){.rules{grid-template-columns:1fr 1fr}}
+.rule{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.rule ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:.92rem}
+.penalty{display:flex;justify-content:space-between;gap:10px}
+.penalty b{font-family:var(--mono);color:var(--warn);white-space:nowrap}
+textarea{width:100%;min-height:140px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
+.notes-foot{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted)}
+button.reset{font:inherit;font-size:.8rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+button.reset.arm{color:var(--warn);border-color:var(--warn)}
+a{color:var(--accent)}
+details.fold>summary{cursor:pointer;list-style:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h3::before{content:"▸";display:inline-block;width:1.1em;color:var(--muted)}
+details.fold[open]>summary h3::before{content:"▾"}
+details.fold:not([open])>summary{border-bottom-style:dashed}
+details.fold[open]>summary{margin-bottom:8px}
+details.step>summary{list-style:none}
+details.step>summary::-webkit-details-marker{display:none}
+details.step>summary b::before{content:"▸ ";color:var(--muted)}
+details.step[open]>summary b::before{content:"▾ "}
+details.step summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+details.step[open] summary{margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+
+/* studio: universeel ⚙-menu studio-menu v1.0.0 (SHARED_LIBRARY/UI_COMPONENTS/studio-menu) + studiepakket */
+:root{--sas-acc:var(--accent);--sas-acc-ink:var(--accent-ink);--sas-line:var(--line);--sgm-acc:var(--accent);--sgm-line:var(--line);--sup-acc:var(--accent);--sup-acc-ink:var(--accent-ink);--sup-bg:var(--accent-soft);--sup-line:var(--line);--sup-warn:var(--warn);--sup-warn-bg:var(--hi-soft)}
+.kop-rij{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.kop-rij>div:first-child{min-width:0}
+#studioGear{position:relative;flex:none}
+#studioGear .sgm{justify-content:flex-end;flex-wrap:nowrap}
+#studioGear .sgm-bar{position:absolute;right:0;top:calc(100% + 8px);z-index:41;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 6px 18px #0002}
+#studioGear .sgm-panels{position:absolute;right:0;top:calc(100% + 62px);z-index:40;width:min(calc(100vw - 32px),30rem)}
+#studioGear .sgm-panel:not([hidden]){background:var(--surface);color:var(--ink,inherit);border:1px solid var(--line);border-radius:10px;padding:10px 14px;box-shadow:0 8px 24px #0002}
+/* studio-menu 1.0.0 (gebundeld, niet met de hand aanpassen) */
+/* Studio-onderdeel: tandwiel-menu · v1.0.0. Kleuren via CSS-variabelen, zodat elke app haar eigen thema houdt. */
+.sgm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sgm-btn { all: unset; cursor: pointer; box-sizing: border-box; min-width: 40px; height: 40px; padding: 0 10px; display: inline-grid; place-items: center; border-radius: 999px; border: 1px solid var(--sgm-line, #d0d0d0); color: var(--sgm-fg, inherit); font-size: 1.05rem; line-height: 1; }
+.sgm-btn:hover, .sgm-btn.on, .sgm-btn[aria-expanded="true"] { border-color: var(--sgm-acc, #6b4eff); }
+.sgm-btn:focus-visible { outline: 2px solid var(--sgm-acc, #6b4eff); outline-offset: 2px; }
+.sgm-bar { display: inline-flex; gap: 6px; }
+.sgm-bar[hidden], .sgm-panel[hidden] { display: none; }
+.sgm-panels { flex-basis: 100%; }
+.sgm-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; }
+@media (prefers-reduced-motion: no-preference) { .sgm-bar:not([hidden]), .sgm-panel:not([hidden]) { animation: sgm-in .12s ease-out; } @keyframes sgm-in { from { opacity: 0; transform: translateY(-2px); } } }
+
+/* Studio-onderdeel: app-instellingen · v1.0.0. Kleuren via --sas-acc, --sas-line, --sas-bg. */
+.sas-paneel { display: grid; gap: 12px; padding: 6px 2px; font-size: .95rem; line-height: 1.45; max-width: 34rem; }
+.sas-rij { display: grid; gap: 6px; }
+.sas-label { font-weight: 600; }
+.sas-keuzes { display: flex; flex-wrap: wrap; gap: 6px; }
+.sas-keuze, .sas-herstel { font: inherit; cursor: pointer; min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--sas-line, #ccc); background: transparent; color: inherit; }
+.sas-keuze[aria-pressed="true"] { background: var(--sas-acc, #1f5fae); border-color: var(--sas-acc, #1f5fae); color: var(--sas-acc-ink, #fff); font-weight: 600; }
+.sas-herstel { justify-self: start; }
+.sas-stalen { display: flex; flex-wrap: wrap; gap: 8px; }
+.sas-staal { font: inherit; font-size: .85rem; cursor: pointer; display: inline-grid; justify-items: center; gap: 2px; min-width: 56px; min-height: 56px; padding: 6px 4px; border-radius: 12px; border: 2px solid transparent; background: transparent; color: inherit; }
+.sas-staal[aria-pressed="true"] { border-color: var(--sas-acc, #1f5fae); font-weight: 600; }
+.sas-bol { width: 26px; height: 26px; border-radius: 50%; background: var(--sas-staal, #888); box-shadow: inset 0 0 0 2px #fff6, 0 0 0 1px #0003; }
+.sas-schakel { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; cursor: pointer; min-height: 40px; }
+.sas-schakel input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--sas-acc, #1f5fae); cursor: pointer; }
+.sas-schakel span { display: grid; gap: 2px; } .sas-schakel small { opacity: .8; }
+.sas-info { margin: 0; font-size: .85rem; opacity: .8; }
+.sas-keuze:focus-visible, .sas-staal:focus-visible, .sas-herstel:focus-visible, .sas-schakel input:focus-visible { outline: 2px solid var(--sas-acc, #1f5fae); outline-offset: 2px; }
+
+/* Studio-onderdeel: versie en updates · v1.0.0. Kleuren via --sup-acc, --sup-line, --sup-bg, --sup-warn zodat elke app haar thema houdt. */
+.sup-paneel { display: grid; gap: 8px; padding: 8px 2px; max-width: 34rem; font-size: .95rem; line-height: 1.45; }
+.sup-kop b { font-weight: 700; }
+.sup-dim { opacity: .75; }
+.sup-klein { font-size: .85rem; margin: 0; }
+.sup-status { margin: 0; }
+.sup-let-op { color: var(--sup-warn, #a5430f); font-weight: 600; }
+.sup-knop { font: inherit; cursor: pointer; justify-self: start; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--sup-acc, #1f5fae); background: var(--sup-acc, #1f5fae); color: var(--sup-acc-ink, #fff); font-weight: 600; }
+.sup-knop:focus-visible, .sup-x:focus-visible, .sup-nieuw summary:focus-visible { outline: 2px solid var(--sup-acc, #1f5fae); outline-offset: 2px; }
+.sup-nieuw summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.sup-nieuw ul { margin: 4px 0 0; padding-left: 1.2em; }
+.sup-nieuw li { margin: 2px 0; overflow-wrap: anywhere; }
+.sup-balk { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px 12px; padding: 8px max(12px, env(safe-area-inset-left, 0px)); background: var(--sup-bg, #e3ecf8); color: var(--sup-ink, inherit); border-bottom: 1px solid var(--sup-line, #d9dcd3); font-size: .95rem; }
+.sup-balk[hidden] { display: none; }
+.sup-balk.sup-let-op { background: var(--sup-warn-bg, #fbe3d6); }
+.sup-balk-t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.sup-balk .sup-knop, .sup-x { flex: none; }
+.sup-balk .sup-knop { min-height: 36px; padding: 4px 12px; }
+.sup-balk .sup-knop[hidden] { display: none; }
+.sup-x { all: unset; cursor: pointer; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+
+/* Studio-onderdeel: studiepakket · v1.0.0. Kleuren via --spk-acc, --spk-acc-ink, --spk-line, --spk-muted, --spk-warn, --spk-bg. */
+.spk { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 640px; min-width: 0; text-align: left; font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
+.spk p { margin: 0; }
+.spk-titel { font-size: 1rem; }
+.spk-uitleg, .spk-info, .spk-sub, .spk-leeg { color: var(--spk-muted, #666); font-size: .88rem; }
+.spk-rij { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.spk-knop { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--spk-line, #ccc); font-size: .92rem; }
+.spk-knop:hover { border-color: var(--spk-acc, #6b4eff); }
+.spk-knop:focus-visible, .spk-knop:focus-within { outline: 2px solid var(--spk-acc, #6b4eff); outline-offset: 2px; }
+.spk-knop[disabled] { opacity: .45; cursor: default; }
+.spk-prim { background: var(--spk-acc, #6b4eff); color: var(--spk-acc-ink, #fff); border-color: transparent; }
+.spk-klein { min-height: 32px; padding: 0 10px; font-size: .85rem; }
+.spk-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.spk-det > summary { cursor: pointer; color: var(--spk-muted, #666); font-size: .88rem; padding: 4px 0; }
+.spk-ta { box-sizing: border-box; width: 100%; font: .8rem/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; border: 1px solid var(--spk-line, #ccc); border-radius: 8px; padding: 8px; background: var(--spk-bg, transparent); color: inherit; margin: 4px 0; }
+.spk-status:empty { display: none; }
+.spk-status { font-size: .88rem; }
+.spk-fout { color: var(--spk-warn, #b3261e); }
+.spk-lijst { display: flex; flex-direction: column; gap: 6px; }
+.spk-kop { margin-top: 6px; }
+.spk-kop2 { display: block; margin-top: 8px; font-size: .9rem; }
+.spk-dls { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.spk-dl { display: grid; grid-template-columns: 5.6rem 1fr auto; gap: 8px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--spk-line, #ddd); }
+.spk-dl:first-child { border-top: 0; }
+.spk-d { font-variant-numeric: tabular-nums; color: var(--spk-muted, #666); font-size: .85rem; }
+.spk-t { min-width: 0; }
+.spk-t a { color: inherit; }
+.spk-must .spk-d { color: var(--spk-warn, #b3261e); font-weight: 600; }
+.spk-pill { display: inline-block; margin-left: 6px; padding: 0 7px; border: 1px solid var(--spk-line, #ccc); border-radius: 999px; font-size: .72rem; color: var(--spk-muted, #666); }
+.spk-dagen { display: inline-block; margin-left: 6px; font-size: .78rem; color: var(--spk-acc, #6b4eff); }
+.spk-voorbij { opacity: .65; }
+.spk-les { border: 1px solid var(--spk-line, #ddd); border-radius: 10px; padding: 6px 10px; }
+.spk-les > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; padding: 4px 0; }
+.spk-les > summary .spk-t { font-weight: 600; }
+.spk-body { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 6px; }
+.spk-md h3, .spk-md h4, .spk-md h5, .spk-md h6 { margin: 10px 0 4px; font-size: .98rem; }
+.spk-md ul, .spk-md ol, .spk-body ul { margin: 4px 0; padding-left: 1.3em; }
+.spk-md p { margin: 4px 0; }
+.spk-md code, .spk-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; }
+.spk-code { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--spk-bg, rgba(127,127,127,.12)); padding: 8px; border-radius: 8px; margin: 4px 0; }
+.spk-pre { white-space: pre-wrap; }
+.spk-import { max-height: min(75vh, 640px); overflow-y: auto; overscroll-behavior: contain; }
+:root{--spk-acc:var(--accent);--spk-acc-ink:var(--accent-ink);--spk-line:var(--line);--spk-muted:var(--muted);--spk-warn:var(--warn);--spk-bg:var(--bg)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="kop-rij">
+    <div>
+      <p class="label">Webtechnologie · Graduaat Programmeren</p>
+      <h1>Projectopdracht webshop</h1>
+    </div>
+    <div id="studioGear"></div>
+    </div>
+    <div class="board" aria-live="polite">
+      <span class="label">Volgende halte</span>
+      <span class="label" style="text-align:right">Nog</span>
+      <span class="next" id="nextName">…</span>
+      <span class="days" id="nextDays">–</span>
+      <span class="label" id="nextType"></span>
+      <span class="when" id="nextDate"></span>
+    </div>
+    <div class="progress">
+      <div class="row"><span class="label" id="pctLabel">Deelopdracht 4</span><span class="mono" id="pctText">0 / 0</span></div>
+      <div class="bar"><i id="pctBar"></i></div>
+      <span class="sync" id="sync">Verbinden…</span>
+    </div>
+  </header>
+
+  <section class="group" aria-labelledby="h-plan">
+    <div class="group-head"><h2 id="h-plan">Dienstregeling</h2><span class="count">finale deadline 20/12</span></div>
+    <ol class="timeline" id="timeline"></ol>
+  </section>
+
+  <details class="step" data-step="FB" open>
+    <summary><span class="label">Feedback lector 26/10</span> <b>Feedback deel 1 tot 3 verwerken</b> <span class="count" data-total="FB"></span></summary>
+    <p class="hint">Risico op strafpunten: coding guidelines (−1) en git-historiek (−1). Volledige tekst staat in FEEDBACK.md in je repo.</p>
+    <div id="groupsFB"></div>
+  </details>
+
+  <details class="step" data-step="4" open>
+    <summary><span class="label">Aanbevolen 01/11</span> <b>4 · Contactpagina: formulier</b> <span class="count" data-total="4"></span></summary>
+    <div class="legend">
+      <span><span class="tag trein">trein</span> kan op je gsm</span>
+      <span><span class="tag laptop">laptop</span> heeft een computer nodig</span>
+      <span><b>Hoe</b> en <b>Waarom</b> onder een stap: klik voor uitleg</span>
+    </div>
+    <div id="groups4"></div>
+  </details>
+
+  <details class="step" data-step="5" open>
+    <summary><span class="label">Volgende · feedbackdeadline 29/11</span> <b>5 · Winkelmandje en verlanglijst</b> <span class="count" data-total="5"></span></summary>
+    <p class="hint">Alleen op de shoppagina. Mandje, dialog en verlanglijst staan boven de producten op mobiel, rechts ervan op desktop.</p>
+    <div id="groups5"></div>
+  </details>
+
+  <details class="step" data-step="6">
+    <summary><span class="label">Daarna · aanbevolen 06/12</span> <b>6 · Contactpagina: kaart en bevestiging</b> <span class="count" data-total="6"></span></summary>
+    <div id="groups6"></div>
+  </details>
+
+  <details class="step" data-step="7">
+    <summary><span class="label">Finale deadline 20/12</span> <b>7 · Dynamische content</b> <span class="count" data-total="7"></span></summary>
+    <p class="hint">De vaste kaartjes op de shoppagina worden gegenereerd uit een array met JavaScript.</p>
+    <div id="groups7"></div>
+  </details>
+
+  <details class="step" data-step="P">
+    <summary><span class="label">Verplicht</span> <b>Presentatie en verdediging</b> <span class="count" data-total="P"></span></summary>
+    <div id="groupsP"></div>
+  </details>
+
+  <details class="step" data-step="3" open>
+    <summary><span class="label">Nog af te werken</span> <b>3 · Responsive webshop</b> <span class="count" data-total="3"></span></summary>
+    <div id="groups3"></div>
+  </details>
+
+  <details class="step" data-step="2">
+    <summary><span class="label">Nog af te werken</span> <b>2 · Mobiele website met HTML en CSS</b> <span class="count" data-total="2"></span></summary>
+    <div id="groups2"></div>
+  </details>
+
+  <details class="step" data-step="1">
+    <summary><span class="label">Afgewerkt</span> <b>1 · Concept &amp; content</b> <span class="count" data-total="1"></span></summary>
+    <div id="groups"></div>
+  </details>
+
+  <section class="group" aria-labelledby="h-rules">
+    <div class="group-head"><h2 id="h-rules">Altijd geldig</h2><span class="count">voor het hele project</span></div>
+    <div class="rules">
+      <div class="rule">
+        <h3>Teksten</h3>
+        <ul>
+          <li>Alles in het Nederlands</li>
+          <li>Eigen teksten, niets kopiëren waar copyright op rust</li>
+          <li>AI mag voor inspiratie of tekstgeneratie</li>
+          <li>Kort en duidelijk, spellingscheck en laten nalezen</li>
+        </ul>
+      </div>
+      <div class="rule">
+        <h3>Afbeeldingen</h3>
+        <ul>
+          <li>Rechtenvrij: eigen foto, Unsplash, Pexels, Pixabay of AI</li>
+          <li>Bronvermelding in de <span class="mono">figcaption</span></li>
+          <li>Productfoto’s vierkant 500 × 500 px</li>
+          <li>Duidelijke namen, bv. <span class="mono">product-zaadjes-lavendel.jpg</span></li>
+        </ul>
+      </div>
+      <div class="rule">
+        <h3>Git</h3>
+        <ul>
+          <li>Commit na elk afgewerkt stuk, minstens één per deelopdracht</li>
+          <li>Duidelijke boodschap, niet <span class="mono">update</span></li>
+          <li>Regelmatig pushen, <span class="mono">.gitignore</span> gebruiken</li>
+          <li>Indienen: push + link naar je repo op Digitap</li>
+        </ul>
+      </div>
+      <div class="rule">
+        <h3>Lessen uit feedback 1</h3>
+        <ul>
+          <li>Kleuren alleen via variabelen uit <span class="mono">:root</span></li>
+          <li>Geen dubbele CSS: gedeelde regels in general.css</li>
+          <li>Eén regel per selector, geen dode code</li>
+          <li>Knoppen met enkel een teken: <span class="mono">aria-label</span></li>
+          <li>Commit vaak, één taal, met de deelopdracht in het bericht</li>
+          <li>Eén git-identiteit, alleen lokaal werken</li>
+          <li>Geen eigen commentaar in bestanden van anderen</li>
+        </ul>
+      </div>
+      <div class="rule">
+        <h3>Strafpunten vermijden</h3>
+        <div class="penalty"><span>Te weinig HTML / CSS / JS om te beoordelen</span><b>−2 elk</b></div>
+        <div class="penalty"><span>Coding guidelines niet gevolgd</span><b>−1</b></div>
+        <div class="penalty"><span>Slordige git-historiek</span><b>−1</b></div>
+        <div class="penalty"><span>Extra functionaliteit die niet gevraagd is</span><b>−1</b></div>
+      </div>
+    </div>
+    <p class="hint">Bronnen: <a href="https://webtechnologie.programmeren-ap.be/projectopdracht/info" target="_blank" rel="noopener">Projectinformatie</a> · <a href="https://webtechnologie.programmeren-ap.be/projectopdracht/evaluatie" target="_blank" rel="noopener">Evaluatie</a> · <a href="https://webtechnologie.programmeren-ap.be/projectopdracht/deelopdracht-4-contact-page-formulier" target="_blank" rel="noopener">Deelopdracht 4</a> · <a href="https://webtechnologie.programmeren-ap.be/projectopdracht/deelopdracht-5-winkelmandje-wishlist" target="_blank" rel="noopener">Deelopdracht 5</a> · <a href="https://webtechnologie.programmeren-ap.be/projectopdracht/deelopdracht-6-contact-page-kaart" target="_blank" rel="noopener">Deelopdracht 6</a> · <a href="https://webtechnologie.programmeren-ap.be/projectopdracht/deelopdracht-7-dynamische-content" target="_blank" rel="noopener">Deelopdracht 7</a> · <a href="https://webtechnologie.programmeren-ap.be/javascript/events/dialog" target="_blank" rel="noopener">Leerstof dialog</a> · <a href="https://leafletjs.com/examples/custom-icons/" target="_blank" rel="noopener">Leaflet custom icons</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/Use_data_attributes" target="_blank" rel="noopener">MDN data-attributen</a> · <a href="https://webtechnologie.programmeren-ap.be/coding-guidelines" target="_blank" rel="noopener">Coding guidelines</a></p>
+  </section>
+
+  <section class="group" aria-labelledby="h-notes">
+    <div class="group-head"><h2 id="h-notes">Notities</h2><span class="count">ideeën, vragen voor de lector</span></div>
+    <label for="notes" class="hint">Wordt automatisch bewaard.</label>
+    <textarea id="notes" placeholder="Bv. vraag aan de lector over …"></textarea>
+    <div class="notes-foot"><span id="notesState"></span><button class="reset" id="reset" type="button">Alles leegmaken</button></div>
+  </section>
+</div>
+
+<script>
+const PLAN = [
+  {n:1, t:"Concept en content", d:"2026-09-27", k:"Aanbevolen", u:"deelopdracht-1-concept-content"},
+  {n:2, t:"Mobiele website met HTML en CSS", d:"2026-10-11", k:"Aanbevolen", u:"deelopdracht-2-opbouw-html-css"},
+  {n:3, t:"Responsive webshop", d:"2026-10-25", k:"Feedbackdeadline 1", u:"deelopdracht-3-development-responsive"},
+  {n:4, t:"Contactformulier", d:"2026-11-01", k:"Aanbevolen", u:"deelopdracht-4-contact-page-formulier"},
+  {n:5, t:"Winkelmandje en wishlist", d:"2026-11-29", k:"Feedbackdeadline 2", u:"deelopdracht-5-winkelmandje-wishlist"},
+  {n:6, t:"Kaart en bevestiging", d:"2026-12-06", k:"Aanbevolen", u:"deelopdracht-6-contact-page-kaart"},
+  {n:7, t:"Dynamische content · volledige webshop indienen", d:"2026-12-20", k:"Finale deadline", u:"deelopdracht-7-dynamische-content"},
+  {n:"P", t:"Presentatie en verdediging", d:"2027-01-04", k:"Verplicht · week van", u:"info"}
+];
+const BASE = "https://webtechnologie.programmeren-ap.be/projectopdracht/";
+
+const GROUPS1 = [
+  {id:"repo", h:"Voorbereiding", items:[
+    ["repo-account","GitHub-account met AP-mailadres (of als secundair adres toegevoegd)","","laptop"],
+    ["repo-invite","Uitnodiging aangevraagd en op Join geklikt","","laptop"],
+    ["repo-create","Private repo aangemaakt in webtechnologie-<academiejaar>","naam: projectopdracht-webtechnologie-<je naam>","laptop"],
+    ["repo-clone","Repo lokaal gekloond in Codium","zie Startgids labo's","laptop"]
+  ]},
+  {id:"sit", h:"Situering", items:[
+    ["sit-topic","Onderwerp gekozen met minstens 6 producten of diensten","","trein"],
+    ["sit-name","Naam van de webshop","","trein"],
+    ["sit-desc","Korte, wervende omschrijving","komt op de homepage","trein"]
+  ]},
+  {id:"prod", h:"Producten", matrix:true},
+  {id:"badge", h:"In de kijker", items:[
+    ["badge-pick","Eén product gekozen om uit te lichten","","trein"],
+    ["badge-text","Badge-tekst genoteerd bij dat product","","trein"]
+  ]},
+  {id:"img", h:"Productafbeeldingen", items:[
+    ["img-find","6 rechtenvrije afbeeldingen gevonden","","trein"],
+    ["img-crop","Alle 6 bijgesneden tot 500 × 500 px","","laptop"],
+    ["img-names","Duidelijke bestandsnamen in assets/","","laptop"],
+    ["img-src","Bron (link) onder elk product in styleguide.md","","trein"]
+  ]},
+  {id:"logo", h:"Logo", items:[
+    ["logo-style","Stijl gekozen: speels, strak, modern of klassiek","","trein"],
+    ["logo-make","Logo ontworpen","","laptop"],
+    ["logo-save","Logo opgeslagen in assets/","","laptop"]
+  ]},
+  {id:"auth", h:"Auteur", items:[
+    ["auth-bio","Korte bio: wie je bent en je professionele achtergrond","","trein"],
+    ["auth-photo","Professionele foto van jezelf","","trein"],
+    ["auth-save","Foto opgeslagen in assets/","","laptop"]
+  ]},
+  {id:"style", h:"Styleguide", items:[
+    ["st-theme","Light of dark theme gekozen","","trein"],
+    ["st-bg","background-color · 3 tinten","","trein"],
+    ["st-text","text-color · 3 tinten","","trein"],
+    ["st-prim","primary-color (knoppen) · 3 tinten","","trein"],
+    ["st-sec","secondary-color (accenten) · 3 tinten","","trein"],
+    ["st-contrast","Contrast tekst / achtergrond gecontroleerd","","trein"],
+    ["st-font","Lettertype(s) gekozen op Google Fonts","","trein"],
+    ["st-pair","Bij 2 lettertypes: combinatie gecheckt op FontPair","","trein"]
+  ]},
+  {id:"deliv", h:"Afwerken en inleveren", items:[
+    ["dl-md","styleguide.md met 4 secties","","laptop"],
+    ["dl-assets","assets/ bevat 6 productfoto's, logo en je eigen foto","","laptop"],
+    ["dl-proof","Spellingscheck gedaan en iemand heeft nagelezen","","trein"],
+    ["dl-commit","Commit met duidelijke boodschap en push","","laptop"]
+  ]}
+];
+
+const GROUPS2 = [
+  {id:"d2-rest", h:"Restjes (uit controle 24/10)", items:[
+    ["d2-shopcss","shop.css opgekuist","kapotte background-image-regel en <img src=\" weg","laptop"],
+    ["d2-imgmove",".card-image en foto-classes naar general.css","plus .bruin-brood, .proteinebrood en .stokbrood toevoegen","laptop"],
+    ["d2-stokclass","stokbrodenbrood → stokbrood","shop.html, regel 100","laptop"],
+    ["d2-orderconf","\"Bestelling bevestigen\" uit de aside","dat is de pop-up van deel 5","laptop"],
+    ["d2-asidetext","Wishlist → Verlanglijst, lege zinnen i.p.v. \"Hier komt later…\"","bv. Je winkelmandje is nog leeg.","laptop"],
+    ["d2-badgetext","Badge: \"Keuze van de bakker\" (niet bakkerij)","zoals in je styleguide","laptop"],
+    ["d2-prodcss","product.css: main-padding, figure-img max-width, .product-title flex","en de losse uitlegtekst onderaan weg","laptop"]
+  ]},
+  {id:"d2-prep", h:"Klaarzetten", items:[
+    ["d2-clean","Sources.txt en ongebruikte foto's verwijderd","","laptop"],
+    ["d2-logo","Logo staat in assets/images/","","laptop"],
+    ["d2-rename","Productfoto's hernoemd naar product-<naam>.jpg","","laptop"],
+    ["d2-sgcase","Styleguide.md hernoemd naar styleguide.md","","laptop"],
+    ["d2-lang","lang=\"nl\" in alle 9 HTML-bestanden","","laptop"],
+    ["d2-normreset","Verschil normalize.css en reset.css kunnen uitleggen","","trein"],
+    ["d2-wire","Mobiele wireframes bekeken","","trein"],
+    ["d2-gitclean","Map Claude outputs en .hotplate uit je repo, .gitignore met .hotplate/","git rm -r \"Claude outputs\" · git rm -r --cached .hotplate","laptop"]
+  ]},
+  {id:"d2-files", h:"Bestanden en mappen", items:[
+    ["d2-html","index.html, shop.html en contact.html aangemaakt","","laptop"],
+    ["d2-prodhtml","6 productpagina's: product-<naam>.html","","laptop"],
+    ["d2-cssdir","Map css/ met normalize.css (of reset.css)","","laptop"],
+    ["d2-cssfiles","general.css, home.css, shop.css, product.css, contact.css","","laptop"],
+    ["d2-jsdir","Map js/","","laptop"],
+    ["d2-link","Elke pagina linkt 3 stylesheets in volgorde","","laptop"]
+  ]},
+  {id:"d2-general", h:"Op elke pagina", items:[
+    ["d2-vars","Kleuren als CSS-variabelen in :root","","laptop"],
+    ["d2-font","Typografie: Poppins, tekstgrootte en headings","","laptop"],
+    ["d2-header","Header: logo in een h1, de enige h1 op de pagina","","laptop"],
+    ["d2-nav","Navigatie met flexbox naast het logo","","laptop"],
+    ["d2-footer","Footer","","laptop"],
+    ["d2-sem","Semantische tags","","laptop"],
+    ["d2-copy","Header en footer gekopieerd naar de andere 8 pagina's","","laptop"]
+  ]},
+  {id:"d2-home", h:"Homepage (index.html)", items:[
+    ["d2-intro","Intro: eyebrow tag, h2-titel, omschrijving","","laptop"],
+    ["d2-cta","CTA-knop naar de shop","","laptop"],
+    ["d2-best","Bestsellers: h2 met 3 productkaartjes","","laptop"],
+    ["d2-bestlayout","Kaartje: foto links, titel + prijs rechts","","laptop"],
+    ["d2-nobadge","Geen badges op de kaartjes","","laptop"],
+    ["d2-bio","Bio: sectie met eigen achtergrondkleur","","laptop"],
+    ["d2-biotop","Ronde foto + naam + ondertitel naast elkaar, bio eronder","","laptop"]
+  ]},
+  {id:"d2-shop", h:"Shoppagina (shop.html)", items:[
+    ["d2-eyebrowmove",".eyebrow naar general.css verplaatst","","laptop"],
+    ["d2-shophead","Eyebrow tag en h2-titel","","laptop"],
+    ["d2-aside","aside met winkelmandje en verlanglijst, elk met een h3","","laptop"],
+    ["d2-cards","h3-titel met 6 productkaartjes (article)","","laptop"],
+    ["d2-cardcontent","Per kaartje: foto (background-image), h4 met prijs ernaast, beschrijving","","laptop"],
+    ["d2-cardbtn","Per kaartje: hartjesknop en knop In winkelmandje","","laptop"]
+  ]},
+  {id:"d2-prod", h:"Detailpagina's", items:[
+    ["d2-back","Link terug naar de shop bovenaan","","laptop"],
+    ["d2-ptitle","h2 met producttitel en prijs ernaast","","laptop"],
+    ["d2-fig","Foto in figure, bron cursief in figcaption","","laptop"],
+    ["d2-story","h3 Het verhaal met volledige omschrijving","","laptop"],
+    ["d2-table","h3 Specificaties met table: 6 rijen","","laptop"],
+    ["d2-badge","Badge enkel bij Roggeverdommeke","","laptop"],
+    ["d2-nobtn","Geen wishlist- of winkelmandknoppen","","laptop"],
+    ["d2-prodcopy","Gekopieerd naar de andere 5 en inhoud aangepast","","laptop"]
+  ]},
+  {id:"d2-contact", h:"Contactpagina (contact.html)", items:[
+    ["d2-cempty","Header en footer, main nog leeg","","laptop"]
+  ]},
+  {id:"d2-check", h:"Controleren en committen", items:[
+    ["d2-mobile","Getest op gsm-formaat","","laptop"],
+    ["d2-valid","HTML gevalideerd (validator.w3.org)","","laptop"],
+    ["d2-rel","Enkel relatieve paden","","laptop"],
+    ["d2-eng","Class- en id-namen in het Engels, geen inline CSS","","laptop"],
+    ["d2-dead","Geen ongebruikte CSS of code in commentaar","","laptop"],
+    ["d2-commit","Gecommit en gepusht","","laptop"]
+  ]}
+];
+
+const GROUPS3 = [
+  {id:"d3-rest", h:"Restjes (controle 31/10)", items:[
+    ["d3-alink","Links weer herkenbaar","je hebt de verkeerde a-regel weggehaald: hou a { color: var(--secondary-color); } en zet nav a apart (staat er al)","laptop"],
+    ["d3-overflow","Mobiel: prijs Roggeverdommeke past in het kaartje","flex-wrap staat erin; nu nog de tweede .card-title-regel (rond lijn 31 in home.css) weghalen","laptop"],
+    ["d3-bioalign","Desktop: bio-kader op dezelfde lijn als de intro","home.css, media query, .bio: margin-left: 1rem","laptop"],
+    ["d3-homepad","Home: geen dubbele inspringing meer","padding van .intro en .bestsellers weg (main heeft nu al 1rem)","laptop"],
+    ["d3-shopwrap","Shop mobiel: Roggeverdommeke past in het kaartje","flex-wrap: wrap in .product-title (general.css)","laptop"],
+    ["d3-margin","Links en rechts 16px (optioneel)","margin-right: 10px weg bij nav (general.css) en .bestsellers (home.css); lege regel dan ook weg","laptop"],
+    ["d3-names","Productnamen overal gelijk","Wit Brood/Wit brood en Bruin Brood/Bruin brood door elkaar: home h3, shop h4, h2, alt, title en styleguide","laptop"],
+    ["d3-sgimg","Styleguide: juiste afbeeldingsnamen","staat nog product-tijgerbrood-wit.jpg en product-stokbroden.jpg, bestanden heten product-tijgerbrood.jpg en product-stokbrood.jpg","laptop"],
+    ["d3-indent","Alles netjes opgemaakt (Shift+Alt+F)","contact.html: openingsuren en lege regel na address · index, bruinbrood, proteinebrood: spaties op lege lijn 31","laptop"],
+    ["d3-gitkeep","js/.gitkeep verwijderd","ongebruikt bestand: git rm js/.gitkeep","laptop"],
+    ["d3-push","Laatste commit gepusht (git push)","","laptop"]
+  ]},
+  {id:"d3-general", h:"Algemeen", items:[
+    ["d3-wire","Desktop-wireframes bekeken","Projectinformatie → Wireframes → Desktop","trein"],
+    ["d3-mq","Media query met min-width toegevoegd","mobiele CSS blijft de basis · bv. @media (min-width: 768px)","laptop"],
+    ["d3-body","body maximaal 1280px breed en gecentreerd","max-width: 1280px; margin: 0 auto;","laptop"],
+    ["d3-test","Getest op smartphone en desktop","tablet is niet verplicht","laptop"]
+  ]},
+  {id:"d3-home", h:"Homepage op desktop", items:[
+    ["d3-hcols","2 kolommen: links intro met bio eronder, rechts bestsellers","flexbox of grid","laptop"],
+    ["d3-hbio","Bio krijgt een rand","","laptop"],
+    ["d3-hgrid","Kaartjes in een grid: 1 breed bovenaan, 2 even breed eronder","op mobiel blijven ze onder elkaar","laptop"],
+    ["d3-hfeat","Breed kaartje = Roggeverdommeke, met badge","badge enkel zichtbaar op desktop","laptop"],
+    ["d3-hover","Titel en korte beschrijving over de foto i.p.v. ernaast","","laptop"]
+  ]},
+  {id:"d3-shop", h:"Shop op desktop", items:[
+    ["d3-sflex","Productlijst en aside naast elkaar in een flexbox","aside = smallere kolom rechts","laptop"],
+    ["d3-swrap","6 kaartjes in een flexbox, maximaal 3 per rij","zelf de flex-basis uitrekenen","laptop"],
+    ["d3-sphoto","Foto boven titel en beschrijving i.p.v. ernaast","","laptop"]
+  ]},
+  {id:"d3-prod", h:"Detailpagina's op desktop", items:[
+    ["d3-pback","Terug-link bovenaan over de volle breedte","","laptop"],
+    ["d3-pcols","2 kolommen: links foto met bijschrift","flexbox of grid","laptop"],
+    ["d3-pright","Rechts: badge, titel + prijs, beschrijving, specificaties","daarvoor een div rond die elementen nodig","laptop"]
+  ]},
+  {id:"d3-contact", h:"Contactpagina", items:[
+    ["d3-cmsg","Bevestigingsbericht: titel (bv. Bericht verzonden) en korte zin","bv. dat je zo snel mogelijk antwoordt","laptop"],
+    ["d3-cstyle","Bericht gestyled in je huisstijl","verbergen/tonen met JS komt in deel 6","laptop"]
+  ]},
+  {id:"d3-check", h:"Controleren en indienen", items:[
+    ["d3-mobileok","Mobiel ziet er nog steeds goed uit","","laptop"],
+    ["d3-valid","HTML gevalideerd, geen fouten","","laptop"],
+    ["d3-commit","Gecommit en gepusht","bv. Desktopversie homepage toegevoegd","laptop"],
+    ["d3-digitap","Optioneel: link naar repo ingediend op Digitap voor feedback","feedbackdeadline 25/10 · en aanwezig zijn in de les erna","laptop"]
+  ]}
+];
+
+const GROUPSFB = [
+  {id:"fb-git", h:"Feedback lector · git", items:[
+    ["fb-pull","git pull gedaan","de pull request is gemerged op GitHub: FEEDBACK.md staat online maar nog niet bij jou · zonder pull wordt je volgende push geweigerd","laptop"],
+    ["fb-gitignore",".gitignore aangevuld",".DS_Store, node_modules/, .vscode/, .idea/ (naast .hotplate/)","laptop"],
+    ["fb-identity","Eén git-identiteit","git config --global user.name \"Voornaam Achternaam\" en user.email = hetzelfde adres als op GitHub · nu 3 verschillende","laptop"],
+    ["fb-local","Alleen lokaal werken, niet in de webeditor van GitHub","dan geen merge-commits meer","trein"],
+    ["fb-msg","Commitberichten in één taal (Engels), met de deelopdracht erin","bv. Part 4: contact form with desktop grid","trein"]
+  ]},
+  {id:"fb-css", h:"Feedback lector · CSS opruimen", items:[
+    ["fb-root","Alle 12 tinten uit je styleguide in :root","ontbreken: #140f11, #ffffff, #d63a6a, #e4eb6a, #a9b11c · telkens -light, gewoon, -dark","laptop"],
+    ["fb-gradient","Gradient in .card-text met een variabele","linear-gradient(transparent, var(--background-color-dark)) i.p.v. rgba(0, 0, 0, 0.8)","laptop"],
+    ["fb-button",".button tekstkleur var(--text-color-light)","zodat je code klopt met het contrast in je styleguide","laptop"],
+    ["fb-box","* { box-sizing } weg uit general.css","zit al in modern-normalize · test daarna de shop op desktop","laptop"],
+    ["fb-main","main { padding: 1rem; } naar general.css","en weg uit shop.css, product.css en contact.css","laptop"],
+    ["fb-ptitle",".product-title naar general.css","en weg uit shop.css en product.css","laptop"],
+    ["fb-panel","Gedeelde class voor de kaartrand, bv. .panel","op .card, .basket, .wishlist en .product in de HTML · rand, radius, padding, margin maar één keer in CSS","laptop"],
+    ["fb-vh","Pagina minstens 100vh hoog, footer onderaan","main neemt de resterende ruimte in · bv. body als flex-kolom met min-height: 100vh en main flex: 1","laptop"]
+  ]},
+  {id:"fb-html", h:"Feedback lector · HTML", items:[
+    ["fb-confirm","Bevestigingsbericht op contact gemaakt en gestyled","","laptop"],
+    ["fb-order","Productpagina's mobiel in de juiste volgorde","teruglink, h2 met titel en prijs, figure, omschrijving, specificaties · 3 losse blokken, desktop met grid-template-areas · alle 6 pagina's","laptop"],
+    ["fb-heart","Hartjesknop een toegankelijke naam","bv. aria-label=\"Op verlanglijst\" · ♡ alleen zegt niets voor een schermlezer","laptop"],
+    ["fb-normcomment","Eigen commentaar uit normalize.css gehaald","dat bestand is van iemand anders · je uitleg hoort in je styleguide","laptop"],
+    ["fb-sgname","Styleguide.md heet in git styleguide.md","git kent het bestand nog met hoofdletter S · git mv Styleguide.md styleguide.md","laptop"]
+  ]}
+];
+
+const GROUPS4 = [
+  {id:"d4-layout", h:"Lay-out", items:[
+    ["d4-wire","Mobiele en desktop-wireframe van de contactpagina bekeken","","trein"],
+    ["d4-intro","Eyebrow en h2 bovenaan","staat er al","laptop"],
+    ["d4-mobile","Mobiel: kaart en formulier onder elkaar","","laptop"],
+    ["d4-desktop","Desktop: grid met kaart links, formulier rechts","in de media query van contact.css","laptop"]
+  ]},
+  {id:"d4-map", h:"Kaart (voorlopig)", items:[
+    ["d4-mapdiv","Kaart als afbeelding of gekleurde div","de echte kaart komt in deel 6","laptop"],
+    ["d4-address","Onder de kaart: adres en openingsuren van je winkel","fictief adres in een gemeente naar keuze","trein"]
+  ]},
+  {id:"d4-form", h:"Formulier", items:[
+    ["d4-formtag","form-element met h3 (bv. Stuur een bericht) en korte zin","","laptop"],
+    ["d4-name","Veld voor de naam","input type=\"text\"","laptop"],
+    ["d4-email","Veld voor het e-mailadres","input type=\"email\"","laptop"],
+    ["d4-select","Dropdown: websitebouwer of verantwoordelijke van de webshop","select met 2 options","laptop"],
+    ["d4-textarea","textarea met voldoende ruimte voor de vraag","","laptop"],
+    ["d4-submit","Verzendknop","button type=\"submit\"","laptop"],
+    ["d4-labels","Elk veld een label, correct gekoppeld","for op het label = id op het veld","laptop"],
+    ["d4-confirm","Bevestigingsbericht staat onder het formulier","vervangt later het formulier (deel 6)","laptop"]
+  ]},
+  {id:"d4-style", h:"Opmaak", items:[
+    ["d4-fields","Velden opgemaakt in je huisstijl","rand, ronde hoeken, padding, Poppins","laptop"],
+    ["d4-focus","Zichtbare focus op de velden","","laptop"],
+    ["d4-desk2","Desktop: naam en e-mail naast elkaar","zoals op de desktop-wireframe","laptop"],
+    ["d4-confgap","Ruimte tussen verzendknop en Bericht verzonden","margin-top op .confirmation","laptop"]
+  ]},
+  {id:"d4-check", h:"Controleren", items:[
+    ["d4-valid","HTML en CSS gevalideerd","","laptop"],
+    ["d4-test","Getest op gsm en desktop","","laptop"],
+    ["d4-commit","Gecommit en gepusht","bv. Part 4: contact form with desktop grid · eerst git pull","laptop"]
+  ]}
+];
+
+const GROUPS5 = [
+  {id:"d5-prep", h:"Voorbereiden", items:[
+    ["d5-read","Opdracht en wireframes (mobiel en desktop) bekeken","alle elementen, toestanden en interacties zijn verplicht · geen extra features","trein"],
+    ["d5-learn","Leerstof dialog gelezen","showModal() en close() · zie link onderaan","trein"],
+    ["d5-state","Op papier: wat hou je per product bij?","minstens id, prijs, aantal en of het op de verlanglijst staat","trein"],
+    ["d5-js","js/shop.js gemaakt en als module gekoppeld","script type=\"module\" onderaan body, net als contact.js","laptop"]
+  ]},
+  {id:"d5-html", h:"HTML aanvullen", items:[
+    ["d5-btn","Hartje en In winkelmandje: type=\"button\" en een class","geen onclick in de HTML","laptop"],
+    ["d5-counter","Teller per kaartje: −, aantal, +","standaard verborgen met een class","laptop"],
+    ["d5-counterstyle","Teller opgemaakt: pil in accentkleur met ronde − en +","staat op dezelfde plek als In winkelmandje","laptop"],
+    ["d5-basket","Winkelmandje: bolletje, ul voor de regels, subtotaal, knop Afrekenen","plus de lege melding die er al staat","laptop"],
+    ["d5-wish","Verlanglijst: ul voor de chips","plus de lege melding die er al staat","laptop"],
+    ["d5-dialoghtml","dialog: titel Bestelling bevestigen, ×-knop, lijst, totaal, knop Bestelling plaatsen","","laptop"]
+  ]},
+  {id:"d5-cart", h:"Winkelmandje (JS)", items:[
+    ["d5-add","In winkelmandje voegt 1 exemplaar toe en wordt een teller","","laptop"],
+    ["d5-plusmin","+ en − passen het aantal aan","bij 0: product weg uit mandje, knop In winkelmandje terug","laptop"],
+    ["d5-lines","Elk product 1 keer in het mandje: kleine foto, naam, prijs, ×aantal","","laptop"],
+    ["d5-badge","Bolletje toont het totaal aantal exemplaren","","laptop"],
+    ["d5-subtotal","Subtotaal = som van prijs × aantal","als € met komma, zoals je prijzen","laptop"],
+    ["d5-remove","×-knop verwijdert alle exemplaren van dat product","kaartje toont weer In winkelmandje","laptop"],
+    ["d5-empty","Leeg mandje: melding Je winkelmandje is leeg","","laptop"],
+    ["d5-sync","Teller op het kaartje en aantal in het mandje altijd gelijk","","laptop"]
+  ]},
+  {id:"d5-wishjs", h:"Verlanglijst (JS)", items:[
+    ["d5-heart","Klik op hartje: product erbij, hartje ingekleurd","","laptop"],
+    ["d5-chip","Product verschijnt als chip met de naam","","laptop"],
+    ["d5-heart2","Tweede klik op hartje: product weg, hartje leeg","","laptop"],
+    ["d5-chipx","×-knop op chip: product weg, hartje leeg","","laptop"]
+  ]},
+  {id:"d5-order", h:"Bestelling bevestigen", items:[
+    ["d5-open","Afrekenen opent de dialog als modal","showModal() · rest van de pagina verduisterd","laptop"],
+    ["d5-close","×-knop sluit zonder te bestellen","close()","laptop"],
+    ["d5-overview","Alle producten met naam, aantal en prijs, daaronder het totaal","","laptop"],
+    ["d5-place","Bestelling plaatsen: ✓ Bestelling geplaatst, dialog sluit vanzelf","bv. met setTimeout","laptop"]
+  ]},
+  {id:"d5-style", h:"Opmaak en lay-out", items:[
+    ["d5-mobile","Mobiel: mandje en verlanglijst boven de producten","","laptop"],
+    ["d5-desktop","Desktop: raster van 3, mandje en verlanglijst rechts","","laptop"],
+    ["d5-accent","Blauwe elementen in je accentkleur","bolletje, prijzen, teller","laptop"],
+    ["d5-same","Werkt op mobiel en desktop hetzelfde","","laptop"]
+  ]},
+  {id:"d5-check", h:"Controleren en indienen", items:[
+    ["d5-edge","Randgevallen getest","leeg mandje · verwijderen met × en daarna opnieuw toevoegen · 0 met −","laptop"],
+    ["d5-console","Geen fouten in de console (F12)","","laptop"],
+    ["d5-valid","HTML en CSS gevalideerd","","laptop"],
+    ["d5-guide","Coding guidelines","camelCase, Engelse namen, addEventListener, geen onclick","laptop"],
+    ["d5-vars","Nieuwe CSS: kleuren alleen via variabelen uit :root","geen losse #hex of rgba (feedback 1)","laptop"],
+    ["d5-nodup","Geen dubbele CSS","hergebruik .panel, .product-title en .button (feedback 1)","laptop"],
+    ["d5-aria","Knoppen met alleen een teken hebben een aria-label","♡, ×, − en + (feedback 1)","laptop"],
+    ["d5-classes","In JS geen element.style, maar classes wisselen","classList.add, remove, toggle","laptop"],
+    ["d5-nolog","Geen console.log of uitgecommentarieerde code meer","","laptop"],
+    ["d5-vh","Shoppagina: footer staat onderaan","ook met een leeg mandje","laptop"],
+    ["d5-commit","Gecommit en gepusht, meerdere keren","bv. Part 5: basket with quantity counter · niet alles in 1 commit op de laatste dag (feedback 1)","laptop"],
+    ["d5-digitap","Optioneel: repo-link op Digitap voor feedback","feedbackdeadline 29/11 · aanwezig zijn in de les erna","laptop"]
+  ]}
+];
+
+const GROUPS6 = [
+  {id:"d6-map", h:"Kaart", items:[
+    ["d6-leaflet","Echte Leaflet-kaart in plaats van de tijdelijke","","laptop"],
+    ["d6-markers","2 markers op 2 fictieve locaties","nu staat er 1","laptop"],
+    ["d6-icon","Je logo als icoon voor de markers","L.icon met iconUrl · zie Leaflet custom icons onderaan","laptop"],
+    ["d6-address","Onder de kaart: regel met adres en openingsuren","past bij je 2 winkels","trein"]
+  ]},
+  {id:"d6-confirm", h:"Bevestiging na verzenden", items:[
+    ["d6-required","Alle velden required","de select heeft het nog niet","laptop"],
+    ["d6-hidden","Bevestiging standaard verborgen met een class in de HTML","zo flitst ze niet even op bij het laden","laptop"],
+    ["d6-submit","Luisteren naar submit met addEventListener","event.preventDefault() zodat de pagina niet herlaadt","laptop"],
+    ["d6-swap","Formulier verbergen, bevestiging tonen op dezelfde plek","de bevestiging vervangt het hele formulier · classList.add en classList.remove","laptop"],
+    ["d6-noattr","Geen onsubmit in de HTML","","laptop"]
+  ]},
+  {id:"d6-check", h:"Controleren", items:[
+    ["d6-test","Getest: leeg formulier wordt tegengehouden, ingevuld toont bevestiging","","laptop"],
+    ["d6-valid","HTML en CSS gevalideerd, geen fouten in de console","","laptop"],
+    ["d6-clean","Kleuren via variabelen, geen dubbele CSS, geen console.log","lessen uit feedback 1","laptop"],
+    ["d6-commit","Gecommit en gepusht","bv. Part 6: Leaflet map with 2 shops","laptop"]
+  ]}
+];
+
+const GROUPS7 = [
+  {id:"d7-prep", h:"Vooraf", items:[
+    ["d7-fb2","Feedback 2 gelezen en verwerkt","komt na 29/11 als nieuwe pull request · eerst git pull · ik zet ze in de planner als je ze plakt","laptop"],
+    ["d7-refactor","Code opgeruimd en een commit gemaakt","zo kan je altijd terug naar een werkende versie","laptop"]
+  ]},
+  {id:"d7-data", h:"Producten als data", items:[
+    ["d7-array","Array met 1 object per product","bv. shopItems","laptop"],
+    ["d7-fields","Elk object: id, image, name, description, price","id uniek · prijs als getal (3.1), niet als tekst € 3,10","laptop"],
+    ["d7-specs","specs: array met 6 objecten {label, value}","dezelfde rijen als de tabel op de detailpagina","laptop"]
+  ]},
+  {id:"d7-render", h:"Kaartjes genereren", items:[
+    ["d7-loop","Loop over de array en bouw de HTML van elk kaartje","","laptop"],
+    ["d7-struct","Zelfde HTML-structuur als in deel 2","","laptop"],
+    ["d7-append","Kaartjes toegevoegd aan de productlijst","","laptop"],
+    ["d7-remove","Hardcoded kaartjes uit shop.html verwijderd","","laptop"]
+  ]},
+  {id:"d7-events", h:"Alles weer werkend", items:[
+    ["d7-dataid","data-id met het product-id in de HTML","aanbevolen · in JS: Number(button.dataset.id) en shopItems.find(...)","laptop"],
+    ["d7-works","Mandje, verlanglijst en dialog werken weer volledig","alles uit deel 5 opnieuw testen","laptop"],
+    ["d7-noonclick","Geen onclick in de HTML","","laptop"]
+  ]},
+  {id:"d7-final", h:"Finale inzending · 20/12", items:[
+    ["d7-stable","Alles werkt, niets crasht","stabiel is beter dan veel features","laptop"],
+    ["d7-validall","Alle 9 pagina's en alle CSS gevalideerd","","laptop"],
+    ["d7-guidelines","Coding guidelines overal gevolgd","","laptop"],
+    ["d7-dead","Oude code die niet meer gebruikt wordt verwijderd","bv. functies van deel 5 die nu anders werken","laptop"],
+    ["d7-git","Git-historiek netjes","minstens 1 commit per deelopdracht, één taal, één identiteit, .gitignore volledig","laptop"],
+    ["d7-fbcheck","Feedback 1 en 2 nog eens nagelopen","staat alles uit FEEDBACK.md echt opgelost?","laptop"],
+    ["d7-push","Alles gepusht","","laptop"],
+    ["d7-digitap","Repo-link ingediend op Digitap","te laat wordt niet aanvaard, daarna sluit je repo","laptop"]
+  ]}
+];
+
+const GROUPSP = [
+  {id:"dp-prep", h:"Presentatie en verdediging · week van 04/01", items:[
+    ["dp-explain","Elke regel van je code kunnen uitleggen","vooral je JavaScript","trein"],
+    ["dp-why","Kunnen zeggen waarom je het zo schreef","bv. grid of flex, data-id, mobile first","trein"],
+    ["dp-demo","Demo-volgorde klaar","home · shop: mandje, verlanglijst, bestellen · productpagina · contact: kaart en formulier","trein"],
+    ["dp-q1","Vraag lector: wat behoudt normalize dat een reset wegveegt?","en waarom stond box-sizing dan nog in general.css","trein"],
+    ["dp-q2","Vraag lector: welke van 2 a-regels wint, en waarom?","uitleggen met de cascade","trein"],
+    ["dp-q3","Vraag lector: position absolute in .card-text binnen .card a met relative","en hoe zou het met grid kunnen: foto en tekst in dezelfde grid-cel","trein"],
+    ["dp-q4","Vraag lector: waarom kiest .card:nth-of-type(2) het tweede kaartje?","terwijl de h2 het eerste kind is · wat als je een kaartje toevoegt?","trein"],
+    ["dp-practice","Een keer hardop geoefend","","trein"]
+  ]}
+];
+
+const HELP = {
+  // Restjes deel 3
+  "d3-alink": [["Open `css/general.css`.", "Zoek de regel `a { text-decoration: none; color: var(--text-color); }` (rond lijn 131) en verwijder die volledig.", "Zet bovenaan, waar de oude stond, terug: `a { color: var(--secondary-color); }`.", "`nav a { ... }` laat je staan: die zorgt dat je menu wit en zonder streep blijft.", "Test: de terug-link op een productpagina en de Unsplash-links moeten nu geel zijn."],
+    "Twee regels voor dezelfde selector: de onderste wint (cascade). Daardoor zag elke link eruit als gewone tekst en was de eerste regel dode code. Een bezoeker moet een link kunnen herkennen."],
+  "d3-overflow": [["Open `css/home.css`.", "Je hebt `.card-title` nu twee keer buiten de media query (rond lijn 13 en lijn 31).", "Hou de eerste (met `flex-wrap: wrap` en `gap`) en verwijder de tweede volledig.", "Test op 360px in DevTools (Ctrl+Shift+M): geen zijwaartse scrollbalk."],
+    "`flex-wrap: wrap` laat de prijs onder de naam springen als ze niet naast elkaar passen. Twee keer dezelfde regel is dubbele code en daar trekt de lector punten voor af."],
+  "d3-bioalign": [["Open `css/home.css` en ga naar de media query.", "Zet in `.bio { }` de regel `margin-left: 1rem;`.", "Test op ongeveer 1100px breed: de rand van de bio begint op dezelfde lijn als je logo en intro-tekst."],
+    "De bio heeft op desktop een rand. Padding zit binnen die rand, margin erbuiten. Zonder margin kleeft de rand tegen de rand van het scherm op laptops tussen 1024 en 1280px."],
+  "d3-homepad": [["Open `css/home.css`.", "Verwijder bovenaan de hele regel `.intro, .bestsellers { padding: 1rem; }`.", "Test home op 360px en desktop: de eyebrow begint nu op 16px, net onder je logo.", "Kijk daarna of je `margin-left: 1rem` bij de bio nog nodig hebt."],
+    "Sinds `main` in general.css `padding: 1rem` heeft, kregen `.intro` en `.bestsellers` er nog eens 1rem bij. Alles op home stond dus 32px van de rand in plaats van 16px."],
+  "d3-shopwrap": [["Open `css/general.css`, zoek `.product-title`.", "Voeg `flex-wrap: wrap;` toe.", "Test shop op 360px: geen zijwaartse scrollbalk meer."],
+    "Zelfde probleem als op home: Roggeverdommeke is één lang woord en duwt de prijs buiten het kaartje."],
+  "d3-margin": [["`css/general.css`, media query: verwijder `margin-right: 10px;` bij `nav`. Is `nav { }` daarna leeg, verwijder dan de hele regel.", "`css/home.css`, media query: verwijder `margin-right: 10px;` bij `.bestsellers`.", "Test: links en rechts staat alles nu op 16px van de rand."],
+    "Links staat alles op 16px, rechts op 26px door die extra 10px. Gelijke marges ogen rustiger. Optioneel, maar het haalt ook 2 losse 'fix'-regels weg."],
+  "d3-names": [["Kies één schrijfwijze, bv. `Wit brood` en `Bruin brood` (Nederlandse spelling: alleen eerste woord met hoofdletter).", "Pas aan in: `index.html` (h3), de `<title>` van product-witbrood.html en product-bruinbrood.html, en `styleguide.md` (### 1 en ### 2).", "Zoek met Ctrl+Shift+F in Codium op `Wit Brood` en `Bruin Brood` om niets te missen."],
+    "Hetzelfde product met 2 namen oogt slordig. In deel 7 komt de naam uit één array: dan is er per product maar één naam, dus beter nu al gelijk trekken."],
+  "d3-sgimg": [["Open `styleguide.md`.", "Bij Tijgerbrood: `product-tijgerbrood-wit.jpg` wordt `product-tijgerbrood.jpg`.", "Bij Stokbroden: `product-stokbroden.jpg` wordt `product-stokbrood.jpg`."],
+    "De lector vond dit ook (feedback punt 1). Je styleguide moet kloppen met wat er echt in `assets/images` staat."],
+  "d3-indent": [["Open elk bestand en druk Shift+Alt+F (Prettier).", "Zeker doen voor: `contact.html`, `index.html`, `product-bruinbrood.html`, `product-proteinebrood.html`.", "Sla op met Ctrl+S."],
+    "Prettier zet inspringing en lege regels gelijk. Correcte inspringing staat in de coding guidelines."],
+  "d3-gitkeep": [["Terminal in Codium: `git rm js/.gitkeep`.", "Commit, bv. `Part 4: remove unused .gitkeep`."],
+    "`.gitkeep` hield de lege map `js/` in git. Nu staat `contact.js` erin, dus is het een ongebruikt bestand. Geen ongebruikte bestanden is een coding guideline."],
+  "d3-push": [["Source Control, bericht typen, Commit.", "Klik op het pijltje omhoog (Push) of doe `git push`."],
+    "Pas na een push staat je werk op GitHub, en de lector kijkt alleen daar."],
+
+  // Feedback lector
+  "fb-pull": [["Source Control, bij GRAPH: het tweede pijltje omlaag (Pull).", "Of in de terminal: `git pull`.", "Check: links verschijnt `FEEDBACK.md`."],
+    "Je hebt de pull request op GitHub gemerged. Online staat er dus een commit die jij lokaal nog niet hebt. Zonder pull weigert GitHub je volgende push."],
+  "fb-gitignore": [["Open `.gitignore`.", "Zet er elk op een eigen regel: `.hotplate/`, `.DS_Store`, `node_modules/`, `.vscode/`, `.idea/`.", "Opslaan, commit: `Part 3: complete .gitignore`."],
+    "Alles in `.gitignore` komt nooit in je repo. Dat zijn bestanden die programma's zelf aanmaken (Mac-mapinfo, pakketten, editor-instellingen) en niets met je webshop te maken hebben. De opdracht vraagt ze expliciet."],
+  "fb-identity": [["Terminal: `git config --global user.name \"Voornaam Achternaam\"`.", "Terminal: `git config --global user.email \"jouw.adres@voorbeeld.be\"` (het adres op je GitHub).", "Controleer met `git config --global user.name` en `git config --global user.email`.", "Optioneel: voeg op GitHub bij Settings, Emails ook je studentenadres toe, dan worden je 14 oude commits ook aan je account gekoppeld."],
+    "Git zet naam en e-mail bij elke commit. Je had er 3 verschillende, waardoor het lijkt alsof 3 mensen aan je project werken. Oude commits laat je zoals ze zijn."],
+  "fb-local": [["Bestanden alleen aanpassen in Codium.", "Op github.com alleen kijken, nooit het potloodje of Commit changes.", "Vaste volgorde: Pull, werken, Commit, Push.", "Uitzondering: een pull request van de lector mergen mag, doe daarna meteen een pull."],
+    "Werk je op 2 plaatsen, dan moet git die versies samenvoegen en krijg je extra merge-commits op een andere naam. Dat maakt je historiek rommelig (−1)."],
+  "fb-msg": [["Kies één taal en hou je eraan. Jij kiest Engels: past bij je Engelse class names.", "Begin met het deel: `Part 4: name and email side by side on desktop`.", "Beschrijf wat je deed, niet `update` of `working on`.", "Commit na elk afgewerkt stukje, niet alles op de laatste dag."],
+    "De lector leest je historiek om te zien wanneer je wat gemaakt hebt. Hij kon bv. niet terugvinden wanneer de desktopversie van home gemaakt is. Duidelijke berichten tonen dat je gespreid werkt."],
+
+  "fb-root": [["Open `css/general.css`, ga naar `:root`.", "Zet per kleur 3 tinten: `-light`, gewoon, `-dark`. Zie de tabel in je styleguide.", "Nieuw: `--background-color-dark: #140f11;` `--text-color-light: #ffffff;` `--primary-color-light: #d63a6a;` `--secondary-color-light: #e4eb6a;` `--secondary-color-dark: #a9b11c;`", "Volgorde zoals in de feedback: light, gewoon, dark per kleur."],
+    "Je styleguide belooft 12 tinten, je CSS had er 7. Alles in variabelen betekent: één plek om een kleur te veranderen, en de lector ziet dat je code klopt met je styleguide."],
+  "fb-gradient": [["Open `css/home.css`, zoek `.card-text` in de media query.", "Vervang `rgba(0, 0, 0, 0.8)` door `var(--background-color-dark)`."],
+    "`rgba(0,0,0,0.8)` is een kleur die niet in je palet staat. Elke kleur hoort uit `:root` te komen."],
+  "fb-button": [["Open `css/general.css`, zoek `.button`.", "Verander `color: var(--text-color);` in `color: var(--text-color-light);`.", "Doe hetzelfde bij `.send-button` in contact.css als je die kleur ook daar wil gelijk trekken."],
+    "In je styleguide reken je het contrast uit voor witte tekst op de bordeaux knop (7,9 : 1). Dan moet je knop ook echt wit (#ffffff) zijn."],
+  "fb-box": [["Open `css/general.css`.", "Verwijder `* { box-sizing: border-box; }`.", "Test de shop op desktop: staan er nog 3 kaartjes per rij? Ja: klaar. Nee: laat het me weten."],
+    "modern-normalize zet `box-sizing: border-box` al op alles (lijn 19 van normalize.css). Twee keer hetzelfde is dubbele code. Verdedigingsvraag: wat behoudt normalize dat een reset wegveegt?"],
+  "fb-main": [["Zet in `css/general.css` (buiten de media query): `main { padding: 1rem; }`.", "Verwijder `main { padding: 1rem; }` uit `shop.css`, `product.css` en `contact.css`.", "Let op home: `.intro` en `.bestsellers` hebben al `padding: 1rem`. Test of home nu niet dubbel inspringt, en haal daar dan de padding weg.", "Test elke pagina: alles staat nog even ver van de rand."],
+    "Wat op elke pagina gelijk is, hoort in general.css. Nu stond het 3 keer. Eén plek is makkelijker te onderhouden."],
+  "fb-ptitle": [["Kopieer `.product-title { ... }` uit `shop.css` naar `general.css`.", "Vergelijk met de versie in `product.css`: zijn ze gelijk, verwijder beide. Is er een verschil, hou het verschil in het eigen bestand.", "Test shop en een productpagina."],
+    "Dezelfde regel in 2 bestanden = dubbele code. Gedeeld werk hoort in general.css."],
+  "fb-panel": [["Maak in `general.css`: `.panel { border: 1px solid var(--background-color-light); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }`.", "Zet in de HTML `panel` erbij: `class=\"card panel\"`, `class=\"basket panel\"`, `class=\"wishlist panel\"`, `class=\"product panel\"`.", "Haal die 4 eigenschappen weg uit `.card`, `.basket, .wishlist` en `.product`.", "Let op: op desktop zet je bij `.card` `padding: 0` en `margin-bottom: 0`. Die overschrijvingen laat je staan.", "Test home, shop en mobiel."],
+    "Hetzelfde kaartje stond 3 keer in je CSS. Met 1 gedeelde class pas je de stijl van alle kaders op 1 plek aan. Een element mag meerdere classes hebben."],
+  "fb-vh": [["`css/general.css`, bij `body`: `min-height: 100vh; display: flex; flex-direction: column;`.", "Bij `main`: `flex: 1;`.", "Test contact en een productpagina op een groot scherm: de footer staat helemaal onderaan."],
+    "`100vh` = de volledige hoogte van het scherm. Body wordt een flex-kolom en main krijgt alle overgebleven ruimte, zodat de footer niet halverwege het scherm hangt op korte pagina's."],
+  "fb-order": [["Bekijk de mobiele wireframe: teruglink, h2 + prijs, foto (figure), omschrijving, specificaties.", "Haal in elke `product-*.html` de `figure` uit het einde en zet hem tussen het titelblok en de omschrijving. Je krijgt 3 losse blokken: titel, figure, info.", "Pas `css/product.css` aan: in de media query 3 grid-areas, bv. `\"photo title\" \"photo info\"`.", "Doe het eerst op 1 pagina, test mobiel en desktop, en kopieer dan naar de andere 5."],
+    "Op mobiel volgt de pagina de volgorde van je HTML. De bezoeker zag het brood pas na 6 tabelrijen. Met grid-areas bepaal je op desktop toch zelf waar elk blok komt."],
+  "fb-heart": [["Zet op elke hartjesknop in `shop.html`: `aria-label=\"Op verlanglijst\"`.", "Later in deel 5 ook op de ×-knoppen en de −/+ knoppen, bv. `aria-label=\"Verwijder uit winkelmandje\"`."],
+    "Een schermlezer leest ♡ niet als 'verlanglijst'. Een `aria-label` geeft een knop zonder woorden een naam. Dat valt onder HTML-semantiek."],
+  "fb-sgname": [["Terminal: `git mv Styleguide.md styleguide.md`.", "Lukt dat niet: `git mv Styleguide.md temp.md` en daarna `git mv temp.md styleguide.md`.", "Commit: `Part 1: rename styleguide to lowercase`.", "Check op github.com: de naam begint met een kleine s."],
+    "Windows maakt geen verschil tussen hoofdletters en kleine letters in bestandsnamen, git en GitHub wel. Op je laptop zie je styleguide.md, maar in je repo staat nog Styleguide.md. De lector vroeg kleine letters."],
+  "fb-normcomment": [["Open `css/normalize.css`.", "Verwijder je eigen zin bovenaan (\"ik kies normalize omdat...\"). Laat de licentieregel `modern-normalize v3.0.1 | MIT License | ...` staan.", "Zet je uitleg in `styleguide.md`, bv. onder een kopje Keuzes."],
+    "normalize.css is code van iemand anders, met een licentie. Daar schrijf je niet in. Je verantwoording hoort in je eigen documentatie."],
+
+  // Deel 4
+  "d4-confgap": [["Open `css/contact.css`, zoek `.confirmation`.", "Voeg `margin-top: 1rem;` toe.", "Test op desktop: er zit nu ruimte tussen de knop en het vak."],
+    "Nu kleeft het vak tegen de verzendknop. In deel 6 vervangt de bevestiging het formulier, maar tot dan staan ze onder elkaar."],
+  "d4-valid": [["HTML: https://validator.w3.org/nu/, Validate by file upload, `contact.html`.", "CSS: https://jigsaw.w3.org/css-validator/, upload `contact.css`.", "0 errors? Afvinken. Warnings lees je even, die zijn meestal niet erg."],
+    "Valide code is de basis van codekwaliteit (10% van je punten). Je CSS was al 0 fouten."],
+  "d4-test": [["Live Server, F12, Ctrl+Shift+M.", "Test 360px: alles onder elkaar.", "Test breder dan 1024px: kaart links, formulier rechts, naam en e-mail naast elkaar.", "Klik in elk veld: zie je de gele focusrand?"],
+    "Werkt het op beide schermen zoals de wireframes? Dat is mobile first en responsiviteit (10%)."],
+  "d4-commit": [["Eerst `git pull`.", "Commit, bv. `Part 4: contact form with desktop grid`.", "Push."],
+    "Minstens 1 commit per deelopdracht, met een bericht waaruit blijkt wat je deed."],
+
+  // Deel 5
+  "d5-read": [["Lees de opdracht in de planner (link onderaan) en leg de mobiele en desktop-wireframe naast je shop.", "Noteer wat er nog ontbreekt: bolletje, teller, ×-knoppen, chips, dialog."],
+    "Alles op de wireframes is verplicht, en extra functies kosten −1. Dus precies doen wat er staat."],
+  "d5-learn": [["Lees de leerstofpagina over dialog (link onderaan).", "Onthoud: `dialog.showModal()` opent met verduisterde achtergrond, `dialog.close()` sluit."],
+    "De opdracht zegt letterlijk dat showModal en close volstaan. In je verdediging moet je dit kunnen uitleggen."],
+  "d5-state": [["Schrijf voor 1 product op wat je moet weten: id, naam, prijs, aantal in mandje, op verlanglijst ja/nee.", "Bedenk: als ik op + klik, welke van die waarden verandert er? En wat moet er dan op het scherm mee veranderen?"],
+    "Als je per product 1 plek hebt waar de waarden staan, kan je altijd alles opnieuw tonen vanuit die waarden. Dan lopen teller, mandje en bolletje nooit uit elkaar."],
+  "d5-js": [["Maak `js/shop.js`.", "Zet onderaan in `shop.html`, net voor `</body>`: `<script type=\"module\" src=\"./js/shop.js\"><\/script>`.", "Test met 1 regel in shop.js die je ziet werken, en haal die daarna weer weg."],
+    "Elke pagina zijn eigen script, net als contact.js. JS als module is een coding guideline."],
+  "d5-btn": [["Geef elk hartje bv. `class=\"heart-button\"` en elke winkelmandknop bv. `class=\"add-button\"`.", "Zet `type=\"button\"` op beide.", "Nog geen `onclick` in de HTML: alles komt via `addEventListener` in shop.js."],
+    "Met een class kan je in JS alle knoppen van één soort ophalen. `type=\"button\"` maakt duidelijk dat het geen verzendknop is."],
+  "d5-counter": [["Zet op elk kaartje naast de knop een blok met een −-knop, een getal en een +-knop.", "Geef het blok een class, bv. `counter`, en verberg het standaard met een class, bv. `hidden`.", "Maak in CSS `.hidden { display: none; }`."],
+    "De teller bestaat al in de HTML, je toont of verbergt hem alleen. Zo moet je in JS niets opbouwen, alleen classes wisselen."],
+  "d5-counterstyle": [["Open `shop.html`. Zet in het eerste kaartje (Wit brood) tijdelijk `hidden` op de knop: `class=\"add-button hidden\"`, en haal `hidden` weg bij `class=\"counter\"`.", "Open `css/shop.css`. Zet onder `.add-button`: `.counter { justify-self: end; display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--secondary-color); border-radius: 2rem; padding: 0.25rem; }`", "Ook in `css/shop.css`, onder `.product button`: `.counter button { width: 2rem; height: 2rem; padding: 0; border-radius: 50%; }`", "Ook in `css/shop.css`: `.count { min-width: 1.5rem; text-align: center; color: var(--secondary-color); }`", "Test op 360px en op desktop: hartje links, teller rechts op één lijn.", "Terug in `shop.html`: `hidden` weer op de teller, weg bij de knop.", "Shift+Alt+F in `css/shop.css`, dan commit: `Part 5: add counter to product cards`."],
+    "Een element met `display: none` neemt geen vak in het grid. Is de knop verborgen, dan schuift de teller vanzelf op zijn plek. `.counter button` weegt even zwaar als `.product button` (class + element) en staat later, dus wint hij: zo worden − en + rond."],
+  "d5-basket": [["Open `shop.html` en zoek `<section class=\"basket panel\">`.", "Zet de h3 en het bolletje samen in een div: `<div class=\"basket-head\"><h3>Jouw winkelmandje</h3><span class=\"basket-count\">0</span></div>`.", "Laat `<p>Je winkelmandje is nog leeg</p>` staan en geef hem `class=\"basket-empty\"`.", "Daaronder een lege lijst: `<ul class=\"basket-list\"></ul>`. De regels komen er later in via JS.", "Daaronder het subtotaal: `<p class=\"subtotal\">Subtotaal <span class=\"subtotal-amount\">€ 0,00</span></p>`.", "Daaronder de knop: `<button type=\"button\" class=\"checkout-button button\">Afrekenen</button>`.", "Open `css/shop.css`: `.basket-head` en `.subtotal` met `display: flex; justify-content: space-between; align-items: center;`. `.basket-count` als bolletje: `background-color: var(--secondary-color); color: var(--background-color); border-radius: 50%; width: 1.5rem; height: 1.5rem; display: grid; place-items: center;`.", "Je oude regel `.basket h3 { margin-top: 0; }` blijft werken.", "Test mobiel en desktop. Commit: `Part 5: add basket structure`."],
+    "Alles wat het mandje nodig heeft, staat zo al in de HTML. JS vult later alleen in: het getal in het bolletje, de `li`'s in de lijst en het bedrag. De `ul` vraagt de opdracht zelf als tip. De knop krijgt ook je bestaande class `button`, dan heeft hij meteen je huisstijl."],
+  "d5-wish": [["In `.wishlist`: een lege `<ul class=\"wishlist-list\"></ul>`.", "De lege melding blijft."],
+    "Ook hier vraagt de opdracht een `ul` voor de chips."],
+  "d5-dialoghtml": [["Zet in `shop.html` (bv. in de aside) een `<dialog>`.", "Daarin: h3 Bestelling bevestigen, een ×-knop, een lege `ul` voor de producten, een regel Totaal, een knop Bestelling plaatsen.", "Een bevestigingstekst, bv. `✓ Bestelling geplaatst`, standaard verborgen met je class `hidden`."],
+    "Een dialog is standaard onzichtbaar. Pas als je in JS `showModal()` doet, verschijnt hij."],
+  "d5-add": [["Haal in shop.js alle winkelmandknoppen op met `document.querySelectorAll`.", "Geef elke knop een `addEventListener(\"click\", ...)`.", "Bij een klik: aantal van dat product op 1, knop verbergen, teller tonen, mandje bijwerken."],
+    "Dit is de basis van de hele opdracht. Begin klein: eerst 1 klik die de knop verbergt, dan pas de rest."],
+  "d5-plusmin": [["+: aantal + 1. −: aantal − 1.", "Na elke wijziging: getal op de teller aanpassen en het mandje bijwerken.", "Wordt het 0: teller verbergen, knop In winkelmandje tonen, product uit het mandje."],
+    "Steeds dezelfde volgorde: eerst de waarde aanpassen, dan het scherm bijwerken op basis van die waarde."],
+  "d5-lines": [["Maak een functie die het mandje opnieuw tekent: `ul` leegmaken, dan voor elk product met aantal > 0 een `li` toevoegen.", "Per `li`: kleine afbeelding, naam, prijs, `×3`, ×-knop."],
+    "Telkens het hele mandje opnieuw tekenen is eenvoudiger dan 1 regel zoeken en aanpassen, en een product staat er zo nooit dubbel in."],
+  "d5-badge": [["Tel alle aantallen op.", "Zet dat getal in het bolletje met `textContent`."],
+    "Het bolletje toont exemplaren, niet producten: 2 wit en 3 bruin = 5."],
+  "d5-subtotal": [["Tel voor elk product prijs × aantal op.", "Toon het met 2 cijfers na de komma: `getal.toFixed(2)` geeft `9.30`, met `.replace(\".\", \",\")` wordt dat `9,30`.", "Zet er `€ ` voor, zoals je andere prijzen."],
+    "Rekenen kan alleen met getallen, dus de prijs moet ergens als getal staan (3.1), niet als tekst (€ 3,10)."],
+  "d5-remove": [["Geef de ×-knop in elke `li` een event listener wanneer je de regel maakt.", "Bij een klik: aantal van dat product op 0, dan alles bijwerken (mandje, bolletje, teller op het kaartje)."],
+    "Door gewoon het aantal op 0 te zetten en alles opnieuw te tonen, regelt je bestaande code de rest."],
+  "d5-empty": [["Als het totaal aantal 0 is: melding tonen, `ul` verbergen.", "Anders omgekeerd."],
+    "De wireframe zegt: lege staat, in plaats daarvan één regel tekst."],
+  "d5-sync": [["Test: voeg toe, klik + en −, verwijder met ×, voeg opnieuw toe.", "Kijk na elke klik: kaartje, mandje, bolletje en subtotaal kloppen allemaal."],
+    "Dit lukt vanzelf als je per product 1 aantal bijhoudt en alles daaruit toont."],
+  "d5-heart": [["Hartjesknoppen ophalen, event listener per knop.", "Bij een klik: op verlanglijst zetten, hartje ♥ tonen (of een class die het inkleurt)."],
+    "Ingekleurd hartje = staat op de verlanglijst. Dat is de toestand die je bijhoudt."],
+  "d5-chip": [["Maak een functie die de verlanglijst opnieuw tekent, net als het mandje.", "Per product op de verlanglijst: een `li` met de naam en een ×-knop."],
+    "Zelfde aanpak als het mandje: vanuit je gegevens alles opnieuw tonen."],
+  "d5-heart2": [["Staat het product al op de verlanglijst? Dan eraf halen en hartje leeg.", "Dus: dezelfde knop doet het omgekeerde van wat hij nu is."],
+    "Dat heet een toggle: één knop, 2 toestanden."],
+  "d5-chipx": [["×-knop op de chip: product van de verlanglijst, hartje op het kaartje leeg.", "Daarna verlanglijst opnieuw tekenen."],
+    "Hartje en verlanglijst moeten altijd hetzelfde zeggen."],
+  "d5-open": [["Haal de dialog op met `document.querySelector(\"dialog\")`.", "Knop Afrekenen: bij een klik `dialog.showModal()`."],
+    "`showModal()` opent als modal: de rest van de pagina wordt verduisterd en niet klikbaar."],
+  "d5-close": [["×-knop in de dialog: bij een klik `dialog.close()`."],
+    "Sluiten zonder bestellen: het mandje blijft zoals het was."],
+  "d5-overview": [["Voor je `showModal()` doet: de `ul` in de dialog vullen met naam, aantal en prijs per product.", "Totaal berekenen zoals het subtotaal."],
+    "De dialog toont een samenvatting van het mandje op het moment dat je afrekent."],
+  "d5-place": [["Knop Bestelling plaatsen: bevestigingstekst tonen.", "Daarna `setTimeout(() => { dialog.close(); }, 2000);` om na 2 seconden te sluiten."],
+    "`setTimeout` voert code later uit. Het mandje leegmaken staat niet in de opdracht, dus doe je niet (extra functie = −1)."],
+  "d5-mobile": [["Test op 360px: mandje en verlanglijst staan boven Alle producten.", "Dat staat al zo omdat de aside voor .items-list staat in je HTML."],
+    "De lector vond dit al goed in feedback 1."],
+  "d5-desktop": [["Test breder dan 1024px: 3 kaartjes per rij, mandje en verlanglijst rechts.", "Nieuwe onderdelen (bolletje, teller, chips) passen erin zonder dat iets uitsteekt."],
+    "De desktop-wireframe van deel 5 is dezelfde lay-out als deel 3, met de nieuwe onderdelen erin."],
+  "d5-accent": [["Bolletje, prijzen en de teller in je accentkleur `var(--secondary-color)`.", "Geen losse kleurcodes."],
+    "Blauw op de wireframes betekent: accentkleur uit je styleguide."],
+  "d5-same": [["Doe dezelfde test op mobiel en op desktop: toevoegen, +, −, ×, hartje, afrekenen."],
+    "De opdracht: als de lay-out wisselt, blijven inhoud en werking hetzelfde."],
+  "d5-edge": [["Leeg mandje: melding zichtbaar?", "Product met × verwijderen en daarna opnieuw toevoegen: begint het weer bij 1?", "− tot 0: knop In winkelmandje terug?", "Afrekenen met leeg mandje: wat gebeurt er? Werkt niets stuk?"],
+    "De tip in de opdracht. Fouten zitten bijna altijd in de randgevallen."],
+  "d5-console": [["F12, tabblad Console.", "Klik alles door. Rode meldingen? Lees de regel en het bestand dat erbij staat."],
+    "Een fout in de console kan de rest van je script stilleggen."],
+  "d5-valid": [["shop.html in de HTML-validator, shop.css in de CSS-validator.", "0 errors."],
+    "Nieuwe HTML (dialog, ul, aria-label) kan nieuwe fouten geven."],
+  "d5-guide": [["Variabelen en functies in camelCase en in het Engels: `basketItems`, `updateBasket`.", "Alleen `addEventListener`, geen `onclick` in de HTML.", "`const` waar het kan, `let` alleen als de waarde verandert."],
+    "Coding guidelines niet gevolgd = −1."],
+  "d5-vars": [["Zoek in je nieuwe CSS naar `#` en `rgb`. Alles vervangen door een variabele uit `:root`."],
+    "Les uit feedback 1: elke kleur uit je palet."],
+  "d5-nodup": [["Gebruik `.panel` voor de kaders, `.button` voor knoppen.", "Schrijf je een regel die al ergens staat? Verhuis hem naar general.css."],
+    "Les uit feedback 1: dubbele CSS drukt je codekwaliteit."],
+  "d5-aria": [["Elke knop met alleen ♡, ×, − of + krijgt een `aria-label`, bv. `aria-label=\"Eén minder\"`.", "Voor de ×-knoppen die je in JS maakt: `button.setAttribute(\"aria-label\", \"Verwijder\")`."],
+    "Les uit feedback 1: knoppen zonder woorden hebben een naam nodig."],
+  "d5-classes": [["Tonen en verbergen: `element.classList.add(\"hidden\")` en `.remove(\"hidden\")`.", "Hartje: `classList.toggle(...)`.", "Zoek in shop.js op `.style` en vervang het."],
+    "Stijl hoort in CSS, gedrag in JS. Zo blijft je opmaak op 1 plek."],
+  "d5-nolog": [["Zoek in shop.js op `console.log` en `//`.", "Verwijder testregels en code die je hebt uitgecommentarieerd."],
+    "Geen dode of uitgecommentarieerde code is een coding guideline."],
+  "d5-vh": [["Maak het mandje leeg en kijk op een groot scherm: footer onderaan?"],
+    "Les uit feedback 1 (punt 6)."],
+  "d5-commit": [["Commit na elk stuk dat werkt: toevoegen, teller, mandje, verlanglijst, dialog.", "Berichten zoals `Part 5: plus and minus counter`.", "Pull voor je begint, push als je stopt."],
+    "De lector wil gespreid werk zien, niet alles op de laatste dag."],
+  "d5-digitap": [["Push alles.", "Dien de link naar je repo in op Digitap bij Feedback moment 2, voor 29/11.", "Wees aanwezig in de les erna."],
+    "Feedback levert geen punten op, maar je weet wat je moet verbeteren voor de finale."],
+
+  // Deel 6
+  "d6-markers": [["Kies een tweede fictief adres, bv. in een buurgemeente.", "Zoek de coördinaten op openstreetmap.org (rechtsklik, Toon adres).", "In contact.js een tweede `L.marker([...]).addTo(map)`.", "Zet de kaart zo dat beide markers in beeld zijn (zoom aanpassen)."],
+    "De opdracht vraagt 2 fictieve winkellocaties, de wireframe toont 2 markers."],
+  "d6-icon": [["Lees Leaflet custom icons (link onderaan).", "Maak een icoon: `const logoIcon = L.icon({ iconUrl: \"./assets/images/logo-korst-en-kruim.png\", iconSize: [40, 40] });`", "Gebruik het: `L.marker([...], { icon: logoIcon })`."],
+    "`L.icon` maakt van een afbeelding een marker. Pas `iconSize` aan tot het er goed uitziet."],
+  "d6-address": [["Pas de tekst in `<address>` aan zodat beide winkels erin staan.", "Kort houden: adres en openingsuren."],
+    "De wireframe: regel met adres en openingsuren onder de kaart."],
+  "d6-required": [["Zet `required` op de `select` in contact.html.", "De rest heeft het al."],
+    "Alle velden verplicht, zodat de bevestiging enkel komt als alles is ingevuld."],
+  "d6-hidden": [["Zet in de HTML: `<div class=\"confirmation hidden\">`.", "Maak in CSS `.hidden { display: none; }` (staat er misschien al van deel 5, zet het dan in general.css)."],
+    "Verberg je het pas met JS, dan zie je het heel even bij het laden (content flash). Met de class in de HTML is het meteen verborgen."],
+  "d6-submit": [["In contact.js: `const form = document.querySelector(\"form\");`", "`form.addEventListener(\"submit\", (event) => { event.preventDefault(); ... });`"],
+    "Standaard herlaadt een formulier de pagina bij verzenden. `preventDefault()` stopt dat."],
+  "d6-swap": [["In de submit-functie: `form.classList.add(\"hidden\")` en de bevestiging `classList.remove(\"hidden\")`.", "Moeten de h3 en de zin erboven ook weg? De wireframe zegt: de bevestiging vervangt het hele formulier."],
+    "Je wisselt alleen classes, net als in deel 5."],
+  "d6-noattr": [["Check contact.html: nergens `onsubmit` of `onclick`."],
+    "Coding guideline: alleen `addEventListener`."],
+  "d6-test": [["Klik Verzenden met lege velden: de browser houdt je tegen.", "Alles invullen en verzenden: formulier weg, bevestiging zichtbaar, pagina herlaadt niet."],
+    "Zo test je zowel required als je JavaScript."],
+  "d6-valid": [["contact.html en contact.css door de validators.", "F12 Console: geen rode fouten."],
+    "Zoals elke deelopdracht."],
+  "d6-clean": [["Nieuwe CSS: alleen variabelen, geen dubbele regels.", "contact.js: geen `console.log`, geen uitgecommentarieerde code."],
+    "Lessen uit feedback 1."],
+  "d6-commit": [["Pull, commit `Part 6: ...`, push."],
+    "Minstens 1 commit per deelopdracht."],
+
+  // Deel 7
+  "d7-fb2": [["Kijk op GitHub bij Pull requests na feedback moment 2.", "Merge, dan meteen `git pull` in Codium.", "Lees FEEDBACK.md en plak het bij mij, dan zet ik het in de planner."],
+    "Feedback 2 gaat over deel 4 en 5. Die moet je verwerken voor de finale."],
+  "d7-refactor": [["Alles werkt? Commit eerst: `Part 7: start refactor`.", "Zo kan je altijd terug als het misloopt."],
+    "Refactoren = je code anders opbouwen zonder dat de werking verandert. Altijd eerst een veilige commit."],
+  "d7-array": [["In shop.js: `const shopItems = [ ... ];`", "Eén object `{ ... }` per product, 6 in totaal."],
+    "Een array van objecten is een lijst waarin elk item zijn eigen gegevens heeft. Net zoals een CMS producten in een database bijhoudt."],
+  "d7-fields": [["Per object: `id: 1, image: \"./assets/images/product-wit-brood.jpg\", name: \"Wit brood\", description: \"...\", price: 3.1`.", "Prijs als getal met een punt: `3.1`, niet als tekst."],
+    "Met de id vind je een product terug. Met een getal kan je rekenen."],
+  "d7-specs": [["Per object: `specs: [ { label: \"Gewicht\", value: \"800 g\" }, ... ]`, 6 stuks.", "Neem ze over uit je styleguide of de tabel op de productpagina."],
+    "Elke spec is een rij uit je specificatietabel: links het label, rechts de waarde."],
+  "d7-loop": [["`shopItems.forEach((item) => { ... });`", "Maak per item een `article` en vul het met de gegevens van het item."],
+    "Eén keer de code voor een kaartje schrijven, en de loop maakt er 6 van."],
+  "d7-struct": [["Kijk naar een kaartje in shop.html en bouw exact die structuur na: classes, h4 met link, prijs, beschrijving, knoppen.", "Vergeet `data-id` en `aria-label` niet."],
+    "Dezelfde HTML betekent: je CSS blijft werken zonder aanpassingen."],
+  "d7-append": [["Haal `.items-list` op en voeg elk kaartje toe met `append`."],
+    "Zo komen de gegenereerde kaartjes op dezelfde plek als de oude."],
+  "d7-remove": [["Werkt het genereren? Verwijder dan de 6 `article`s uit shop.html.", "De h3 Alle producten en de section laat je staan."],
+    "Anders staan je producten er 2 keer."],
+  "d7-dataid": [["Op elk kaartje of elke knop: `data-id=\"1\"` (de id van het product).", "In de click: `const id = Number(button.dataset.id);` en `const item = shopItems.find((item) => item.id === id);`"],
+    "`dataset.id` leest het data-attribuut. Het is tekst, daarom `Number()`. Met `find` zoek je het product met die id, onafhankelijk van de volgorde."],
+  "d7-works": [["Doe de hele test van deel 5 opnieuw: toevoegen, +, −, ×, hartje, chips, afrekenen.", "Ook de randgevallen."],
+    "Na een refactor moet alles exact hetzelfde werken als ervoor."],
+  "d7-noonclick": [["Zoek in shop.html en shop.js op `onclick`. Niets gevonden? Klaar."],
+    "Coding guideline."],
+  "d7-stable": [["Alle pagina's openen, alles doorklikken, console open.", "Werkt iets niet en lukt het niet meer? Liever een kleinere werkende versie."],
+    "De opdracht zelf: stabiel is beter dan veel features die crashen."],
+  "d7-validall": [["Alle 9 HTML-bestanden en alle CSS-bestanden door de validators.", "Noteer in de planner welke al 0 fouten hebben."],
+    "Codekwaliteit en semantiek samen 15% van je punten."],
+  "d7-guidelines": [["Open de coding guidelines (link onderaan) en loop ze een voor een na.", "Relatieve paden, Engelse class names, geen inline CSS of JS, geen ongebruikte bestanden, correcte inspringing, JS als module, camelCase."],
+    "−1 als ze niet gevolgd zijn."],
+  "d7-dead": [["Zoek functies of CSS-regels die nergens meer gebruikt worden en verwijder ze.", "Ctrl+Shift+F op een class-naam: komt hij nog in een HTML- of JS-bestand voor?"],
+    "Na een refactor blijft er vaak oude code over."],
+  "d7-git": [["`git log --oneline` in de terminal: elke deelopdracht terug te vinden?", "Check `.gitignore` en `git config --global user.email`."],
+    "Je historiek telt mee. Slordig = −1."],
+  "d7-fbcheck": [["Open FEEDBACK.md en loop elk punt na.", "Doe hetzelfde met feedback 2."],
+    "De lector kijkt in de finale zeker of je zijn feedback hebt verwerkt."],
+  "d7-push": [["`git status`: niets meer te committen?", "Push en kijk op github.com of je laatste commit erbij staat."],
+    "Alleen wat op GitHub staat, telt."],
+  "d7-digitap": [["Digitap, Finale inzending projectopdracht.", "Plak de link naar je repo. Voor 20/12, liefst een paar dagen eerder."],
+    "Zonder inzending geen presentatie en geen punten. Te laat wordt niet aanvaard."],
+
+  // Presentatie
+  "dp-explain": [["Neem elk JS-bestand en leg per blok hardop uit wat het doet.", "Lukt het bij een stuk niet? Dat stuk eerst opnieuw bekijken."],
+    "Je moet kunnen uitleggen wat je code doet en waarom je ze zo schreef."],
+  "dp-why": [["Schrijf per keuze 1 zin: waarom grid hier, flex daar, waarom data-id, waarom mobile first, waarom normalize."],
+    "De lector vraagt niet alleen wat, maar ook waarom."],
+  "dp-demo": [["Vaste volgorde: home, shop (toevoegen, teller, verlanglijst, afrekenen), een productpagina, contact (kaart, formulier, bevestiging).", "Zowel mobiel (DevTools) als desktop tonen."],
+    "Met een vaste volgorde vergeet je niets en blijf je rustig."],
+  "dp-q1": [["Zoek het verschil op tussen normalize en een reset.", "Normalize maakt browsers gelijk maar houdt nuttige standaarden (koppen, lijsten, marges). Een reset zet bijna alles op 0."],
+    "Letterlijke vraag uit je feedback."],
+  "dp-q2": [["Twee regels met dezelfde selector en dezelfde specificiteit: de laatste in het bestand wint.", "Dat heet de cascade."],
+    "Letterlijke vraag uit je feedback."],
+  "dp-q3": [["`position: relative` op de ouder maakt die het referentiepunt. `position: absolute` op het kind plaatst het binnen die ouder.", "Met grid: foto en tekst allebei `grid-area` op dezelfde cel, dan liggen ze over elkaar."],
+    "Letterlijke vraag uit je feedback."],
+  "dp-q4": [["`:nth-of-type` telt alleen elementen van hetzelfde type (`article`), niet alle kinderen. De h2 telt dus niet mee.", "Voeg je een kaartje toe of verander je de volgorde, dan schuift alles op."],
+    "Letterlijke vraag uit je feedback."],
+  "dp-practice": [["Presenteer een keer hardop, bv. voor iemand thuis, met een timer."],
+    "Wat je een keer hardop gezegd hebt, zeg je de tweede keer veel vlotter."]
+};
+
+const FILES = {"d3-alink": "css/general.css", "d3-overflow": "css/home.css", "d3-bioalign": "css/home.css", "d3-homepad": "css/home.css", "d3-shopwrap": "css/general.css", "d3-margin": "css/general.css · css/home.css", "d3-names": "index.html · product-witbrood.html · product-bruinbrood.html · styleguide.md", "d3-sgimg": "styleguide.md", "d3-indent": "css/general.css · css/home.css · css/shop.css · contact.html (Shift+Alt+F in elk)", "d3-gitkeep": "js/.gitkeep (verwijderen via terminal)", "d3-push": "geen bestand · Source Control in Codium", "fb-pull": "geen bestand · Source Control in Codium", "fb-gitignore": ".gitignore", "fb-identity": "geen bestand · terminal in Codium", "fb-local": "geen bestand · gewoonte", "fb-msg": "geen bestand · Source Control in Codium", "fb-root": "css/general.css", "fb-gradient": "css/home.css", "fb-button": "css/general.css", "fb-box": "css/general.css", "fb-main": "css/general.css · css/shop.css · css/product.css · css/contact.css", "fb-ptitle": "css/general.css · css/shop.css · css/product.css", "fb-panel": "css/general.css · css/home.css · css/shop.css · index.html · shop.html", "fb-vh": "css/general.css", "fb-confirm": "contact.html · css/contact.css", "fb-order": "de 6 product-*.html · css/product.css", "fb-heart": "shop.html", "fb-normcomment": "css/normalize.css · styleguide.md", "fb-sgname": "styleguide.md (terminal: git mv)", "d4-confgap": "css/contact.css", "d4-valid": "contact.html · css/contact.css (validators online)", "d4-test": "contact.html in de browser", "d4-commit": "geen bestand · Source Control in Codium", "d5-read": "geen bestand · opdracht + wireframes", "d5-learn": "geen bestand · leerstof dialog", "d5-state": "geen bestand · op papier", "d5-js": "js/shop.js (nieuw) · shop.html", "d5-btn": "shop.html · css/shop.css", "d5-counter": "shop.html · css/general.css", "d5-counterstyle": "css/shop.css (en tijdelijk shop.html om te testen)", "d5-basket": "shop.html · css/shop.css", "d5-wish": "shop.html", "d5-dialoghtml": "shop.html · css/shop.css", "d5-add": "js/shop.js", "d5-plusmin": "js/shop.js", "d5-lines": "js/shop.js · css/shop.css", "d5-badge": "js/shop.js", "d5-subtotal": "js/shop.js", "d5-remove": "js/shop.js", "d5-empty": "js/shop.js", "d5-sync": "shop.html in de browser", "d5-heart": "js/shop.js · css/shop.css", "d5-chip": "js/shop.js · css/shop.css", "d5-heart2": "js/shop.js", "d5-chipx": "js/shop.js", "d5-open": "js/shop.js", "d5-close": "js/shop.js", "d5-overview": "js/shop.js", "d5-place": "js/shop.js", "d5-mobile": "shop.html in de browser · css/shop.css", "d5-desktop": "shop.html in de browser · css/shop.css", "d5-accent": "css/shop.css", "d5-same": "shop.html in de browser", "d5-edge": "shop.html in de browser", "d5-console": "shop.html in de browser (F12)", "d5-valid": "shop.html · css/shop.css (validators online)", "d5-guide": "js/shop.js · shop.html", "d5-vars": "css/shop.css", "d5-nodup": "css/shop.css · css/general.css", "d5-aria": "shop.html · js/shop.js", "d5-classes": "js/shop.js", "d5-nolog": "js/shop.js", "d5-vh": "shop.html in de browser", "d5-commit": "geen bestand · Source Control in Codium", "d5-digitap": "geen bestand · Digitap", "d6-markers": "js/contact.js", "d6-icon": "js/contact.js", "d6-address": "contact.html", "d6-required": "contact.html", "d6-hidden": "contact.html · css/general.css", "d6-submit": "js/contact.js", "d6-swap": "js/contact.js", "d6-noattr": "contact.html", "d6-test": "contact.html in de browser", "d6-valid": "contact.html · css/contact.css (validators online)", "d6-clean": "css/contact.css · js/contact.js", "d6-commit": "geen bestand · Source Control in Codium", "d7-fb2": "FEEDBACK.md (na git pull)", "d7-refactor": "geen bestand · Source Control in Codium", "d7-array": "js/shop.js", "d7-fields": "js/shop.js", "d7-specs": "js/shop.js", "d7-loop": "js/shop.js", "d7-struct": "js/shop.js", "d7-append": "js/shop.js", "d7-remove": "shop.html", "d7-dataid": "js/shop.js", "d7-works": "shop.html in de browser", "d7-noonclick": "shop.html · js/shop.js", "d7-stable": "alle pagina's in de browser", "d7-validall": "alle 9 .html + alle .css (validators online)", "d7-guidelines": "alle bestanden", "d7-dead": "alle .css en .js", "d7-git": "geen bestand · terminal in Codium", "d7-fbcheck": "FEEDBACK.md", "d7-push": "geen bestand · Source Control in Codium", "d7-digitap": "geen bestand · Digitap", "dp-explain": "js/shop.js · js/contact.js", "dp-why": "geen bestand · notities", "dp-demo": "geen bestand", "dp-q1": "css/normalize.css · styleguide.md", "dp-q2": "css/general.css", "dp-q3": "css/home.css", "dp-q4": "css/home.css", "dp-practice": "geen bestand"};
+const PROD_COLS = [["t","Titel"],["o","Omschr."],["p","Prijs"],["s","6 specs"],["i","Foto"],["b","Bron"]];
+
+let state = {checks:{}, names:{}, notes:""};
+const foldState = {};
+let docRef = null, saving = false, pending = false, saveTimer = null, dirty = false, editSeq = 0, lastWritten = 0;
+const LS = "webshop-planner-v1";
+
+function lsRead(){ try{ const r = localStorage.getItem(LS); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+function lsWrite(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){} }
+
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+  }
+  kids.forEach(c => c && n.append(c));
+  return n;
+}
+
+function renderTimeline(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const next = PLAN.find(p => new Date(p.d + "T23:59:59") >= today) || PLAN[PLAN.length-1];
+  const ol = document.getElementById("timeline"); ol.replaceChildren();
+  PLAN.forEach(p => {
+    const [y,m,d] = p.d.split("-");
+    const cls = p === next ? "now" : (/Finale|Verplicht/.test(p.k) ? "must" : "");
+    const pillCls = /Feedback/.test(p.k) ? "pill fb" : (/Finale|Verplicht/.test(p.k) ? "pill must" : "pill");
+    const a = el("a",{href:BASE+p.u,target:"_blank",rel:"noopener",text:(p.n==="P"?"":p.n+". ")+p.t});
+    ol.append(el("li",{class:cls}, el("span",{class:"d",text:`${d}/${m}/${y.slice(2)}`}), el("span",{class:"t"}, a, el("span",{class:pillCls,text:p.k}))));
+  });
+  const days = Math.round((new Date(next.d+"T00:00:00") - today)/86400000);
+  document.getElementById("nextName").textContent = (next.n==="P"?"":next.n+". ")+next.t;
+  document.getElementById("nextDays").textContent = days <= 0 ? "vandaag" : days + (days === 1 ? " dag" : " dagen");
+  document.getElementById("nextType").textContent = next.k;
+  const [y,m,d] = next.d.split("-");
+  document.getElementById("nextDate").textContent = `${d}/${m}/${y}`;
+}
+
+function groupIds(g){
+  if (g.matrix){ const ids = []; for (let i=1;i<=6;i++) PROD_COLS.forEach(([c]) => ids.push(`p${i}-${c}`)); return ids; }
+  return g.items.map(it => it[0]);
+}
+function allIds(groups){
+  return (groups || GROUPS1.concat(GROUPS2, GROUPS3, GROUPSFB, GROUPS4, GROUPS5, GROUPS6, GROUPS7, GROUPSP)).flatMap(groupIds);
+}
+
+function fmt(str){
+  return str.split("`").map((part,i) => i % 2 ? el("code",{text:part}) : document.createTextNode(part));
+}
+function buildGroups(hostId, groups){
+  const host = document.getElementById(hostId); host.replaceChildren();
+  host.style.display = "flex"; host.style.flexDirection = "column"; host.style.gap = "22px";
+  groups.forEach(g => {
+    const count = el("span",{class:"count","data-count":g.id});
+    const sec = el("details",{class:"group fold","data-group":g.id}, el("summary",{class:"group-head"}, el("h3",{text:g.h}), count));
+    sec.open = true;
+    if (g.matrix){
+      const head = el("tr",{}, el("th",{text:"Product"}), ...PROD_COLS.map(([,l]) => el("th",{text:l})));
+      const body = el("tbody");
+      for (let i=1;i<=6;i++){
+        const name = el("input",{type:"text",id:`name-${i}`,placeholder:`Product ${i}`,"aria-label":`Werknaam product ${i}`});
+        name.value = state.names[i] || "";
+        name.addEventListener("input", () => { state.names[i] = name.value; queueSave(); });
+        const tr = el("tr",{"data-row":i}, el("td",{}, name));
+        PROD_COLS.forEach(([c,l]) => {
+          const id = `p${i}-${c}`;
+          const cb = el("input",{type:"checkbox",id,"aria-label":`Product ${i}: ${l}`});
+          cb.checked = !!state.checks[id];
+          cb.addEventListener("change", () => { state.checks[id] = cb.checked; refresh(); queueSave(); });
+          tr.append(el("td",{}, cb));
+        });
+        body.append(tr);
+      }
+      sec.append(el("div",{class:"matrix-wrap"}, el("table",{class:"matrix"}, el("thead",{}, head), body)));
+    } else {
+      const ul = el("ul",{class:"checks"});
+      g.items.forEach(([id,txt,sub,where]) => {
+        const cb = el("input",{type:"checkbox",id});
+        cb.checked = !!state.checks[id];
+        cb.addEventListener("change", () => { state.checks[id] = cb.checked; refresh(); queueSave(); });
+        const main = el("span",{class:"main"}, el("span",{text:txt}), el("span",{class:"tag "+where,text:where}));
+        const t = el("span",{class:"txt"}, main, sub ? el("span",{class:"sub",text:sub}) : null);
+        const li = el("li",{}, el("label",{class:"check","data-id":id,for:id}, cb, t));
+        const help = HELP[id];
+        if (FILES[id]){
+          t.append(el("span",{class:"files"}, el("b",{text:"Bestand: "}), ...fmt(FILES[id].split(" · ").map(f => /^[a-zA-Z0-9.*\/_-]+(\.[a-z]+)$/.test(f.split(" ")[0]) ? "`"+f.split(" ")[0]+"`"+f.slice(f.split(" ")[0].length) : f).join(" · "))));
+        }
+        if (help){
+          const how = el("details",{class:"more"}, el("summary",{text:"Hoe"}));
+          const ol = el("ol",{}); help[0].forEach(x => ol.append(el("li",{}, ...fmt(x))));
+          const hb = el("div",{class:"body"});
+          if (FILES[id]) hb.append(el("p",{class:"files-in"}, el("b",{text:"Bestanden: "}), document.createTextNode(FILES[id])));
+          hb.append(ol);
+          how.append(hb);
+          const why = el("details",{class:"more"}, el("summary",{text:"Waarom"}), el("div",{class:"body"}, ...fmt(help[1])));
+          li.append(el("div",{class:"more-row"}, how, why));
+        }
+        ul.append(li);
+      });
+      sec.append(ul);
+    }
+    host.append(sec);
+  });
+}
+
+function refresh(){
+  const cur = [["4",GROUPS4],["5",GROUPS5],["6",GROUPS6],["7",GROUPS7]].find(([,gs]) => !allIds(gs).every(id => state.checks[id])) || ["7",GROUPS7];
+  document.getElementById("pctLabel").textContent = "Deelopdracht " + cur[0];
+  const ids = allIds(cur[1]);
+  const done = ids.filter(id => state.checks[id]).length;
+  document.getElementById("pctText").textContent = `${done} / ${ids.length}`;
+  document.getElementById("pctBar").style.width = (ids.length ? done/ids.length*100 : 0) + "%";
+  [["1",GROUPS1],["2",GROUPS2],["3",GROUPS3],["FB",GROUPSFB],["4",GROUPS4],["5",GROUPS5],["6",GROUPS6],["7",GROUPS7],["P",GROUPSP]].forEach(([k,gs]) => {
+    const i = allIds(gs), d = i.filter(id => state.checks[id]).length;
+    const t = document.querySelector(`[data-total="${k}"]`); if (t) t.textContent = `${d}/${i.length}`;
+  });
+  GROUPS1.concat(GROUPS2, GROUPS3, GROUPSFB, GROUPS4, GROUPS5, GROUPS6, GROUPS7, GROUPSP).forEach(g => {
+    const gi = groupIds(g);
+    const n = gi.filter(id => state.checks[id]).length;
+    const c = document.querySelector(`[data-count="${g.id}"]`);
+    if (c){ c.textContent = `${n}/${gi.length}`; c.classList.toggle("full", n === gi.length); }
+    const full = n === gi.length;
+    if (foldState[g.id] !== full){
+      const d = document.querySelector(`[data-group="${g.id}"]`);
+      if (d) d.open = !full;
+      foldState[g.id] = full;
+    }
+  });
+  [["FB",GROUPSFB],["4",GROUPS4],["5",GROUPS5],["6",GROUPS6],["7",GROUPS7],["P",GROUPSP],["3",GROUPS3],["2",GROUPS2],["1",GROUPS1]].forEach(([k,gs]) => {
+    const i = allIds(gs), full = i.every(id => state.checks[id]);
+    if (foldState["step"+k] !== full){
+      const d = document.querySelector(`[data-step="${k}"]`);
+      if (d && (full || foldState["step"+k] !== undefined)) d.open = !full;
+      foldState["step"+k] = full;
+    }
+  });
+  document.querySelectorAll(".check").forEach(l => l.classList.toggle("is-done", !!state.checks[l.dataset.id]));
+  document.querySelectorAll(".matrix tr[data-row]").forEach(tr => {
+    const i = tr.dataset.row;
+    tr.classList.toggle("row-done", PROD_COLS.every(([c]) => state.checks[`p${i}-${c}`]));
+  });
+}
+
+function applyState(){
+  allIds().forEach(id => { const cb = document.getElementById(id); if (cb) cb.checked = !!state.checks[id]; });
+  for (let i=1;i<=6;i++){ const n = document.getElementById(`name-${i}`); if (n && document.activeElement !== n) n.value = state.names[i] || ""; }
+  const t = document.getElementById("notes"); if (document.activeElement !== t) t.value = state.notes || "";
+  refresh();
+}
+
+function setSync(msg){ document.getElementById("sync").textContent = msg; }
+
+function queueSave(){
+  dirty = true; editSeq++;
+  lsWrite();
+  document.getElementById("notesState").textContent = "Bewaren…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 700);
+}
+async function flush(){
+  if (!docRef){ document.getElementById("notesState").textContent = "Bewaard op dit toestel"; return; }
+  if (saving){ pending = true; return; }
+  saving = true;
+  const seq = editSeq;
+  try{
+    const stamp = Math.max(Date.now(), lastWritten + 1);
+    lastWritten = stamp;
+    await docRef.set({checks:state.checks, names:state.names, notes:state.notes, updated:stamp});
+    if (seq === editSeq) dirty = false;
+    document.getElementById("notesState").textContent = "Bewaard";
+    setSync("Gesynchroniseerd tussen je toestellen");
+  }catch(e){
+    document.getElementById("notesState").textContent = "Niet bewaard in de cloud, wel op dit toestel";
+    setSync("Opslaan mislukt: " + (e && e.code ? e.code : "onbekende fout"));
+  }
+  saving = false;
+  if (pending){ pending = false; flush(); }
+}
+
+document.getElementById("notes").addEventListener("input", e => { state.notes = e.target.value; queueSave(); });
+
+const resetBtn = document.getElementById("reset");
+let armTimer = null;
+resetBtn.addEventListener("click", () => {
+  if (!resetBtn.classList.contains("arm")){
+    resetBtn.classList.add("arm"); resetBtn.textContent = "Zeker? Klik nog eens";
+    armTimer = setTimeout(() => { resetBtn.classList.remove("arm"); resetBtn.textContent = "Alles leegmaken"; }, 4000);
+    return;
+  }
+  clearTimeout(armTimer);
+  resetBtn.classList.remove("arm"); resetBtn.textContent = "Alles leegmaken";
+  state = {checks:{}, names:{}, notes:""};
+  applyState(); queueSave();
+});
+
+const local = lsRead();
+if (local) state = {checks:Object.assign({}, local.checks), names:Object.assign({}, local.names), notes:local.notes||""};
+renderTimeline();
+buildGroups("groupsFB", GROUPSFB);
+buildGroups("groups4", GROUPS4);
+buildGroups("groups5", GROUPS5);
+buildGroups("groups6", GROUPS6);
+buildGroups("groups7", GROUPS7);
+buildGroups("groupsP", GROUPSP);
+buildGroups("groups3", GROUPS3);
+buildGroups("groups2", GROUPS2);
+buildGroups("groups", GROUPS1);
+applyState();
+setSync("Alleen op dit toestel (verbinden…)");
+
+(async () => {
+  const db = window.claude && window.claude.use ? await window.claude.use("db") : null;
+  if (!db){ setSync("Alleen op dit toestel bewaard"); return; }
+  docRef = db.doc("planner/deelopdracht1");
+  docRef.onSnapshot(snap => {
+    if (dirty || saving || (snap.metadata && snap.metadata.hasPendingWrites)) return;
+    if (snap.exists){
+      const d = snap.data() || {};
+      if ((d.updated || 0) < lastWritten) return;
+      state = {checks:Object.assign({}, d.checks), names:Object.assign({}, d.names), notes:d.notes||""};
+      lsWrite(); applyState();
+    }
+    setSync("Gesynchroniseerd tussen je toestellen");
+  }, err => setSync("Synchronisatie gestopt: " + (err && err.code ? err.code : "fout") + " · wel bewaard op dit toestel"));
+})();
+</script>
+<script>
+/* studio-menu 1.0.0 = gear-menu 1.0.0 + app-settings 1.0.0 + update-check 1.0.0 + lijm. Niet met de hand aanpassen: python3 build.py */
+/*
+ * Studio-onderdeel: tandwiel-menu (gear menu) · v1.0.0
+ * Patroon: één ⚙-knop. Tik erop -> een rij optie-icoontjes. Tik op een icoontje -> de opties van dat icoontje.
+ * Er staat altijd hoogstens één optiepaneel open. Geen afhankelijkheden, werkt in elke moderne browser.
+ *
+ * Gebruik:
+ *   const menu = StudioGearMenu.create({
+ *     label: 'Instellingen',                       // schermlezertekst van het tandwiel
+ *     items: [
+ *       { id: 'timer', icon: '⏱', label: 'Timer', build: () => mijnTimerPaneel() },
+ *       { id: 'sound', icon: '🎵', label: 'Achtergrondgeluid', build: () => mijnGeluidPaneel() },
+ *     ],
+ *   });
+ *   container.appendChild(menu.el);
+ *   // menu.close() sluit alles; menu.open('sound') opent meteen een paneel.
+ *
+ * build() geeft een DOM-element terug en wordt pas opgeroepen bij de eerste keer openen.
+ */
+(function (root) {
+  'use strict';
+  function mkBtn(icon, label, cls) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = icon;
+    b.setAttribute('aria-label', label); b.title = label; b.setAttribute('aria-expanded', 'false');
+    return b;
+  }
+  function create(opts) {
+    const o = opts || {}; const items = o.items || [];
+    const wrap = document.createElement('div'); wrap.className = 'sgm' + (o.className ? ' ' + o.className : '');
+    const gear = mkBtn(o.icon || '⚙', o.label || 'Instellingen', 'sgm-btn sgm-gear');
+    const bar = document.createElement('div'); bar.className = 'sgm-bar'; bar.hidden = true; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', o.label || 'Instellingen');
+    const panels = document.createElement('div'); panels.className = 'sgm-panels';
+    const state = items.map((it) => {
+      const b = mkBtn(it.icon, it.label, 'sgm-btn sgm-item');
+      const p = document.createElement('div'); p.className = 'sgm-panel'; p.hidden = true; p.dataset.id = it.id;
+      b.addEventListener('click', (e) => { e.stopPropagation(); open(p.hidden ? it.id : null); });
+      bar.appendChild(b); panels.appendChild(p);
+      return { it, b, p, built: false };
+    });
+    function open(id) {
+      if (id) { bar.hidden = false; gear.setAttribute('aria-expanded', 'true'); }
+      state.forEach((s) => {
+        const on = s.it.id === id;
+        if (on && !s.built) { s.p.appendChild(s.it.build()); s.built = true; }
+        s.p.hidden = !on; s.b.setAttribute('aria-expanded', String(on)); s.b.classList.toggle('on', on);
+      });
+    }
+    function close() { bar.hidden = true; gear.setAttribute('aria-expanded', 'false'); open(null); }
+    gear.addEventListener('click', (e) => { e.stopPropagation(); if (bar.hidden) { bar.hidden = false; gear.setAttribute('aria-expanded', 'true'); } else close(); });
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bar.hidden) { e.stopPropagation(); close(); gear.focus(); } });
+    wrap.append(gear, bar, panels);
+    return { el: wrap, open, close };
+  }
+  root.StudioGearMenu = { create, version: '1.0.0' };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*
+ * Studio-onderdeel: app-instellingen (app-settings) · v1.0.0
+ * Drie icoontjes voor het ⚙-menu (gear-menu):
+ *   🎨 Weergave: thema (systeem / licht / donker) en kleuren (palet), knop "standaard herstellen"
+ *   🔠 Tekst: tekstgrootte (klein, normaal, groot, extra groot) en ruimere regels
+ *   ♿ Toegankelijk: hoog contrast en minder beweging
+ * Alles werkt meteen (geen opslaan-knop) en wordt onthouden.
+ *   - Thema, kleuren, contrast en beweging: op dit toestel (localStorage) én, met de artifact-db,
+ *     op al je toestellen (document `studio/instellingen`).
+ *   - Tekstgrootte en regelafstand: alleen op dit toestel (een gsm wil vaak iets anders dan een pc).
+ *
+ * Gebruik:
+ *   const inst = StudioSettings.create({
+ *     sleutel: 'mijn-app', basisTekst: '16px',            // font-size van body in de app
+ *     paletten: [ { id: 'standaard', naam: 'Standaard', staal: '#1f5fae' },
+ *                 { id: 'paars', naam: 'Paars', staal: '#6b4eff',
+ *                   licht: { '--accent': '#6b4eff' }, donker: { '--accent': '#a993ff' } } ],
+ *     contrast: { licht: { '--muted': '#333' }, donker: { '--muted': '#ddd' } },
+ *     db: window.claude && window.claude.use ? window.claude.use('db') : null,
+ *   });
+ *   menu-items: ...inst.items   (drie items voor StudioGearMenu.create)
+ * Het thema gebruikt `data-theme` op <html>, zoals de Claude-viewer en de apps zelf.
+ */
+(function (root) {
+  'use strict';
+  const VERSIE = '1.0.0';
+  const STANDAARD = { thema: 'systeem', palet: 'standaard', contrast: false, beweging: false, grootte: 100, ruim: false };
+  const GEDEELD = ['thema', 'palet', 'contrast', 'beweging'];
+  const GROOTTES = [[90, 'Klein'], [100, 'Normaal'], [112, 'Groot'], [125, 'Extra groot']];
+  const THEMAS = [['systeem', 'Systeem'], ['licht', 'Licht'], ['donker', 'Donker']];
+
+  function el(tag, cls, txt) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  // alleen veilige CSS-namen en -waarden (waarden komen uit de app zelf, maar toch)
+  function cssVars(o) {
+    return Object.entries(o || {}).filter(([k, v]) => /^--[\w-]+$/.test(k) && /^[^;{}<>]*$/.test(String(v))).map(([k, v]) => k + ':' + v).join(';');
+  }
+  // ongeldige velden vallen terug op `basis` (standaard: de standaardinstellingen)
+  function schoon(s, paletIds, basis) {
+    const o = Object.assign({}, basis || STANDAARD);
+    if (!s || typeof s !== 'object') return o;
+    if (THEMAS.some(([v]) => v === s.thema)) o.thema = s.thema;
+    if (paletIds.includes(s.palet)) o.palet = s.palet;
+    if (typeof s.contrast === 'boolean') o.contrast = s.contrast;
+    if (typeof s.beweging === 'boolean') o.beweging = s.beweging;
+    if (GROOTTES.some(([v]) => v === s.grootte)) o.grootte = s.grootte;
+    if (typeof s.ruim === 'boolean') o.ruim = s.ruim;
+    return o;
+  }
+
+  function create(opts) {
+    const o = opts || {};
+    const paletten = (o.paletten && o.paletten.length ? o.paletten : [{ id: 'standaard', naam: 'Standaard', staal: '#888' }]);
+    const ids = paletten.map((p) => p.id);
+    const sleutel = 'studio-inst:' + (o.sleutel || 'app');
+    const html = document.documentElement;
+    const viewerThema = html.getAttribute('data-theme'); // wat de Claude-viewer zette (of null)
+    let st = schoon(lsGet(sleutel), ids);
+    let doc = null, laatstGeschreven = '';
+    const stijl = el('style'); stijl.id = 'studio-inst-stijl';
+    const panelen = new Set();
+
+    function css() {
+      const p = paletten.find((x) => x.id === st.palet) || paletten[0];
+      const L = cssVars(Object.assign({}, p.licht, st.contrast && o.contrast ? o.contrast.licht : null));
+      const D = cssVars(Object.assign({}, p.donker || p.licht, st.contrast && o.contrast ? o.contrast.donker : null));
+      let s = '';
+      if (L) s += '@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){' + L + '}}:root[data-theme="light"]{' + L + '}';
+      if (D) s += '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){' + D + '}}:root[data-theme="dark"]{' + D + '}';
+      const k = st.grootte / 100;
+      if (k !== 1) s += 'html{font-size:' + (100 * k) + '%}body{font-size:calc(' + (o.basisTekst || '16px') + ' * ' + k + ')}';
+      if (st.ruim) s += 'body,body p,body li,body dd{line-height:1.8}';
+      if (st.beweging) s += '*,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}';
+      if (st.contrast) s += 'a{text-decoration-thickness:2px}:focus-visible{outline-width:3px!important}';
+      return s;
+    }
+    let bezigThema = false;
+    function zetThema() {
+      bezigThema = true;
+      if (st.thema === 'licht') html.setAttribute('data-theme', 'light');
+      else if (st.thema === 'donker') html.setAttribute('data-theme', 'dark');
+      else if (viewerThema) html.setAttribute('data-theme', viewerThema); else html.removeAttribute('data-theme');
+      bezigThema = false;
+    }
+    function pasToe() {
+      stijl.textContent = css(); if (!stijl.isConnected) (document.body || html).appendChild(stijl);
+      zetThema();
+      html.classList.toggle('studio-minder-beweging', st.beweging);
+      html.classList.toggle('studio-hoog-contrast', st.contrast);
+      GROOTTES.forEach(([g]) => html.classList.toggle('studio-tekst-' + g, st.grootte === g && g !== 100));
+      panelen.forEach((f) => f());
+      if (typeof o.opWijziging === 'function') { try { o.opWijziging(Object.assign({}, st)); } catch (e) { } }
+    }
+    // De viewer kan data-theme later nog zetten: een eigen keuze (licht/donker) blijft dan staan.
+    let herstel = 0;
+    new MutationObserver(() => {
+      if (bezigThema || st.thema === 'systeem' || herstel > 20) return;
+      const wil = st.thema === 'licht' ? 'light' : 'dark';
+      if (html.getAttribute('data-theme') !== wil) { herstel++; zetThema(); }
+    }).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+
+    function zet(veld, waarde) {
+      st[veld] = waarde; lsSet(sleutel, st); pasToe();
+      if (doc && GEDEELD.includes(veld)) {
+        const d = {}; GEDEELD.forEach((k) => { d[k] = st[k]; }); d.gezien = Date.now();
+        laatstGeschreven = JSON.stringify(GEDEELD.map((k) => d[k]));
+        doc.set(d).catch(() => { });
+      }
+    }
+    function herstelStandaard() {
+      st = Object.assign({}, STANDAARD); lsSet(sleutel, st); pasToe();
+      if (doc) { const d = {}; GEDEELD.forEach((k) => { d[k] = st[k]; }); d.gezien = Date.now(); laatstGeschreven = JSON.stringify(GEDEELD.map((k) => d[k])); doc.set(d).catch(() => { }); }
+    }
+
+    async function koppelDb(p) {
+      let db = null; try { db = await p; } catch (e) { db = null; }
+      if (!db || typeof db.doc !== 'function') return;
+      try {
+        doc = db.doc(o.dbPad || 'studio/instellingen');
+        const neem = (d) => {
+          if (!d) return;
+          const sleutelD = JSON.stringify(GEDEELD.map((k) => d[k]));
+          if (sleutelD === laatstGeschreven) return;
+          const n = schoon(d, ids, st); let anders = false;
+          GEDEELD.forEach((k) => { if (n[k] !== st[k]) { st[k] = n[k]; anders = true; } });
+          if (anders) { lsSet(sleutel, st); pasToe(); }
+        };
+        const s = await doc.get();
+        if (s && s.exists) neem(s.data());
+        if (typeof doc.onSnapshot === 'function') doc.onSnapshot((x) => { if (x && x.exists) neem(x.data()); }, () => { });
+      } catch (e) { doc = null; }
+    }
+
+    // ---- panelen ----
+    function keuzeRij(label, opties, huidig, kies) {
+      const rij = el('div', 'sas-rij'); const l = el('span', 'sas-label', label); const g = el('div', 'sas-keuzes');
+      g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
+      opties.forEach(([v, t]) => {
+        const b = el('button', 'sas-keuze', t); b.type = 'button';
+        b.setAttribute('aria-pressed', String(v === huidig())); b.addEventListener('click', () => kies(v)); g.append(b);
+      });
+      rij.append(l, g);
+      return { rij, ververs: () => g.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(opties[i][0] === huidig()))) };
+    }
+    function schakelaar(label, uitleg, veld) {
+      const lab = el('label', 'sas-schakel'); const i = el('input'); i.type = 'checkbox'; i.checked = st[veld];
+      i.addEventListener('change', () => zet(veld, i.checked));
+      const t = el('span'); t.append(el('b', null, label), el('small', null, uitleg)); lab.append(i, t);
+      return { rij: lab, ververs: () => { i.checked = st[veld]; } };
+    }
+    function paneel(bouw) {
+      return () => { const p = el('div', 'sas-paneel'); const delen = bouw(p); panelen.add(() => delen.forEach((d) => d.ververs())); return p; };
+    }
+    const weergave = paneel((p) => {
+      const t = keuzeRij('Thema', THEMAS, () => st.thema, (v) => zet('thema', v));
+      const kl = el('div', 'sas-rij'); kl.append(el('span', 'sas-label', 'Kleuren'));
+      const g = el('div', 'sas-stalen'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Kleuren');
+      paletten.forEach((pl) => {
+        const b = el('button', 'sas-staal'); b.type = 'button'; b.title = pl.naam; b.setAttribute('aria-label', 'Kleuren: ' + pl.naam);
+        if (/^#[0-9a-fA-F]{3,8}$/.test(pl.staal || '')) b.style.setProperty('--sas-staal', pl.staal);
+        b.append(el('span', 'sas-bol'), el('span', 'sas-naam', pl.naam));
+        b.addEventListener('click', () => zet('palet', pl.id)); g.append(b);
+      });
+      kl.append(g);
+      const vk = { ververs: () => g.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(paletten[i].id === st.palet))) };
+      const r = el('button', 'sas-herstel', '↺ Standaardinstellingen'); r.type = 'button'; r.addEventListener('click', herstelStandaard);
+      const info = el('p', 'sas-info', o.db ? 'Thema en kleuren gelden op al je toestellen.' : 'Bewaard op dit toestel.');
+      p.append(t.rij, kl, r, info); vk.ververs();
+      return [t, vk];
+    });
+    const tekst = paneel((p) => {
+      const g = keuzeRij('Tekstgrootte', GROOTTES, () => st.grootte, (v) => zet('grootte', v));
+      const r = schakelaar('Ruimere regels', 'Meer ruimte tussen de regels, rustiger lezen.', 'ruim');
+      p.append(g.rij, r.rij, el('p', 'sas-info', 'Tekstgrootte en regels gelden alleen op dit toestel.'));
+      return [g, r];
+    });
+    const toegankelijk = paneel((p) => {
+      const c = schakelaar('Hoog contrast', 'Donkerdere tekst en lijnen, duidelijkere focusrand.', 'contrast');
+      const b = schakelaar('Minder beweging', 'Geen animaties of overgangen.', 'beweging');
+      p.append(c.rij, b.rij);
+      return [c, b];
+    });
+
+    pasToe();
+    if (o.db) koppelDb(o.db);
+    return {
+      items: [
+        { id: 'weergave', icon: '🎨', label: 'Thema en kleuren', build: weergave },
+        { id: 'tekst', icon: '🔠', label: 'Tekstgrootte', build: tekst },
+        { id: 'toegankelijk', icon: '♿', label: 'Toegankelijkheid', build: toegankelijk },
+      ],
+      get instellingen() { return Object.assign({}, st); },
+      zet, herstelStandaard, versie: VERSIE,
+    };
+  }
+  root.StudioSettings = { create, version: VERSIE, STANDAARD };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*
+ * Studio-onderdeel: versie en updates (update-check) · v1.0.0
+ * Voor apps die als Claude-artifact draaien. Hoort in het ⚙-menu (gear-menu) als icoontje 🔄.
+ *
+ * Wat het doet:
+ *  1. Toont de versie die nu draait, de datum en "wat is nieuw".
+ *  2. Knop "Bijwerken": laadt de app opnieuw, zodat dit toestel de nieuwste gepubliceerde versie krijgt.
+ *  3. Na een update: korte melding "Bijgewerkt naar x.y.z" (onthouden per toestel in localStorage).
+ *  4. Met de artifact-db (optioneel): onthoudt de hoogste versie die op een van je toestellen draaide
+ *     (document `studio/versie`). Draait dit toestel een oudere versie, dan verschijnt bovenaan
+ *     "Nieuwe versie beschikbaar · Bijwerken". Blijft dat zo na bijwerken, dan staat er online een
+ *     oudere versie dan eerder (bv. overschreven vanuit een ander project) en zegt de melding dat.
+ *
+ * Gebruik:
+ *   const upd = StudioUpdate.create({
+ *     app: 'Webshop Projectplanner', versie: '1.1.0', datum: '2026-12-08',
+ *     nieuw: ['Versie en updates in het tandwiel.'],
+ *     db: claude.use('db'),            // optioneel: Promise of db-object; null = alleen dit toestel
+ *     sleutel: 'webshop-planner',      // prefix voor localStorage
+ *   });
+ *   // in het tandwiel: { id: 'update', icon: '🔄', label: 'Versie en updates', build: upd.paneel }
+ *   // optioneel: upd.opMelding = () => menu.open('update');  (klik op "wat is nieuw" in de melding)
+ *
+ * Geen afhankelijkheden. Alle tekst via textContent.
+ */
+(function (root) {
+  'use strict';
+  const VERSIE = '1.0.0';
+
+  // "1.10.0" > "1.9.3"; niet-numerieke delen tellen als 0
+  function vergelijk(a, b) {
+    const pa = String(a || '0').split('.').map((x) => parseInt(x, 10) || 0);
+    const pb = String(b || '0').split('.').map((x) => parseInt(x, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const d = (pa[i] || 0) - (pb[i] || 0);
+      if (d) return d > 0 ? 1 : -1;
+    }
+    return 0;
+  }
+  function geldig(v) { return typeof v === 'string' && /^\d+(\.\d+){0,3}$/.test(v); }
+  function el(tag, cls, txt) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { } }
+  function datumNL(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return iso || '';
+    const maanden = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+    return (+m[3]) + ' ' + maanden[+m[2] - 1] + ' ' + m[1];
+  }
+
+  function create(opts) {
+    const o = opts || {};
+    const versie = o.versie;
+    if (!geldig(versie)) throw new Error('StudioUpdate: ongeldige versie ' + versie);
+    const pre = 'studio-update:' + (o.sleutel || o.app || 'app') + ':';
+    const herlaad = o.herlaad || function () { location.reload(); };
+    const pad = o.dbPad || 'studio/versie';
+    const st = { hoogste: null, bron: 'toestel', status: 'ok', vorige: null, doc: null };
+    const luisteraars = [];
+    let paneelEl = null, balk = null;
+
+    // ---- 1. per toestel: vorige versie onthouden ----
+    const vorige = lsGet(pre + 'laatst');
+    if (geldig(vorige)) {
+      const c = vergelijk(versie, vorige);
+      if (c > 0) st.vorige = vorige;           // net bijgewerkt
+      if (c < 0) { st.hoogste = vorige; }      // dit toestel had al een nieuwere versie
+    }
+    const hoogsteLokaal = lsGet(pre + 'hoogste');
+    if (geldig(hoogsteLokaal) && vergelijk(hoogsteLokaal, st.hoogste || versie) > 0) st.hoogste = hoogsteLokaal;
+    if (vergelijk(versie, hoogsteLokaal || '0') > 0) lsSet(pre + 'hoogste', versie);
+    lsSet(pre + 'laatst', versie);
+
+    function bepaalStatus() {
+      if (!st.hoogste || vergelijk(st.hoogste, versie) <= 0) {
+        st.status = 'ok';
+        const pg = ssGet(pre + 'poging');
+        if (pg && vergelijk(versie, pg) >= 0) ssSet(pre + 'poging', null); // de gevraagde versie draait nu
+      } else {
+        // er draaide al een nieuwere versie. Al eens herladen voor precies die versie? Dan staat online iets ouders.
+        st.status = ssGet(pre + 'poging') === st.hoogste ? 'ouder-online' : 'nieuw';
+      }
+      render();
+      luisteraars.forEach((f) => { try { f(st.status, st.hoogste); } catch (e) { } });
+    }
+
+    function bijwerken() {
+      if (st.status === 'nieuw' && st.hoogste) ssSet(pre + 'poging', st.hoogste);
+      herlaad();
+    }
+
+    // ---- 2. db: hoogste versie over al je toestellen ----
+    async function koppelDb(dbOfPromise) {
+      let db = null;
+      try { db = await dbOfPromise; } catch (e) { db = null; }
+      if (!db || typeof db.doc !== 'function') return;
+      try {
+        st.doc = db.doc(pad);
+        const verwerk = (d) => {
+          const h = d && geldig(d.hoogste) ? d.hoogste : null;
+          st.bron = 'toestellen';
+          if (h && vergelijk(h, st.hoogste || versie) > 0) st.hoogste = h;
+          if (!h || vergelijk(versie, h) > 0) {
+            // deze versie is de nieuwste die we kennen: vastleggen (één schrijfactie, alleen bij verschil)
+            st.doc.set({ hoogste: versie, app: o.app || '', datum: o.datum || '', gezien: Date.now() }).catch(() => { });
+          }
+          bepaalStatus();
+        };
+        const snap = await st.doc.get();
+        verwerk(snap && snap.exists ? snap.data() : null);
+        if (typeof st.doc.onSnapshot === 'function') {
+          st.doc.onSnapshot((s) => { if (s && s.exists) verwerk(s.data()); }, () => { });
+        }
+      } catch (e) { /* geen db-toegang: werkt verder per toestel */ }
+    }
+
+    // ---- 3. weergave ----
+    function maakBalk() {
+      balk = el('div', 'sup-balk'); balk.setAttribute('role', 'status'); balk.hidden = true;
+      const t = el('span', 'sup-balk-t'); const k = el('button', 'sup-knop sup-knop-hoofd', 'Bijwerken');
+      k.type = 'button';
+      const x = el('button', 'sup-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Melding sluiten');
+      x.addEventListener('click', () => { balk.hidden = true; balk.dataset.dicht = st.status + st.hoogste; });
+      balk.append(t, k, x);
+      (o.balkIn || document.body).prepend(balk);
+    }
+    function toonBalk(tekst, knop) {
+      if (!balk) maakBalk();
+      if (balk.dataset.dicht === st.status + st.hoogste) return;
+      balk.querySelector('.sup-balk-t').textContent = tekst;
+      const k = balk.querySelector('.sup-knop-hoofd');
+      k.hidden = !knop; k.textContent = knop || '';
+      k.onclick = knop === 'Wat is nieuw' ? () => { balk.hidden = true; if (o.opMelding) o.opMelding(); } : bijwerken;
+      balk.classList.toggle('sup-let-op', st.status === 'ouder-online');
+      balk.hidden = false;
+    }
+    function render() {
+      if (st.status === 'nieuw') toonBalk('Nieuwe versie ' + st.hoogste + ' beschikbaar (je hebt ' + versie + ').', 'Bijwerken');
+      else if (st.status === 'ouder-online') toonBalk('Let op: online staat ' + versie + ', ouder dan ' + st.hoogste + ' die eerder al draaide. Meld dit aan Claude.', null);
+      else if (st.vorige) toonBalk('Bijgewerkt naar ' + versie + '.', o.nieuw && o.nieuw.length ? 'Wat is nieuw' : null);
+      else if (balk) balk.hidden = true;
+      if (paneelEl) vulPaneel();
+    }
+    function vulPaneel() {
+      const p = paneelEl; p.textContent = '';
+      const kop = el('div', 'sup-kop');
+      kop.append(el('b', null, (o.app ? o.app + ' ' : '') + 'versie ' + versie), el('span', 'sup-dim', o.datum ? ' · ' + datumNL(o.datum) : ''));
+      const stat = el('p', 'sup-status');
+      if (st.status === 'nieuw') stat.textContent = 'Er is een nieuwere versie: ' + st.hoogste + '.';
+      else if (st.status === 'ouder-online') stat.textContent = 'Online staat een oudere versie dan ' + st.hoogste + '. Bijwerken helpt niet; meld het aan Claude.';
+      else stat.textContent = st.bron === 'toestellen' ? 'Dit is de nieuwste versie die op je toestellen draaide.' : 'Nieuwste versie die dit toestel kent.';
+      stat.classList.toggle('sup-let-op', st.status !== 'ok');
+      const knop = el('button', 'sup-knop', st.status === 'nieuw' ? 'Bijwerken naar ' + st.hoogste : 'Bijwerken');
+      knop.type = 'button'; knop.addEventListener('click', bijwerken);
+      const uitleg = el('p', 'sup-dim sup-klein', 'Bijwerken laadt de app opnieuw met de nieuwste gepubliceerde versie. Je gegevens blijven bewaard.');
+      p.append(kop, stat, knop, uitleg);
+      if (o.nieuw && o.nieuw.length) {
+        const d = el('details', 'sup-nieuw'); if (st.vorige) d.open = true;
+        d.append(el('summary', null, 'Wat is nieuw in ' + versie));
+        const ul = el('ul'); o.nieuw.forEach((r) => ul.append(el('li', null, r))); d.append(ul); p.append(d);
+      }
+    }
+    function paneel() { paneelEl = el('div', 'sup-paneel'); vulPaneel(); return paneelEl; }
+
+    const api = {
+      paneel, bijwerken,
+      get status() { return st.status; },
+      get hoogste() { return st.hoogste || versie; },
+      versie,
+      opStatus(f) { luisteraars.push(f); },
+    };
+    Object.defineProperty(api, 'opMelding', { set(f) { o.opMelding = f; }, get() { return o.opMelding; } });
+    if (typeof document !== 'undefined') {
+      const start = () => { bepaalStatus(); if (o.db) koppelDb(o.db); };
+      if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+    }
+    return api;
+  }
+  root.StudioUpdate = { create, vergelijk, version: VERSIE };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*
+ * Studio-onderdeel: universeel ⚙-menu (studio-menu) · v1.0.0
+ * Eén aanroep per app: tandwiel met 🎨 thema en kleuren, 🔠 tekst, ♿ toegankelijk, eigen app-opties en 🔄 versie en updates.
+ * Bundel = gear-menu + app-settings + update-check + deze lijm (zie build.py). Standaard voor alle studio-apps (D-016).
+ *
+ *   const sm = StudioMenu.create({
+ *     plek: document.getElementById('studioGear'),
+ *     app: 'Mijn app', versie: '1.2.0', datum: '2026-12-08', sleutel: 'mijn-app', basisTekst: '16px',
+ *     nieuw: ['...'], paletten: [...], contrast: {...},
+ *     extra: [ { id: 'timer', icon: '⏱', label: 'Timer', build: () => ... } ],   // optioneel, komen vóór 🔄
+ *     db: window.claude && window.claude.use ? window.claude.use('db') : null,
+ *   });
+ */
+(function (root) {
+  'use strict';
+  function create(o) {
+    const opt = o || {};
+    const inst = root.StudioSettings.create({ sleutel: opt.sleutel || opt.app, basisTekst: opt.basisTekst, paletten: opt.paletten, contrast: opt.contrast, db: opt.db, opWijziging: opt.opWijziging });
+    const upd = root.StudioUpdate.create({ app: opt.app, versie: opt.versie, datum: opt.datum, nieuw: opt.nieuw, sleutel: opt.sleutel || opt.app, db: opt.db });
+    const menu = root.StudioGearMenu.create({ label: opt.label || 'Instellingen', items: [].concat(inst.items, opt.extra || [], [{ id: 'update', icon: '🔄', label: 'Versie en updates', build: upd.paneel }]) });
+    upd.opMelding = () => menu.open('update');
+    if (opt.plek) opt.plek.appendChild(menu.el);
+    // klik buiten het menu sluit het (niet bij een klik in de updatemelding)
+    document.addEventListener('click', (e) => { if (e.target && e.target.closest && !e.target.closest('.sgm, .sup-balk')) menu.close(); });
+    return { menu, inst, upd, el: menu.el };
+  }
+  root.StudioMenu = { create, version: '1.0.0' };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/*
+ * Studio-onderdeel: studiepakket · v1.0.0
+ * Gegevens delen tussen apps die apart blijven (D-017). Een app maakt een klein JSON-bestand
+ * ("studiepakket"), de andere app leest het in. Geen server, geen gedeelde opslag nodig.
+ *
+ *   SneakPeak              -> lessen (titel, vak, datum, samenvatting, markeringen, notities)
+ *   Webshop Projectplanner -> deadlines (titel, datum, soort, link)
+ *   StudyBuddy             -> importeert en toont beide
+ *
+ * Kern (werkt in Node en in de browser, geen afhankelijkheden):
+ *   StudioPakket.maak({ app, versie }, items)  -> pakket-object (gevalideerd en opgeschoond)
+ *   StudioPakket.naarTekst(pakket)              -> JSON-tekst
+ *   StudioPakket.lees(tekst)                    -> { ok, pakket, items, overgeslagen, fout }
+ *   StudioPakket.sleutel(item, bronApp)         -> veilige opslagsleutel voor één item
+ *   StudioPakket.bestandsnaam(basis)            -> 'basis.studiepakket.json'
+ * Browser:
+ *   StudioPakket.mdNaarDom(markdown)            -> DocumentFragment (alleen textContent, nooit HTML)
+ *   StudioPakket.exportPaneel({ titel, uitleg, items: () => [...], bron: {app, versie}, bestandsnaam, downloads })
+ *   StudioPakket.importPaneel({ opslag })       -> paneel met bestand kiezen / plakken + lijst
+ *   StudioPakket.opslag({ db, user, sleutel })  -> opslag in artifact-db (privé per persoon) of localStorage
+ */
+(function (root) {
+  'use strict';
+  var VERSIE = '1.0.0';
+  var FORMAAT = 'studio-studiepakket';
+  var FORMAAT_VERSIE = 1;
+  var MAX_TEKST = 2000000, MAX_ITEMS = 500;
+  var L = { titel: 200, vak: 100, samenvatting: 60000, notities: 20000, label: 60, link: 500, id: 120, mtekst: 500, mmax: 200, app: 60, appVersie: 20 };
+
+  function isStr(v) { return typeof v === 'string'; }
+  function kort(v, max) { return isStr(v) ? v.replace(/\u0000/g, '').trim().slice(0, max) : ''; }
+  function geldigeDag(s) {
+    if (!isStr(s) || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var d = new Date(s + 'T00:00:00Z');
+    return !isNaN(d) && d.toISOString().slice(0, 10) === s;
+  }
+  function geldigTijdstip(s) { return isStr(s) && s.length <= 40 && /^\d{4}-\d{2}-\d{2}/.test(s) && !isNaN(new Date(s)); }
+
+  // Eén item opschonen. Geeft { item } of { fout }.
+  function schoon(it) {
+    if (!it || typeof it !== 'object' || Array.isArray(it)) return { fout: 'geen geldig item' };
+    var id = kort(it.id, L.id);
+    if (!id) return { fout: 'id ontbreekt' };
+    var titel = kort(it.titel, L.titel);
+    if (!titel) return { fout: 'titel ontbreekt (' + id + ')' };
+    if (it.soort === 'les') {
+      var les = { soort: 'les', id: id, titel: titel, vak: kort(it.vak, L.vak) };
+      if (it.datum !== undefined && it.datum !== null && it.datum !== '') {
+        if (!geldigTijdstip(it.datum)) return { fout: 'ongeldige datum bij les "' + titel + '"' };
+        les.datum = it.datum;
+      }
+      if (it.samenvatting !== undefined && !isStr(it.samenvatting)) return { fout: 'samenvatting is geen tekst bij les "' + titel + '"' };
+      if (isStr(it.samenvatting) && it.samenvatting.length > L.samenvatting) return { fout: 'samenvatting te lang bij les "' + titel + '" (max ' + L.samenvatting + ' tekens)' };
+      les.samenvatting = isStr(it.samenvatting) ? it.samenvatting.replace(/\u0000/g, '') : '';
+      les.notities = kort(it.notities, L.notities);
+      les.markeringen = [];
+      if (Array.isArray(it.markeringen)) {
+        it.markeringen.slice(0, L.mmax).forEach(function (m) {
+          if (!m || typeof m !== 'object') return;
+          var t = Number(m.tijd);
+          les.markeringen.push({ tijd: isFinite(t) && t >= 0 ? Math.round(t) : 0, tekst: kort(m.tekst, L.mtekst) });
+        });
+      }
+      return { item: les };
+    }
+    if (it.soort === 'deadline') {
+      if (!geldigeDag(it.datum)) return { fout: 'ongeldige of ontbrekende datum bij deadline "' + titel + '" (verwacht JJJJ-MM-DD)' };
+      var dl = { soort: 'deadline', id: id, titel: titel, datum: it.datum, label: kort(it.label, L.label), vak: kort(it.vak, L.vak), verplicht: it.verplicht === true };
+      var link = kort(it.link, L.link);
+      if (link && /^https:\/\/[^\s<>"']+$/.test(link)) dl.link = link; // alleen https, anders weg
+      return { item: dl };
+    }
+    return { fout: 'onbekende soort "' + String(it.soort).slice(0, 20) + '"' };
+  }
+
+  function maak(bron, items) {
+    var b = bron || {};
+    var app = kort(b.app, L.app);
+    if (!app) throw new Error('bron.app ontbreekt');
+    var uit = [], fouten = [];
+    (items || []).slice(0, MAX_ITEMS).forEach(function (it) { var r = schoon(it); if (r.item) uit.push(r.item); else fouten.push(r.fout); });
+    if (fouten.length) throw new Error('Studiepakket niet gemaakt: ' + fouten.join('; '));
+    return { formaat: FORMAAT, versie: FORMAAT_VERSIE, bron: { app: app, versie: kort(b.versie, L.appVersie) }, gemaakt: new Date().toISOString(), items: uit };
+  }
+  function naarTekst(p) { return JSON.stringify(p, null, 2) + '\n'; }
+
+  function lees(tekst) {
+    var res = { ok: false, pakket: null, items: [], overgeslagen: [], fout: '' };
+    if (isStr(tekst) && tekst.length > MAX_TEKST) { res.fout = 'Het bestand is te groot (max 2 MB).'; return res; }
+    if (!isStr(tekst) || !tekst.trim()) { res.fout = 'Het bestand is leeg.'; return res; }
+    var o;
+    try { o = JSON.parse(tekst.replace(/^﻿/, '')); } catch (e) { res.fout = 'Dit is geen studiepakket (geen geldige JSON).'; return res; }
+    if (!o || typeof o !== 'object' || o.formaat !== FORMAAT) { res.fout = 'Dit is geen studiepakket.'; return res; }
+    if (typeof o.versie !== 'number' || o.versie < 1) { res.fout = 'Studiepakket zonder geldige versie.'; return res; }
+    if (o.versie > FORMAAT_VERSIE) { res.fout = 'Dit studiepakket komt van een nieuwere app-versie (formaat ' + o.versie + '). Werk deze app eerst bij via ⚙ → 🔄.'; return res; }
+    var app = kort(o.bron && o.bron.app, L.app);
+    if (!app) { res.fout = 'Het studiepakket zegt niet uit welke app het komt.'; return res; }
+    if (!Array.isArray(o.items)) { res.fout = 'Het studiepakket bevat geen lijst met items.'; return res; }
+    if (o.items.length > MAX_ITEMS) res.overgeslagen.push((o.items.length - MAX_ITEMS) + ' items boven het maximum van ' + MAX_ITEMS);
+    o.items.slice(0, MAX_ITEMS).forEach(function (it) { var r = schoon(it); if (r.item) res.items.push(r.item); else res.overgeslagen.push(r.fout); });
+    res.pakket = { formaat: FORMAAT, versie: o.versie, bron: { app: app, versie: kort(o.bron.versie, L.appVersie) }, gemaakt: geldigTijdstip(o.gemaakt) ? o.gemaakt : '', items: res.items };
+    res.ok = true;
+    return res;
+  }
+
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'x'; }
+  function sleutel(item, bronApp) { return item.soort + '-' + slug(bronApp) + '-' + slug(item.id) + '-' + hash(bronApp + '\u0001' + item.id); }
+  function bestandsnaam(basis) { return (String(basis || 'studiepakket').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'studiepakket') + '.studiepakket.json'; }
+
+  /* ---------------- browser ---------------- */
+  function el(tag, cls, tekst) { var n = document.createElement(tag); if (cls) n.className = cls; if (tekst !== undefined) n.textContent = tekst; return n; }
+
+  // Inline: **vet**, `code`. Alles via textContent.
+  function inline(ouder, s) {
+    var re = /(\*\*[^*]+\*\*|`[^`]+`)/g, last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) ouder.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var t = m[0];
+      ouder.appendChild(t[0] === '`' ? el('code', null, t.slice(1, -1)) : el('strong', null, t.slice(2, -2)));
+      last = m.index + t.length;
+    }
+    if (last < s.length) ouder.appendChild(document.createTextNode(s.slice(last)));
+  }
+  function mdNaarDom(md) {
+    var frag = document.createDocumentFragment();
+    var regels = String(md || '').replace(/\r\n?/g, '\n').split('\n');
+    var lijst = null, lijstSoort = '', alinea = [], code = null;
+    function sluitAlinea() { if (alinea.length) { var p = el('p'); inline(p, alinea.join(' ')); frag.appendChild(p); alinea = []; } }
+    function sluitLijst() { lijst = null; lijstSoort = ''; }
+    regels.forEach(function (r) {
+      if (code) { if (/^\s*```/.test(r)) { frag.appendChild(code); code = null; } else code.firstChild.textContent += (code.firstChild.textContent ? '\n' : '') + r; return; }
+      if (/^\s*```/.test(r)) { sluitAlinea(); sluitLijst(); code = el('pre', 'spk-code'); code.appendChild(el('code', null, '')); return; }
+      var h = /^(#{1,6})\s+(.*)$/.exec(r);
+      if (h) { sluitAlinea(); sluitLijst(); var n = Math.min(6, h[1].length + 2); var he = el('h' + n, 'spk-h'); inline(he, h[2]); frag.appendChild(he); return; }
+      var b = /^\s*(?:[-*+]|(\d+)[.)])\s+(.*)$/.exec(r);
+      if (b) {
+        sluitAlinea();
+        var soort = b[1] ? 'ol' : 'ul';
+        if (!lijst || lijstSoort !== soort) { lijst = el(soort); lijstSoort = soort; frag.appendChild(lijst); }
+        var li = el('li'); inline(li, b[2]); lijst.appendChild(li); return;
+      }
+      if (!r.trim()) { sluitAlinea(); sluitLijst(); return; }
+      sluitLijst(); alinea.push(r.trim());
+    });
+    if (code) frag.appendChild(code);
+    sluitAlinea();
+    return frag;
+  }
+
+  function datumNL(s, metJaar) {
+    var d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + 'T12:00:00') : new Date(s);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('nl-BE', metJaar ? { day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function fmtTijd(sec) { var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+
+  async function kopieer(tekst, ta) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(tekst); return true; } } catch (e) { }
+    try { ta.hidden = false; ta.focus(); ta.select(); return document.execCommand && document.execCommand('copy'); } catch (e) { return false; }
+  }
+
+  // Exportpaneel. items: functie (mag async) die de items teruggeeft.
+  // downloads: null/undefined = gewone browserdownload (bv. localhost); Promise/object = artifact-capability.
+  function exportPaneel(o) {
+    var box = el('div', 'spk spk-export');
+    box.appendChild(el('b', 'spk-titel', o.titel || 'Delen met StudyBuddy'));
+    if (o.uitleg) box.appendChild(el('p', 'spk-uitleg', o.uitleg));
+    var info = el('p', 'spk-info', '');
+    var rij = el('div', 'spk-rij');
+    var bOpslaan = el('button', 'spk-knop spk-prim', '💾 Opslaan als bestand'); bOpslaan.type = 'button';
+    var bKopie = el('button', 'spk-knop', '📋 Kopiëren'); bKopie.type = 'button';
+    rij.append(bOpslaan, bKopie);
+    var det = el('details', 'spk-det'); det.appendChild(el('summary', null, 'Tekst tonen'));
+    var ta = el('textarea', 'spk-ta'); ta.readOnly = true; ta.rows = 6; ta.setAttribute('aria-label', 'Studiepakket als tekst'); det.appendChild(ta);
+    var st = el('p', 'spk-status', ''); st.setAttribute('role', 'status');
+    box.append(info, rij, det, st);
+    var tekst = '', pakket = null, dl = null;
+    function zet(m, fout) { st.textContent = m; st.classList.toggle('spk-fout', !!fout); }
+    async function bouw() {
+      try {
+        var items = await o.items();
+        pakket = maak(o.bron, items); tekst = naarTekst(pakket); ta.value = tekst;
+        var nl = pakket.items.filter(function (i) { return i.soort === 'les'; }).length, nd = pakket.items.length - nl;
+        info.textContent = pakket.items.length ? 'Klaar om te delen: ' + [nl ? nl + (nl === 1 ? ' les' : ' lessen') : '', nd ? nd + (nd === 1 ? ' deadline' : ' deadlines') : ''].filter(Boolean).join(' en ') + '.' : (o.leeg || 'Er is nog niets om te delen.');
+        bOpslaan.disabled = bKopie.disabled = !pakket.items.length;
+      } catch (e) { info.textContent = ''; zet(e.message || String(e), true); bOpslaan.disabled = bKopie.disabled = true; }
+    }
+    box.vernieuw = bouw;
+    bOpslaan.onclick = async function () {
+      if (!tekst) return;
+      var naam = bestandsnaam(typeof o.bestandsnaam === 'function' ? o.bestandsnaam(pakket) : o.bestandsnaam);
+      try {
+        if (o.downloads !== undefined && o.downloads !== null) {
+          dl = dl || await o.downloads;
+          if (!dl) { zet('Opslaan kan hier niet. Gebruik 📋 Kopiëren en plak de tekst in StudyBuddy.', true); return; }
+          await dl.save({ filename: naam, data: tekst });
+        } else {
+          var url = URL.createObjectURL(new Blob([tekst], { type: 'application/json' }));
+          var a = el('a'); a.href = url; a.download = naam; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        }
+        zet('Opgeslagen als ' + naam + '. Open StudyBuddy → ⚙ → 📥 en kies dit bestand.');
+      } catch (e) {
+        var c = e && e.code;
+        zet(c === 'declined' ? 'Niet opgeslagen.' : c === 'host_unavailable' ? 'Deze app kan hier geen bestanden opslaan. Gebruik 📋 Kopiëren.' : 'Opslaan lukte niet. Gebruik 📋 Kopiëren.', c !== 'declined');
+      }
+    };
+    bKopie.onclick = async function () {
+      if (!tekst) return;
+      det.open = true;
+      var ok = await kopieer(tekst, ta);
+      zet(ok ? 'Gekopieerd. Plak het in StudyBuddy → ⚙ → 📥 → "Of plak de tekst".' : 'Kopiëren lukte niet automatisch. Selecteer de tekst hieronder en kopieer ze zelf.', !ok);
+    };
+    bouw();
+    return box;
+  }
+
+  // Opslag: artifact-db (privé per persoon) of localStorage op dit toestel.
+  function opslag(o) {
+    var lsKey = 'studiepakket:' + (o.sleutel || 'app');
+    var kol = null, klaar = null;
+    function ls() { try { return JSON.parse(localStorage.getItem(lsKey) || '{}') || {}; } catch (e) { return {}; } }
+    function lsZet(v) { try { localStorage.setItem(lsKey, JSON.stringify(v)); return true; } catch (e) { return false; } }
+    function init() {
+      if (klaar) return klaar;
+      klaar = (async function () {
+        try {
+          var db = o.db ? await o.db : null, user = o.user ? await o.user : null;
+          if (db && user) { var id = await user.id(); if (id) kol = db.collection('data/users/' + id + '/lists/studiepakket'); }
+        } catch (e) { kol = null; }
+      })();
+      return klaar;
+    }
+    return {
+      init: init,
+      get plaats() { return kol ? 'db' : 'toestel'; },
+      lijst: async function () {
+        await init();
+        if (kol) { var s = await kol.get(); return s.docs.map(function (d) { var v = d.data(); return v ? Object.assign({ _k: d.id }, v) : null; }).filter(Boolean); }
+        var a = ls(); return Object.keys(a).map(function (k) { return Object.assign({ _k: k }, a[k]); });
+      },
+      bestaat: async function (k) {
+        await init();
+        if (kol) { var s = await kol.doc(k).get(); return !!s.exists; }
+        return Object.prototype.hasOwnProperty.call(ls(), k);
+      },
+      zet: async function (k, v) {
+        await init();
+        if (kol) return kol.doc(k).set(v);
+        var a = ls(); a[k] = v; if (!lsZet(a)) throw new Error('Geen ruimte meer op dit toestel.');
+      },
+      wis: async function (k) {
+        await init();
+        if (kol) return kol.doc(k).delete();
+        var a = ls(); delete a[k]; lsZet(a);
+      },
+    };
+  }
+
+  function importPaneel(o) {
+    var op = o.opslag;
+    var box = el('div', 'spk spk-import');
+    box.appendChild(el('b', 'spk-titel', o.titel || 'Lessen en deadlines uit je andere apps'));
+    box.appendChild(el('p', 'spk-uitleg', o.uitleg || 'Maak in SneakPeak of in de Webshop Projectplanner een studiepakket en kies het hier.'));
+    var rij = el('div', 'spk-rij');
+    var lab = el('label', 'spk-knop spk-prim', '📂 Bestand kiezen');
+    var inp = el('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.className = 'spk-file'; inp.setAttribute('aria-label', 'Studiepakket kiezen');
+    lab.appendChild(inp); rij.appendChild(lab);
+    var det = el('details', 'spk-det'); det.appendChild(el('summary', null, 'Of plak de tekst'));
+    var ta = el('textarea', 'spk-ta'); ta.rows = 5; ta.placeholder = 'Plak hier het studiepakket'; ta.setAttribute('aria-label', 'Studiepakket plakken');
+    var bPlak = el('button', 'spk-knop', 'Importeren'); bPlak.type = 'button';
+    det.append(ta, bPlak);
+    var st = el('p', 'spk-status', ''); st.setAttribute('role', 'status');
+    var lijstEl = el('div', 'spk-lijst');
+    box.append(rij, det, st, lijstEl);
+    function zet(m, fout) { st.textContent = m; st.classList.toggle('spk-fout', !!fout); }
+
+    async function verwerk(tekst) {
+      var r = lees(tekst);
+      if (!r.ok) { zet(r.fout, true); return r; }
+      var nieuw = 0, bij = 0, mis = 0;
+      for (var i = 0; i < r.items.length; i++) {
+        var it = r.items[i], k = sleutel(it, r.pakket.bron.app);
+        try {
+          var was = await op.bestaat(k);
+          await op.zet(k, Object.assign({}, it, { bron: r.pakket.bron.app, bronVersie: r.pakket.bron.versie, geimporteerd: new Date().toISOString() }));
+          if (was) bij++; else nieuw++;
+        } catch (e) { mis++; }
+      }
+      var delen = [nieuw + ' nieuw', bij + ' bijgewerkt'];
+      if (r.overgeslagen.length) delen.push(r.overgeslagen.length + ' overgeslagen (' + r.overgeslagen.slice(0, 3).join('; ') + ')');
+      if (mis) delen.push(mis + ' niet bewaard');
+      zet('Uit ' + r.pakket.bron.app + ': ' + delen.join(', ') + '.' + (op.plaats === 'toestel' ? ' Bewaard op dit toestel.' : ''), !!(mis || r.overgeslagen.length));
+      await toon();
+      return r;
+    }
+    box.verwerk = verwerk;
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      if (f.size > MAX_TEKST) { zet('Het bestand is te groot (max 2 MB).', true); inp.value = ''; return; }
+      var rd = new FileReader();
+      rd.onload = function () { verwerk(String(rd.result)); inp.value = ''; };
+      rd.onerror = function () { zet('Het bestand kon niet gelezen worden.', true); };
+      rd.readAsText(f);
+    };
+    bPlak.onclick = async function () { var r = await verwerk(ta.value); if (r && r.ok) ta.value = ''; };
+
+    async function toon() {
+      var alles;
+      try { alles = await op.lijst(); } catch (e) { lijstEl.replaceChildren(el('p', 'spk-fout', 'Je bewaarde lessen konden niet geladen worden.')); return; }
+      lijstEl.replaceChildren();
+      var vandaag = new Date(); vandaag.setHours(0, 0, 0, 0);
+      var dl = alles.filter(function (x) { return x.soort === 'deadline'; }).sort(function (a, b) { return a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0; });
+      var les = alles.filter(function (x) { return x.soort === 'les'; }).sort(function (a, b) { return (b.datum || '') < (a.datum || '') ? -1 : 1; });
+      if (!dl.length && !les.length) { lijstEl.appendChild(el('p', 'spk-leeg', 'Nog niets geïmporteerd.')); return; }
+      function wisKnop(x, naam) {
+        var b = el('button', 'spk-knop spk-klein', '🗑'); b.type = 'button'; b.title = 'Verwijderen'; b.setAttribute('aria-label', 'Verwijder ' + naam);
+        b.onclick = async function () {
+          if (b.dataset.zeker !== '1') { b.dataset.zeker = '1'; b.textContent = 'Zeker?'; setTimeout(function () { b.dataset.zeker = ''; b.textContent = '🗑'; }, 4000); return; }
+          try { await op.wis(x._k); zet('"' + naam + '" verwijderd.'); toon(); } catch (e) { zet('Verwijderen lukte niet.', true); }
+        };
+        return b;
+      }
+      if (dl.length) {
+        var komend = dl.filter(function (x) { return new Date(x.datum + 'T23:59:59') >= vandaag; });
+        var voorbij = dl.filter(function (x) { return new Date(x.datum + 'T23:59:59') < vandaag; });
+        lijstEl.appendChild(el('b', 'spk-kop', '📅 Deadlines'));
+        function dlRij(x) {
+          var li = el('li', 'spk-dl' + (x.verplicht ? ' spk-must' : ''));
+          var dagen = Math.round((new Date(x.datum + 'T00:00:00') - vandaag) / 86400000);
+          li.appendChild(el('span', 'spk-d', datumNL(x.datum)));
+          var t = el('span', 'spk-t');
+          if (x.link && /^https:\/\//.test(x.link)) { var a = el('a', null, x.titel); a.href = x.link; a.target = '_blank'; a.rel = 'noopener'; t.appendChild(a); } else t.appendChild(document.createTextNode(x.titel));
+          if (x.label) t.appendChild(el('span', 'spk-pill', x.label));
+          if (dagen >= 0) t.appendChild(el('span', 'spk-dagen', dagen === 0 ? 'vandaag' : dagen === 1 ? 'morgen' : 'nog ' + dagen + ' dagen'));
+          li.append(t, wisKnop(x, x.titel));
+          return li;
+        }
+        var ul = el('ul', 'spk-dls'); komend.forEach(function (x) { ul.appendChild(dlRij(x)); }); lijstEl.appendChild(ul);
+        if (!komend.length) lijstEl.appendChild(el('p', 'spk-leeg', 'Geen komende deadlines.'));
+        if (voorbij.length) { var dv = el('details', 'spk-det'); dv.appendChild(el('summary', null, 'Voorbij (' + voorbij.length + ')')); var u2 = el('ul', 'spk-dls spk-voorbij'); voorbij.forEach(function (x) { u2.appendChild(dlRij(x)); }); dv.appendChild(u2); lijstEl.appendChild(dv); }
+      }
+      if (les.length) {
+        lijstEl.appendChild(el('b', 'spk-kop', '🎙 Lessen (' + les.length + ')'));
+        les.forEach(function (x) {
+          var d = el('details', 'spk-les');
+          var s = el('summary'); s.appendChild(el('span', 'spk-t', x.titel));
+          var sub = [x.vak, x.datum ? datumNL(x.datum, true) : ''].filter(Boolean).join(' · ');
+          if (sub) s.appendChild(el('span', 'spk-sub', sub));
+          d.appendChild(s);
+          var body = el('div', 'spk-body');
+          if (x.samenvatting) { var md = el('div', 'spk-md'); md.appendChild(mdNaarDom(x.samenvatting)); body.appendChild(md); }
+          else body.appendChild(el('p', 'spk-leeg', 'Deze les heeft nog geen samenvatting. Maak ze in SneakPeak en deel de les opnieuw.'));
+          if (x.markeringen && x.markeringen.length) {
+            body.appendChild(el('b', 'spk-kop2', '📍 Markeringen'));
+            var mu = el('ul'); x.markeringen.forEach(function (m) { mu.appendChild(el('li', null, fmtTijd(m.tijd) + (m.tekst ? ' · ' + m.tekst : ''))); }); body.appendChild(mu);
+          }
+          if (x.notities) { body.appendChild(el('b', 'spk-kop2', '🗒 Notities')); body.appendChild(el('p', 'spk-pre', x.notities)); }
+          var voet = el('div', 'spk-rij'); voet.appendChild(el('span', 'spk-sub', 'Uit ' + (x.bron || '?'))); voet.appendChild(wisKnop(x, x.titel)); body.appendChild(voet);
+          d.appendChild(body); lijstEl.appendChild(d);
+        });
+      }
+    }
+    box.toon = toon;
+    toon();
+    return box;
+  }
+
+  root.StudioPakket = { version: VERSIE, FORMAAT: FORMAAT, FORMAAT_VERSIE: FORMAAT_VERSIE, maak: maak, naarTekst: naarTekst, lees: lees, sleutel: sleutel, bestandsnaam: bestandsnaam, mdNaarDom: mdNaarDom, exportPaneel: exportPaneel, importPaneel: importPaneel, opslag: opslag };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.StudioPakket;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- studio: universeel ⚙-menu (🎨 🔠 ♿ 📦 🔄) ---- */
+{
+  const APP_VERSIE = '1.3.0';
+  try {
+    window.studioMenu = StudioMenu.create({
+      plek: document.getElementById('studioGear'), label: 'Instellingen',
+      app: 'Webshop Projectplanner', versie: APP_VERSIE, datum: '2026-12-08', sleutel: 'webshop-planner', basisTekst: '16px',
+      nieuw: [
+        'Instellingen in het tandwiel: 🎨 thema (licht, donker of zoals je toestel) en kleuren, 🔠 tekstgrootte en ruimere regels, ♿ hoog contrast en minder beweging.',
+        'Thema en kleuren gelden op al je toestellen; tekstgrootte per toestel.',
+        'Al sinds 1.2.0: deadlines delen met StudyBuddy via ⚙ → 📦.',
+      ],
+      paletten: [
+        { id: 'standaard', naam: 'Blauw', staal: '#1f5fae' },
+        { id: 'paars', naam: 'Paars', staal: '#6b4eff', licht: { '--accent': '#6b4eff', '--accent-soft': 'color-mix(in srgb, #6b4eff 14%, #fff)' }, donker: { '--accent': '#a993ff', '--accent-soft': 'color-mix(in srgb, #a993ff 24%, #111)' } },
+        { id: 'groen', naam: 'Groen', staal: '#1b7f45', licht: { '--accent': '#1b7f45', '--accent-soft': 'color-mix(in srgb, #1b7f45 14%, #fff)' }, donker: { '--accent': '#5fd395', '--accent-soft': 'color-mix(in srgb, #5fd395 24%, #111)' } },
+        { id: 'oranje', naam: 'Oranje', staal: '#b5432a', licht: { '--accent': '#b5432a', '--accent-soft': 'color-mix(in srgb, #b5432a 14%, #fff)' }, donker: { '--accent': '#ff9a7a', '--accent-soft': 'color-mix(in srgb, #ff9a7a 24%, #111)' } },
+        { id: 'roze', naam: 'Roze', staal: '#b0306a', licht: { '--accent': '#b0306a', '--accent-soft': 'color-mix(in srgb, #b0306a 14%, #fff)' }, donker: { '--accent': '#ff8fc0', '--accent-soft': 'color-mix(in srgb, #ff8fc0 24%, #111)' } },
+      ],
+      contrast: { licht: { '--muted': '#2f3542', '--line': '#8d9283' }, donker: { '--muted': '#d5d9e2', '--line': '#5b6272' } },
+      extra: [
+        { id: 'pakket', icon: '📦', label: 'Deadlines delen met StudyBuddy', build: () => StudioPakket.exportPaneel({
+          titel: 'Deadlines delen met StudyBuddy',
+          uitleg: 'Sla je deadlines op als studiepakket. Open daarna StudyBuddy → ⚙ → 📥 en kies het bestand.',
+          bron: { app: 'Webshop Projectplanner', versie: APP_VERSIE },
+          bestandsnaam: 'webshop deadlines',
+          downloads: window.claude && window.claude.use ? window.claude.use('downloads') : null,
+          items: () => PLAN.map(p => ({ soort: 'deadline', id: 'webshop-' + p.n, titel: 'Webshop ' + (p.n === 'P' ? '' : p.n + '. ') + p.t, datum: p.d, label: p.k, vak: 'Webtechnologie', verplicht: /Finale|Verplicht/.test(p.k), link: BASE + p.u })),
+        }) },
+      ],
+      db: window.claude && window.claude.use ? window.claude.use('db') : null,
+    });
+  } catch (e) { console.warn('studio-menu', e); }
+}
+</script>
+
+</body></html>

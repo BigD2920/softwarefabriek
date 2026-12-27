@@ -1,5 +1,6 @@
 import { confirm as tauriConfirm } from "@tauri-apps/plugin-dialog";
 import { jargonTip } from "./jargon.js";
+import { reproPlanRules, reproRunRules, reproWarning } from "./repro-check.js";
 
 // "The Council werkt aan zichzelf": controle van de benodigde software (Git, GitHub CLI,
 // Claude Code en/of Gemini CLI), repo ophalen, doorlopende stappenplannen (bv. Voicechat of
@@ -125,7 +126,7 @@ export const planPrompt = task => `Je werkt in de repository van The Council (de
 Maak ALLEEN een plan, wijzig niets. Opdracht van de eigenaar:
 ${task}
 
-Geef in het Nederlands: wat je gaat veranderen (bestanden), hoe je test, en risico's. Zet elk bestaand repo-bestandspad exact tussen backticks (bijv. app/src/voice.js), zodat een andere gratis AI de goedgekeurde bestanden veilig kan ophalen. Kort en concreet. Houd de wijziging klein en vermijd bestanden die door open PR's zijn geclaimd.`;
+Geef in het Nederlands: wat je gaat veranderen (bestanden), hoe je test, en risico's. Zet elk bestaand repo-bestandspad exact tussen backticks (bijv. app/src/voice.js), zodat een andere gratis AI de goedgekeurde bestanden veilig kan ophalen. Kort en concreet. Houd de wijziging klein en vermijd bestanden die door open PR's zijn geclaimd.${reproPlanRules(task)}`;
 
 export const runPrompt = (task, plan) => `Je werkt in de repository van The Council (deze map). Volg AGENTS.md strikt.
 Voer deze goedgekeurde opdracht uit:
@@ -140,7 +141,7 @@ Werkwijze:
 3. Voer geen scripts, builds of tests lokaal uit. De PR triggert geïsoleerde GitHub Actions-tests; schrijf wél unit tests en noteer welke checks moeten slagen.
 4. Laat de gewijzigde bestanden netjes staan. De app controleert gevoelige paden, voegt automatisch AGENTS.md claim-regels toe en commit zelf.
 5. Push NOOIT, open NOOIT zelf een PR en merge NOOIT. De app controleert de branch en werkboom en pusht/opent daarna zelf de PR.
-6. Sluit af met een overzicht van wijzigingen, exacte tests en resterende risico's.`;
+6. Sluit af met een overzicht van wijzigingen, exacte tests en resterende risico's.${reproRunRules(task)}`;
 
 export function selfWorkCard(rt, esc) {
   const st = rt.status;
@@ -186,6 +187,7 @@ ${st?.folder ? `<small class="obs-muted">Lokale werkmap: ${esc(st.folder)}</smal
 <label>Losse verbeteropdracht (of gebruik de doorlopende stappenplannen hierboven)<textarea id="sw-task" rows="4" placeholder="Bijvoorbeeld: verbeter ruisonderdrukking en stiltedetectie in Voicechat">${esc(rt.task)}</textarea></label>
 <div class="backup-actions"><button id="sw-plan" ${st?.cloned && (hasLocalAi || rt.preferredCloud) && !rt.busy ? "" : "disabled"}>${rt.busy === "plan" ? "⏳ Plan maken…" : "1. Plan maken"}</button><button class="primary" id="sw-run" ${rt.plan && (hasLocalAi || rt.preferredCloud) && !rt.busy ? "" : "disabled"}>${rt.busy === "run" ? "⏳ Bezig (kan 10-45 min duren)…" : "2. Goedkeuren: uitvoeren en pull request openen"}</button></div>
 ${rt.message ? `<div class="conn-result ${/mislukt|fout|niet|conflict/i.test(rt.message) ? "err" : "ok"}"><p>${esc(rt.message)}</p></div>` : ""}
+${reproWarning(rt.task, rt.plan) ? `<div class="conn-result err"><p>${esc(reproWarning(rt.task, rt.plan))}</p></div>` : ""}
 ${rt.plan ? `<details open><summary>Plan van AI-agent</summary><pre class="sw-pre">${esc(rt.plan)}</pre></details>` : ""}
 ${rt.output ? `<details open><summary>Resultaat</summary><pre class="sw-pre">${esc(rt.output)}</pre></details>` : ""}
 </section>`;

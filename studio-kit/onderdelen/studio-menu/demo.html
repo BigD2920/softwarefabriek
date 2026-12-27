@@ -1,0 +1,39 @@
+<!doctype html><html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio-menu · demo</title>
+<link rel="stylesheet" href="studio-menu.css">
+<style>
+:root{color-scheme:light;--bg:#f6f6f3;--fg:#161b26;--muted:#5b6272;--line:#d9dcd3;--accent:#1f5fae;--sgm-acc:var(--accent);--sgm-line:var(--line);--sas-acc:var(--accent);--sas-line:var(--line);--sup-acc:var(--accent);--sup-line:var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12151c;--fg:#e8eaef;--muted:#9aa1b0;--line:#2e3442;--accent:#6fa3e8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12151c;--fg:#e8eaef;--muted:#9aa1b0;--line:#2e3442;--accent:#6fa3e8}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+#plek{position:relative}#plek .sgm{flex-wrap:nowrap;justify-content:flex-end}
+#plek .sgm-panels{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:min(calc(100vw - 32px),30rem)}
+#plek .sgm-panel:not([hidden]){background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px #0003}
+@media (max-width:600px){#plek .sgm-bar{position:absolute;right:0;top:calc(100% + 8px);z-index:41;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px}#plek .sgm-panels{position:fixed;left:12px;right:12px;top:118px;width:auto}}
+main{padding:20px}p.dim{color:var(--muted)}a{color:var(--accent)}
+.knop{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;transition:transform .3s}
+</style></head><body>
+<header><div><h1 style="margin:0">Studio-menu</h1><p class="dim" style="margin:0">Tik op ⚙.</p></div><div id="plek"></div></header>
+<main><p>Gewone tekst. <a href="#">Een link</a>.</p><p class="dim">Gedimde tekst.</p><button class="knop" type="button">Knop</button></main>
+<script src="studio-menu.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+function nepDb() { const subs = []; const K = 'nepdb2';
+  const lees = () => { try { return JSON.parse(localStorage.getItem(K)); } catch (e) { return null; } };
+  const snap = () => ({ exists: !!lees(), data: () => lees() });
+  window.nepDbZet = (d) => { localStorage.setItem(K, JSON.stringify(d)); subs.forEach((f) => f(snap())); };
+  window.nepDbSchrijf = [];
+  return { doc: (pad) => pad === 'studio/instellingen' ? { get: async () => snap(), set: async (d) => { window.nepDbSchrijf.push(d); localStorage.setItem(K, JSON.stringify(d)); }, onSnapshot: (f) => { subs.push(f); } }
+    : { get: async () => ({ exists: false }), set: async () => {}, onSnapshot: () => {} } }; }
+window.sm = StudioMenu.create({
+  plek: document.getElementById('plek'), app: 'Demo', versie: '1.0.0', datum: '2026-12-08', sleutel: 'demo', basisTekst: '16px',
+  nieuw: ['Universeel instellingenmenu.'],
+  paletten: [
+    { id: 'standaard', naam: 'Blauw', staal: '#1f5fae' },
+    { id: 'paars', naam: 'Paars', staal: '#6b4eff', licht: { '--accent': '#6b4eff' }, donker: { '--accent': '#a993ff' } },
+    { id: 'groen', naam: 'Groen', staal: '#1b7f45', licht: { '--accent': '#1b7f45' }, donker: { '--accent': '#5fd395' } },
+  ],
+  contrast: { licht: { '--muted': '#2f3542', '--line': '#8d9283' }, donker: { '--muted': '#d5d9e2', '--line': '#5b6272' } },
+  db: q.get('db') === 'geen' ? null : Promise.resolve(nepDb()),
+});
+</script></body></html>

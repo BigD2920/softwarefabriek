@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SneakPeak</title>
+<meta name="claude:search" content="Bedieningspaneel voor SneakPeak (vroeger LesRecorder), een app om lessen op te nemen met laptop en gsm. Je installeert het als desktop-app; het installeert, bijwerkt, start en stopt de opname-app en toont je lessen. Ziet eruit als een strak opnamepaneel met een rode REC-knop.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: praktisch werkpaneel, kort en duidelijk, Vlaams
+   IDEA: het frontpaneel van een opnametoestel — schakelaars, statuslampjes, één REC-licht
+   PICTURE: laptop + gsm verbonden door een signaallijn, rood REC-lampje (buiten de app); in de app is het paneel zelf het beeld
+   COLOUR and TYPE: wit, zwart, vermiljoen #ff4a1c als signaalkleur; Sofia Sans Condensed + Instrument Sans
+   LAYOUT: titelbalk, links stappen/bediening, rechts log en lessen; stapelt onder 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f2efec);--dim:light-dark(#6b6b6b,#a49c97);--line:light-dark(#e4e4e0,#2c2421);--card:light-dark(#f6f6f3,#1b1513);--acc:#ff4a1c;--ok:light-dark(#137a3a,#4fd283)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Sofia Sans Condensed",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+.verborgen{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.kop{display:flex;align-items:center;gap:14px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);app-region:drag}
+.kop h1{font-size:32px}
+.kop .v{color:var(--dim);font-size:14px}
+.kop .sp{flex:1}
+.lamp{width:14px;height:14px;border-radius:50%;background:var(--line);box-shadow:inset 0 -2px 0 #0002}
+.lamp.aan{background:var(--acc);box-shadow:0 0 0 4px #ff4a1c33;animation:puls 2s infinite}
+@keyframes puls{50%{box-shadow:0 0 0 8px #ff4a1c11}}
+.kop .st{font-size:14px;color:var(--dim);app-region:no-drag}
+</style>
+<header class="kop">
+  <span class="lamp" id="lamp"></span>
+  <h1>SneakPeak</h1><span class="v" id="versie"></span>
+  <span class="sp"></span>
+  <span class="st" id="kopStatus">Laden…</span>
+</header>
+
+<!-- ===== buiten de desktop-app ===== -->
+<style>
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(28px,5vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.intro h2{font-size:clamp(34px,5vw,52px)}
+.intro p{max-width:60ch}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.groot{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:14px 22px;font-weight:600;font-size:17px;cursor:pointer;min-height:48px}
+.groot:focus-visible,.knop:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.lijst{padding-left:1.1rem;color:var(--dim)}
+.lijst b{color:var(--ink);font-weight:600}
+@media(max-width:760px){.intro{grid-template-columns:1fr}.fig{min-height:240px;order:-1}}
+</style>
+<section class="intro verborgen" id="buiten">
+  <div>
+    <h2>Lessen opnemen met laptop én gsm</h2>
+    <p>Dit paneel installeert en bedient SneakPeak op je laptop: camera van laptop en gsm mixen, inzoomen op het bord en tekst leesbaar maken, alles samenvoegen tot één aflevering, met transcriptie en samenvatting.</p>
+    <p id="buitenActie"></p>
+    <ul class="lijst">
+      <li><b>Werkt als desktop-app</b>: installeer dit artifact vanuit de Claude-desktopapp (Windows).</li>
+      <li><b>Opnames blijven op je laptop</b>, in Documenten\Lesopnames.</li>
+      <li><b>Bijwerken met één klik</b> als er een nieuwe versie is.</li>
+    </ul>
+  </div>
+  <div class="fig" aria-hidden="true">
+    <svg viewBox="0 0 520 340">
+      <defs><linearGradient id="sch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#0d0d0d"/></linearGradient></defs>
+      <ellipse cx="260" cy="312" rx="230" ry="14" fill="currentColor" opacity=".08"/>
+      <rect x="40" y="60" width="300" height="190" rx="12" fill="url(#sch)"/>
+      <rect x="54" y="74" width="272" height="162" rx="4" fill="#f4f4f0"/>
+      <rect x="66" y="88" width="170" height="110" fill="#1f3b2c"/>
+      <path d="M78 120h70M78 136h110M78 152h90M78 168h120" stroke="#e8efe9" stroke-width="5" stroke-linecap="round"/>
+      <rect x="244" y="88" width="72" height="56" fill="#ff4a1c" opacity=".9"/>
+      <rect x="244" y="150" width="72" height="48" fill="#ddd"/>
+      <circle cx="80" cy="218" r="7" fill="#ff4a1c"/><rect x="94" y="212" width="80" height="12" rx="6" fill="#ccc"/>
+      <path d="M20 256h340l-22 22H42z" fill="#2b2b2b"/><rect x="20" y="250" width="340" height="8" rx="3" fill="#444"/>
+      <rect x="396" y="70" width="96" height="190" rx="16" fill="#111"/>
+      <rect x="404" y="86" width="80" height="156" rx="6" fill="#1f3b2c"/>
+      <path d="M414 130h40M414 146h56M414 162h46" stroke="#e8efe9" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="444" cy="78" r="3" fill="#555"/>
+      <path d="M340 150 C 365 150, 370 120, 396 120" fill="none" stroke="#ff4a1c" stroke-width="3" stroke-dasharray="6 6"/>
+      <circle cx="476" cy="98" r="6" fill="#ff4a1c"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ===== in de desktop-app ===== -->
+<style>
+.paneel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:20px max(4vw,16px);max-width:1240px;margin:0 auto}
+.kaart{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card)}
+.kaart h2{font-size:24px;margin-bottom:10px}
+.stap{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.stap:first-of-type{border-top:0}
+.stap .nr{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;border:2px solid var(--line)}
+.stap.ok .nr{background:var(--ok);border-color:var(--ok);color:#fff}
+.stap .t b{display:block}.stap .t span{color:var(--dim);font-size:14px}
+.knop{background:var(--bg);border:1px solid var(--ink);border-radius:9px;padding:9px 14px;cursor:pointer;min-height:44px;white-space:nowrap;font-weight:500}
+.knop.rood{background:var(--acc);border-color:var(--acc);color:#fff}
+.knop:disabled{opacity:.4;cursor:default}
+.rij{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+a.groot{display:inline-flex;align-items:center;text-decoration:none}
+.log{background:#111;color:#d6d6d0;font:13px/1.45 ui-monospace,Consolas,monospace;border-radius:10px;padding:12px;height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.les{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.les:first-child{border-top:0}
+.les .t{flex:1}.les .t span{display:block;color:var(--dim);font-size:13.5px}
+.chip{font-size:12px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:currentColor}
+.veld{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.veld label{color:var(--dim);font-size:14px}
+.veld input,.veld select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.qr{display:flex;gap:14px;flex-wrap:wrap}.qr figure{margin:0;background:#fff;padding:8px;border-radius:10px;text-align:center;color:#111;font-size:12px}
+.qr img{width:150px;height:150px;display:block}.qr figure.top{outline:3px solid var(--acc)}
+.melding{border-left:4px solid var(--acc);padding:8px 12px;background:var(--card);margin:0 0 12px;font-size:14.5px}
+@media(max-width:760px){.paneel{grid-template-columns:1fr}.veld{grid-template-columns:1fr}}
+</style>
+<main class="paneel verborgen" id="binnen">
+  <div>
+    <div class="kaart">
+      <h2>Installatie</h2>
+      <p class="melding verborgen" id="toegang">Dit paneel heeft toegang nodig tot je bestanden en mag programma's starten (om SneakPeak te installeren en te starten). <button class="knop rood" id="btnToegang">Toegang geven</button></p>
+      <div class="stap" id="stapNode"><span class="nr">1</span><span class="t"><b>Node.js</b><span id="nodeTxt">controleren…</span></span><button class="knop" id="btnNode" disabled>Installeren</button></div>
+      <div class="stap" id="stapApp"><span class="nr">2</span><span class="t"><b>SneakPeak</b><span id="appTxt">controleren…</span></span><button class="knop" id="btnApp" disabled>Installeren</button></div>
+      <div class="stap" id="stapSrv"><span class="nr">3</span><span class="t"><b>Opname-server</b><span id="srvTxt">—</span></span><button class="knop" id="btnSrv" disabled>Starten</button></div>
+      <div class="rij">
+        <a class="groot verborgen" id="lnkStudio" href="http://localhost:8080">● Studio openen</a>
+        <button class="knop" id="btnMap" disabled>📂 App-map</button>
+        <button class="knop" id="btnOpn" disabled>📂 Opnames</button>
+        <button class="knop" id="btnFw" disabled title="Laat je gsm de laptop bereiken (Windows vraagt om toestemming)">🛡 Firewall openzetten</button>
+      </div>
+    </div>
+
+    <div class="kaart" style="margin-top:20px">
+      <h2>Gsm koppelen</h2>
+      <p style="margin:0 0 10px;color:var(--dim);font-size:14.5px">Scan de code met het rode kader. Lukt het niet op dit netwerk? Zet de internetkoppeling aan — dan werkt het overal, zonder certificaatwaarschuwing.</p>
+      <div class="rij" style="margin:0 0 12px"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="chkTunnel" disabled style="width:20px;height:20px"> Internetkoppeling</label><span id="tunnelTxt" style="color:var(--dim);font-size:14px"></span></div>
+      <div class="qr" id="qr"><span style="color:var(--dim)">Start eerst de server.</span></div>
+    </div>
+
+    <div class="kaart" style="margin-top:20px">
+      <h2>Instellingen</h2>
+      <div class="veld"><label for="cfModel">Spraakmodel</label>
+        <select id="cfModel">
+          <option value="onnx-community/whisper-base">Snel (base)</option>
+          <option value="onnx-community/whisper-small">Gebalanceerd (small)</option>
+          <option value="onnx-community/whisper-large-v3-turbo">Beste kwaliteit (large-v3-turbo, traag)</option>
+        </select></div>
+      <div class="veld"><label for="cfKey">Claude API-sleutel</label><input id="cfKey" type="password" placeholder="optioneel — voor automatische samenvatting" autocomplete="off"></div>
+      <div class="veld"><label for="cfMap">Opslagmap</label><input id="cfMap" placeholder="standaard: Documenten\Lesopnames"></div>
+      <div class="rij"><button class="knop" id="btnCfg" disabled>Bewaren</button><span id="cfgTxt" style="color:var(--dim);font-size:14px"></span></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="kaart">
+      <h2>Lessen</h2>
+      <div id="lessen"><span style="color:var(--dim)">Start de server om je lessen te zien.</span></div>
+    </div>
+    <div class="kaart" style="margin-top:20px">
+      <h2>Logboek</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+const VERSIE = '1.5.0';
+const BESTANDEN = ['server.js', 'package.json', 'package-lock.json', 'LEESMIJ.md', 'lib/transcribe.js', 'lib/beveiliging.js', 'public/index.html', 'public/style.css', 'public/studio.js', 'public/bibliotheek.js', 'public/gsm.html', 'public/gsm.css', 'public/gsm.js', 'lib/studiepakket.js'];
+const START_BAT = [
+  '@echo off', 'chcp 65001 >nul', 'title SneakPeak', 'cd /d "%~dp0"',
+  'if exist "%ProgramFiles%\\nodejs\\node.exe" set "PATH=%ProgramFiles%\\nodejs;%PATH%"',
+  'where node >nul 2>nul', 'if errorlevel 1 (', '  echo Node.js ontbreekt. Installeer het via het SneakPeak-paneel.', '  pause', '  exit /b', ')',
+  'if not exist node_modules\\ffmpeg-static\\ffmpeg.exe (', '  echo Onderdelen installeren...', '  call npm install --omit=dev --no-fund', ')',
+  'echo.', 'echo   SneakPeak draait. Laat dit venster open tijdens het opnemen.', 'echo.',
+  'node server.js', 'pause'
+].join('\r\n') + '\r\n';
+
+const $ = s => document.querySelector(s);
+$('#versie').textContent = 'paneel v' + VERSIE;
+let D = null, HOME = '', DIR = '', DIRW = '', NODEDIR = '', bezig = false, draait = false;
+
+const log = t => { const l = $('#log'); l.textContent += t.replace(/\x1b\[[0-9;]*m/g, '') + (t.endsWith('\n') ? '' : '\n'); l.scrollTop = l.scrollHeight; };
+const zet = (stap, ok, tekst) => { $('#' + stap).classList.toggle('ok', !!ok); if (tekst != null) $('#' + stap.replace('stap', '').toLowerCase() + 'Txt').textContent = tekst; };
+const pathPre = () => NODEDIR ? `set "PATH=${NODEDIR};%PATH%" && ` : '';
+
+function icoon() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#ff4a1c'; x.beginPath(); x.roundRect(0, 0, 256, 256, 56); x.fill();
+  x.fillStyle = '#111'; x.beginPath(); x.roundRect(40, 70, 130, 90, 10); x.fill();
+  x.beginPath(); x.roundRect(176, 62, 44, 84, 9); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(128, 196, 26, 0, 7); x.fill();
+  x.fillStyle = '#ff4a1c'; x.beginPath(); x.arc(128, 196, 14, 0, 7); x.fill();
+  return c.toDataURL('image/png');
+}
+
+/* ---------- toestand ---------- */
+async function sh(cmd, opts = {}) { return D.childProcess.exec(cmd, { timeout: 15000, ...opts }); }
+async function vindNode() {
+  try { const r = await sh('where node'); if (r.code === 0 && r.stdout.trim()) { NODEDIR = ''; const v = await sh('node -v'); return v.stdout.trim(); } } catch { }
+  for (const p of ['C:\\Program Files\\nodejs', 'C:\\Program Files (x86)\\nodejs']) {
+    try { if (await D.fs.exists(p + '\\node.exe')) { NODEDIR = p; const v = await sh(`"${p}\\node.exe" -v`); return v.stdout.trim(); } } catch { }
+  }
+  return null;
+}
+async function geinstalleerdeVersie() {
+  try { return (await D.fs.readFile(DIR + '/VERSIE.txt', 'utf8')).trim(); } catch { return null; }
+}
+// Sessietoken dat de server bij elke start in .studio-token schrijft (vanaf v1.4.0)
+async function tokenHeader() {
+  try { const t = (await D.fs.readFile(DIR + '/.studio-token', 'utf8')).trim(); return /^[a-f0-9]{64}$/.test(t) ? `-H "X-LR-Token: ${t}" ` : ''; } catch { return ''; }
+}
+async function serverInfo() {
+  try {
+    const r = await sh(`curl -s -m 2 ${await tokenHeader()}http://localhost:8080/api/info`, { timeout: 5000 });
+    return r.code === 0 && r.stdout.startsWith('{') ? JSON.parse(r.stdout) : null;
+  } catch { return null; }
+}
+async function controleer() {
+  const nv = await vindNode();
+  zet('stapNode', !!nv, nv ? `geïnstalleerd (${nv})` : 'niet gevonden — nodig om SneakPeak te draaien');
+  $('#btnNode').disabled = !!nv || bezig; $('#btnNode').textContent = nv ? 'OK' : 'Installeren';
+  const av = await geinstalleerdeVersie();
+  const modules = await D.fs.exists(DIR + '/node_modules/ffmpeg-static').catch(() => false);
+  const actueel = av === VERSIE && modules;
+  zet('stapApp', actueel, !av ? 'nog niet geïnstalleerd' : av !== VERSIE ? `v${av} geïnstalleerd — update naar v${VERSIE} beschikbaar` : !modules ? 'onderdelen ontbreken' : `v${av} in ${DIRW}`);
+  $('#btnApp').textContent = !av ? 'Installeren' : av !== VERSIE || !modules ? 'Bijwerken' : 'Opnieuw';
+  $('#btnApp').disabled = !nv || bezig;
+  $('#btnMap').disabled = !av; $('#btnCfg').disabled = !av; $('#btnFw').disabled = !nv;
+  await leesConfig();
+  await serverStatus(!!av && !!nv);
+}
+async function serverStatus(kan) {
+  const info = await serverInfo();
+  draait = !!info;
+  $('#lamp').classList.toggle('aan', draait);
+  $('#kopStatus').textContent = draait ? 'server draait' : 'server gestopt';
+  zet('stapSrv', draait, draait ? 'draait op http://localhost:8080' : 'gestopt');
+  $('#btnSrv').textContent = draait ? 'Stoppen' : 'Starten';
+  $('#btnSrv').disabled = bezig || (!draait && !kan);
+  $('#lnkStudio').classList.toggle('verborgen', !draait);
+  $('#btnOpn').disabled = !draait;
+  if (info) {
+    $('#btnOpn').dataset.map = info.opslagMap;
+    const qr = $('#qr'); qr.textContent = '';
+    if (!info.gsm.length) qr.textContent = 'Geen netwerk gevonden: verbind met wifi of zet de mobiele hotspot aan.';
+    $('#chkTunnel').disabled = false; $('#chkTunnel').checked = !!info.tunnel?.aan;
+    $('#tunnelTxt').textContent = info.tunnel?.aan ? (info.tunnel.url ? 'actief' : `bezig (${info.tunnel.status})${info.tunnel.fout ? ' — ' + info.tunnel.fout : ''}`) : '';
+    for (const g of info.gsm) {
+      const f = document.createElement('figure'), img = document.createElement('img'), cap = document.createElement('figcaption');
+      if (g.aanbevolen || g.tunnel) f.className = 'top';
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(g.qr); img.alt = 'QR-code ' + g.naam;
+      cap.textContent = `${g.naam} · ${g.ip}`; f.append(img, cap); qr.append(f);
+    }
+    await toonLessen();
+  }
+}
+async function toonLessen() {
+  try {
+    const r = await sh(`curl -s -m 3 ${await tokenHeader()}http://localhost:8080/api/lessen`, { timeout: 6000 });
+    const lessen = JSON.parse(r.stdout || '[]');
+    const box = $('#lessen'); box.textContent = '';
+    if (!lessen.length) { box.textContent = 'Nog geen lessen. Open de studio en klik “+ Nieuwe les”.'; return; }
+    for (const l of lessen.slice(0, 12)) {
+      const rij = document.createElement('div'); rij.className = 'les';
+      const t = document.createElement('div'); t.className = 't';
+      const b = document.createElement('b'); b.textContent = l.titel;
+      const s = document.createElement('span');
+      const d = Math.floor(l.duur || 0); s.textContent = `${l.vak} · ${new Date(l.aangemaakt).toLocaleDateString('nl-BE')} · ${l.delen} deel/delen · ${Math.floor(d / 3600)}u${String(Math.floor(d % 3600 / 60)).padStart(2, '0')}`;
+      t.append(b, s); rij.append(t);
+      for (const [k, n] of [['aflevering', '🎬'], ['transcript', '📝'], ['samenvatting', '✨']]) {
+        const c = document.createElement('span'); c.className = 'chip' + (l[k] ? ' ok' : ''); c.textContent = n + (l[k] ? ' ✓' : ' –'); c.title = k; rij.append(c);
+      }
+      const k = document.createElement('button'); k.className = 'knop'; k.textContent = '📂'; k.title = 'Map openen';
+      k.onclick = async () => sh(`curl -s -m 3 -X POST ${await tokenHeader()}http://localhost:8080/api/lessen/${encodeURIComponent(l.id)}/openmap`).catch(e => log('✗ ' + e.message));
+      rij.append(k); box.append(rij);
+    }
+  } catch (e) { log('Lessen laden mislukt: ' + e.message); }
+}
+
+/* ---------- acties ---------- */
+function stroom(cmd, cwd) {
+  return new Promise(res => {
+    log('> ' + cmd);
+    const p = D.childProcess.spawn(cmd, [], { cwd, shell: true });
+    p.stdout.on('data', log); p.stderr.on('data', log);
+    p.on('error', e => { log('✗ ' + e.message); res(-1); });
+    p.on('exit', code => { log(code === 0 ? '✓ klaar' : `✗ afgesloten met code ${code}`); res(code); });
+  });
+}
+async function metBezig(fn) {
+  bezig = true; document.querySelectorAll('#binnen .knop').forEach(b => b.disabled = true);
+  try { await fn(); } catch (e) { log('✗ ' + e.message); }
+  bezig = false; await controleer();
+}
+$('#btnNode').onclick = () => metBezig(async () => {
+  log('Node.js installeren via winget (Windows kan om toestemming vragen)…');
+  await stroom('winget install -e --id OpenJS.NodeJS.LTS --accept-source-agreements --accept-package-agreements');
+});
+$('#btnApp').onclick = () => metBezig(async () => {
+  if (draait) { log('Server eerst stoppen voor het bijwerken…'); await stopServer(); }
+  log(`SneakPeak v${VERSIE} schrijven naar ${DIRW}…`);
+  for (const f of BESTANDEN) {
+    const r = await fetch('app/' + f, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`kon app/${f} niet laden (${r.status})`);
+    const txt = await r.text();
+    const doel = `${DIR}/${f}`;
+    await D.fs.mkdir(doel.slice(0, doel.lastIndexOf('/')), { recursive: true });
+    await D.fs.writeFile(doel, txt, 'utf8');
+    log('  ' + f);
+  }
+  await D.fs.writeFile(DIR + '/START.bat', START_BAT, 'utf8');
+  log('Onderdelen installeren (ffmpeg, spraakherkenning) — eerste keer enkele minuten…');
+  const code = await stroom(`${pathPre()}npm install --omit=dev --no-fund`, DIRW);
+  if (code !== 0) throw new Error('npm install mislukt — zie logboek');
+  await D.fs.writeFile(DIR + '/VERSIE.txt', VERSIE, 'utf8');
+  log(`✓ SneakPeak v${VERSIE} staat klaar.`);
+});
+async function stopServer() {
+  await sh('powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort 8080,8443 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { $p = Get-Process -Id $_ -ErrorAction SilentlyContinue; if ($p -and $p.ProcessName -eq \'node\') { Stop-Process -Id $_ -Force } }"', { timeout: 20000 });
+  log('Server gestopt.');
+}
+$('#btnSrv').onclick = () => metBezig(async () => {
+  if (draait) { await stopServer(); return; }
+  log('Server starten in een apart venster — laat dat venster open tijdens het opnemen.');
+  await sh(`start "SneakPeak" /D "${DIRW}" START.bat`);
+  for (let i = 0; i < 20; i++) { await new Promise(r => setTimeout(r, 1000)); if (await serverInfo()) { log('✓ Server draait. De studio opent in je browser.'); return; } }
+  log('Server reageert nog niet — kijk in het SneakPeak-venster. Firewallmelding? Vink privé én openbaar aan.');
+});
+$('#chkTunnel').onchange = async e => {
+  const aan = e.target.checked;
+  const r = await sh(`curl -s -m 5 -X POST ${await tokenHeader()}-H "content-type: application/json" -d "{\\"aan\\":${aan}}" http://localhost:8080/api/tunnel`).catch(err => ({ stdout: '', stderr: err.message }));
+  log(aan ? 'Internetkoppeling aan — de QR-code verschijnt binnen ±10 s (eerste keer wordt cloudflared gedownload).' : 'Internetkoppeling uit.');
+  if (r.stderr) log(r.stderr);
+  setTimeout(() => serverStatus(true), 3000);
+};
+$('#btnFw').onclick = () => metBezig(async () => {
+  log('Firewallregel voor poort 8443 instellen (Windows vraagt om toestemming)…');
+  // v1.4.0: alleen TCP 8443. De oude regel die node.exe op ALLE poorten openzette, wordt verwijderd (audit LR-04).
+  const ps = "Remove-NetFirewallRule -DisplayName 'LesRecorder gsm (node)' -ErrorAction SilentlyContinue; Remove-NetFirewallRule -DisplayName 'LesRecorder gsm' -ErrorAction SilentlyContinue; New-NetFirewallRule -DisplayName 'LesRecorder gsm' -Direction Inbound -Protocol TCP -LocalPort 8443 -Action Allow -Profile Any -ErrorAction SilentlyContinue | Out-Null";
+  const r = await sh(`powershell -NoProfile -Command "Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '-NoProfile','-Command','${ps.replace(/'/g, "''")}'"`, { timeout: 120000 });
+  log(r.code === 0 ? '✓ Firewall staat open voor SneakPeak.' : '✗ Niet gelukt (toestemming geweigerd?) ' + (r.stderr || ''));
+});
+$('#btnMap').onclick = () => D.shell.openPath(DIRW).catch(e => log('✗ ' + e.message));
+$('#btnOpn').onclick = () => D.shell.openPath($('#btnOpn').dataset.map).catch(e => log('✗ ' + e.message));
+
+/* ---------- instellingen ---------- */
+let cfg = null;
+async function leesConfig() {
+  try { cfg = JSON.parse(await D.fs.readFile(DIR + '/config.json', 'utf8')); } catch { cfg = null; }
+  $('#cfgTxt').textContent = cfg ? '' : 'Wordt aangemaakt bij de eerste start van de server.';
+  if (cfg) { $('#cfModel').value = cfg.whisperModel || 'onnx-community/whisper-small'; $('#cfKey').value = cfg.anthropicApiKey || ''; $('#cfMap').value = cfg.opslagMap || ''; }
+}
+$('#btnCfg').onclick = async () => {
+  try {
+    const huidig = cfg || {};
+    const nieuw = { ...huidig, whisperModel: $('#cfModel').value, anthropicApiKey: $('#cfKey').value.trim() };
+    if ($('#cfMap').value.trim()) nieuw.opslagMap = $('#cfMap').value.trim();
+    await D.fs.writeFile(DIR + '/config.json', JSON.stringify(nieuw, null, 2), 'utf8');
+    cfg = nieuw; $('#cfgTxt').textContent = draait ? '✓ Bewaard — herstart de server om toe te passen.' : '✓ Bewaard.';
+  } catch (e) { $('#cfgTxt').textContent = '✗ ' + e.message; }
+};
+
+/* ---------- opstart ---------- */
+async function binnenStart() {
+  $('#binnen').classList.remove('verborgen');
+  D.app.dock.setIcon(icoon()).catch(() => { });
+  D.window.setOptions({ width: 1180, height: 820, minWidth: 380, minHeight: 500 }).catch(() => { });
+  const st = await D.permissions.state('full-access').catch(() => 'unavailable');
+  if (st !== 'granted') {
+    $('#toegang').classList.remove('verborgen');
+    $('#kopStatus').textContent = st === 'unavailable' ? 'toegang niet beschikbaar' : 'toegang nodig';
+    $('#btnToegang').onclick = async () => {
+      const r = await D.permissions.request(['full-access']).catch(e => ({ 'full-access': 'fout: ' + e.message }));
+      if (r['full-access'] === 'granted') { $('#toegang').classList.add('verborgen'); await na(); }
+      else if (r['full-access'] === 'denied') { log('Toegang geweigerd. Je kan dit later wijzigen.'); D.permissions.manage().catch(() => { }); }
+      else log('Toegang niet beschikbaar: ' + r['full-access']);
+    };
+    return;
+  }
+  await na();
+}
+async function na() {
+  HOME = (await D.os.homedir()).replace(/\\/g, '/');
+  DIR = HOME + '/LesRecorder'; DIRW = DIR.replace(/\//g, '\\');
+  log(`Paneel v${VERSIE} · installatiemap ${DIRW}`);
+  await controleer();
+  setInterval(() => { if (!bezig && document.visibilityState === 'visible') serverStatus(!$('#btnSrv').disabled || draait); }, 5000);
+}
+async function buitenStart(desktop) {
+  $('#buiten').classList.remove('verborgen');
+  $('#kopStatus').textContent = 'werkt als desktop-app';
+  const p = $('#buitenActie');
+  const st = await desktop?.install?.state().catch(() => 'unavailable');
+  const knop = document.createElement('button'); knop.className = 'groot';
+  if (st === 'available' || (st === 'installed' && desktop.install.open)) {
+    knop.textContent = st === 'installed' ? 'App openen' : 'Installeren als app';
+    knop.onclick = () => desktop.install[st === 'installed' ? 'open' : 'request']().then(r => { if (r === 'installed') knop.textContent = 'Geïnstalleerd — open SneakPeak bij je apps'; }).catch(() => { });
+    p.append(knop);
+  } else if (st === 'installed') {
+    p.innerHTML = '<b>Dit is enkel de infopagina — de knoppen staan in de app zelf.</b><br>Druk op de <b>Windows-toets</b>, typ <b>SneakPeak</b> (of <b>LesRecorder</b> als je de app eerder installeerde) en open de app met het oranje icoon. Daar staan Installeren, Starten, de QR-codes en je lessen.';
+  } else p.textContent = 'Open dit artifact in de Claude-desktopapp op je laptop en kies “Installeren als app”.';
+}
+(async () => {
+  let desktop = null;
+  try { desktop = window.claude ? await window.claude.use('desktop') : null; } catch { }
+  if (desktop?.fs) { D = desktop; binnenStart(); } else buitenStart(desktop);
+})();
+}
+</script>
+</body>
+</html>
