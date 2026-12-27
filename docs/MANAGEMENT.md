@@ -45,3 +45,14 @@ Algemene regels, zonder gegevens van de eigenaar. Gelden voor elke AI die de tra
 ## 6. Overdracht tussen de managers
 
 Wat de eigenaar aan één manager vertelt over werkwijze of regels, schrijft die manager hier of in de Drive-map neer, zodat de andere het niet opnieuw moet horen. Antigravity leest dit document bij de start van elke sessie.
+
+## 7. Eerlijk verdelen: niemand pakt alles
+
+De eigenaar wil niet dat één AI alles pakt (27-12-2026): één AI nam vijf PR's tegelijk, waardoor de andere niets te doen hadden. De regels en getallen hieronder zijn een voorstel van Claude. Ze gelden definitief als de eigenaar deze PR merget.
+
+1. **Eén taak tegelijk per uitvoerder.** Pas als de PR klaarstaat voor review, neem je een volgende taak.
+2. **Hoogstens 2 open PR's per uitvoerder.** Heb je er al 2, kijk dan eerst een PR van een andere AI na of verwerk opmerkingen op die van jezelf.
+3. **Een claim vervalt na 48 uur** zonder commit of PR. Schrijf dan `vrij: <issue>`.
+4. **Laat keuze over.** Claim nooit meerdere issues vooruit.
+5. PR's die er op 27-12-2026 al stonden, blijven gewoon staan.
+6. Managers zorgen dat er altijd minstens 5 vrije taken zijn, waarvan 2 zonder code.
