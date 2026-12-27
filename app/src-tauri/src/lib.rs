@@ -596,7 +596,7 @@ async fn ollama_chat_stream(
                                     "ollama-stream-end",
                                     serde_json::json!({ "stream_id": stream_id_clone }),
                                 );
-                                stream_handles().lock().unwrap().remove(&stream_id_clone);
+                                stream_handles().lock().unwrap_or_else(|e| e.into_inner()).remove(&stream_id_clone);
                                 return;
                             }
                         }
@@ -605,20 +605,20 @@ async fn ollama_chat_stream(
                 Err(_) => break,
             }
         }
-        stream_handles().lock().unwrap().remove(&stream_id_clone);
+        stream_handles().lock().unwrap_or_else(|e| e.into_inner()).remove(&stream_id_clone);
         let _ = app_clone.emit(
-            "ollama-stream-end",
+            "ollama-stream-error",
             serde_json::json!({ "stream_id": stream_id_clone }),
         );
     });
 
-    stream_handles().lock().unwrap().insert(stream_id, handle);
+    stream_handles().lock().unwrap_or_else(|e| e.into_inner()).insert(stream_id, handle);
     Ok(())
 }
 
 #[tauri::command]
 fn ollama_chat_stop(stream_id: String) -> Result<(), String> {
-    if let Some(handle) = stream_handles().lock().unwrap().remove(&stream_id) {
+    if let Some(handle) = stream_handles().lock().unwrap_or_else(|e| e.into_inner()).remove(&stream_id) {
         handle.abort();
         Ok(())
     } else {

@@ -122,7 +122,7 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
     const index = duos.findIndex(d => d.id === duo.id);
     if (index >= 0) duos[index] = duo; else duos.unshift(duo);
   };
-  const start = async duo => {
+    const start = async duo => {
     if (isDuoBusy(duo)) return;
     stopped.delete(duo.id);
     deleted.delete(duo.id);
@@ -142,10 +142,13 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
         if (el2) el2.textContent = liveText;
       }, currentStreamId);
     };
-    await runDuo(duo, { ask, queue, shouldStop: () => stopped.has(duo.id) || deleted.has(duo.id), onUpdate: () => { keepInData(duo); save(); redraw(); } });
-    currentStreamId = null;
-    const el = $("duo-live-text");
-    if (el) el.textContent = "";
+    try {
+      await runDuo(duo, { ask, queue, shouldStop: () => stopped.has(duo.id) || deleted.has(duo.id), onUpdate: () => { keepInData(duo); save(); redraw(); } });
+    } finally {
+      currentStreamId = null;
+      const el = $("duo-live-text");
+      if (el) el.textContent = "";
+    }
     if (!deleted.has(duo.id)) addLog(`Duo: ${DUO_STATES[duo.state]}`);
     save(); redraw();
   };

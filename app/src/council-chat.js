@@ -61,11 +61,7 @@ export function makeAskStream(invoke) {
       const id = streamId || `stream-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const chunks = [];
       let settled = false;
-      return new Promise((resolve, reject) => {
-        const cleanup = () => {
-          window.__TAURI__.event.unlisten(unlisten);
-          window.__TAURI__.event.unlisten(unlistenEnd);
-        };
+        return new Promise((resolve, reject) => {
         const unlisten = window.__TAURI__.event.listen("ollama-stream", (event) => {
           const p = event.payload;
           if (p.stream_id === id) {
@@ -83,6 +79,25 @@ export function makeAskStream(invoke) {
             else resolve(full.trim());
           }
         });
+        const unlistenError = window.__TAURI__.event.listen("ollama-stream-error", (event) => {
+          const p = event.payload;
+          if (p.stream_id === id && !settled) {
+            settled = true;
+            cleanup();
+            reject(new Error("De lokale AI-antwoordstroom is onderbroken."));
+          }
+        });
+        const cleanup = () => {
+          clearTimeout(timer);
+          window.__TAURI__.event.unlisten(unlisten);
+          window.__TAURI__.event.unlisten(unlistenEnd);
+          window.__TAURI__.event.unlisten(unlistenError);
+        };
+        const timer = setTimeout(() => {
+          settled = true;
+          cleanup();
+          reject(new Error("De lokale AI-antwoordstroom duurt te lang en is afgebroken."));
+        }, 300000);
         invoke("ollama_chat_stream", {
           stream_id: id,
           model: member.model,
