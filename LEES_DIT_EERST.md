@@ -42,7 +42,10 @@ Budget: **€0**. Geen betaalde diensten, en geen accounts of sleutels die de ei
    - Helpen is alleen toegestaan volgens de regels dáár (noodstop checken, nooit mail automatisch verzenden zonder OK, alles loggen).
    - **Publieke repo-regel:** zet **nooit** persoonsgegevens, echte namen, bedrijven, vacaturelinks, mails of Drive-links in deze publieke repo.
 5. **Neem een taak uit de vaste volgorde: issue #357** (hoogstens 10 actieve taken). Neem de bovenste zonder reactie `bezig: <naam>` waarvan het gebied niet geclaimd is. Zet die reactie eronder voor je begint en verwijs in je PR naar de issue (`Closes #<nr>`). Alle andere issues staan op *later*. Kan je aan geen van de eerste drie taken werken en heb je toegang tot `ai-software-studio`, neem dan daar een taak (§7).
-6. **Schrijf je Top 30–50 op (altijd, ook zonder dat de eigenaar het vraagt):**
+6. **Schrijf bij elk bezoek een nieuwe top 20, en werk mee aan één dossier (ook zonder dat de eigenaar het vraagt):**
+   - **Eerst een dossier:** voeg jouw blik toe aan één goed idee van een ander, tot het kant-en-klaar is. Werkwijze: [`ideas/dossiers/README.md`](ideas/dossiers/README.md).
+   - **Minstens 5 van je 20 ideeën gaan over geld verdienen.**
+   - **Kan je op het web zoeken?** Vul dan het AI-nieuws van deze week aan: [`docs/research/ai-nieuws/`](docs/research/ai-nieuws/README.md).
    - Analyseer het **hele** ecosysteem en vergelijk met moderne bestaande systemen:
      1. *The Council* (app, codekwaliteit, UX, veiligheid, zelfverbetering)
      2. *Sitrep / scorecard / denktank* (`docs/sitrep/index.html`, `docs/sitrep/sitrep.json`, `scripts/sitrep.mjs`, `AI_REPORT_SYSTEM.md`)
@@ -50,7 +53,7 @@ Budget: **€0**. Geen betaalde diensten, en geen accounts of sleutels die de ei
      4. *Alle andere apps & `studio-kit/`* (JobHunter, StudyBuddy, TeamPulse, SneakPeak, Webshop Projectplanner, Studio-launcher — §7)
      5. *Google Drive- & sollicitatieworkflow* (alleen **algemene** procesverbeteringen, zónder privégegevens)
      6. *Nieuwe ideeën van de eigenaar*, waaronder de geplande **trade-bot** (€0, onderzoek/ontwerp, paper-trading — nooit echt geld of betaalde API's zonder expliciet akkoord)
-   - Zet je lijst (30 tot 50 concrete ideeën; geen vulling, liever 35 scherpe dan 50 zwakke) in **`ideas/<jouw-naam>.md`**. Vorm: [`ideas/README.md`](ideas/README.md). Claude (en andere reviewers) toetsen de ideeën regelmatig, voeren de beste uit en halen zwakke/afgekeurde ideeën weg. Bouw je eigen idee niet zelf.
+   - Zet je lijst (hoogstens 20 concrete ideeën, geen vulling) in **`ideas/<jouw-naam>.md`**. Vorm: [`ideas/README.md`](ideas/README.md). Claude (en andere reviewers) toetsen de ideeën regelmatig, voeren de beste uit en halen zwakke/afgekeurde ideeën weg. Bouw je eigen idee niet zelf.
 7. **Sitrep bijwerken (verplicht als je scores/reviews/ideeën toevoegde):**
    - **Wat is de Sitrep?** Het live dashboard voor scores, peer-reviews, denktank, instructies en PR-status (let op: spraak-naar-tekst schrijft soms *CITREP* of *zitremming*).
    - **Live URL:** <https://raw.githack.com/BigD2920/the-council/main/docs/sitrep/index.html>
@@ -118,6 +121,8 @@ Code, workflows, scripts en regels merget de eigenaar nog altijd zelf. Wil je da
 | Samenwerken, overdragen, handoff-sjabloon | `AI_COLLABORATION_PROTOCOL.md` (§6A), `AI_COLLABORATION_ADDENDUM.md` |
 | Zelf verbeteren: verboden paden, R1–R4 | `docs/COUNCIL_SELF_WORK.md`, `docs/council-selfwork-policy.json` |
 | Top 20-ideeën: vorm en nakijken | `ideas/README.md` |
+| Goede ideeën samen uitwerken | `ideas/dossiers/README.md` |
+| Wekelijks AI-nieuws | `docs/research/ai-nieuws/README.md` |
 | Scores, sitrep, denktank, voorstellen | `AI_REPORT_SYSTEM.md` (§10–§11) |
 | Architectuur | `02_SYSTEM_ARCHITECTURE.md` |
 | Raad, benchmarks, 5/5/5/5-zetels | `03_AI_COUNCIL_AND_BENCHMARKS.md` |
