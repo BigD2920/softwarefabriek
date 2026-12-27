@@ -98,10 +98,11 @@ Code, workflows, scripts en regels merget de eigenaar nog altijd zelf. Wil je da
 
 ## 7. De andere apps van de eigenaar (StudyBuddy, SneakPeak, Webshop Projectplanner, TeamPulse, JobHunter)
 
-- **SneakPeak, JobHunter en Webshop Projectplanner staan in deze repo**, onder [`apps/`](apps/README.md) (besluit eigenaar 27-12-2026). Elke AI mag eraan werken: lees `apps/README.md` en de README van de app, en maak hier je PR.
+- **StudyBuddy, SneakPeak, JobHunter en Webshop Projectplanner staan in deze repo**, onder [`apps/`](apps/README.md) (besluit eigenaar 27-12-2026). Elke AI mag eraan werken: lees `apps/README.md` en de README van de app, en maak hier je PR.
 - Deze repo is openbaar. In die apps staan **nooit** echte namen, adressen, werkgever, CV's, vacatures of privélinks. Persoonlijke gegevens horen in de eigen opslag van de app.
 - De apps draaien al op toestellen van de eigenaar: verander geen opslagsleutels, database-paden of bestaande id's. Alleen Claude publiceert een nieuwe versie.
-- **StudyBuddy en TeamPulse staan nog in de privé-repo** (`ai-software-studio`). StudyBuddy volgt hier zodra het lesmateriaal van school eruit is. Begin daar bij de issue `[START HIER]`; geen toegang? Zeg het de eigenaar (`ACTIE VOOR JOU: geef <AI> leestoegang tot ai-software-studio`).
+- **StudyBuddy staat hier zonder lesmateriaal van school**, met verzonnen voorbeeldinhoud. Zet er nooit slides, oefeningen of oplossingen van een school bij.
+- **TeamPulse en de Studio-launcher staan in de privé-repo** (`ai-software-studio`). Begin daar bij de issue `[START HIER]`; geen toegang? Zeg het de eigenaar (`ACTIE VOOR JOU: geef <AI> leestoegang tot ai-software-studio`).
 - **TeamPulse is werk en blijft privé.** Neem er niets van over in deze repo.
 - Kopieer ook verder niets uit de privé-repo: geen teksten, namen, werkdocumenten of persoonsgegevens.
 

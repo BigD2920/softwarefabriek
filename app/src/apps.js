@@ -40,7 +40,7 @@ export const STUDIO_REPO = "https://github.com/BigD2920/ai-software-studio";
 // werken. De andere staan in de privé-repo; daarvan bevat deze publieke code alleen de mapnaam.
 export const COUNCIL_REPO = "https://github.com/BigD2920/the-council";
 export const DEFAULT_APPS = [
-  { id: "studybuddy", name: "StudyBuddy", status: "Ontwikkeling", url: "https://claude.ai/artifact/CULoaf1MQCbCFkGRZft9Bq", repo: STUDIO_REPO, folder: "apps/studybuddy",
+  { id: "studybuddy", name: "StudyBuddy", status: "Ontwikkeling", url: "https://claude.ai/artifact/CULoaf1MQCbCFkGRZft9Bq", repo: COUNCIL_REPO, folder: "apps/studybuddy",
     description: "Studie-app voor Graduaat programmeren (C# en Webtech), met podcasts en slides." },
   { id: "teampulse", name: "TeamPulse", status: "Actief", url: "", repo: STUDIO_REPO, folder: "apps/teampulse", confidential: true,
     description: "Werk-app (vertrouwelijk). Werkdocumenten alleen in je eigen privé-repo's; met integriteit behandelen." },
