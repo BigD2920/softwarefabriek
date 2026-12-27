@@ -951,3 +951,7 @@ body.pet-body{background:transparent;min-width:0;overflow:hidden}
   .st-busy .act-dot,.st-critic .act-dot,.st-chair .act-dot,.tk-busy i,.pet-dot.busy,.spec-lane.spec-bezig .act-dot,.pet-orb i,.upd-progress-bar i,.seat-dots i,.seat-track i,.upd-ready,.work-busy-bar i,.thinking-dot,.thinking-bar i{animation:none!important}
   .upd-progress-bar i{width:100%;opacity:.7}
 }
+
+/* Duo live streaming text (issue #407) */
+.duo-live{margin-top:10px;padding:10px 14px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px}
+#duo-live-text{font-size:12px;line-height:1.5;color:var(--text);white-space:pre-wrap;min-height:40px}

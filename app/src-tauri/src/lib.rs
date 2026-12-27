@@ -339,7 +339,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![ollama_list_models, ollama_chat, ollama_pull, open_project_window,
+        .invoke_handler(tauri::generate_handler![ollama_list_models, ollama_chat, ollama_chat_stream, ollama_chat_stop, ollama_pull, open_project_window,
             open_companion_window, toggle_companion_window, set_companion_always_on_top,
             open_pet_window, toggle_pet_window, set_voice_shortcut,
             stt::stt_status, stt::stt_prepare, stt::stt_transcribe,
@@ -363,15 +363,25 @@ pub fn run() {
 }
 
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::sync::OnceLock;
 use std::time::Duration;
 use std::fs;
 use std::path::PathBuf;
+use futures_util::StreamExt;
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 #[cfg(desktop)]
 use tauri::{WebviewUrl, WebviewWindowBuilder};
 
 const OLLAMA_BASE: &str = "http://127.0.0.1:11434";
+
+static STREAM_HANDLES: OnceLock<std::sync::Mutex<HashMap<String, tauri::async_runtime::JoinHandle<()>>>> =
+    OnceLock::new();
+
+fn stream_handles() -> &'static std::sync::Mutex<HashMap<String, tauri::async_runtime::JoinHandle<()>>> {
+    STREAM_HANDLES.get_or_init(|| std::sync::Mutex::new(HashMap::new()))
+}
 
 #[derive(Deserialize)]
 struct OllamaTagsResponse {
@@ -525,6 +535,116 @@ async fn ollama_chat(model: String, messages: Vec<ChatMessage>) -> Result<String
         return Err("Het lokale model gaf een leeg antwoord.".to_string());
     }
     Ok(answer)
+}
+
+#[tauri::command]
+async fn ollama_chat_stream(
+    app: tauri::AppHandle,
+    stream_id: String,
+    model: String,
+    messages: Vec<ChatMessage>,
+) -> Result<(), String> {
+    let model = model.trim();
+    if model.is_empty() || model.len() > 128 || !model.chars().all(|c| c.is_ascii_alphanumeric() || "-_.:/".contains(c)) {
+        return Err("Ongeldige lokale modelnaam.".to_string());
+    }
+    if messages.is_empty() || messages.len() > 24 {
+        return Err("Een gesprek moet 1 tot 24 berichten bevatten.".to_string());
+    }
+    let mut total_chars = 0usize;
+    for message in &messages {
+        if !matches!(message.role.as_str(), "system" | "user" | "assistant") {
+            return Err("Ongeldig berichttype in chatgeschiedenis.".to_string());
+        }
+        let length = message.content.chars().count();
+        if length == 0 || length > 12_000 {
+            return Err("Een chatbericht is leeg of overschrijdt 12.000 tekens.".to_string());
+        }
+        total_chars += length;
+    }
+    if total_chars > 48_000 {
+        return Err("De chatgeschiedenis is te groot voor deze lokale aanvraag.".to_string());
+    }
+
+    let client = ollama_client(Duration::from_secs(180))?;
+    let response = client
+        .post(format!("{OLLAMA_BASE}/api/chat"))
+        .json(&serde_json::json!({
+            "model": model,
+            "messages": messages,
+            "stream": true
+        }))
+        .send()
+        .await
+        .map_err(|_| "De lokale AI-aanvraag is mislukt. Controleer of Ollama actief is en het model geladen kan worden.".to_string())?;
+
+    if !response.status().is_success() {
+        let status = response.status();
+        let detail = response.text().await.unwrap_or_default();
+        return Err(format!("Ollama gaf HTTP-status {status}: {}", detail.chars().take(300).collect::<String>()));
+    }
+
+    let app_clone = app.clone();
+    let stream_id_clone = stream_id.clone();
+    let handle = tauri::async_runtime::spawn(async move {
+        let mut stream = response.bytes_stream();
+        while let Some(chunk_result) = stream.next().await {
+            match chunk_result {
+                Ok(chunk) => {
+                    let text = String::from_utf8_lossy(&chunk);
+                    for line in text.lines() {
+                        if line.trim().is_empty() {
+                            continue;
+                        }
+                        if let Ok(val) = serde_json::from_str::<serde_json::Value>(line.trim()) {
+                            if let Some(content) = val
+                                .get("message")
+                                .and_then(|m| m.get("content"))
+                                .and_then(|c| c.as_str())
+                            {
+                                if !content.is_empty() {
+                                    let _ = app_clone.emit(
+                                        "ollama-stream",
+                                        serde_json::json!({
+                                            "stream_id": stream_id_clone,
+                                            "chunk": content
+                                        }),
+                                    );
+                                }
+                            }
+                            if val.get("done").and_then(|d| d.as_bool()).unwrap_or(false) {
+                                let _ = app_clone.emit(
+                                    "ollama-stream-end",
+                                    serde_json::json!({ "stream_id": stream_id_clone }),
+                                );
+                                stream_handles().lock().unwrap().remove(&stream_id_clone);
+                                return;
+                            }
+                        }
+                    }
+                }
+                Err(_) => break,
+            }
+        }
+        stream_handles().lock().unwrap().remove(&stream_id_clone);
+        let _ = app_clone.emit(
+            "ollama-stream-end",
+            serde_json::json!({ "stream_id": stream_id_clone }),
+        );
+    });
+
+    stream_handles().lock().unwrap().insert(stream_id, handle);
+    Ok(())
+}
+
+#[tauri::command]
+fn ollama_chat_stop(stream_id: String) -> Result<(), String> {
+    if let Some(handle) = stream_handles().lock().unwrap().remove(&stream_id) {
+        handle.abort();
+        Ok(())
+    } else {
+        Err("Geen lopende stream gevonden voor dit id.".to_string())
+    }
 }
 
 #[tauri::command]

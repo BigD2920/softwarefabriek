@@ -54,6 +54,54 @@ export function makeAsk(invoke) {
       : invoke("cloud_chat", { provider: member.provider, model: member.model, messages });
 }
 
+/** Als makeAsk, maar stuurt elk tekststuk via onChunk terwijl de AI antwoordt.
+ *  Resolveert met het volledige antwoord wanneer de stream klaar is.
+ *  Optionele streamId kan worden opgegeven (bijv. voor Stop-functionaliteit). */
+export function makeAskStream(invoke) {
+  return (member, messages, onChunk, streamId = null) => {
+    if (member.kind === "cli") {
+      return invoke("cli_chat", { tool: member.tool, prompt: messagesToPrompt(messages) });
+    }
+    if (member.provider === "ollama") {
+      const id = streamId || `stream-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const chunks = [];
+      let settled = false;
+      return new Promise((resolve, reject) => {
+        const cleanup = () => {
+          window.__TAURI__.event.unlisten(unlisten);
+          window.__TAURI__.event.unlisten(unlistenEnd);
+        };
+        const unlisten = window.__TAURI__.event.listen("ollama-stream", (event) => {
+          const p = event.payload;
+          if (p.stream_id === id) {
+            chunks.push(p.chunk);
+            if (!settled) onChunk?.(p.chunk);
+          }
+        });
+        const unlistenEnd = window.__TAURI__.event.listen("ollama-stream-end", (event) => {
+          const p = event.payload;
+          if (p.stream_id === id) {
+            settled = true;
+            cleanup();
+            const full = chunks.join("");
+            if (!full.trim()) reject(new Error("Het lokale model gaf een leeg antwoord."));
+            else resolve(full.trim());
+          }
+        });
+        invoke("ollama_chat_stream", {
+          stream_id: id,
+          model: member.model,
+          messages: messages.map(m => ({ role: m.role, content: String(m.content ?? "") }))
+        }).catch(err => {
+          cleanup();
+          reject(err);
+        });
+      });
+    }
+    return invoke("cloud_chat", { provider: member.provider, model: member.model, messages });
+  };
+}
+
 /** Projectcontext (naam, beschrijving, instructies). */
 export function projectContext(project) {
   if (!project) return "";
