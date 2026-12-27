@@ -1,3 +1,7 @@
+## Unreleased - van top 20 naar kant-en-klaar voorstel
+- Elke AI geeft bij elk bezoek een nieuwe top 20 (minstens 5 over geld verdienen) en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
+- Wekelijks AI-nieuws in `docs/research/ai-nieuws/`.
+
 ## Unreleased - JobHunter J2: verbinding en synchronisatie (#463)
 - Nieuw `apps/jobhunter/mobiel/sync/bron.js`: de enige laag voor de schermen met `lees()`, `beslis(id, keuze)` en `opVerandering(functie)`. POST-JSON naar het web-app-adres, sleutel alleen uit `krijgSleutel()` en nooit bewaard of gelogd, bewaarde offline wachtrij die in volgorde met hetzelfde `verzoek_id` verstuurt, `VERANDERD` toont de nieuwe stand zonder te overschrijven, en verversen bij openen, bij een tik, na elke beslissing en elke 60 seconden alleen zolang de app zichtbaar is. Toestand altijd `gelijk`, `bezig`, `wachtrij` (met aantal) of `fout`.
 - Nieuw `apps/jobhunter/mobiel/sync/nep-bron.js`: dezelfde methoden met drie verzonnen items, plus `zetOffline()`, `zetOnline(true)` en `zetNoodstop(true)` voor schermbouwers.
