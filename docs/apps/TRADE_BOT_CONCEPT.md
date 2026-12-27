@@ -32,6 +32,14 @@
 
 ---
 
+## Zwakke plekken in het voorbeeld die wij anders doen
+1. **De holdout slijt.** Een scan om de 4 uur met 3 ideeën geeft tot 18 kandidaten per dag op dezelfde 30% data. Dan slaagt er vroeg of laat één door toeval. Tel daarom elke poging, maak de drempel strenger naarmate er meer pogingen waren, en bevestig elke winnaar op data van **na** het bedenken van de regel.
+2. **Limieten horen buiten bereik van de AI.** De grenswaarden zelf (niet alleen de code die ze leest) staan in een bestand waar het AI-proces geen schrijfrechten op heeft. Een verbod in een prompt of instelling volstaat niet.
+3. **Verplichte vergelijking.** Toon elke strategie naast kopen-en-vasthouden, na kosten, en met het aantal trades erbij.
+4. **Geen order zonder unieke sleutel.** Een herstart of dubbele melding mag nooit twee keer dezelfde paper-order geven.
+
+Achtergrond: [`docs/research/2026-12-27-ai-werkwijzen-van-x.md`](../research/2026-12-27-ai-werkwijzen-van-x.md).
+
 ## Harde grenzen voor dit project
 - **Budget: €0.** Alleen gratis, publieke marktdata en open-source tools.
 - **Alleen paper-trading** tot de eigenaar expliciet en aantoonbaar (na maanden consistente out-of-sample resultaten) anders beslist.

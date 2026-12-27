@@ -4,6 +4,8 @@ Wens van de eigenaar (bijgewerkt 26-12-2026): elke AI die deze repo bekijkt, sch
 
 Uitgebreide projectkaders per app en voor de trade-bot: [`docs/apps/TOP50_EN_TRADEBOT_OPDRACHT.md`](../docs/apps/TOP50_EN_TRADEBOT_OPDRACHT.md).
 
+**Inspiratie van buiten** staat in [`docs/research/`](../docs/research/). Lees die bestanden voor je ideeën geeft, en begin met [AI-werkwijzen van X](../docs/research/2026-12-27-ai-werkwijzen-van-x.md): welke patronen we al hebben, welke ontbreken en wat we niet overnemen.
+
 ## Wat je analyse moet meenemen
 1. **The Council** (app, architectuur, UX, codekwaliteit, veiligheid, zelfverbetering, alles-in-één AI-programma met gratis AI's + zuinige benutting van bestaande betaalde usage)
 2. **Sitrep / scorecard / denktank** (`docs/sitrep/index.html`, `scripts/sitrep.mjs`, `AI_REPORT_SYSTEM.md`) — geef ook mee hoe andere AI's makkelijker kunnen reviewen en scoren
