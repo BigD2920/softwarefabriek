@@ -1,6 +1,6 @@
 // Duo-pagina: twee sessies naast elkaar. Links de Werker, rechts de Controleur, met voortgang erbij.
 import { esc, button, pill, emptyState } from "../ui/components.js";
-import { makeAsk } from "../council-chat.js";
+import { makeAsk, makeAskStream } from "../council-chat.js";
 import { refreshConnections } from "../connections.js";
 import { createLocalQueue } from "../duo-queue.js";
 import {
@@ -13,6 +13,7 @@ const VERDICTS = { goed: ["Goed", "ok"], aanpassen: ["Aanpassen", "warn"], ondui
 const draft = { task: "", worker: "", reviewer: "", steer: "", error: "", auto: true, open: false };
 const stopped = new Set();
 const deleted = new Set();
+let currentStreamId = null;
 export const defaultLocalQueue = createLocalQueue({ maxConcurrent: 1 });
 
 export const activeDuo = data => ensureDuos(data).find(d => d.id === data.activeDuoId) || data.duos[0] || null;
@@ -79,6 +80,7 @@ export function duoDetail(duo, state = draft, members = []) {
 ${duo.error ? `<p class="duo-error" role="alert">${esc(duo.error)}</p>` : ""}
 ${swapBar}
 <div class="duo-grid">${pane("Werker", duo.worker, duo.workerLog, duo.state === "werkt", "Hier komt het werk.")}${pane("Controleur", duo.reviewer, duo.reviewerLog, duo.state === "controleert", "Hier komt de controle.")}${progressPanel(duo)}</div>
+${running ? `<div class="duo-live"><div id="duo-live-text"></div></div>` : ""}
 ${waiting && duo.state !== "goed" && duo.nextPrompt ? `<label class="duo-next"><span>Vervolgprompt voor de Werker (je mag hem aanpassen)</span><textarea id="duo-next" rows="4">${esc(duo.nextPrompt)}</textarea></label>` : ""}
 <form id="duo-steer-form" class="duo-steer"><input id="duo-steer" value="${esc(state.steer)}" placeholder="Stuur bij: wat moet er anders?" aria-label="Bijsturen"><button class="btn" type="submit">Bijsturen</button>${running ? button({ label: "Stop", variant: "reject", attrs: `id="duo-stop"` }) : button({ label: duo.round ? "Ga verder" : "Start", variant: "primary", attrs: `id="duo-run"` })}</form>`;
 }
@@ -120,14 +122,33 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
     const index = duos.findIndex(d => d.id === duo.id);
     if (index >= 0) duos[index] = duo; else duos.unshift(duo);
   };
-  const start = async duo => {
+    const start = async duo => {
     if (isDuoBusy(duo)) return;
     stopped.delete(duo.id);
     deleted.delete(duo.id);
+    currentStreamId = null;
     const edited = $("duo-next")?.value.trim();
     if (edited) duo.nextPrompt = edited;
     addLog(`Duo gestart: ${duo.worker.label} werkt, ${duo.reviewer.label} controleert`);
-    await runDuo(duo, { ask: makeAsk(invoke), queue, shouldStop: () => stopped.has(duo.id) || deleted.has(duo.id), onUpdate: () => { keepInData(duo); save(); redraw(); } });
+    const askStream = makeAskStream(invoke);
+    const ask = (member, messages) => {
+      currentStreamId = `duo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      let liveText = "";
+      const el = $("duo-live-text");
+      if (el) el.textContent = "";
+      return askStream(member, messages, chunk => {
+        liveText += chunk;
+        const el2 = $("duo-live-text");
+        if (el2) el2.textContent = liveText;
+      }, currentStreamId);
+    };
+    try {
+      await runDuo(duo, { ask, queue, shouldStop: () => stopped.has(duo.id) || deleted.has(duo.id), onUpdate: () => { keepInData(duo); save(); redraw(); } });
+    } finally {
+      currentStreamId = null;
+      const el = $("duo-live-text");
+      if (el) el.textContent = "";
+    }
     if (!deleted.has(duo.id)) addLog(`Duo: ${DUO_STATES[duo.state]}`);
     save(); redraw();
   };
@@ -147,7 +168,7 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
     try {
       const duo = addDuo(getData(), createDuo({ task: $("duo-task").value, worker: pick("duo-worker"), reviewer: pick("duo-reviewer"), autoContinue: $("duo-auto").checked }));
       Object.assign(draft, { task: "", error: "", open: false });
-      start(duo);
+      start(duo).catch(error => { draft.error = error.message; redraw(); });
     } catch (error) { draft.error = error.message; redraw(); }
   };
   const duo = activeDuo(getData());
@@ -155,9 +176,15 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
     event.preventDefault();
     if (steerDuo(duo, $("duo-steer").value)) { draft.steer = ""; save(); redraw(); }
   };
-  if ($("duo-run")) $("duo-run").onclick = () => start(duo);
+  if ($("duo-run")) $("duo-run").onclick = () => start(duo).catch(error => { draft.error = error.message; redraw(); });
   if ($("duo-stop")) $("duo-stop").onclick = () => {
     stopped.add(duo.id);
+    if (currentStreamId) {
+      invoke("ollama_chat_stop", { stream_id: currentStreamId }).catch(() => {});
+      currentStreamId = null;
+      const el = $("duo-live-text");
+      if (el) el.textContent = "";
+    }
     const wasQueued = queue.cancel(duo.id);
     if (!wasQueued) {
       $("duo-stop").disabled = true;

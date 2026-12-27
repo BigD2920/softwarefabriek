@@ -8,6 +8,11 @@
 - `app/src/connections.js`: toont per toestand de grootte-indicatie + knop *Installeren* (pas na expliciete bevestiging, fail-closed), knop *Starten* of de lokale modellenlijst.
 - Nieuwe tests: 3 Rust-tests in `ollama_setup::tests` en 4 JS-tests in `app/tests/ollama-setup.test.js`. (antigravity)
 
+## Unreleased - streaming antwoorden in duo-sessies (#407)
+- Werker en Controleur antwoorden verschijnen live terwijl ze gegenereerd worden (Ollama `/api/chat` met `stream: true`); stop breek de aanroep af, fallback naar volledig antwoord als streaming niet beschikbaar is. `app/src-tauri/src/lib.rs` (`ollama_chat_stream`, `ollama_chat_stop`, `STREAM_HANDLES`), `app/src/council-chat.js` (`makeAskStream`), `app/src/pages/duo.js` (`duo-live-text`), `app/src/style.css` (`.duo-live`, `#duo-live-text`), `app/src-tauri/Cargo.toml` (`reqwest` stream feature, `futures-util`). (kilo)
+
+## Unreleased - gedeeld voortgangspaneel in Chat en Duo (#408)
+
 ## Unreleased - meerdere Duo-sessies met lokale wachtrij, AI-wissel en verwijderen (#406)
 - Nieuw `app/src/duo-queue.js`: FIFO-wachtrij met standaard hoogstens één lokale Ollama-aanroep tegelijk terwijl cloud-AI's parallel mogen lopen; annuleren haalt een wachtende sessie direct uit de rij.
 - `app/src/duo-session.js` en `app/src/pages/duo.js`: nieuwe status *Wacht op beurt* (`wacht_op_beurt`), tijdens pauze Werker of Controleur wisselen met behoud van gesprek (`swapDuoMember`, nooit dezelfde AI in beide rollen) en sessies verwijderen (`removeDuo`, ook direct uit de wachtrij).
