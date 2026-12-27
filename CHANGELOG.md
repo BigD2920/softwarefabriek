@@ -1,3 +1,6 @@
+## Unreleased - streaming antwoorden in duo-sessies (#407)
+- Werker en Controleur antwoorden verschijnen live terwijl ze gegenereerd worden (Ollama `/api/chat` met `stream: true`); stop breek de aanroep af, fallback naar volledig antwoord als streaming niet beschikbaar is. `app/src-tauri/src/lib.rs` (`ollama_chat_stream`, `ollama_chat_stop`, `STREAM_HANDLES`), `app/src/council-chat.js` (`makeAskStream`), `app/src/pages/duo.js` (`duo-live-text`), `app/src/style.css` (`.duo-live`, `#duo-live-text`), `app/src-tauri/Cargo.toml` (`reqwest` stream feature, `futures-util`). (kilo)
+
 ## Unreleased - gedeeld voortgangspaneel in Chat en Duo (#408)
 - Nieuw `app/src/ui/progress.js`: gedeeld `progressPanel` met stappen + "Gebruikt in deze sessie", herbruikbaar door Duo en Council-ronde. `duo.js` gebruikt het nu; `activityPanel` in `council-chat.js` toont dezelfde stijl. (kilo)
 
