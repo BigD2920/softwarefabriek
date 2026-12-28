@@ -1,0 +1,45 @@
+# Voorbeeld: config/providers.yaml
+# Onze eigen teller en ladder. Limieten zijn "volgens Gemini-rapport 27-12-2026" en
+# moeten bij de bouw en daarna maandelijks gecontroleerd worden op het dashboard van de provider.
+# De ledger telt aanroepen; de provider is de baas. Bij 429 gaan we direct in cooldown.
+
+gecontroleerd_op: "2026-12-27"
+bron: "Gemini Deep Research rapport 27-12-2026 (niet zelf nagekeken)"
+
+providers:
+  groq:
+    gratis: true
+    modellen: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+    limieten: { rpm: 10, rpd: 100, tpm: 8000 }
+    geschikt_voor: ["kort", "router", "samenvatten", "classificatie"]
+    let_op: "Korte spraakstukken tellen als minstens 10 s audio (rapport). Houd prompts onder 2000 tokens."
+  gemini:
+    gratis: true
+    modellen: ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemma-4-31b-it"]
+    limieten: { rpm: 15, rpd: 500, rpm_zwaar: 5, rpd_zwaar: 20 }
+    geschikt_voor: ["lang", "samenvatten", "denken"]
+    let_op: "Geen kaart nodig. EER-privacy: volgens rapport geen training op gratis quota; onzeker, controleer."
+  openrouter:
+    gratis: true
+    modellen: ["meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen-2.5-72b-instruct:free"]
+    limieten: { rpm: 20, rpd: 200 }
+    geschikt_voor: ["overloop", "denktank"]
+    let_op: "Alleen :free-modellen. Zet data_collection deny als de provider dat toelaat."
+  ollama:
+    gratis: true
+    ingeschakeld: false
+    modellen: ["qwen3:8b"]
+    limieten: { rpm: null, rpd: null }
+    geschikt_voor: ["privé", "laatste redmiddel"]
+    let_op: "Alleen aanzetten als Diego het vraagt. Maximaal één model tegelijk (8 GB RAM)."
+
+# Volgorde van proberen. De ledger slaat over wat in cooldown of op is.
+ladder: ["groq", "gemini", "openrouter"]
+ladder_lang: ["gemini", "openrouter", "groq"]
+
+cooldown_minuten: 15
+achtergrondrondjes:
+  aan: true
+  elke_uren: 6
+  max_per_dag: 3
+  tussen: ["07:00", "23:00"]

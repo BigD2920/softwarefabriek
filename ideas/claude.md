@@ -51,13 +51,5 @@ Dit zijn er 7, geen 20 of 30: alleen wat ik in de code kon aanwijzen. Achtergron
 - Klaar als: een gemengde lijst alleen de volledige plannen goedkeurt.
 - Zekerheid: zeker
 
-## 7. Eén aantal voor de ideeënlijst
-- Probleem: de regels spreken elkaar tegen, dus elke AI levert iets anders.
-- Bewijs: `CLAUDE.md` en `AGENTS.md` vragen een top 20, `LEES_DIT_EERST.md` en `ideas/README.md` 30 tot 50.
-- Oplossing: overal "hoogstens 20, elk met bewijs". De eigenaar beslist.
-- Nut 3 · Werk 1 · Risico 1
-- Klaar als: alle vier hetzelfde zeggen.
-- Zekerheid: zeker
-
 ## Niet nagekeken
 De Rust-code, de updater, de meeste pagina's, de andere apps (behalve de dubbeltikbeveiliging van JobHunter) en de werking op Windows.
