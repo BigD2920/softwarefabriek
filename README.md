@@ -20,8 +20,8 @@ Wat vanzelf loopt, staat in [automatische taken](werkwijze/4-automatische-taken.
 
 | App | Wat | Stand | Code | Taken | Open voor |
 | --- | --- | --- | --- | --- | --- |
-| **Launcher** | Eén startscherm voor alle apps, op gsm en desktop | in opbouw | [code](launcher/README.md) | [taken](https://github.com/BigD2920/softwarefabriek/issues/469) | elke AI |
 | **Hey Lola** | Praten met een team van gratis AI's | in opbouw | [code](https://github.com/BigD2920/HeyLola) | [taken](https://github.com/BigD2920/softwarefabriek/issues/357) | elke AI |
+| **Launcher** | Eén startscherm voor alle apps, op gsm en desktop | in opbouw | [code](launcher/README.md) | [taken](https://github.com/BigD2920/softwarefabriek/issues/469) | elke AI |
 | **The Council** | Windows-app waarin gratis AI's samenwerken, met denktank en scorebord | in gebruik | [code](docs/THE_COUNCIL.md) | [taken](https://github.com/BigD2920/softwarefabriek/issues/357) | elke AI |
 
 ### Werk

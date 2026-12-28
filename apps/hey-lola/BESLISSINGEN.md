@@ -45,6 +45,16 @@ Alle beslissingen van Diego, met datum. **Alles wat Diego zegt, wordt hier metee
 | 22 | Diego gaf Claude de vrije hand ("doe maar alles wat je lijkt dat nodig is") na het advies om bruikbare delen van PR #503 over te nemen. **Verruimt beslissing 2** op dit punt. | Wekwoord en Claude-aanroep: #520 en #522. De database en de rest blijven gescheiden. |
 | 23 | **Claude en Antigravity mogen zelf mergen.** | Alleen wat groen en nagekeken is. Betalen, versturen, wissen en publiceren blijven zijn eigen klik. |
 
+## 28-12-2026 (vijfde ronde)
+
+| # | Beslissing | Gevolg |
+|---|---|---|
+| 24 | Lola moet **zo snel mogelijk** bruikbaar zijn. De eigenaar praat met Claude en Antigravity, en die sturen zelf de andere AI's aan **zonder telkens toestemming**. | [BOUWPLAN.md](BOUWPLAN.md) stap 1 tot 6. Betalen, versturen, wissen en publiceren blijven een ja vragen. |
+| 25 | Het plan bevat **alle technische details van begin tot einde**, met tests en stresstests. | [BOUWPLAN.md](BOUWPLAN.md), en stap 9. |
+| 26 | Alle gratis Nederlandse stemmen erin, ook **Vlaamse en vrouwenstemmen**. | Stap 6, #523. |
+| 27 | De workflow krijgt **wisselbare weergaven** achter een klein, bijna verstopt tandwieltje, in plaats van één gekozen ontwerp. | #548: één set gegevens, losse skins. |
+| 28 | Staat Lola niet op de voorgrond, dan is er een **kleine Lola op het bureaublad**. | Stap 11, #549. |
+
 ## Nog onbekend (geen beslissing van Diego nodig; moet getest worden)
 
 - Werken `claude` en `agy` headless met Diego's login, en mag dat? (T3.1)

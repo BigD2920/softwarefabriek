@@ -4,6 +4,8 @@ Persoonlijke stem-werkplek: jij praat, Lola kiest de route, gratis AI's doen het
 
 **De code staat in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola), niet in deze map.** Hier staan alleen de plannen, de beslissingen en de ontwerpen. Begin geen tweede versie.
 
+**Bouwen? Begin in [BOUWPLAN.md](BOUWPLAN.md):** volgorde, technische details, tests en stresstests.
+
 ## Stand (28-12-2026)
 
 | Onderdeel | Stand |
@@ -12,8 +14,10 @@ Persoonlijke stem-werkplek: jij praat, Lola kiest de route, gratis AI's doen het
 | Snel antwoord, denktank, groot werk met controle, doorschuiven bij uitval | Gebouwd, getest met nagebootste AI's. Nog niet met echte sleutels |
 | Eerlijk scorebord | Rondes start je zelf. Vanzelf: #524 |
 | Claude en Antigravity als managers | Nog niet: #520 en #521. Gratis AI's vallen in |
-| Waakwoord en lokale stem | Nog niet: #522 en #523 |
-| Eén klik op Windows, gsm | Nog niet: #525 en #526 |
+| Waakwoord | Gebouwd (#522), nog niet met een echte microfoon geprobeerd |
+| Lokale stem | Nog niet: #523 |
+| Eén klik op Windows | Gebouwd (#525) |
+| Gsm | Nog niet: #526 |
 | Nakijken door een andere AI | Vrij: #527 |
 
 ## Een taak nemen
