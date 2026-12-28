@@ -1,3 +1,6 @@
+## Unreleased - Eigen launcher voor De Softwarefabriek (#469)
+- Nieuw `launcher/`: tegels uit `apps/overzicht.json`, zoeken, laatst gebruikt eerst, eigen adressen op het toestel, bewaren en inlezen. Los van The Council.
+
 ## Unreleased - De Softwarefabriek als startpagina
 - `README.md` toont alle apps en de vaste volgorde: Drive en sollicitaties, denktank, apps. De vroegere startpagina staat in `docs/THE_COUNCIL.md`.
 - Nieuw: `werkwijze/`, `apps/overzicht.json` en `scripts/overzicht.mjs` (maakt de tabel, controleert de links).
