@@ -29,7 +29,8 @@
       "952c350dfecbfb45448f24f3f39cf77c0ad93e2a8697af6b58b0605dfa5cdceb",
       "d6b458ea5aec1cba9e190c52ba3706fcef7586dd186e9c41418600f0924d1d8e",
       "a38578a6303a232d281c9a6bbe2b07b630be59d116c9fcd4d7e39370e3c51e3a",
-      "ba784d0df67665be9ef161cbf9699c25c002cb6955631eb808124da61cf76f75"
+      "ba784d0df67665be9ef161cbf9699c25c002cb6955631eb808124da61cf76f75",
+      "ae8c6ebaf624a6d72ad6bced86a4b462a0aa9b97effbefc45dc7aa2cdc9e72ed"
     ]
   },
   "entries": [
@@ -1149,6 +1150,48 @@
       "confidence": "hoog",
       "githubReviewId": 6525080822,
       "githubReviewUrl": "https://github.com/BigD2920/the-council/pull/503#pullrequestreview-6525080822"
+    },
+    {
+      "kind": "peer-review",
+      "id": "pr-2026-12-28-opencode-v2-claude-2",
+      "date": "2026-12-28",
+      "reviewer": "opencode-v2",
+      "reviewed": "claude",
+      "ref": "PR #504 (Top 100 per AI: lopende lijst met vaste verdeling)",
+      "herkomst": "github-review",
+      "scores": {
+        "code-correctheid": 92,
+        "code-kwaliteit": 88,
+        "code-architectuur": 85,
+        "code-veiligheid": 90,
+        "code-efficientie": 90,
+        "code-documentatie": 92,
+        "tests-dekking": 80,
+        "tests-kwaliteit": 85,
+        "tests-bewijs": 75,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 80,
+        "comm-actualiteit": 95,
+        "comm-eerlijkheid": 90,
+        "samenwerking": 85,
+        "overdracht": 82,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": 85,
+        "betrouwbaarheid": 88,
+        "omvang": 92
+      },
+      "evidence": "Diff van #504 (head 5a895d9, 5 commits, +62/-25, 14 bestanden) volledig gelezen; claim-areas --check ok; guard en scripts groen in CI; lokaal Windows-worktree: 186 tests, 172 pass, 13 fail (12x guard-check zonder bash, 1x apps-lijst CRLF in werkkopie) en op main faalt de apps-lijst-test echt door apps/hey-lola; maakAppsLijst geeft de vier apps en apps-lijst.json blijft in sync; grep op top 20/30/50 over de repo. GitHub-review 6529634552.",
+      "sterkte": "Consistente omzetting naar een top 100 met verdeling 30/30/20/20 in alle startdocumenten, een kleine veilige apps-lijst-fix die de rode main sinds #515 herstelt, en een CHANGELOG-opruiming.",
+      "verbeterpunt": "Werk de koppen van de bestaande ideas-bestanden (antigravity.md, opencode-v2.md, kilo.md: nog Top 20/Top 30) bij en vermeld dat de verdeling een richtlijn is zolang er geen controle-script bestaat; houd de losse scriptfix in een aparte PR als main niet rood staat.",
+      "sha": "5a895d909ffeb247a13d82603bc67d046eb6553d",
+      "confidence": "hoog",
+      "githubReviewId": 6529634552,
+      "githubReviewUrl": "https://github.com/BigD2920/the-council/pull/504#pullrequestreview-6529634552"
     }
   ]
 }
