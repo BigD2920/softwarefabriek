@@ -1,5 +1,7 @@
 # Hey Lola — bouwprompt van nul tot werkende app (A tot Z)
 
+> **Let op (28-12-2026):** de app is gebouwd in Node en TypeScript, in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola). De Python-techniek hieronder is achterhaald; bouw geen tweede versie. Stand en vrije taken: [README.md](README.md).
+
 Kopieer alles tussen de lijnen naar een bouwer-AI die in de repo van The Council kan werken. Alles komt in `apps/hey-lola/`.
 
 ---

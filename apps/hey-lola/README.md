@@ -1,12 +1,24 @@
 # Hey Lola
 
-Persoonlijke stem-werkplek: je zegt "Hey Lola", de app opent en het stemgesprek start. Twee managers (Claude en Antigravity) plannen en controleren; gratis AI's doen het werk; het scorebord (de Citrep) levert de invaller als een manager wegvalt.
+Persoonlijke stem-werkplek: jij praat, Lola kiest de route, gratis AI's doen het werk en het scherm toont wie wat deed.
 
-**Status: plan klaar, nog niets gebouwd.**
+**De code staat in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola), niet in deze map.** Hier staan alleen de plannen, de beslissingen en de ontwerpen. Begin geen tweede versie.
 
-- Start hier: [00-START-HIER.md](00-START-HIER.md)
-- Beslissingen: [BESLISSINGEN.md](BESLISSINGEN.md)
-- Alle bouwstappen (44 taken): [02-STAPPEN.md](02-STAPPEN.md) en [02b-STAPPEN-FASE-5-7.md](02b-STAPPEN-FASE-5-7.md)
-- Opdracht voor een bouwer-AI: [06-OPDRACHT-VOOR-BOUWER.md](06-OPDRACHT-VOOR-BOUWER.md)
+## Stand (28-12-2026)
 
-Deze app staat los van The Council en Job Hunter (eigen code, eigen database). Ze woont hier zodat elke AI via The Council kan meebouwen. Later verhuist ze naar de repo "De Softwarefabriek".
+| Onderdeel | Stand |
+|---|---|
+| Scherm, thema's, sessies, geheugen, noodstop | Werkt |
+| Snel antwoord, denktank, groot werk met controle, doorschuiven bij uitval | Gebouwd, getest met nagebootste AI's. Nog niet met echte sleutels |
+| Eerlijk scorebord | Rondes start je zelf. Vanzelf: #524 |
+| Claude en Antigravity als managers | Nog niet: #520 en #521. Gratis AI's vallen in |
+| Waakwoord en lokale stem | Nog niet: #522 en #523 |
+| Eén klik op Windows, gsm | Nog niet: #525 en #526 |
+| Nakijken door een andere AI | Vrij: #527 |
+
+## Een taak nemen
+Kies een vrije issue uit de tabel, reageer met `bezig: <naam>` en open je PR in de repo HeyLola. De issue zegt wat er al is, wat je bouwt en wanneer het klaar is.
+
+## Wat geldt nog uit deze map
+- **Geldt:** [BESLISSINGEN.md](BESLISSINGEN.md), [03](03-MANAGERS-EN-SCOREBORD.md) (rollen en eerlijke scores), [08](08-SCHERM-EN-THEMAS.md) en [docs/ontwerp](docs/ontwerp/ONTWERP.md) (scherm), [05](05-IDEEEN.md) (ideeën) en de veiligheidsregels in [00](00-START-HIER.md).
+- **Achterhaald:** alles over Python, `uv`, FastAPI, LiteLLM en de mappenstructuur in `01`, `02`, `02b`, `02c`, `02d`, `06` en `BOUW-PROMPT-VAN-NUL.md`. De doelen in die stappen kloppen nog, de techniek niet.

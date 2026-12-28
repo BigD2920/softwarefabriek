@@ -1,5 +1,7 @@
 # Hey Lola — bouwstappen (aanvulling: ontwerp, thema's, workflow-weergave)
 
+> **Let op (28-12-2026):** de app is gebouwd in Node en TypeScript, in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola). De Python-techniek hieronder is achterhaald; bouw geen tweede versie. Stand en vrije taken: [README.md](README.md).
+
 Aanvulling op `02-STAPPEN.md`, `02b` en `02c`. Zelfde afspraken. Datum: 28-12-2026.
 Zie `docs/ontwerp/ONTWERP.md` voor de 3 ontwerpborden, `ONTWERP-PROMPT.md` voor de plakprompt.
 
