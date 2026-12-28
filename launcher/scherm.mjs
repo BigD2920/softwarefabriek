@@ -1,14 +1,15 @@
-import { SLEUTEL, adresVan, gebruikt, leesStand, legeStand, sorteer, veiligAdres } from "./kern.mjs";
+import { SLEUTEL, adresVan, testAdresVan, gebruikt, leesStand, legeStand, sorteer, tellerVan, verhoogTeller, wachtpuntenVan, voegWachtPunt, veiligAdres } from "./kern.mjs";
 
 const $ = (id) => document.getElementById(id);
 let stand = legeStand();
 try {
   stand = leesStand(localStorage.getItem(SLEUTEL)) ?? stand;
 } catch {
-  // Geen opslag beschikbaar: de launcher werkt, maar onthoudt niets.
+  stand = legeStand();
 }
 let apps = [];
 let gekozen = null;
+let testModus = false;
 
 function bewaar(nieuw) {
   stand = nieuw;
@@ -26,38 +27,100 @@ function maak(soort, klas, tekst) {
   return el;
 }
 
+function link(url, tekst) {
+  const a = maak("a", "", tekst);
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+
+function toonLink(where, label, url) {
+  if (!url) return;
+  where.append(maak("span", "", label));
+  where.append(/^https?:\/\//i.test(url) ? link(url, url) : maak("span", "", url));
+}
+
 function teken() {
   const zoek = $("zoek").value.trim().toLowerCase();
   const lijst = sorteer(apps, stand).filter((a) => `${a.naam} ${a.wat} ${a.groep}`.toLowerCase().includes(zoek));
+  const wachtEl = $("wacht");
+  const punten = wachtpuntenVan(stand).slice(0, 3);
+  if (punten.length) {
+    const kinderen = [maak("span", "", "Wacht op jou: ")];
+    for (const [i, punt] of punten.entries()) {
+      if (i) kinderen.push(maak("span", "", " · "));
+      const app = apps.find((a) => a.id === punt.app);
+      kinderen.push(maak("span", "", app ? app.naam : punt.app));
+      kinderen.push(maak("span", "", ": " + punt.tekst));
+    }
+    wachtEl.hidden = false;
+    wachtEl.replaceChildren(...kinderen);
+  } else {
+    wachtEl.hidden = true;
+  }
   $("tegels").replaceChildren(
-    ...lijst.map((app) => {
-      const adres = adresVan(app, stand);
-      const li = maak("li", adres ? "tegel" : "tegel leeg");
-      const open = maak("button", "open");
-      open.type = "button";
-      open.append(maak("span", "letter", app.naam[0]), maak("span", "naam", app.naam), maak("span", "wat", app.wat), maak("span", "stand", adres ? "Openen" : app.stand === "plan" ? "Nog een plan" : "Adres instellen"));
-      open.onclick = () => {
-        if (!adres) return vraagAdres(app);
-        bewaar(gebruikt(stand, app.id));
-        window.open(adres, "_blank", "noopener,noreferrer");
-        teken();
-      };
-      const instel = maak("button", "instel", "⚙");
-      instel.type = "button";
-      instel.setAttribute("aria-label", `Adres van ${app.naam} instellen`);
-      instel.onclick = () => vraagAdres(app);
-      li.append(open, instel);
-      return li;
-    })
+    ...lijst.map((app) => tegel(app))
   );
   if (!lijst.length) $("tegels").append(maak("li", "", apps.length ? "Geen app gevonden." : "De lijst met apps kon niet laden."));
 }
 
+function tegel(app) {
+  const adres = adresVan(app, stand);
+  const li = maak("li", adres ? "tegel" : "tegel leeg");
+  const open = maak("button", "open");
+  open.type = "button";
+  open.append(maak("span", "letter", app.naam[0]), maak("span", "naam", app.naam), maak("span", "wat", app.wat));
+  open.append(maak("span", "stand", adres ? "Openen" : app.stand === "plan" ? "Nog een plan" : "Adres instellen"));
+  const teller = tellerVan(stand, app.id);
+  if (teller > 0) open.append(maak("span", "teller", teller + "x gebruikt"));
+  open.onclick = () => {
+    if (!adres) return vraagAdres(app);
+    bewaar(verhoogTeller(gebruikt(stand, app.id), app.id));
+    window.open(adres, "_blank", "noopener,noreferrer");
+    teken();
+  };
+  const keuzes = maak("div", "keuzes");
+  const testen = maak("button", "knop", "Testen");
+  testen.type = "button";
+  testen.onclick = () => testenAdres(app);
+  const werken = maak("button", "knop", "Eran werken");
+  werken.type = "button";
+  werken.onclick = () => werkAan(app);
+  const omhoog = maak("button", "knop", "▲");
+  omhoog.type = "button";
+  omhoog.setAttribute("aria-label", `Tegel ${app.naam} omhoog`);
+  omhoog.onclick = () => verplaats(app, -1);
+  const omlaag = maak("button", "knop", "▼");
+  omlaag.type = "button";
+  omlaag.setAttribute("aria-label", `Tegel ${app.naam} omlaag`);
+  omlaag.onclick = () => verplaats(app, 1);
+  keuzes.append(testen, werken, omhoog, omlaag);
+  li.append(open, keuzes);
+  const instel = maak("button", "instel", "⚙");
+  instel.type = "button";
+  instel.setAttribute("aria-label", `Adres van ${app.naam} instellen`);
+  instel.onclick = () => vraagAdres(app);
+  li.append(instel);
+  return li;
+}
+
 function vraagAdres(app) {
+  testModus = false;
   gekozen = app;
   $("titel").textContent = app.naam;
   $("uitleg").textContent = "Plak het adres waarmee jij deze app opent. Het blijft op dit toestel. Leegmaken wist het.";
   $("adres").value = stand.adressen[app.id] ?? "";
+  $("fout").textContent = "";
+  $("venster").showModal();
+}
+
+function testenAdres(app) {
+  testModus = true;
+  gekozen = app;
+  $("titel").textContent = app.naam;
+  $("uitleg").textContent = "Plak het test-adres voor deze app. Het moet een apart adres zijn, nooit het gewone adres van de app. Het blijft op dit toestel. Leegmaken wist het.";
+  $("adres").value = stand.testadressen && stand.testadressen[app.id] ? stand.testadressen[app.id] : "";
   $("fout").textContent = "";
   $("venster").showModal();
 }
@@ -70,20 +133,32 @@ $("bewaar").onclick = (e) => {
     $("fout").textContent = "Dit adres mag niet. Gebruik https:// of http://localhost.";
     return;
   }
-  const adressen = { ...stand.adressen };
-  if (adres) adressen[gekozen.id] = adres;
-  else delete adressen[gekozen.id];
-  bewaar({ ...stand, adressen });
+  const normaal = adresVan(gekozen, stand);
+  if (testModus && adres === normaal) {
+    e.preventDefault();
+    $("fout").textContent = "Het test-adres mag niet hetzelfde zijn als het gewone adres van de app.";
+    return;
+  }
+  if (testModus) {
+    const testadressen = { ...stand.testadressen };
+    if (adres) testadressen[gekozen.id] = adres; else delete testadressen[gekozen.id];
+    bewaar({ ...stand, testadressen });
+  } else {
+    const adressen = { ...stand.adressen };
+    if (adres) adressen[gekozen.id] = adres; else delete adressen[gekozen.id];
+    bewaar({ ...stand, adressen });
+  }
+  testModus = false;
   teken();
 };
 
 $("zoek").oninput = teken;
 $("uit").onclick = () => {
-  const link = maak("a");
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(stand, null, 2)], { type: "application/json" }));
-  link.download = "softwarefabriek-adressen.json";
-  link.click();
-  URL.revokeObjectURL(link.href);
+  const linkEl = maak("a");
+  linkEl.href = URL.createObjectURL(new Blob([JSON.stringify(stand, null, 2)], { type: "application/json" }));
+  linkEl.download = "softwarefabriek-adressen.json";
+  linkEl.click();
+  URL.revokeObjectURL(linkEl.href);
   $("melding").textContent = "Bewaard. Deel dit bestand met niemand.";
 };
 $("in").onclick = () => $("bestand").click();
@@ -96,11 +171,43 @@ $("bestand").onchange = async () => {
     $("melding").textContent = "Dit bestand klopt niet. Er is niets veranderd.";
     return;
   }
-  // Aanvullen: wat al op dit toestel staat, blijft staan.
-  bewaar({ ...stand, adressen: { ...nieuw.adressen, ...stand.adressen } });
-  $("melding").textContent = `${Object.keys(nieuw.adressen).length} adressen gelezen.`;
+  bewaar({ ...stand, adressen: { ...nieuw.adressen, ...stand.adressen }, testadressen: { ...nieuw.testadressen, ...stand.testadressen } });
+  $("melding").textContent = `${Object.keys(nieuw.adressen).length + Object.keys(nieuw.testadressen).length} adressen gelezen.`;
   teken();
 };
+
+function werkAan(app) {
+  $("werktitel").textContent = app.naam;
+  $("werkstand").textContent = "Stand: " + app.stand;
+  const links = $("werklinks");
+  links.replaceChildren();
+  toonLink(links, "Code: ", app.code);
+  toonLink(links, " Taken: ", app.taken);
+  $("kopieer").onclick = async () => kopieerOpdracht(app);
+  $("werk").showModal();
+}
+
+async function kopieerOpdracht(app) {
+  const tekst = "Werk aan " + app.naam + " (" + app.id + "): " + (app.taken ?? "").trim();
+  try {
+    await navigator.clipboard.writeText(tekst);
+    $("melding").textContent = "Opdracht gekopieerd.";
+  } catch {
+    $("melding").textContent = "Kopieer dit handmatig: " + tekst;
+  }
+}
+
+function verplaats(app, richting) {
+  const volg = Array.isArray(stand.volgorde) ? [...stand.volgorde] : sorteer(apps, stand).map((a) => a.id);
+  const i = volg.indexOf(app.id);
+  if (i < 0) return;
+  const j = i + richting;
+  if (j < 0 || j >= volg.length) return;
+  const h = volg[i];
+  volg[i] = volg[j];
+  volg[j] = h;
+  bewaar({ ...stand, volgorde: volg });
+}
 
 try {
   const res = await fetch("../apps/overzicht.json", { cache: "no-cache" });
