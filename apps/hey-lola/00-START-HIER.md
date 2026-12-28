@@ -17,7 +17,8 @@ Alles is gratis, behalve de twee managers die jij al betaalt.
 | `00-START-HIER.md` | Dit bestand. Lees dit eerst. |
 | `BESLISSINGEN.md` | Alle beslissingen van Diego, met datum. Kijk hier eerst als iets onduidelijk is. |
 | `01-PLAN.md` | Visie, architectuur, technische keuzes, mappenstructuur, datamodel. |
-| `02-STAPPEN.md` | **Alle bouwstappen** als taken met een test erbij. Hier begint het echte werk. |
+| `02-STAPPEN.md` | **Alle bouwstappen** als taken met een test erbij (fase 0 t/m 4). Hier begint het echte werk. |
+| `02b-STAPPEN-FASE-5-7.md` | Het tweede deel van de bouwstappen: vermogens, proeven, later (fase 5, 6 en 7). |
 | `03-MANAGERS-EN-SCOREBORD.md` | De twee stoelen, de invaller, de Citrep en de tegoedwacht. |
 | `04-STEM-EN-HEY-LOLA.md` | Spraak, het codewoord en automatisch opstarten. |
 | `05-IDEEEN.md` | Ideeën en keuzes om over te praten. Nog niets verplicht. |
@@ -39,7 +40,7 @@ Het **Gemini-rapport** (Deep Research, 27-12-2026) is de bron voor de gratis lim
 6. Deze pc heeft 8 GB RAM. Draai maximaal één lokaal AI-model tegelijk. Geen groot taalmodel lokaal zonder dat Diego het vraagt.
 7. `Overdracht-Antigravity.md` en `KENNIS-DIEGO.md` zijn privé: nooit in een repo.
 8. Geen persoonsgegevens of sleutels in de repo. Geen audio bewaren.
-9. Nieuwe app, nieuwe repo. Raak The Council en Job Hunter niet aan.
+9. Nieuwe app, eigen map. Raak The Council en Job Hunter niet aan.
 
 ## Woordenlijst
 
@@ -73,5 +74,5 @@ Praten · de pc overnemen · in jouw browser werken · web opzoeken en samenvatt
 ## Volgende stap
 
 1. Deze map staat in de repo onder `apps/hey-lola/`.
-2. Geef `06-OPDRACHT-VOOR-BOUWER.md` aan een bouwer-AI. Die werkt `02-STAPPEN.md` af, taak per taak, met test en bewijs.
+2. Geef `06-OPDRACHT-VOOR-BOUWER.md` aan een bouwer-AI. Die werkt `02-STAPPEN.md` en `02b-STAPPEN-FASE-5-7.md` af, taak per taak, met test en bewijs.
 3. Een nieuwe beslissing van Diego? Zet ze in `BESLISSINGEN.md` en maak er een stap van in `02-STAPPEN.md`.
