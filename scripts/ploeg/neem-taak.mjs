@@ -44,7 +44,7 @@ async function api(pad) {
 const refs = (url, patroon) => new Map(git('ls-remote', url, patroon).split('\n').filter(Boolean).map(r => r.split('\t').reverse()));
 function claim(taak, naam) {
   const leeg = git('hash-object', '-t', 'tree', '-w', '--stdin');
-  const c = git('commit-tree', leeg, '-m', `${naam} neemt ${taak}`);
+  const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', `${naam} neemt ${taak}`);
   try { git('push', `--force-with-lease=refs/claims/${taak}:`, SF_URL, `${c}:refs/claims/${taak}`); return true; }
   catch (e) { if (/stale info|rejected|already exists/i.test(String(e.stderr))) return false; throw new Error(String(e.stderr).trim()); }
 }
