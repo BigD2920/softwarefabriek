@@ -26,7 +26,16 @@ Alle beslissingen van Diego, met datum. **Alles wat Diego zegt, wordt hier metee
 |---|---|---|
 | 14 | De **sitrep van The Council mag in Lola** worden getoond. Ingang: **tandwiel (Instellingen) onderaan → Agents → bovenaan Citrep**. | Agents-pagina met blok "Sitrep" (alleen lezen). Zie `02c` T3.11 en `08` §7. |
 | 15 | De **Citrep moet eerlijk zijn**: AI's geven elkaar geen voorkeursscores en niet steeds hetzelfde cijfer. Je moet kunnen zien wie van de gratis AI's overall het beste werkt, **in depth**. | Eerlijkheidsregels (ijkvragen, jury-controle, harde feiten, rotatie) in `03` §4b en taak T3.10. Diepgaand blad per AI in T3.11. |
-| 16 | **Ontwerp 3** (Google Sites-voorbeeld van Diego) is het **startpunt voor de look**. De **mic-knop** moet mooier/strakker. | Taak T2.10. De beelden zijn nog niet bij mij geraakt (de link vraagt login); Diego uploadt ze in `files/`. Tot dan basislook uit `08`. |
+| 16 | **Ontwerp 3** van Diego's Google Sites-voorbeeld is het startpunt voor de look. De mic-knop moet mooier. | Taak T2.10. Later aangevuld met de 3 Gemini-ontwerpborden (zie 17–20). |
+
+## 28-12-2026 (derde ronde — 3 ontwerpborden van Gemini)
+
+| # | Beslissing | Gevolg |
+|---|---|---|
+| 17 | **Hoofdstijl = bord 1** (`docs/ontwerp/lola-schermen.webp`): donker, kaarten, keeshond-mascotte, "Lola luistert…" met golf in teal→violet. **Vervangt de oude console-stijl.** | Thema "Lola" wordt standaard; kleurcodes in `docs/ontwerp/ONTWERP.md` §1; taak T2.11 en T2.14. |
+| 18 | **Thema's in Instellingen = de 10 thema's van bord 2** (`thema-bord.webp`): Kalmthoutse Natuur, Cosmic Nebula, Premium Obsidian, Frosted Glass, Cyberpunk HUD, Nordic Minimalist, Eco-Tech, Retro-Futuristisch, Sci-Fi Operator, Art Deco. | Taak T2.12; namen en sfeer in `ONTWERP.md` §2. |
+| 19 | **Workflow-weergave = bord 3** (`workflow-bord.webp`): standaard de **modulaire kaartketen** (concept 04). Schakelaar "Lijst" / "Stroom". Per thema mag de vorm verschillen (bv. natuurpad, HUD). | Taak T2.13; uitleg in `ONTWERP.md` §3. |
+| 20 | **De 3 beelden staan in de repo** onder `apps/hey-lola/docs/ontwerp/` (verkleind als webp). Plakprompt voor een bouwer-AI: `ONTWERP-PROMPT.md`. | Klaar in deze PR. |
 
 ## Nog onbekend (geen beslissing van Diego nodig; moet getest worden)
 
