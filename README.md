@@ -54,7 +54,7 @@ Wat vanzelf loopt, staat in [automatische taken](werkwijze/4-automatische-taken.
 | [LEES_DIT_EERST.md](LEES_DIT_EERST.md) | De regels voor elke AI |
 | [werkwijze/](werkwijze/README.md) | Eén kort document per soort werk, ook voor de managers |
 | [apps/](apps/README.md) | De apps, één map per app |
-| [launcher/](launcher/README.md) | Het startscherm voor alle apps |
+| [launcher/](launcher/README.md) | Het startscherm, dat een [werkkamer](launcher/WERKKAMER.md) wordt |
 | [app/](app/README.md) | De code van The Council zelf |
 | [ideas/](ideas/README.md) | De denktank: ideeën en dossiers |
 | [studio-kit/](studio-kit/README.md) | Onderdelen die alle apps delen |

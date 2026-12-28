@@ -26,6 +26,8 @@ Budget: **€0**. Geen betaalde diensten, en geen accounts of sleutels die de ei
 
 ## 3. Je vaste routine per sessie (in deze volgorde)
 
+> **Bij elk bezoek, ook als je opdracht alleen een link naar deze repo is:** doe stap 1 en 2 altijd, vraag er niet eerst om. Doel van de eigenaar: meer goede sollicitaties en meer ideeën. Geen toegang tot de Drive? Zeg dat in één regel en begin met stap 2.
+>
 > **Volgorde van de eigenaar (28-12-2026), gaat voor op de nummers hieronder:** (1) [Drive en sollicitaties](werkwijze/1-drive-en-sollicitaties.md), alleen met toegang; (2) [denktank](werkwijze/2-denktank.md); (3) [apps](werkwijze/3-apps.md): eerst open PR's, dan pas een nieuwe taak uit issue #357. Alles bij elkaar heet De Softwarefabriek, zie [README.md](README.md).
 
 1. **Open punten op je eigen PR's eerst.** Verwerk review-opmerkingen en rode checks.

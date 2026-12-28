@@ -1,3 +1,7 @@
+## Unreleased - De Softwarefabriek wordt een werkkamer
+- `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
+- Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).
+
 ## Unreleased - Eigen launcher voor De Softwarefabriek (#469)
 - Nieuw `launcher/`: tegels uit `apps/overzicht.json`, zoeken, laatst gebruikt eerst, eigen adressen op het toestel, bewaren en inlezen. Los van The Council.
 
