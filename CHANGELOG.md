@@ -1,6 +1,8 @@
 ## Unreleased - afgewezen ideeën komen niet meer terug
 - *Opschonen* op Verbeteringen wiste afgewezen ideeën, zodat de volgende verbetercyclus ze opnieuw kon voorstellen. Nieuw `app/src/rejected-ideas.js` onthoudt de titels (hoogstens 100, 180 dagen). De raad krijgt de laatste 20 te zien, en gewone code houdt herhalingen tegen als een model ze toch voorstelt.
 - Nieuw `app/tests/rejected-ideas.test.js`. Idee uit `docs/research/2026-12-27-ai-werkwijzen-van-x.md` ("graveyard"). (claude)
+## Unreleased - Eigen launcher voor De Softwarefabriek (#469)
+- Nieuw `launcher/`: tegels uit `apps/overzicht.json`, zoeken, laatst gebruikt eerst, eigen adressen op het toestel, bewaren en inlezen. Los van The Council.
 
 ## Unreleased - De Softwarefabriek als startpagina
 - `README.md` toont alle apps en de vaste volgorde: Drive en sollicitaties, denktank, apps. De vroegere startpagina staat in `docs/THE_COUNCIL.md`.
@@ -101,6 +103,10 @@
 - Vector clocks: `clockIncrement`, `clockMerge` en `clockCompare` (`equal`/`before`/`after`/`concurrent`), zonder de invoer te muteren en met gesorteerde sleutels.
 - Outbox met `createOutbox`, `stageChange`, `pendingRecords`, `exportChanges`, `acknowledge`, `receiveChanges` en `materialize`: elke wijziging krijgt een ULID, vector clock en tijdstempel; een tweede wijziging voor hetzelfde item vervangt de pending versie; een ack haalt alleen de wachtrij leeg; binnengekomen wijzigingen worden gevalideerd en via een vaste totale orde samengevoegd (causaal nieuwer wint; bij gelijktijdigheid tijdstempel, dan actor, dan tombstone, dan ULID), zodat elk apparaat dezelfde winnaar kiest. Tombstones overleven een JSON-round-trip en verwijderde items verdwijnen uit `materialize`.
 - Nieuw `app/tests/sync-outbox.test.js` (17 tests); 548/548 app-tests en `vite build` groen. `sync.js`/`syncNow` zijn nog niet aangesloten: de bestaande snapshot-sync blijft ongewijzigd.
+
+## Unreleased - skills delen tussen Werker en Controleur (#405)
+- Nieuw `app/src/duo-skills.js`: de skills uit `skills/` reizen mee in de app. Bij een nieuwe Duo-sessie kies je er hoogstens 3. Beide AI's krijgen dezelfde tekst, en de Controleur kijkt na of de skill gevolgd is.
+- Een te lange skill wordt ingekort; dat staat onder *Gebruikt in deze sessie*. Een skill geeft geen rechten en gaat nooit voor op de regels of de eigenaar. (claude)
 
 ## Unreleased - i18n-module: Nederlands als standaard en fallback, Engels optioneel (werkorder 5, stap 5, deel)
 - Nieuw `app/src/i18n.js` (pure module, geen DOM of opslag): `normalizeLocale` herkent `nl`, `nl-BE`, `en`, `en-US` en valt bij een onbekende of lege taal terug op Nederlands; `translate(locale, key, vars)` en `createTranslator(locale)` vullen `{variabelen}` in en vallen terug van de gekozen taal op Nederlands en anders op de sleutel zelf; `localeFromPreferences` leest `preferences.language`; `localeTag` geeft `nl-BE` of `en-GB` voor datumopmaak.

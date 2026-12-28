@@ -7,10 +7,11 @@ import {
   duoMembers, ensureDuos, createDuo, addDuo, removeDuo, swapDuoMember, steerDuo, runDuo, duoSteps,
   isLocal, isDuoBusy, memberId, DUO_STATES, DEFAULT_ROUNDS,
 } from "../duo-session.js";
+import { repoSkills, buildDuoSkills, MAX_DUO_SKILLS } from "../duo-skills.js";
 
 const TONES = { goed: "ok", wacht: "warn", wacht_op_beurt: "warn", gestopt: "warn", fout: "bad", werkt: "info", controleert: "info" };
 const VERDICTS = { goed: ["Goed", "ok"], aanpassen: ["Aanpassen", "warn"], onduidelijk: ["Geen duidelijk oordeel", "bad"] };
-const draft = { task: "", worker: "", reviewer: "", steer: "", error: "", auto: true, open: false };
+const draft = { task: "", worker: "", reviewer: "", steer: "", error: "", auto: true, open: false, skills: [] };
 const stopped = new Set();
 const deleted = new Set();
 let currentStreamId = null;
@@ -30,7 +31,12 @@ function memberSelect(id, label, members, value, disabledId = "") {
   return `<label class="duo-pick"><span>${esc(label)}</span><select id="${id}">${members.map(m => `<option value="${esc(m.id)}" ${m.id === value ? "selected" : ""} ${disabledId && m.id === disabledId ? "disabled" : ""}>${esc(m.label)}</option>`).join("")}</select></label>`;
 }
 
-export function duoForm(members, state = draft) {
+function skillPicker(skills, chosen = []) {
+  if (!skills.length) return "";
+  return `<details class="duo-skills" ${chosen.length ? "open" : ""}><summary>Skills voor beide AI's (hoogstens ${MAX_DUO_SKILLS})</summary>${skills.map(s => `<label class="duo-auto"><input type="checkbox" data-duo-skill="${esc(s.name)}" ${chosen.includes(s.name) ? "checked" : ""}> <span><b>${esc(s.name)}</b> ${esc(s.description)}</span></label>`).join("")}</details>`;
+}
+
+export function duoForm(members, state = draft, skills = repoSkills()) {
   if (members.length < 2) return emptyState({
     title: "Je hebt minstens twee AI's nodig",
     text: members.length ? `Nu is alleen ${members[0].label} beschikbaar. Download een tweede lokaal model of koppel een gratis AI.` : "Download een lokaal model of koppel een gratis AI.",
@@ -40,6 +46,7 @@ export function duoForm(members, state = draft) {
   const reviewer = members.some(m => m.id === state.reviewer) && state.reviewer !== worker ? state.reviewer : members.find(m => m.id !== worker).id;
   return `<form id="duo-form" class="duo-form"><textarea id="duo-task" rows="3" placeholder="Wat moet er gebeuren?" aria-label="Opdracht">${esc(state.task)}</textarea>
 <div class="duo-picks">${memberSelect("duo-worker", "Werker", members, worker)}${memberSelect("duo-reviewer", "Controleur", members, reviewer)}<label class="duo-auto"><input type="checkbox" id="duo-auto" ${state.auto ? "checked" : ""}> Automatisch verder, hoogstens ${DEFAULT_ROUNDS} rondes</label><button class="btn primary" type="submit">Start sessie</button></div>
+${skillPicker(skills, state.skills)}
 ${state.error ? `<p class="duo-error" role="alert">${esc(state.error)}</p>` : ""}</form>`;
 }
 
@@ -55,8 +62,11 @@ function pane(role, member, log, active, empty) {
 
 import { progressPanel as sharedProgressPanel } from "../ui/progress.js";
 
-export function progressPanel(duo) {
-  const used = [...new Set([duo.worker.label, duo.reviewer.label])];
+export function progressPanel(duo, skills = repoSkills()) {
+  const chosen = buildDuoSkills(skills, duo.skills).used;
+  const known = new Set(chosen.map(s => s.name));
+  const gone = (duo.skills || []).filter(n => !known.has(n)).slice(0, MAX_DUO_SKILLS);
+  const used = [...new Set([duo.worker.label, duo.reviewer.label]), ...chosen.map(s => `Skill: ${s.name}${s.short ? " (ingekort)" : ""}`), ...gone.map(n => `Skill: ${n} (niet gebruikt)`)];
   return sharedProgressPanel({ steps: duoSteps(duo), used, footer: privacyLine(duo), title: "Voortgang", usedTitle: "Gebruikt in deze sessie" });
 }
 
@@ -145,7 +155,7 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
       }, currentStreamId);
     };
     try {
-      await runDuo(duo, { ask, queue, shouldStop: () => stopped.has(duo.id) || deleted.has(duo.id), onUpdate: () => { keepInData(duo); save(); redraw(); } });
+      await runDuo(duo, { ask, queue, skills: buildDuoSkills(repoSkills(), duo.skills).text, shouldStop: () => stopped.has(duo.id) || deleted.has(duo.id), onUpdate: () => { keepInData(duo); save(); redraw(); } });
     } finally {
       currentStreamId = null;
       const el = $("duo-live-text");
@@ -163,13 +173,18 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
   if ($("duo-new")) $("duo-new").onclick = () => { draft.open = !draft.open; draft.error = ""; redraw(); };
   const keep = (id, key) => { const el = $(id); if (el) el.oninput = () => { draft[key] = el.type === "checkbox" ? el.checked : el.value; }; };
   keep("duo-task", "task"); keep("duo-worker", "worker"); keep("duo-reviewer", "reviewer"); keep("duo-auto", "auto"); keep("duo-steer", "steer");
+  root.querySelectorAll("[data-duo-skill]").forEach(box => box.onchange = () => {
+    const others = draft.skills.filter(n => n !== box.dataset.duoSkill);
+    if (box.checked && others.length >= MAX_DUO_SKILLS) { box.checked = false; return; }
+    draft.skills = box.checked ? [...others, box.dataset.duoSkill] : others;
+  });
   if ($("duo-form")) $("duo-form").onsubmit = event => {
     event.preventDefault();
     const members = duoMembers(getData(), runtime);
     const pick = id => members.find(m => m.id === $(id).value);
     try {
-      const duo = addDuo(getData(), createDuo({ task: $("duo-task").value, worker: pick("duo-worker"), reviewer: pick("duo-reviewer"), autoContinue: $("duo-auto").checked }));
-      Object.assign(draft, { task: "", error: "", open: false });
+      const duo = addDuo(getData(), createDuo({ task: $("duo-task").value, worker: pick("duo-worker"), reviewer: pick("duo-reviewer"), autoContinue: $("duo-auto").checked, skills: draft.skills }));
+      Object.assign(draft, { task: "", error: "", open: false, skills: [] });
       start(duo).catch(error => { draft.error = error.message; redraw(); });
     } catch (error) { draft.error = error.message; redraw(); }
   };
