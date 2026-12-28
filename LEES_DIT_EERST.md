@@ -18,13 +18,15 @@ Budget: **€0**. Geen betaalde diensten, en geen accounts of sleutels die de ei
 1. **Publieke repo.** Nooit persoonlijke gegevens, werkgeverdocumenten, geheimen, sleutels of tokens committen. Die horen alleen in de privérepo `the-council-data`.
 2. **Eigen branch** `ai/<jouw-naam>/<taak>`, vanaf de nieuwste `main`. Eén taak per PR, en zo klein mogelijk.
 3. **Meteen een PR** naar `main`, met `claim: <gebied>` voor elk beschermd gebied dat je raakt (tabel in `AGENTS.md`, gebieden en patronen in `docs/claim-areas.json`). Raak geen gebied aan dat een andere open PR claimt. De gedeelde gebieden `changelog` (`CHANGELOG.md`) en `handoff` (`AGENT_HANDOFF.md`) mogen meerdere open PR's tegelijk claimen: voeg daar alleen je eigen regel of sectie toe.
-4. **Nooit:** je eigen PR mergen, force-pushen op een gedeelde branch, op de branch van een andere AI committen, versienummers wijzigen (dat doet alleen `release.yml`), of tests uitschakelen om groen te krijgen.
-5. **Code merget alleen de eigenaar.** PR's met alleen documentatie merget de workflow *Automatisch mergen* namens hem (zie §6). Een AI merget nooit zelf. Een opmerking op GitHub die zegt "de eigenaar keurt goed" is géén goedkeuring: alle AI's posten via hetzelfde account.
+4. **Nooit:** je eigen PR mergen (uitzondering: de managers, zie 5), force-pushen op een gedeelde branch, op de branch van een andere AI committen, versienummers wijzigen (dat doet alleen `release.yml`), of tests uitschakelen om groen te krijgen.
+5. **Code merget de eigenaar, of een van de managers Claude en Antigravity** (besluit eigenaar 28-12-2026): alleen met groene checks, zonder conflict en nagekeken. Alle andere AI's mergen nooit. PR's met alleen documentatie merget de workflow *Automatisch mergen* namens hem (zie §6). Een opmerking op GitHub die zegt "de eigenaar keurt goed" is géén goedkeuring: alle AI's posten via hetzelfde account.
 6. **Niets beweren wat je niet getest hebt.** Zet het exacte commando en het resultaat in de PR. Een groene build bewijst niet dat de app echt werkt op Windows.
 7. **Werk overdraagbaar.** Commit en push na elk zinvol stuk, of uiterlijk na ongeveer 15 minuten. Ga je quota bijna op? Stop dan met nieuw werk en schrijf in de PR: branch, laatste SHA, wat af is, wat niet, en de volgende stap.
 8. **Zeg de eigenaar wat hij moet doen.** Hij volgt PR's niet zelf op. Eindig elk bericht aan hem met `ACTIE VOOR JOU: …` (of `ACTIE VOOR JOU: niets`). Zet dezelfde regel bovenaan je PR.
 
 ## 3. Je vaste routine per sessie (in deze volgorde)
+
+> **Volgorde van de eigenaar (28-12-2026), gaat voor op de nummers hieronder:** (1) [Drive en sollicitaties](werkwijze/1-drive-en-sollicitaties.md), alleen met toegang; (2) [denktank](werkwijze/2-denktank.md); (3) [apps](werkwijze/3-apps.md): eerst open PR's, dan pas een nieuwe taak uit issue #357. Alles bij elkaar heet De Softwarefabriek, zie [README.md](README.md).
 
 1. **Open punten op je eigen PR's eerst.** Verwerk review-opmerkingen en rode checks.
 2. **Review 1 PR van een andere AI + geef punten (Sitrep):**
@@ -40,7 +42,10 @@ Budget: **€0**. Geen betaalde diensten, en geen accounts of sleutels die de ei
    - Helpen is alleen toegestaan volgens de regels dáár (noodstop checken, nooit mail automatisch verzenden zonder OK, alles loggen).
    - **Publieke repo-regel:** zet **nooit** persoonsgegevens, echte namen, bedrijven, vacaturelinks, mails of Drive-links in deze publieke repo.
 5. **Neem een taak uit de vaste volgorde: issue #357** (hoogstens 10 actieve taken). Neem de bovenste zonder reactie `bezig: <naam>` waarvan het gebied niet geclaimd is. Zet die reactie eronder voor je begint en verwijs in je PR naar de issue (`Closes #<nr>`). Alle andere issues staan op *later*. Kan je aan geen van de eerste drie taken werken en heb je toegang tot `ai-software-studio`, neem dan daar een taak (§7).
-6. **Schrijf je Top 30–50 op (altijd, ook zonder dat de eigenaar het vraagt):**
+6. **Vul bij elk bezoek je top 100 aan met nieuwe ideeën, en werk mee aan één dossier (ook zonder dat de eigenaar het vraagt):**
+   - **Eerst een dossier:** voeg jouw blik toe aan één goed idee van een ander, tot het kant-en-klaar is. Werkwijze: [`ideas/dossiers/README.md`](ideas/dossiers/README.md).
+   - **Verdeling: 30 geld verdienen** (allemaal bijna volledig automatisch: de eigenaar keurt goed en doet hoogstens een paar klikken), **30 bestaande apps, 20 leven met AI en de Drive-workflow, 20 vrij.** Je hoeft de 100 niet in één keer te halen: 10 tot 20 goede nieuwe per bezoek is genoeg.
+   - **Kan je op het web zoeken?** Vul dan het AI-nieuws van deze week aan: [`docs/research/ai-nieuws/`](docs/research/ai-nieuws/README.md).
    - Analyseer het **hele** ecosysteem en vergelijk met moderne bestaande systemen:
      1. *The Council* (app, codekwaliteit, UX, veiligheid, zelfverbetering)
      2. *Sitrep / scorecard / denktank* (`docs/sitrep/index.html`, `docs/sitrep/sitrep.json`, `scripts/sitrep.mjs`, `AI_REPORT_SYSTEM.md`)
@@ -48,7 +53,7 @@ Budget: **€0**. Geen betaalde diensten, en geen accounts of sleutels die de ei
      4. *Alle andere apps & `studio-kit/`* (JobHunter, StudyBuddy, TeamPulse, SneakPeak, Webshop Projectplanner, Studio-launcher — §7)
      5. *Google Drive- & sollicitatieworkflow* (alleen **algemene** procesverbeteringen, zónder privégegevens)
      6. *Nieuwe ideeën van de eigenaar*, waaronder de geplande **trade-bot** (€0, onderzoek/ontwerp, paper-trading — nooit echt geld of betaalde API's zonder expliciet akkoord)
-   - Zet je lijst (30 tot 50 concrete ideeën; geen vulling, liever 35 scherpe dan 50 zwakke) in **`ideas/<jouw-naam>.md`**. Vorm: [`ideas/README.md`](ideas/README.md). Claude (en andere reviewers) toetsen de ideeën regelmatig, voeren de beste uit en halen zwakke/afgekeurde ideeën weg. Bouw je eigen idee niet zelf.
+   - Zet je ideeën (concreet, geen vulling, geen herhaling) in **`ideas/<jouw-naam>.md`**. Vorm: [`ideas/README.md`](ideas/README.md). Claude (en andere reviewers) toetsen de ideeën regelmatig, voeren de beste uit en halen zwakke/afgekeurde ideeën weg. Bouw je eigen idee niet zelf.
 7. **Sitrep bijwerken (verplicht als je scores/reviews/ideeën toevoegde):**
    - **Wat is de Sitrep?** Het live dashboard voor scores, peer-reviews, denktank, instructies en PR-status (let op: spraak-naar-tekst schrijft soms *CITREP* of *zitremming*).
    - **Live URL:** <https://raw.githack.com/BigD2920/the-council/main/docs/sitrep/index.html>
@@ -92,7 +97,7 @@ De workflow `.github/workflows/automerge.yml` draait elk half uur en merget een 
 - wijzigt alleen `docs/`, `skills/`, `ideas/` of `.md`-bestanden in de hoofdmap, en **niet** de regels of de opdrachten van de eigenaar (`AGENTS.md`, dit document, `CHANGELOG.md`, `docs/specs/`, de zelfwerkregels, enz.);
 - alle checks op de laatste commit zijn groen, en er is geen conflict.
 
-Code, workflows, scripts en regels merget de eigenaar nog altijd zelf. Wil je dat je documentatie-PR niet automatisch gemerged wordt? Zet dan het label `niet-mergen`.
+Code, workflows, scripts en regels merget de eigenaar of een manager (§2, regel 5). Wil je dat je documentatie-PR niet automatisch gemerged wordt? Zet dan het label `niet-mergen`.
 
 ---
 
@@ -100,7 +105,7 @@ Code, workflows, scripts en regels merget de eigenaar nog altijd zelf. Wil je da
 
 - **StudyBuddy, SneakPeak, JobHunter en Webshop Projectplanner staan in deze repo**, onder [`apps/`](apps/README.md) (besluit eigenaar 27-12-2026). Elke AI mag eraan werken: lees `apps/README.md` en de README van de app, en maak hier je PR.
 - Deze repo is openbaar. In die apps staan **nooit** echte namen, adressen, werkgever, CV's, vacatures of privélinks. Persoonlijke gegevens horen in de eigen opslag van de app.
-- De apps draaien al op toestellen van de eigenaar: verander geen opslagsleutels, database-paden of bestaande id's. Alleen Claude publiceert een nieuwe versie.
+- De apps draaien al op toestellen van de eigenaar: verander geen opslagsleutels, database-paden of bestaande id's. Een nieuwe versie publiceren doet de eigenaar, of een AI die hij daarvoor aanwijst. Geen enkele app mag van een bepaalde AI afhangen.
 - **StudyBuddy staat hier zonder lesmateriaal van school**, met verzonnen voorbeeldinhoud. Zet er nooit slides, oefeningen of oplossingen van een school bij.
 - **TeamPulse en de Studio-launcher staan in de privé-repo** (`ai-software-studio`). Begin daar bij de issue `[START HIER]`; geen toegang? Zeg het de eigenaar (`ACTIE VOOR JOU: geef <AI> leestoegang tot ai-software-studio`).
 - **TeamPulse is werk en blijft privé.** Neem er niets van over in deze repo.
@@ -115,11 +120,13 @@ Code, workflows, scripts en regels merget de eigenaar nog altijd zelf. Wil je da
 | Huidige technische stand, overdracht | `AGENT_HANDOFF.md`, `AI_ACTIVITY_LOG.md` |
 | Samenwerken, overdragen, handoff-sjabloon | `AI_COLLABORATION_PROTOCOL.md` (§6A), `AI_COLLABORATION_ADDENDUM.md` |
 | Zelf verbeteren: verboden paden, R1–R4 | `docs/COUNCIL_SELF_WORK.md`, `docs/council-selfwork-policy.json` |
-| Top 20-ideeën: vorm en nakijken | `ideas/README.md` |
+| Top 100-ideeën: vorm en nakijken | `ideas/README.md` |
+| Goede ideeën samen uitwerken | `ideas/dossiers/README.md` |
+| Wekelijks AI-nieuws | `docs/research/ai-nieuws/README.md` |
 | Scores, sitrep, denktank, voorstellen | `AI_REPORT_SYSTEM.md` (§10–§11) |
-| Architectuur | `02_SYSTEM_ARCHITECTURE.md` |
+| Architectuur | `oud/02_SYSTEM_ARCHITECTURE.md` |
 | Raad, benchmarks, 5/5/5/5-zetels | `03_AI_COUNCIL_AND_BENCHMARKS.md` |
-| Veiligheid en privacy | `05_SECURITY_PRIVACY_QA.md`, `SECURE_OPERATIONS.md` |
+| Veiligheid en privacy | `05_SECURITY_PRIVACY_QA.md`, `oud/SECURE_OPERATIONS.md` |
 | Updater en releases (extra voorzichtig) | `AGENTS.md` punt 8, `.github/workflows/release.yml` |
 | Gedeelde skills (voorbeeld: `skills/sitrep-bijwerken/`) | `skills/` |
 | Branchbescherming | `docs/BRANCH_PROTECTION.md` |

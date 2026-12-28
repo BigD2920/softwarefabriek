@@ -2,6 +2,7 @@ import { AGENT_OPTIONS, SELFWORK_TRACKS, SELF_IMPROVEMENT_TASK, extractAgentLabe
 import { markStuckTasks, queueBlocker, queueCounts, summarizeQueue } from "./selfwork-queue-health.js";
 import { TASK_STATES, ensureSoundPrefs, notifyTaskTransition, playTaskTone, renderProgressBar } from "./selfwork-uitvoering.js";
 import { COOLDOWN_OPTIONS, addTask, buildHandoffPrompt, cleanCliError, ensureAutoResumePrefs, ensureTasks, formatCooldownRemaining, isUsageLimitError, parseCheckpointError, prLink } from "./selfwork-taken.js";
+import { reproWarning } from "./repro-check.js";
 import { taskErrorCard } from "./error-card.js";
 import { attentionInfo, formatWaiting, sortTasksForAttention } from "./task-attention.js";
 import { taskTimelineHtml } from "./task-timeline.js";
@@ -65,7 +66,7 @@ export function tasksPanel(data, rt, esc, { open = false } = {}) {
     return `<li class="tk ${cls}" id="tk-row-${esc(t.id)}"><div class="tk-head"><i></i><b>${esc(t.text.split("\n")[0].slice(0, 120))}</b><span>${label}</span></div>
 ${renderProgressBar(t, esc)}
 <small class="obs-muted">${esc(t.at)}${waitNote ? ` · wacht al ${esc(waitNote)}` : ""}${t.track ? ` · spoor: ${esc(t.track)}` : ""}${pr ? ` · <a href="${esc(pr)}" target="_blank" rel="noopener noreferrer">${t.state === "overdracht" ? "draft PR ↗" : "pull request ↗"}</a>` : ""}</small>
-${t.state === "wacht" ? `<details open><summary>Plan</summary><pre class="sw-pre">${esc(t.plan)}</pre></details><div class="backup-actions"><button class="primary" data-task-ok="${t.id}">✓ Goedkeuren en uitvoeren</button><button class="reject" data-task-stop="${t.id}">Niet doen</button></div>` : ""}
+${t.state === "wacht" ? `<details open><summary>Plan</summary><pre class="sw-pre">${esc(t.plan)}</pre></details>${reproWarning(t.text, t.plan) ? `<div class="conn-result err"><p>${esc(reproWarning(t.text, t.plan))}</p></div>` : ""}<div class="backup-actions"><button class="primary" data-task-ok="${t.id}">✓ Goedkeuren en uitvoeren</button><button class="reject" data-task-stop="${t.id}">Niet doen</button></div>` : ""}
 ${t.state === "overdracht" ? handoffBlock : ""}
 ${t.state === "klaar" && t.output ? `<details><summary>Resultaat</summary><pre class="sw-pre">${esc(t.output)}</pre></details>` : ""}
 ${taskTimelineHtml(t, esc)}

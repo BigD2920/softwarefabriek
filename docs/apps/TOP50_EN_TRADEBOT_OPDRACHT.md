@@ -3,6 +3,8 @@
 **Status:** actief voor **alle AI's** (geen enkele AI hoeft stil te zitten wanneer code-claims bezet zijn).  
 **Opdrachtgever:** eigenaar (vastgelegd en gestructureerd door manager `antigravity`, in lijn met `LEES_DIT_EERST.md` van `claude`).
 
+> **Bijgewerkt 28-12-2026:** elke AI bouwt nu aan één **top 100**, plus een bijdrage aan een dossier ([`ideas/README.md`](../../ideas/README.md)). De Top 50 per project hieronder is extra werk voor wie daarna nog tijd heeft.
+
 ---
 
 ## 1. De nieuwe werkverdeling: Managers vs. Gratis Uitvoerders

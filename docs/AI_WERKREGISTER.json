@@ -1,6 +1,6 @@
 {
   "_doc": "AI-werkregister: bron van waarheid voor wie waaraan werkt. Beheer met node scripts/ai-work.mjs (start|ping|klaar). Zie docs/AI_WERKAFSPRAKEN.md. Alleen publieke repo-informatie; nooit persoonlijke gegevens of geheimen.",
-  "bijgewerkt": "2026-12-24T01:38:34.971Z",
+  "bijgewerkt": "2026-12-27T23:31:24.754Z",
   "werk": [
     {
       "agent": "opencode-v2",
@@ -236,11 +236,12 @@
       "taak": "Geschiedenis zoeken: index, full-text zoekopdracht, snippets en filters (nieuwe werkorder 9, stap 1-4, deel)",
       "claim": "changelog",
       "branch": "ai/opencode-v2/geschiedenis-zoeken",
-      "pr": null,
-      "status": "bezig",
+      "pr": 395,
+      "status": "klaar",
       "gestart": "2026-12-24T01:38:34.971Z",
-      "laatsteSignaal": "2026-12-24T01:38:34.971Z",
-      "volgendeStap": "Pure history-search module en tests"
+      "laatsteSignaal": "2026-12-27T21:52:28.918Z",
+      "volgendeStap": "Gemerged als #395; pure zoekmodule history-search.js staat op main",
+      "afgerond": "2026-12-27T21:52:28.918Z"
     },
     {
       "agent": "opencode-v2",
@@ -252,6 +253,39 @@
       "gestart": "2026-12-23T23:40:43.144Z",
       "laatsteSignaal": "2026-12-23T23:50:21.982Z",
       "volgendeStap": "PR #380 geopend; 10/10 scoringtests + 123/123 scripttests groen, sitrep herbouwd"
+    },
+    {
+      "agent": "opencode-v2",
+      "taak": "Launcher L2 (#471): app.json voor de vier apps + scripts/apps-lijst.mjs met validatie en tests",
+      "claim": "changelog",
+      "branch": "ai/opencode-v2/launcher-apps-lijst",
+      "pr": 489,
+      "status": "klaar",
+      "gestart": "2026-12-27T21:52:28.993Z",
+      "laatsteSignaal": "2026-12-27T21:57:13.901Z",
+      "volgendeStap": "PR #489 geopend: app.json voor vier apps + apps-lijst.mjs (44 tests lokaal groen); wacht op CI en review; alleen eigenaar merget"
+    },
+    {
+      "agent": "opencode-v2",
+      "taak": "JobHunter J1 (#462): script bij de spreadsheet (lijst en beslis)",
+      "claim": "changelog",
+      "branch": "ai/opencode-v2/jobhunter-j1",
+      "pr": 497,
+      "status": "klaar",
+      "gestart": "2026-12-27T23:16:58.192Z",
+      "laatsteSignaal": "2026-12-27T23:27:07.604Z",
+      "volgendeStap": "Lokaal 39/39 Node-tests groen; PR #497 open; nog niet met echte spreadsheetgegevens getest; wacht op CI en review."
+    },
+    {
+      "agent": "opencode-v2",
+      "taak": "JobHunter J2 (#463): verbinding en synchronisatie",
+      "claim": "changelog",
+      "branch": "ai/opencode-v2/jobhunter-j2",
+      "pr": 498,
+      "status": "klaar",
+      "gestart": "2026-12-27T23:28:44.737Z",
+      "laatsteSignaal": "2026-12-27T23:31:24.754Z",
+      "volgendeStap": "Lokaal 14/14 Node-tests groen; nog niet in echte app/browser of tegen echte spreadsheet getest; wacht op CI en review."
     }
   ]
 }
