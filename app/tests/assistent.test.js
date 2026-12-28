@@ -354,3 +354,16 @@ test("Antigravity zonder tegoed krijgt geen vragen tot de eerste reset, en daarn
   assert.equal(noteAgyUsage(data, [{ ...op[0], procent: 12 }, op[1]], now), "");
   assert.equal(managerAvailable(data, "agy", maakRuntime(), now).ok, true);
 });
+
+test("een trage manager krijgt geen rust van een uur; de invaller antwoordt", async () => {
+  const data = maakData();
+  const now = Date.parse("2026-12-28T00:00:00Z");
+  const res = await answerQuestion({
+    vraag: "Vraag Claude: welke dag is het?", data, runtime: maakRuntime(), now, managerMs: 10,
+    ask: member => member.kind === "cli" ? new Promise(() => {}) : Promise.resolve("Het is vandaag maandag, 28 december."),
+  });
+  assert.match(res.melding, /Claude is even niet beschikbaar/);
+  assert.equal(data.assistent.managerRust.claude, "");
+  assert.equal(isLimietFout("Tijdslimiet (Claude)"), false);
+  assert.equal(isLimietFout("Je dagelijkse limiet is bereikt"), true);
+});

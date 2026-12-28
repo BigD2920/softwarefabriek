@@ -6,6 +6,7 @@
 import { pathToFileURL } from "node:url";
 
 export const START_ISSUE = 357;
+const MERK = "<!-- ai-overdracht -->"; // herkent de eigen reactie, los van de woorden erin
 const VERTROUWD = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
 
 // De repo is openbaar: een reactie van een onbekende mag geen taken vrijgeven.
@@ -32,9 +33,9 @@ export function bezetDoor(comments) {
   let houder = null;
   for (const c of opTijd(comments)) {
     const tekst = String(c.body);
-    const bezig = tekst.match(/^\s*bezig:\s*([\w.-]+)/im);
+    const bezig = !tekst.includes(MERK) && tekst.match(/^\s*bezig:\s*([\w.-]+)/im);
     if (bezig) houder = { naam: bezig[1].toLowerCase(), sinds: Date.parse(c.created_at) };
-    else if (/^[\s*]*vrij\b/im.test(tekst)) houder = null;
+    else if (tekst.includes(MERK) || /^[\s*]*vrij\b/im.test(tekst)) houder = null;
   }
   return houder;
 }
@@ -46,6 +47,7 @@ export function overdrachtTekst(issue, comments, limiet) {
   if (!l || houder.sinds > l.gemeld) return null;
   const tot = new Date(l.tot).toLocaleString("nl-BE", { timeZone: "Europe/Brussels", dateStyle: "long", timeStyle: "short" });
   return [
+    MERK,
     `**Vrij om over te nemen: #${issue.number}.** \`${houder.naam}\` zit zonder verbruik tot ${tot} (Belgische tijd).`,
     `Neem je deze taak, zet dan \`bezig: <jouw naam>\`. Staat er al een PR of branch, bouw daarop verder en begin niet opnieuw.`,
   ].join("\n\n");

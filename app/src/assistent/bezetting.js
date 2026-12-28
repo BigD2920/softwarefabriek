@@ -2,7 +2,8 @@ import { chairPriority } from "../response-guard.js";
 import { memberKey } from "../council-round.js";
 
 const RUST_MANAGER_MS = 60 * 60 * 1000;
-const LIMIET_RE = /limiet|quota|\b429\b|rate.?limit|usage limit|hit your limit|too many requests|resets?\s+(?:in|at)/i;
+// "Tijdslimiet" is een trage AI, geen AI zonder verbruik.
+const LIMIET_RE = /(?<!tijds)limiet|quota|\b429\b|rate.?limit|usage limit|hit your limit|too many requests|resets?\s+(?:in|at)/i;
 
 export function isLimietFout(error) {
   return LIMIET_RE.test(String(error ?? ""));

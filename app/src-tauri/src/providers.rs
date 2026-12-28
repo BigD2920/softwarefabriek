@@ -24,6 +24,8 @@ const MAX_TOTAL_CHARS: usize = 48_000;
 const MAX_IMAGE_DATA_URL_BYTES: usize = 4 * 1024 * 1024;
 const MAX_IMAGES_PER_REQUEST: usize = 2;
 const CLI_TIMEOUT: Duration = Duration::from_secs(240);
+// Korter dan CLI_TIMEOUT: in een gesprek wacht niemand vier minuten.
+const ASSISTENT_TIMEOUT: Duration = Duration::from_secs(90);
 
 pub struct CloudProvider {
     pub id: &'static str,
@@ -493,6 +495,11 @@ pub fn parse_agy_stream_output(output: &str) -> Result<String, String> {
         let line = line.trim();
         if line.is_empty() { continue; }
         let Ok(value) = serde_json::from_str::<serde_json::Value>(line) else { continue; };
+        // Een teruggestuurde vraag is geen antwoord.
+        let from_user = [&value["event"], &value["type"], &value["role"], &value["message"]["role"]]
+            .iter()
+            .any(|field| field.as_str() == Some("user"));
+        if from_user { continue; }
         if let Some(text) = extract_agy_text(&value) {
             if !text.trim().is_empty() {
                 last = Some(text);
@@ -999,7 +1006,7 @@ pub async fn assistent_cli(tool: String, prompt: String) -> Result<String, Strin
     if length == 0 || length > MAX_TOTAL_CHARS {
         return Err("De vraag is leeg of te lang.".to_string());
     }
-    tauri::async_runtime::spawn_blocking(move || run_assistent_cli(&tool, &prompt, CLI_TIMEOUT))
+    tauri::async_runtime::spawn_blocking(move || run_assistent_cli(&tool, &prompt, ASSISTENT_TIMEOUT))
         .await
         .map_err(|e| format!("Achtergrondtaak mislukt: {e}"))?
 }
@@ -1028,6 +1035,14 @@ mod tests {
 
     fn msg(role: &str, content: &str) -> ProviderMessage {
         ProviderMessage { role: role.into(), content: content.into(), image_data_url: None }
+    }
+
+    #[test]
+    fn agy_echo_van_de_vraag_is_geen_antwoord() {
+        let echo = build_agy_stdin("Wat is 2 plus 2?").unwrap();
+        assert!(parse_agy_stream_output(&echo).is_err());
+        let output = format!("{}\n{}", r#"{"event":"assistant","message":{"content":"Vier."}}"#, echo);
+        assert_eq!(parse_agy_stream_output(&output).unwrap(), "Vier.");
     }
 
     #[test]

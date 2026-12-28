@@ -6,6 +6,8 @@ import { memberKey } from "../council-round.js";
 
 const RUST_MS = 15 * 60 * 1000;
 const MAX_POGINGEN = 4;
+// Iets ruimer dan ASSISTENT_TIMEOUT in providers.rs, zodat de app het programma eerst zelf stopt.
+const MANAGER_MS = 100 * 1000;
 const AANTAL_LEDEN = 3;
 const MANAGER_NAAM = { claude: "Claude", agy: "Antigravity" };
 
@@ -40,7 +42,7 @@ function vraagMetAdvies(vraag, antwoorden) {
 }
 
 export async function answerQuestion({
-  vraag, historie = [], context = "", data, runtime, ask, recordMetric, onStap, now: moment = Date.now(), timeoutMs = 45000,
+  vraag, historie = [], context = "", data, runtime, ask, recordMetric, onStap, now: moment = Date.now(), timeoutMs = 45000, managerMs = MANAGER_MS,
 } = {}) {
   ensureAssistent(data);
   const now = Number(moment);
@@ -70,7 +72,7 @@ export async function answerQuestion({
     stap(wie, rol, "bezig");
     let tekst = "", fout = "";
     try {
-      const ruw = await metTijdslimiet(ask(member, buildMessages({ vraag: inhoud, historie, context })), timeoutMs, wie);
+      const ruw = await metTijdslimiet(ask(member, buildMessages({ vraag: inhoud, historie, context })), cli ? managerMs : timeoutMs, wie);
       const controle = sanitizeAndValidateResponse(ruw, { question: schoneVraag });
       if (controle.ok) tekst = controle.text;
       else fout = controle.reason || "Ongeldig antwoord";

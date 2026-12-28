@@ -30,6 +30,7 @@ test("een taak van een AI zonder verbruik komt één keer vrij, die van een ande
   assert.match(tekst, /30 december 2026.*06:04/);
   const bot = { ...c("2026-12-28T00:20:00Z", tekst, "NONE"), user: { login: "github-actions[bot]" } };
   assert.equal(overdrachtTekst(issue, [bezig, bot], limiet), null);
+  assert.equal(overdrachtTekst(issue, [bezig, { ...bot, body: tekst.replace("Vrij om", "Beschikbaar om") }], limiet), null);
   assert.equal(overdrachtTekst(issue, [c("2026-12-27T20:00:00Z", "bezig: kilo")], limiet), null);
   assert.equal(overdrachtTekst(issue, [c("2026-12-28T00:15:00Z", "bezig: antigravity")], limiet), null);
 });
