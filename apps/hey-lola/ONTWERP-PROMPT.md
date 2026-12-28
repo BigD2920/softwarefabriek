@@ -7,7 +7,7 @@ Kopieer alles tussen de lijnen naar een bouwer-AI (Claude, Antigravity, Gemini, 
 Je maakt het scherm van **Hey Lola** mooi. Het moet eruitzien als de ontwerpborden in `docs/ontwerp/`, niet als een oude console.
 
 ## Kijk eerst
-- `docs/ontwerp/lola-schermen.webp` — de hoofdstijl (donker, kaarten, keeshond, golf).
+- `docs/ontwerp/hoofdscherm.webp` — de hoofdstijl (donker, kaarten, keeshond, golf).
 - `docs/ontwerp/thema-bord.webp` — 10 thema's voor Instellingen.
 - `docs/ontwerp/workflow-bord.webp` — 10 manieren om de workflow te tonen.
 - `docs/ontwerp/ONTWERP.md` — de uitleg en de kleurcodes.

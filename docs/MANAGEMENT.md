@@ -15,7 +15,7 @@ Vuistregel van de eigenaar: **liever elke dag een beetje usage over, dan na twee
 | **Uitvoerders** | Alle andere AI's (ChatGPT, Gemini, Copilot, Buffy, lokale modellen, …) | Taken uitvoeren volgens de instructies in deze repo en in de Drive-map: zoeken, bouwen, testen, voorstellen. |
 | **Denktank** | Iedereen | Meedenken over systemen die het werk van de managers lichter maken (`scripts/denktank.mjs`, `ideas/`). |
 
-Alleen de eigenaar merget code. Alleen de managers keuren goed wat naar buiten gaat. Andere AI's blijven de regels uit de Drive-map volgen, ook de veiligheidsregels: voor hen blijven de vinkjes van de eigenaar gelden.
+De eigenaar merget code, en sinds 28-12-2026 ook de managers: alleen wat groen en nagekeken is. Alleen de managers keuren goed wat naar buiten gaat. Andere AI's blijven de regels uit de Drive-map volgen, ook de veiligheidsregels: voor hen blijven de vinkjes van de eigenaar gelden.
 
 ## 3. Usage-regels voor de managers
 

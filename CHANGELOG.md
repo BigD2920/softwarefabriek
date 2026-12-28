@@ -1,3 +1,9 @@
+## Unreleased - De Softwarefabriek als startpagina
+- `README.md` toont alle apps en de vaste volgorde: Drive en sollicitaties, denktank, apps. De vroegere startpagina staat in `docs/THE_COUNCIL.md`.
+- Nieuw: `werkwijze/`, `apps/overzicht.json` en `scripts/overzicht.mjs` (maakt de tabel, controleert de links).
+- Nieuw voor de managers en voor nieuwe apps: `werkwijze/5` tot `7`. Elf oude documenten staan nu in `oud/`.
+- Hey Lola: ontwerpbord 1 vervangen door een versie zonder echte gegevens, plus drie workflows.
+
 ## Unreleased - Hey Lola: plan gelijk met de echte stand
 - `apps/hey-lola/` verwijst naar de code in `BigD2920/HeyLola`, met de stand en de vrije taken #520 tot #527. De Python-aanpak is als achterhaald gemarkeerd.
 - Regels: Claude en Antigravity mogen mergen wat groen en nagekeken is (besluit eigenaar 28-12-2026).
@@ -531,7 +537,7 @@
 
 ## 2026-12-14 — v0.14.2 Non-Interrupting Queued Messages & Live Draft Preservation (Antigravity)
 - **Non-Interrupting Message Queue (`app/src/chat-queue.js`, `app/src/main.js`, `app/src/companion.js`, `app/src/style.css`)**: added a sleek collapsible **Berichten in wachtrij** panel above the composer in both *Chat* and *Companion*. While The Council is busy answering, the user can keep typing (with draft text, focus, and cursor position preserved across every live activity re-render) and press `Enter` or click **＋ In wachtrij** to queue follow-up prompts (including attached screenshots) without interrupting the active run. Each queued message supports **→** (prioritize next), **✎** (load back into the input for editing), and **🗑** (delete), and automatically drains in FIFO order once the active Council/Ollama run completes.
-- **Owner Requirement Recorded**: persisted the non-interrupting queue requirement in `AGENTS.md`, `AI_CONTEXT_PACK.md`, `AI_COLLABORATION_ADDENDUM.md`, `AI_REPORT_SYSTEM.md`, `AI_TEAM_ROOM.md`, `AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md`.
+- **Owner Requirement Recorded**: persisted the non-interrupting queue requirement in `AGENTS.md`, `AI_CONTEXT_PACK.md`, `AI_COLLABORATION_ADDENDUM.md`, `AI_REPORT_SYSTEM.md`, `AI_TEAM_ROOM.md`, `oud/AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md`.
 - Tests: `npm --prefix app test` (`node --test`) 79/79 pass (3 new tests in `app/tests/chat-queue.test.js`); `npm --prefix app run build` (`vite build`, 24 modules, 935 ms) pass; Windows CI pending push on PR #10.
 
 ## 2026-12-14 — v0.14.1 Clickable Recruitment, Top-3 Collaborating Specialist Teams, Chat Screenshots & Enter-to-Send (Antigravity)
@@ -539,7 +545,7 @@
 - **Voice & Screen Share Top-3 Integration (`app/src/voice.js`, `app/src/screen.js`)**: wired *Voice* to run Top-3 Voicechat specialists behind the scenes with peer error-checking before the single active Dutch speaking voice replies (with collapsible critique in the transcript); wired *Scherm delen* to run Top-3 Vision specialists with independent screen analysis, peer error-checking for hallucinations/misreadings, and improved synthesis.
 - **Clickable 20-Seat Recruitment (`app/src/main.js`, `app/src/governance-ui.js`)**: added direct same-bloc candidate dropdown + `＋ Rekruteer` button on every open unpinned seat on *Council-leden* and immediate confirmation banners with `Ga naar Verbeteringen →` links when creating seat proposals.
 - **Chat Screenshots & Enter-to-Send (`app/src/main.js`, `app/src/council-chat.js`, `app/src/companion.js`)**: added `Team/rol` selector (`#chat-team`), `📎 Screenshot` file upload, `Ctrl+V` clipboard image paste, drag-and-drop image attach (auto-downscaled JPEG ≤1400px, routed to Top-3 Vision specialists under prompt-injection guard, never saved to disk), and `Enter` = send / `Shift+Enter` = newline across Chat, Companion, Voice, and Screen inputs.
-- **Owner Requirements Persisted in Repo Docs**: updated `AGENTS.md`, `AI_CONTEXT_PACK.md`, `USER_REQUIREMENTS_AND_DECISIONS.md`, `01_PRODUCT_REQUIREMENTS.md`, `03_AI_COUNCIL_AND_BENCHMARKS.md`, `AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md` so all future AI contributors automatically follow these rules.
+- **Owner Requirements Persisted in Repo Docs**: updated `AGENTS.md`, `AI_CONTEXT_PACK.md`, `USER_REQUIREMENTS_AND_DECISIONS.md`, `oud/01_PRODUCT_REQUIREMENTS.md`, `03_AI_COUNCIL_AND_BENCHMARKS.md`, `oud/AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md` so all future AI contributors automatically follow these rules.
 - Tests: `node --test` 76/76 pass (5 new tests in `specialist-teams.test.js`); `npm run build` (`vite build`, 23 modules, 913ms) pass; Windows CI run `49396291974` passed (9m4s, 76 JS tests + 18 Rust tests + MSI/NSIS uploaded).
 
 ## 2026-12-14 — v0.14.0 Complete Council MVP: Companion, Voice, Vision, Live Benchmarks & All-20 Improvement Board (Antigravity)
