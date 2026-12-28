@@ -20,30 +20,30 @@ Wat vanzelf loopt, staat in [automatische taken](werkwijze/4-automatische-taken.
 
 | App | Wat | Stand | Code | Taken | Open voor |
 | --- | --- | --- | --- | --- | --- |
-| **Hey Lola** | Praten met een team van gratis AI's | in opbouw | [code](https://github.com/BigD2920/HeyLola) | [taken](https://github.com/BigD2920/the-council/issues/357) | elke AI |
-| **The Council** | Windows-app waarin gratis AI's samenwerken, met denktank en scorebord | in gebruik | [code](docs/THE_COUNCIL.md) | [taken](https://github.com/BigD2920/the-council/issues/357) | elke AI |
-| **Launcher** | Eén startscherm voor alle apps, op gsm en desktop | in opbouw | [code](https://github.com/BigD2920/the-council/issues/469) | [taken](https://github.com/BigD2920/the-council/issues/469) | elke AI |
+| **Hey Lola** | Praten met een team van gratis AI's | in opbouw | [code](https://github.com/BigD2920/HeyLola) | [taken](https://github.com/BigD2920/softwarefabriek/issues/357) | elke AI |
+| **The Council** | Windows-app waarin gratis AI's samenwerken, met denktank en scorebord | in gebruik | [code](docs/THE_COUNCIL.md) | [taken](https://github.com/BigD2920/softwarefabriek/issues/357) | elke AI |
+| **Launcher** | Eén startscherm voor alle apps, op gsm en desktop | in opbouw | [code](https://github.com/BigD2920/softwarefabriek/issues/469) | [taken](https://github.com/BigD2920/softwarefabriek/issues/469) | elke AI |
 
 ### Werk
 
 | App | Wat | Stand | Code | Taken | Open voor |
 | --- | --- | --- | --- | --- | --- |
-| **JobHunter** | Vacatures bekijken, goedkeuren en opvolgen | in opbouw | [code](apps/jobhunter/README.md) | [taken](https://github.com/BigD2920/the-council/issues/461) | elke AI |
+| **JobHunter** | Vacatures bekijken, goedkeuren en opvolgen | in opbouw | [code](apps/jobhunter/README.md) | [taken](https://github.com/BigD2920/softwarefabriek/issues/461) | elke AI |
 | **TeamPulse** | Planning voor de werkvloer | in gebruik | privé | privé | alleen de managers |
 
 ### Studie
 
 | App | Wat | Stand | Code | Taken | Open voor |
 | --- | --- | --- | --- | --- | --- |
-| **StudyBuddy** | Lessen, oefeningen, quiz en podcast | in gebruik | [code](apps/studybuddy/README.md) | [taken](https://github.com/BigD2920/the-council/issues/357) | elke AI |
-| **SneakPeak** | Lessen opnemen met laptop en gsm, uitschrijven en samenvatten | testfase | [code](apps/sneakpeak/README.md) | [taken](https://github.com/BigD2920/the-council/issues/357) | elke AI |
-| **Webshop Projectplanner** | Planning en afvinklijsten voor een schoolopdracht | in gebruik | [code](apps/webshop-projectplanner/README.md) | [taken](https://github.com/BigD2920/the-council/issues/357) | elke AI |
+| **StudyBuddy** | Lessen, oefeningen, quiz en podcast | in gebruik | [code](apps/studybuddy/README.md) | [taken](https://github.com/BigD2920/softwarefabriek/issues/357) | elke AI |
+| **SneakPeak** | Lessen opnemen met laptop en gsm, uitschrijven en samenvatten | testfase | [code](apps/sneakpeak/README.md) | [taken](https://github.com/BigD2920/softwarefabriek/issues/357) | elke AI |
+| **Webshop Projectplanner** | Planning en afvinklijsten voor een schoolopdracht | in gebruik | [code](apps/webshop-projectplanner/README.md) | [taken](https://github.com/BigD2920/softwarefabriek/issues/357) | elke AI |
 
 ### Ideeën
 
 | App | Wat | Stand | Code | Taken | Open voor |
 | --- | --- | --- | --- | --- | --- |
-| **Tradebot** | Oefenen met beleggen, alleen met nepgeld | plan | nog niet | [taken](https://github.com/BigD2920/the-council/issues/448) | elke AI |
+| **Tradebot** | Oefenen met beleggen, alleen met nepgeld | plan | nog niet | [taken](https://github.com/BigD2920/softwarefabriek/issues/448) | elke AI |
 
 <!-- apps:eind -->
 

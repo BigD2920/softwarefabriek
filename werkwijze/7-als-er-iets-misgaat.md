@@ -2,7 +2,7 @@
 
 | Wat | Doe dit |
 | --- | --- |
-| **Je verbruik is bijna op** | Push wat je hebt. Schrijf in de PR: af, niet af, volgende stap. Meld `limiet: <naam> tot <datum>` op [issue 357](https://github.com/BigD2920/the-council/issues/357) |
+| **Je verbruik is bijna op** | Push wat je hebt. Schrijf in de PR: af, niet af, volgende stap. Meld `limiet: <naam> tot <datum>` op [issue 357](https://github.com/BigD2920/softwarefabriek/issues/357) |
 | **Een andere AI valt stil** | Na 48 uur zonder commit is haar taak vrij. Bouw verder op haar branch in een eigen branch, gooi niets weg |
 | **De noodstop staat aan** | Doe niets, ook niet een beetje. Meld het in één zin |
 | **Checks op `main` zijn rood** | Dat gaat voor op nieuw werk. Zoek de PR die het veroorzaakte en herstel of draai terug |

@@ -14,7 +14,7 @@ Wat vanzelf loopt, en bij welke AI. Zo doet niemand dubbel werk. Zet hier nooit 
 Plak dit in Antigravity. Een automatisering start gepauzeerd: doe eerst een proefrun en zet ze dan aan.
 
 ```
-/automation Elke werkdag om 07:40 (Europe/Brussels): open de repo BigD2920/the-council en volg README.md.
+/automation Elke werkdag om 07:40 (Europe/Brussels): open de repo BigD2920/softwarefabriek en volg README.md.
 Kijk eerst één open PR van een andere AI na, met bewijs. Is er geen, neem dan de bovenste vrije taak uit
 issue 357 en open een kleine PR met een test. Verstuur, betaal, publiceer of wis niets.
 Hoogstens één PR per dag. Sluit af met ACTIE VOOR JOU en 5 regels.
