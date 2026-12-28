@@ -1,3 +1,7 @@
+## Unreleased - De Softwarefabriek wordt een werkkamer
+- `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
+- Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).
+
 ## Unreleased - afgewezen ideeën komen niet meer terug
 - *Opschonen* op Verbeteringen wiste afgewezen ideeën, zodat de volgende verbetercyclus ze opnieuw kon voorstellen. Nieuw `app/src/rejected-ideas.js` onthoudt de titels (hoogstens 100, 180 dagen). De raad krijgt de laatste 20 te zien, en gewone code houdt herhalingen tegen als een model ze toch voorstelt.
 - Nieuw `app/tests/rejected-ideas.test.js`. Idee uit `docs/research/2026-12-27-ai-werkwijzen-van-x.md` ("graveyard"). (claude)
