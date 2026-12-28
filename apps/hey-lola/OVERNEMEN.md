@@ -2,8 +2,10 @@
 
 Het bouwen hangt niet van Claude af. Een script op de laptop (de "ploegbaas") deelt de stappen uit aan gratis AI's, draait lint, tests en build, laat een andere AI nakijken en voegt goed werk samen. Het gaat door tot de laatste stap.
 
+**Stand van nu, vaste volgorde en open taken:** [STAND.md](https://github.com/BigD2920/HeyLola/blob/ploeg/samen/.ploeg/STAND.md). Zelf een stap nemen: [MEEDOEN.md](https://github.com/BigD2920/HeyLola/blob/ploeg/samen/.ploeg/MEEDOEN.md). Gebouwd maar nog niet goedgekeurd werk staat op de branches `wip/<taak>`.
+
 ## Starten of herstarten
-Dubbelklik op het bureaublad op **Hey Lola verder bouwen**. Draait alles al, dan opent alleen het meekijkvenster. Onderbroken werk gaat verder waar het stond. De laptop moet open blijven.
+Dubbelklik op het bureaublad op **Hey Lola verder bouwen**. Rechtsonder komt een klein statusschermpje. Onderbroken werk gaat verder waar het stond. De laptop moet open blijven.
 
 ## Waar staat wat
 | Wat | Waar |
