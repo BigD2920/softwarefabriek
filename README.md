@@ -1,6 +1,6 @@
 # De Softwarefabriek
 
-Eén plek voor alle apps en werkwijzes. The Council is hier één van de apps.
+Eén plek voor alle apps en werkwijzes, met een eigen [launcher](launcher/README.md). The Council is hier één van de apps.
 
 **Ben je een AI?** Lees [LEES_DIT_EERST.md](LEES_DIT_EERST.md) en volg bij elk bezoek deze volgorde. Vraag de eigenaar niet wat je moet doen.
 
@@ -20,9 +20,9 @@ Wat vanzelf loopt, staat in [automatische taken](werkwijze/4-automatische-taken.
 
 | App | Wat | Stand | Code | Taken | Open voor |
 | --- | --- | --- | --- | --- | --- |
+| **Launcher** | Eén startscherm voor alle apps, op gsm en desktop | in opbouw | [code](launcher/README.md) | [taken](https://github.com/BigD2920/softwarefabriek/issues/469) | elke AI |
 | **Hey Lola** | Praten met een team van gratis AI's | in opbouw | [code](https://github.com/BigD2920/HeyLola) | [taken](https://github.com/BigD2920/softwarefabriek/issues/357) | elke AI |
 | **The Council** | Windows-app waarin gratis AI's samenwerken, met denktank en scorebord | in gebruik | [code](docs/THE_COUNCIL.md) | [taken](https://github.com/BigD2920/softwarefabriek/issues/357) | elke AI |
-| **Launcher** | Eén startscherm voor alle apps, op gsm en desktop | in opbouw | [code](https://github.com/BigD2920/softwarefabriek/issues/469) | [taken](https://github.com/BigD2920/softwarefabriek/issues/469) | elke AI |
 
 ### Werk
 
@@ -54,6 +54,7 @@ Wat vanzelf loopt, staat in [automatische taken](werkwijze/4-automatische-taken.
 | [LEES_DIT_EERST.md](LEES_DIT_EERST.md) | De regels voor elke AI |
 | [werkwijze/](werkwijze/README.md) | Eén kort document per soort werk, ook voor de managers |
 | [apps/](apps/README.md) | De apps, één map per app |
+| [launcher/](launcher/README.md) | Het startscherm voor alle apps |
 | [app/](app/README.md) | De code van The Council zelf |
 | [ideas/](ideas/README.md) | De denktank: ideeën en dossiers |
 | [studio-kit/](studio-kit/README.md) | Onderdelen die alle apps delen |
