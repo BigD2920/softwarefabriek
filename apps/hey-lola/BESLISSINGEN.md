@@ -32,7 +32,7 @@ Alle beslissingen van Diego, met datum. **Alles wat Diego zegt, wordt hier metee
 
 | # | Beslissing | Gevolg |
 |---|---|---|
-| 17 | **Hoofdstijl = bord 1** (`docs/ontwerp/lola-schermen.webp`): donker, kaarten, keeshond-mascotte, "Lola luistert…" met golf in teal→violet. **Vervangt de oude console-stijl.** | Thema "Lola" wordt standaard; kleurcodes in `docs/ontwerp/ONTWERP.md` §1; taak T2.11 en T2.14. |
+| 17 | **Hoofdstijl = bord 1** (`docs/ontwerp/hoofdscherm.webp`): donker, kaarten, keeshond-mascotte, "Lola luistert…" met golf in teal→violet. **Vervangt de oude console-stijl.** | Thema "Lola" wordt standaard; kleurcodes in `docs/ontwerp/ONTWERP.md` §1; taak T2.11 en T2.14. |
 | 18 | **Thema's in Instellingen = de 10 thema's van bord 2** (`thema-bord.webp`): Kalmthoutse Natuur, Cosmic Nebula, Premium Obsidian, Frosted Glass, Cyberpunk HUD, Nordic Minimalist, Eco-Tech, Retro-Futuristisch, Sci-Fi Operator, Art Deco. | Taak T2.12; namen en sfeer in `ONTWERP.md` §2. |
 | 19 | **Workflow-weergave = bord 3** (`workflow-bord.webp`): standaard de **modulaire kaartketen** (concept 04). Schakelaar "Lijst" / "Stroom". Per thema mag de vorm verschillen (bv. natuurpad, HUD). | Taak T2.13; uitleg in `ONTWERP.md` §3. |
 | 20 | **De 3 beelden staan in de repo** onder `apps/hey-lola/docs/ontwerp/` (verkleind als webp). Plakprompt voor een bouwer-AI: `ONTWERP-PROMPT.md`. | Klaar in deze PR. |

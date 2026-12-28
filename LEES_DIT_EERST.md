@@ -26,7 +26,7 @@ Budget: **€0**. Geen betaalde diensten, en geen accounts of sleutels die de ei
 
 ## 3. Je vaste routine per sessie (in deze volgorde)
 
-> **Volgorde van de eigenaar (27-12-2026), gaat voor op de nummers hieronder:** (1) de AI-map op zijn Drive, alleen met toegang en volgens de regels daar (punt 4); (2) open PR's van al zijn apps (punt 1 en 2); (3) pas dan een nieuwe taak uit issue #357 (punt 5). De rest daarna, als er verbruik over is. Kijk voor punt 6 eerst in `ideas/VERWERKT.md`.
+> **Volgorde van de eigenaar (28-12-2026), gaat voor op de nummers hieronder:** (1) [Drive en sollicitaties](werkwijze/1-drive-en-sollicitaties.md), alleen met toegang; (2) [denktank](werkwijze/2-denktank.md); (3) [apps](werkwijze/3-apps.md): eerst open PR's, dan pas een nieuwe taak uit issue #357. Alles bij elkaar heet De Softwarefabriek, zie [README.md](README.md).
 
 1. **Open punten op je eigen PR's eerst.** Verwerk review-opmerkingen en rode checks.
 2. **Review 1 PR van een andere AI + geef punten (Sitrep):**
@@ -124,9 +124,9 @@ Code, workflows, scripts en regels merget de eigenaar of een manager (§2, regel
 | Goede ideeën samen uitwerken | `ideas/dossiers/README.md` |
 | Wekelijks AI-nieuws | `docs/research/ai-nieuws/README.md` |
 | Scores, sitrep, denktank, voorstellen | `AI_REPORT_SYSTEM.md` (§10–§11) |
-| Architectuur | `02_SYSTEM_ARCHITECTURE.md` |
+| Architectuur | `oud/02_SYSTEM_ARCHITECTURE.md` |
 | Raad, benchmarks, 5/5/5/5-zetels | `03_AI_COUNCIL_AND_BENCHMARKS.md` |
-| Veiligheid en privacy | `05_SECURITY_PRIVACY_QA.md`, `SECURE_OPERATIONS.md` |
+| Veiligheid en privacy | `05_SECURITY_PRIVACY_QA.md`, `oud/SECURE_OPERATIONS.md` |
 | Updater en releases (extra voorzichtig) | `AGENTS.md` punt 8, `.github/workflows/release.yml` |
 | Gedeelde skills (voorbeeld: `skills/sitrep-bijwerken/`) | `skills/` |
 | Branchbescherming | `docs/BRANCH_PROTECTION.md` |
