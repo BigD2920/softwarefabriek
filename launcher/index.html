@@ -24,10 +24,10 @@ h1{font-size:28px;line-height:1.2;margin:0}header p{margin:4px 0 0;color:var(--z
 .teller{display:block;margin-top:6px;font-size:12px;color:var(--wacht)}
 .instel{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--zacht);font-size:19px;cursor:pointer}
 .knop{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--rand);background:var(--kaart);color:inherit;font:inherit;cursor:pointer}.hoofd{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:650}
-.keuzes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.wacht{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid var(--rand);background:var(--kaart);color:var(--wacht);font-weight:600}
+.keuzes{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 14px}.keuzes .knop{min-width:44px;padding:0 11px}
+.wacht{margin:14px 0 0;padding:10px 14px;border-radius:12px;border:1px solid var(--rand);background:var(--kaart);color:var(--wacht);font-weight:600}
 footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--zacht)}
-dialog{width:min(92vw,460px);border:1px solid var(--rand);border-radius:18px;background:var(--kaart);color:var(--tekst);padding:22px}dialog::backdrop{background:#0009}
+dialog{overflow-wrap:anywhere;width:min(92vw,460px);border:1px solid var(--rand);border-radius:18px;background:var(--kaart);color:var(--tekst);padding:22px}dialog::backdrop{background:#0009}
 dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4px;padding:0 14px;border-radius:12px;border:1px solid var(--rand);background:var(--bg);color:inherit;font:inherit}
 .rij{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.fout{color:var(--wacht);min-height:24px;margin:0}
 </style>
@@ -61,7 +61,7 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
     <h2 id="werktitel"></h2>
     <p id="werkstand"></p>
     <p id="werklinks"></p>
-    <div class="rij"><button class="knop hoofd" id="kopieer" type="button">Opdracht kopiëren</button><button class="knop" value="sluit" formnovalidate>Sluiten</button></div>
+    <div class="rij"><button class="knop hoofd" id="kopieer" type="button">Opdracht kopiëren</button><button class="knop" id="testwijzig" type="button">Test-adres wijzigen</button><button class="knop" value="sluit" formnovalidate>Sluiten</button></div>
   </form>
 </dialog>
 <script type="module" src="scherm.mjs"></script>

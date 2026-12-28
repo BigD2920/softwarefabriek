@@ -88,7 +88,9 @@ test("sorteer houdt vast aan de bewaarde volgorde en voegt de rest toe", () => {
   const ids = sorteer(apps, stand).map((a) => a.id);
   assert.equal(ids[0], "tradebot");
   assert.equal(ids[1], "studybuddy");
-  assert.equal(ids.indexOf("launcher"), 2);
+  const eersteVanDeRest = apps.filter((a) => !["tradebot", "studybuddy"].includes(a.id)).sort((a, b) => a.voorrang - b.voorrang)[0];
+  assert.equal(ids[2], eersteVanDeRest.id);
+  assert.equal(ids.length, apps.length);
   const onbekend = leesStand(JSON.stringify({ soort: SLEUTEL, volgorde: ["niet-bestaande", "tradebot"] }));
   assert.deepEqual(sorteer(apps, onbekend).map((a) => a.id)[0], "tradebot");
 });

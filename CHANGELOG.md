@@ -1,3 +1,6 @@
+## Unreleased - Launcher: Testen, volgorde en Wacht op jou werken (#472)
+- `Testen` opent het bewaarde test-adres (anders vraagt de launcher erom; wijzigen via *Eraan werken*). Pijlen verplaatsen elke app en hertekenen meteen. *Wacht op jou* noemt apps zonder adres. Tikfout en opmaak op 360 px hersteld. Nieuwe tests in `launcher/tests/scherm.test.mjs`. (claude)
+
 ## Unreleased - De Softwarefabriek wordt een werkkamer
 - `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
 - Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).

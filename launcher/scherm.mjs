@@ -1,11 +1,11 @@
-import { SLEUTEL, adresVan, testAdresVan, gebruikt, leesStand, legeStand, sorteer, tellerVan, verhoogTeller, wachtpuntenVan, voegWachtPunt, veiligAdres } from "./kern.mjs";
+import { SLEUTEL, adresVan, testAdresVan, gebruikt, leesStand, legeStand, sorteer, tellerVan, verhoogTeller, verplaatst, wachtOpJou, veiligAdres } from "./kern.mjs";
 
 const $ = (id) => document.getElementById(id);
 let stand = legeStand();
 try {
   stand = leesStand(localStorage.getItem(SLEUTEL)) ?? stand;
 } catch {
-  stand = legeStand();
+  // Geen opslag beschikbaar: de launcher werkt, maar onthoudt niets.
 }
 let apps = [];
 let gekozen = null;
@@ -38,14 +38,20 @@ function link(url, tekst) {
 function toonLink(where, label, url) {
   if (!url) return;
   where.append(maak("span", "", label));
-  where.append(/^https?:\/\//i.test(url) ? link(url, url) : maak("span", "", url));
+  where.append(veiligAdres(url) ? link(url, url) : maak("span", "", url));
 }
 
-function teken() {
+const zichtbareApps = () => {
   const zoek = $("zoek").value.trim().toLowerCase();
-  const lijst = sorteer(apps, stand).filter((a) => `${a.naam} ${a.wat} ${a.groep}`.toLowerCase().includes(zoek));
+  return sorteer(apps, stand).filter((a) => `${a.naam} ${a.wat} ${a.groep}`.toLowerCase().includes(zoek));
+};
+// De pijlknoppen per app, om na het hertekenen de toetsenbordfocus terug te zetten.
+const pijlen = new Map();
+
+function teken() {
+  const lijst = zichtbareApps();
   const wachtEl = $("wacht");
-  const punten = wachtpuntenVan(stand).slice(0, 3);
+  const punten = wachtOpJou(apps, stand);
   if (punten.length) {
     const kinderen = [maak("span", "", "Wacht op jou: ")];
     for (const [i, punt] of punten.entries()) {
@@ -83,8 +89,8 @@ function tegel(app) {
   const keuzes = maak("div", "keuzes");
   const testen = maak("button", "knop", "Testen");
   testen.type = "button";
-  testen.onclick = () => testenAdres(app);
-  const werken = maak("button", "knop", "Eran werken");
+  testen.onclick = () => openTest(app);
+  const werken = maak("button", "knop", "Eraan werken");
   werken.type = "button";
   werken.onclick = () => werkAan(app);
   const omhoog = maak("button", "knop", "▲");
@@ -95,6 +101,7 @@ function tegel(app) {
   omlaag.type = "button";
   omlaag.setAttribute("aria-label", `Tegel ${app.naam} omlaag`);
   omlaag.onclick = () => verplaats(app, 1);
+  pijlen.set(app.id, { [-1]: omhoog, [1]: omlaag });
   keuzes.append(testen, werken, omhoog, omlaag);
   li.append(open, keuzes);
   const instel = maak("button", "instel", "⚙");
@@ -115,11 +122,18 @@ function vraagAdres(app) {
   $("venster").showModal();
 }
 
-function testenAdres(app) {
+/** Opent de testversie. Is die er niet, dan vraagt de launcher het adres. Nooit de echte app. */
+function openTest(app) {
+  const adres = testAdresVan(app, stand);
+  if (!adres) return vraagTestAdres(app, "Nog geen testversie. ");
+  window.open(adres, "_blank", "noopener,noreferrer");
+}
+
+function vraagTestAdres(app, voorop = "") {
   testModus = true;
   gekozen = app;
   $("titel").textContent = app.naam;
-  $("uitleg").textContent = "Plak het test-adres voor deze app. Het moet een apart adres zijn, nooit het gewone adres van de app. Het blijft op dit toestel. Leegmaken wist het.";
+  $("uitleg").textContent = voorop + "Plak het test-adres voor deze app. Het moet een apart adres zijn, nooit het gewone adres van de app. Het blijft op dit toestel. Leegmaken wist het.";
   $("adres").value = stand.testadressen && stand.testadressen[app.id] ? stand.testadressen[app.id] : "";
   $("fout").textContent = "";
   $("venster").showModal();
@@ -134,7 +148,7 @@ $("bewaar").onclick = (e) => {
     return;
   }
   const normaal = adresVan(gekozen, stand);
-  if (testModus && adres === normaal) {
+  if (testModus && adres && adres === normaal) {
     e.preventDefault();
     $("fout").textContent = "Het test-adres mag niet hetzelfde zijn als het gewone adres van de app.";
     return;
@@ -171,6 +185,7 @@ $("bestand").onchange = async () => {
     $("melding").textContent = "Dit bestand klopt niet. Er is niets veranderd.";
     return;
   }
+  // Aanvullen: wat al op dit toestel staat, blijft staan.
   bewaar({ ...stand, adressen: { ...nieuw.adressen, ...stand.adressen }, testadressen: { ...nieuw.testadressen, ...stand.testadressen } });
   $("melding").textContent = `${Object.keys(nieuw.adressen).length + Object.keys(nieuw.testadressen).length} adressen gelezen.`;
   teken();
@@ -184,6 +199,10 @@ function werkAan(app) {
   toonLink(links, "Code: ", app.code);
   toonLink(links, " Taken: ", app.taken);
   $("kopieer").onclick = async () => kopieerOpdracht(app);
+  $("testwijzig").onclick = () => {
+    $("werk").close();
+    vraagTestAdres(app);
+  };
   $("werk").showModal();
 }
 
@@ -198,15 +217,11 @@ async function kopieerOpdracht(app) {
 }
 
 function verplaats(app, richting) {
-  const volg = Array.isArray(stand.volgorde) ? [...stand.volgorde] : sorteer(apps, stand).map((a) => a.id);
-  const i = volg.indexOf(app.id);
-  if (i < 0) return;
-  const j = i + richting;
-  if (j < 0 || j >= volg.length) return;
-  const h = volg[i];
-  volg[i] = volg[j];
-  volg[j] = h;
-  bewaar({ ...stand, volgorde: volg });
+  const volgorde = verplaatst(apps, stand, app.id, richting, zichtbareApps());
+  if (!volgorde) return;
+  bewaar({ ...stand, volgorde });
+  teken();
+  pijlen.get(app.id)?.[richting].focus();
 }
 
 try {

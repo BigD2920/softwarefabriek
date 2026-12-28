@@ -72,6 +72,31 @@ export function sorteer(apps, stand) {
   return [...volg, ...over];
 }
 
+/**
+ * Zet een app een plek hoger (-1) of lager (1). Geeft de volledige nieuwe volgorde, of null als het niet kan.
+ * `zichtbaar` is wat nu op het scherm staat: tijdens zoeken springt de app over verborgen apps heen.
+ */
+export function verplaatst(apps, stand, id, richting, zichtbaar = apps) {
+  const volg = sorteer(apps, stand).map((a) => a.id);
+  const opScherm = new Set(zichtbaar.map((a) => a.id));
+  const rij = volg.filter((x) => opScherm.has(x));
+  const buur = rij[rij.indexOf(id) + richting];
+  if (!rij.includes(id) || !buur) return null;
+  const i = volg.indexOf(id);
+  const j = volg.indexOf(buur);
+  [volg[i], volg[j]] = [volg[j], volg[i]];
+  return volg;
+}
+
+/** Wat op de eigenaar wacht: eerst bewaarde punten, dan apps waarvan hij het adres nog moet invullen. Hoogstens 3. */
+export function wachtOpJou(apps, stand) {
+  const zonderAdres = apps
+    .filter((app) => app.stand !== "plan" && !adresVan(app, stand))
+    .sort((a, b) => a.voorrang - b.voorrang)
+    .map((app) => ({ app: app.id, tekst: "adres invullen" }));
+  return [...wachtpuntenVan(stand), ...zonderAdres].slice(0, 3);
+}
+
 export const gebruikt = (stand, id) => ({ ...stand, laatst: [id, ...stand.laatst.filter((x) => x !== id)].slice(0, 20) });
 
 /** Teller van een app: geheel getal van 0 of meer. */
