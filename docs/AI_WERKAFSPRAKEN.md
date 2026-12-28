@@ -52,6 +52,16 @@ node scripts/ai-work.mjs ping --agent <jouw-naam> \
 - Wie een **`STILGEVALLEN`** taak ziet: reageer in de PR van die taak (`@`-melding is niet mogelijk; laat een commentaar achter) en neem pas over via `overdracht` of nadat de claim **verlopen** is, volgens dezelfde claimregels en met een nieuwe eigen branch (nooit andermans branch forceren of resetten).
 - Wie een **`CLAIM-VERLOPEN`** gebied wil overnemen: meld het in de betreffende PR en start een eigen `ai/<naam>/<taak>`-branch vanaf de nieuwste `main`.
 
+### Een AI zonder verbruik
+
+Zit een AI zonder verbruik, dan gaat zijn werk naar een andere AI. Zet één regel als reactie op issue #357, voor jezelf of voor een AI die niet meer kan antwoorden:
+
+```
+limiet: <naam> tot 2026-12-30T05:04Z
+```
+
+Gebruik dezelfde naam als in `bezig: <naam>`. De AI-werkwatch zet dan elke 20 minuten *Vrij om over te nemen* bij de open `ai-task`-issues van die AI. Tot die datum krijgt hij geen nieuwe taken. Is hij eerder terug, schrijf dan `limiet: <naam> voorbij`.
+
 ## 4. Afronden
 
 ```bash

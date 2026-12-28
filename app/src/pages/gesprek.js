@@ -18,7 +18,7 @@ const VERVOLG_MS = 20000;
 const TOESTANDEN = ["uit", "slaapt", "luistert", "denkt", "spreekt"];
 const MODULE_FUNCTIES = [
   "ensureAssistent", "candidates", "scoreModel", "rankStandIns", "pickStandIn",
-  "managerAvailable", "noteManagerResult", "parseAgyUsage", "answerQuestion",
+  "managerAvailable", "noteManagerResult", "parseAgyUsage", "noteAgyUsage", "answerQuestion",
   "recordThumb", "recordEffort", "effortOf", "classifyQuestion", "buildMessages",
 ];
 
@@ -163,6 +163,27 @@ async function zorgVoorVerbindingen(rt) {
   await rt.verbindenBezig;
 }
 
+/** Leest het tegoed van Antigravity. Staat alles op 0%, dan krijgt hij rust tot de einddatum en geen nieuwe vragen. */
+async function haalAgyTegoed(rt) {
+  const { invoke, save } = rt.deps || {};
+  if (rt.agyBezig) return;
+  rt.agyBezig = true;
+  rt.agyFout = "";
+  rt.agyGelezen = Date.now();
+  tekenOpnieuw(rt);
+  try {
+    if (typeof invoke !== "function") throw new Error("Niet beschikbaar.");
+    rt.agyUsage = agyLijst(rt, await invoke("agy_usage"));
+    const data = typeof rt.deps.getData === "function" ? rt.deps.getData() : rt.deps.data;
+    moduleFn(rt, "noteAgyUsage")?.(data, rt.agyUsage);
+    save?.();
+  } catch (e) {
+    rt.agyFout = "Tegoed ophalen mislukt: " + String(e?.message ?? e);
+  }
+  rt.agyBezig = false;
+  tekenOpnieuw(rt);
+}
+
 function tekenOpnieuw(rt) {
   const d = rt?.deps || {};
   if (typeof d.rerender !== "function") return;
@@ -233,12 +254,8 @@ function managerStand(rt, data, assist, id, runtime, now) {
   return { ok: true, reden: "Beschikbaar." };
 }
 
-function tijdKort(ts) {
-  try {
-    return new Date(ts).toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" });
-  } catch {
-    return "later";
-  }
+function datumKort(ts) {
+  return new Date(ts).toLocaleString("nl-BE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 function scoreNummer(scoreObj) {
@@ -355,7 +372,7 @@ export function gesprekView({ data = {}, rt, esc = standaardEsc, runtime = rt?.d
     const rust = rustTot(a, m.id);
     const gebruikt = gebruikVandaag(a, m.id, now);
     let status = "niet beschikbaar";
-    if (rust > now) status = `rust tot ${tijdKort(rust)}`;
+    if (rust > now) status = `geen verbruik tot ${datumKort(rust)}`;
     else if (beschikbaar) status = "beschikbaar";
     else if (!cliAanwezig) status = "niet gevonden";
     else if (m.id === "agy" && !a.agyToegestaan) status = "uitgeschakeld";
@@ -796,6 +813,9 @@ export async function bindGesprek(deps = {}) {
 
   if (rt.deps.runtime && !rt.deps.runtime.loaded && !rt.verbindenBezig) zorgVoorVerbindingen(rt).then(redraw);
 
+  // Bij het openen en daarna hoogstens elk half uur; "agy usage" stelt geen vraag aan een model.
+  if (rt.deps.runtime && cliBeschikbaar(rt.deps.runtime, "agy") && Date.now() - (rt.agyGelezen || 0) > 30 * 60 * 1000) haalAgyTegoed(rt);
+
   if (typeof invoke === "function" && rt.sttStatus == null && !rt.sttLaden) {
     rt.sttLaden = true;
     Promise.resolve(invoke("stt_status"))
@@ -865,22 +885,7 @@ export async function bindGesprek(deps = {}) {
   };
 
   const agyBtn = $("gesprek-agy-usage");
-  if (agyBtn) agyBtn.onclick = async () => {
-    if (rt.agyBezig) return;
-    rt.agyBezig = true;
-    rt.agyFout = "";
-    rt.agyUsage = null;
-    redraw();
-    try {
-      if (typeof invoke !== "function") throw new Error("Niet beschikbaar.");
-      const raw = await invoke("agy_usage");
-      rt.agyUsage = agyLijst(rt, raw);
-    } catch (e) {
-      rt.agyFout = "Tegoed ophalen mislukt: " + String(e?.message ?? e);
-    }
-    rt.agyBezig = false;
-    redraw();
-  };
+  if (agyBtn) agyBtn.onclick = () => haalAgyTegoed(rt);
 
   const sttBtn = $("gesprek-stt-install");
   if (sttBtn) sttBtn.onclick = async () => {

@@ -382,3 +382,21 @@ export function parseAgyUsage(json) {
     }];
   });
 }
+
+/**
+ * Antigravity zonder tegoed krijgt rust tot het eerste moment waarop weer een modelgroep vol is.
+ * Zolang één groep nog tegoed heeft, blijft hij beschikbaar. Geeft de einddatum terug, of "".
+ */
+export function noteAgyUsage(data, groepen, now = Date.now()) {
+  const assistent = ensureAssistent(data);
+  const lijst = asArray(groepen);
+  if (!assistent || !lijst.length) return assistent?.managerRust.agy || "";
+  const nowMs = getNow(now);
+  if (lijst.some((g) => g.procent > 0)) {
+    assistent.managerRust.agy = "";
+    return "";
+  }
+  const resets = lijst.map((g) => Date.parse(g.reset)).filter((ms) => ms > nowMs);
+  assistent.managerRust.agy = new Date(resets.length ? Math.min(...resets) : nowMs + RUST_MANAGER_MS).toISOString();
+  return assistent.managerRust.agy;
+}

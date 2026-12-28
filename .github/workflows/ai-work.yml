@@ -18,7 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Geef taken vrij van een AI zonder verbruik
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/ai-overdracht.mjs
       - name: Beoordeel werkregister
+        if: always()
         id: beoordeel
         run: |
           set -euo pipefail

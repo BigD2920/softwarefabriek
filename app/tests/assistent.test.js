@@ -11,6 +11,7 @@ import {
   managerAvailable,
   noteManagerResult,
   parseAgyUsage,
+  noteAgyUsage,
   isLimietFout,
 } from "../src/assistent/bezetting.js";
 import { answerQuestion } from "../src/assistent/motor.js";
@@ -329,3 +330,27 @@ test("limiet: gewone foutteksten met 'rate' erin zijn geen limiet", () => {
   assert.equal(data.assistent.managerRust.claude, new Date(60 * 60 * 1000).toISOString());
 });
 
+
+test("Antigravity zonder tegoed krijgt geen vragen tot de eerste reset, en daarna weer wel", async () => {
+  const data = maakData();
+  ensureAssistent(data).agyToegestaan = true;
+  const now = Date.parse("2026-12-28T00:00:00Z");
+  const op = [
+    { naam: "Gemini Models", procent: 0, reset: "2026-12-30T05:04:02Z" },
+    { naam: "Claude and GPT models", procent: 0, reset: "2026-12-30T16:29:01Z" },
+  ];
+  assert.equal(noteAgyUsage(data, op, now), "2026-12-30T05:04:02.000Z");
+  assert.equal(managerAvailable(data, "agy", maakRuntime(), now).ok, false);
+  assert.equal(managerAvailable(data, "agy", maakRuntime(), Date.parse("2026-12-30T05:05:00Z")).ok, true);
+
+  const gevraagd = [];
+  const res = await answerQuestion({
+    vraag: "Vraag Antigravity: welke dag is het?", data, runtime: maakRuntime(), now,
+    ask: async member => { gevraagd.push(member.tool || member.model); return "Het is vandaag maandag, 28 december."; },
+  });
+  assert.equal(gevraagd.includes("agy"), false);
+  assert.match(res.melding, /Antigravity is even niet beschikbaar/);
+
+  assert.equal(noteAgyUsage(data, [{ ...op[0], procent: 12 }, op[1]], now), "");
+  assert.equal(managerAvailable(data, "agy", maakRuntime(), now).ok, true);
+});

@@ -2,6 +2,9 @@
 - Nieuwe pagina Gesprek: zeg "Hey Nova" (naam instelbaar), stel je vraag en hoor het antwoord. Spraakherkenning is lokaal (whisper.cpp); wat je zegt zonder wekwoord wordt meteen weggegooid.
 - Router: korte vragen gaan naar één gratis model, gewone naar drie, en alleen zware vragen of "vraag Claude" naar een manager (standaard hoogstens 10 per dag). Is een manager op zijn limiet, dan neemt de beste gratis invaller over, gekozen op betrouwbaarheid, snelheid, inzet, kwaliteit en jouw duimpjes.
 - Claude draait hier met een zuinige vaste aanroep zonder tools; Antigravity staat standaard uit. (opencode, nagekeken en verbeterd door claude)
+- Antigravity zonder tegoed: de pagina leest het tegoed zelf, toont tot wanneer het op is en geeft hem tot dan geen vragen; de invaller antwoordt.
+- `scripts/ai-overdracht.mjs` (in de AI-werkwatch): meldt iemand `limiet: <naam> tot <datum>` op #357, dan komen de open taken van die AI vanzelf vrij voor een andere. (claude)
+
 ## Unreleased - van top 20 naar kant-en-klaar voorstel
 - Elke AI geeft bij elk bezoek een nieuwe top 20 (minstens 5 over geld verdienen) en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
 - Wekelijks AI-nieuws in `docs/research/ai-nieuws/`.

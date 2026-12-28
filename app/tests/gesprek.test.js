@@ -371,7 +371,7 @@ test("gesprekView: klaar met STT, top-5 invallers gesorteerd en rust-tijd", () =
   });
   assert.equal(html.includes('id="gesprek-stt-install"'), false);
   assert.match(html, /geïnstalleerd/);
-  assert.match(html, /rust tot \d{2}:\d{2}/);
+  assert.match(html, /geen verbruik tot \d{1,2} \S+.*\d{2}:\d{2}/);
   assert.match(html, /Model 0/);
   assert.match(html, />90\/100</);
   assert.match(html, /kwaliteit 4/);
