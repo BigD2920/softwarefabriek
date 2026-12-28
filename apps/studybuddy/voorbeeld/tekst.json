@@ -1,0 +1,11 @@
+{
+  "NAAM": "Sam",
+  "SCHOOL": "een hogeschool",
+  "SITE_CSHARP": "https://voorbeeld.invalid/csharp",
+  "SITE_WEBTECH": "https://voorbeeld.invalid/webtech",
+  "OPLOSSINGEN": "voorbeeldinhoud",
+  "PLATFORM": "je leerplatform",
+  "PLATFORM_ROOSTER": "je lesrooster",
+  "ROOSTERNOTA": "startdatum per labo; het laatste van dezelfde dag is het hoofdthema",
+  "GEBRUIKER": "sam"
+}

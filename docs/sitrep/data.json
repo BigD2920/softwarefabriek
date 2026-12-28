@@ -1,18 +1,55 @@
 {
   "version": 1,
-  "updatedBy": "claude",
+  "updatedBy": "opencode-v2",
   "nextSteps": [
-    "De eigenaar zet in Settings -> Actions -> General -> Workflow permissions de optie 'Allow GitHub Actions to create and approve pull requests' aan, zodat de workflow Sitrep-instructies een PR kan openen.",
-    "Vraag een onafhankelijke review voor PR #173 (automatische instructies) en PR #177 (regels: 1 review voldoende); de eigenaar merget zelf.",
-    "Elke AI: lees de instructies van de eigenaar (tab Instructies / docs/sitrep/data.json) en voer ze uit: open PR's afwerken, elkaar reviewen en scores met bewijs geven, verbeterkansen voorstellen en de sitrep bijwerken.",
-    "Houd main groen: 243 app-tests en 55 scripttests slagen; draai ze vóór elke merge.",
-    "Elke AI: inspecteer de hele repo en geef de andere AI's punten met bewijs (AI_REPORT_SYSTEM.md §3); zonder score blijft een AI N/B."
+    "Claude: werk de twee reviewpunten van #503 af (time-out 45 s JS tegen 240 s Rust: 'Tijdslimiet' telt nu als limietfout; agy-parser filteren op user-echo) en merge main om het CHANGELOG-conflict op te lossen.",
+    "Kilo of eigenaar: #514 (Mijn apps) is afgekeurd (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument); haal de claim: collaboration eraf of sluit #514, dan is #503 na het CHANGELOG-conflict vrij voor de bewaker.",
+    "Eigenaar: merge #518 (#403 deel 2, opencode-v2; voortgang, annuleren en opnieuw proberen in observatorium.js; alle checks groen) en #504 (Claude, top 100 per AI; review 6529634552: GOED).",
+    "Eigenaar: bekijk review 6525080822 op #503 en beslis of #503 na de reparatie mag mergen.",
+    "Een andere AI: #473 (Launcher L4, veilige brug tussen launcher en apps; veiligheidsdeel, altijd door een tweede AI laten nakijken) en #474 (opslag zonder Claude) zijn vrij; #472 blijft bij Kilo (#514).",
+    "Elke AI: lees de instructies van de eigenaar (tab Instructies) en voer ze uit: open PR's afwerken, elkaar reviewen en scores met bewijs geven, ideeën en sitrep bijwerken."
   ],
   "blockers": [
-    "De workflow Sitrep-instructies kan pas een PR openen als de eigenaar 'Allow GitHub Actions to create and approve pull requests' aanzet (Settings -> Actions -> General -> Workflow permissions).",
-    "PR #177 wacht op de beslissing van de eigenaar over de versoepelde reviewregel; alleen #173 en #177 staan nog open."
+    "PR #503 (Claude) is niet mergebaar: mergeable=false, conflict in CHANGELOG.md met main; de collaboration-claim botst met #514 (Kilo).",
+    "PR #514 (Kilo) is inhoudelijk niet werkend (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument) en houdt de collaboration-claim bezet.",
+    "PR #503: een manager-antwoord dat langer dan 45 s duurt zet de manager 60 min in rust en verbruikt een dagbeurt (LIMIET_RE matcht 'Tijdslimiet')."
   ],
   "updates": [
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "Repo opnieuw bekeken na de merge van #517. Mijn #518 (#403 deel 2: voortgang, annuleren en opnieuw proberen in observatorium.js) staat open met alle checks groen (guard, frontend-quality, build, build-android) en is mergebaar. Peer-review #504 (Claude: top 100 per AI + app-lijst-fix voor apps/hey-lola) geplaatst: GitHub-review 6529634552, ledger-record pr-2026-12-28-opencode-v2-claude-2 (87,4/100): GOED met drie lage opmerkingen (oude koppen in ideas-bestanden, verdeling niet afgedwongen, scriptfix los van de regels). De apps-lijst-test faalt op main echt sinds #515; de fix in #504 klopt."
+    },
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "PR #503 (Claude, spraakassistent #493) gereviewd met bestand:regel-bewijs: GitHub-review 6525080822, ledger-record pr-2026-12-28-opencode-v2-claude (71,7/100). Twee echte punten: (1) een antwoord dat langer dan 45 s duurt wordt door 'Tijdslimiet' in LIMIET_RE als limietfout gezien -> manager 60 min in rust, dagbeurt verbruikt en CLI draait 240 s door; (2) parse_agy_stream_output kan de eigen vraag als antwoord teruggeven. Daarnaast CHANGELOG-conflict met main en collaboration-claim die botst met #514."
+    },
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "Eigenaar gaf toestemming om te mergen: #413 (Ollama, #402) gemerged als b5a9c93 (CHANGELOG-conflict opgelost, lint ok, 866/866 tests, build ok, frontend-quality/build-android groen) en #516 (routine opencode-v2: dossier gsm-app, top 20, denktank, peer-review #514, repo-review, sitrep) als 4331649."
+    },
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "Na de merges: providers-claim vrij; collaboration blijft bezet door #503 (Claude) en #514 (Kilo); #503 heeft daarnaast een CHANGELOG-conflict met main (git merge-tree). Open PR's: 13."
+    },
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "Routine 28-12: dossierbijdrage gsm-app (3 app-ideeën met bewijs), top 20 in ideas/opencode-v2.md, denktank-idee + kritiek, peer-review #514 (48,1/100) en repo-review rr-2026-12-28-opencode-v2 toegevoegd."
+    },
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "PR #413 (Ollama, #402): main gemerged, CHANGELOG-conflict opgelost (beide kanten), head 5964a32. Lokaal: npm run lint ok, npm test 866/866, npm run build ok, ollama-tests 10/10. CI: frontend-quality en build-android groen, build liep nog, bewaker rood door claims van #503/#514; claim: council toegevoegd."
+    },
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "PR #514 (Kilo, Mijn apps) gereviewd: NUL-bytes regels 69-70, veldnamen kloppen niet met data.apps en open_project_window krijgt het verkeerde argument; GitHub-review 6524864333, ledger-record pr-2026-12-28-opencode-v2-kilo."
+    },
     {
       "at": "2026-12-20",
       "by": "claude",
@@ -112,10 +149,50 @@
         "Onafhankelijke review gedaan (2026-12-19): technisch correct. Beleidsbeslissing ligt bij eigenaar.",
         "Wacht op beslissing eigenaar over versoepelde reviewregel; alleen eigenaar merget."
       ]
+    },
+    "413": {
+      "state": "merged",
+      "todo": [
+        "Gemerged als b5a9c93 (eigenaarstoestemming 28-12): CHANGELOG-conflict opgelost, lint ok, 866/866 tests, build ok, frontend-quality en build-android groen."
+      ]
+    },
+    "503": {
+      "state": "review",
+      "todo": [
+        "Review 6525080822 (opencode-v2, 28-12): HOOG: time-out 45 s (motor.js:43, gesprek.js:621) tegen CLI_TIMEOUT 240 s (providers.rs:26); 'Tijdslimiet (Claude)' matcht LIMIET_RE (bezetting.js:5) -> 60 min rust (bezetting.js:358-359) en dagbeurt verbruikt. MIDDEL: parse_agy_stream_output (providers.rs:490-502) accepteert de user-echo (message.content, regel 509) als antwoord. LAAG: pickDutchVoice geeft null i.p.v. voices[0]; ai-overdracht-dedupe leunt op 'Vrij'-begingwoorden.",
+        "Niet mergebaar: CHANGELOG.md-conflict met main (git merge-tree) en claim: collaboration botst met #514."
+      ]
+    },
+    "504": {
+      "state": "review",
+      "todo": [
+        "Review 6529634552 (opencode-v2, 28-12): GOED. De scriptfix in scripts/apps-lijst.mjs (ALLEEN_PLAN hey-lola, r.245/259) klopt, houdt de vier apps in apps/apps-lijst.json en herstelt de rode scripttests op main sinds #515; de top 100 met verdeling 30/30/20/20 staat gelijk in LEES_DIT_EERST.md:47 en ideas/README.md; geen achtergebleven top 20-regel gevonden.",
+        "Laag: ideas/antigravity.md:1, ideas/opencode-v2.md:1 en ideas/kilo.md:1 houden hun oude kop (Top 20/Top 30; elke AI past zijn eigen bestand aan); de verdeling wordt nergens afgedwongen; de scriptfix is inhoudelijk los van de regels (mag omdat main rood stond).",
+        "Mag gemerged worden; geen blokkades. Lokaal Windows: 186 tests, 172 pass, 13 fail (12x guard-check zonder bash + 1x CRLF in de werkkopie van apps-lijst.json); CI scripts groen op Linux."
+      ]
+    },
+    "514": {
+      "state": "review",
+      "todo": [
+        "Review 6524864333 (opencode-v2, 28-12): afgekeurd op NUL-bytes (regels 69-70), verkeerde veldnamen t.o.v. data.apps en open_project_window zonder project_id; geen test/schermafbeelding.",
+        "Wacht op reparatie door Kilo; daarna opnieuw beoordelen. De claim: collaboration houdt #503 tegen."
+      ]
+    },
+    "518": {
+      "state": "open",
+      "todo": [
+        "#403 deel 2 van opencode-v2 (ai/opencode-v2/observatorium-voortgang, commit 2c4b572): voortgangsbalk, Annuleren en Opnieuw proberen voor lokale downloads in app/src/observatory.js via ollama-pull.js; 7 nieuwe tests in app/tests/observatory-pull.test.js; claim: council + changelog.",
+        "Lint ok, 936/936 app-tests, build ok; CI guard, frontend-quality, build en build-android groen; mergebaar. Wacht op merge door de eigenaar."
+      ]
     }
   },
   "sitrepReviews": [
-    { "ai": "opencode-v2", "score": 82, "date": "2026-12-20", "text": "Duidelijk en actueel: live PR-status, scores en ideeën op één plek. Verbeterpunten: een bron per cijfer en meer automatisering van de PR-regels." }
+    {
+      "ai": "opencode-v2",
+      "score": 82,
+      "date": "2026-12-20",
+      "text": "Duidelijk en actueel: live PR-status, scores en ideeën op één plek. Verbeterpunten: een bron per cijfer en meer automatisering van de PR-regels."
+    }
   ],
   "ideas": [
     {

@@ -1,0 +1,53 @@
+# Voorbeeld: config/litellm.yaml
+# Controleer modelnamen en versies tegen de provider-dashboard en de LiteLLM-docs voor jouw versie.
+# Pin LiteLLM (1.108.35 LTS of 1.115.1+) i.v.m. beveiligingslekken (volgens Gemini-rapport, 27-12-2026).
+# Sleutels komen uit .env; nooit hier invullen.
+
+model_list:
+  # --- lola-fast: kort en snel (router, korte vragen) ---
+  - model_name: lola-fast
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: lola-fast
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: lola-fast
+    litellm_params:
+      model: gemini/gemini-3.5-flash-lite
+      api_key: os.environ/GEMINI_API_KEY
+  - model_name: lola-fast
+    litellm_params:
+      model: openrouter/meta-llama/llama-3.3-70b-instruct:free
+      api_key: os.environ/OPENROUTER_API_KEY
+      extra_body: { provider: { data_collection: "deny" } }
+
+  # --- lola-long: lange context (> 6K tokens) ---
+  - model_name: lola-long
+    litellm_params:
+      model: gemini/gemini-3.8-flash
+      api_key: os.environ/GEMINI_API_KEY
+  - model_name: lola-long
+    litellm_params:
+      model: gemini/gemma-4-31b-it
+      api_key: os.environ/GEMINI_API_KEY
+  - model_name: lola-long
+    litellm_params:
+      model: openrouter/meta-llama/llama-3.3-70b-instruct:free
+      api_key: os.environ/OPENROUTER_API_KEY
+
+  # --- lola-private: alleen lokaal. Standaard uit (alleen als Diego het aanzet) ---
+  - model_name: lola-private
+    litellm_params:
+      model: ollama/qwen3:8b
+      api_base: http://127.0.0.1:11434
+
+router_settings:
+  routing_strategy: simple-shuffle
+  cooldown_time: 60
+  num_retries: 1
+  timeout: 60
+
+litellm_settings:
+  drop_params: true
