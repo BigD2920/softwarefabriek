@@ -279,7 +279,8 @@ export function appsLijstJson(lijst) {
 
 function schrijfUit(lijst, uitPad) {
   mkdirSync(dirname(uitPad), { recursive: true });
-  writeFileSync(uitPad, appsLijstJson(lijst));
+  const json = appsLijstJson(lijst).replace(/\r\n/g, "\n");
+  writeFileSync(uitPad, json);
 }
 
 function main() {
