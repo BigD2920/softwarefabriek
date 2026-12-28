@@ -1,5 +1,7 @@
 # Hey Lola — opdracht voor een bouwer-AI
 
+> **Let op (28-12-2026):** de app is gebouwd in Node en TypeScript, in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola). De Python-techniek hieronder is achterhaald; bouw geen tweede versie. Stand en vrije taken: [README.md](README.md).
+
 Kopieer alles tussen de lijnen naar de bouwer-AI.
 
 ---

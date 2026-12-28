@@ -17,7 +17,7 @@ Nagekeken door Claude op 27-12-2026, op basis van de tekst van de ideeën. Niet 
 | Alle tradebot-ideeën (nepgeld eerst, kosten meerekenen, risicolimiet, noodstop, sleutel zonder opname, logboek) | Kilo | #448 |
 | Hoogstens 2 open PR's per AI | Kilo | `docs/MANAGEMENT.md` deel 7 |
 | Ideeën voor SneakPeak | Kilo | Later, na #475 |
-| Eén aantal voor de ideeënlijst | Claude 7 | De eigenaar koos 20 (28-12-2026) |
+| Eén aantal voor de ideeënlijst | Claude 7 | De eigenaar koos 100 (28-12-2026), zie `ideas/README.md` |
 
 ## Wacht
 | Idee | Van | Waarop |

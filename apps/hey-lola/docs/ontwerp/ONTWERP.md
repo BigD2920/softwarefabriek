@@ -1,7 +1,8 @@
 # Hey Lola — ontwerp: stijl, thema's en workflow-weergave
 
 Datum: 28-12-2026. Bron: 3 ontwerpborden die Diego via Gemini maakte (28-12). De beelden staan in deze map:
-- `lola-schermen.webp` — bord 1: de hoofdstijl (10 gsm-schermen met de keeshond).
+- Bord 1, de hoofdstijl met 10 gsm-schermen, staat in de privérepo (`docs/hey-lola-ontwerp/`), want er staan echte gegevens op. Gebruik hier `hoofdscherm.webp`: dezelfde stijl, zonder gegevens.
+- `workflow-kaartketen.webp`, `workflow-cirkel.webp` en `workflow-tijdlijn.webp`: uitgewerkte workflows (28-12). De eigenaar kiest nog.
 - `thema-bord.webp` — bord 2: 10 thema's voor in Instellingen.
 - `workflow-bord.webp` — bord 3: 10 manieren om de workflow te tonen.
 
@@ -13,7 +14,7 @@ Beslissing Diego: **deze stijl in plaats van de oude console-stijl.** Kalm, donk
 - **Kleuren:** koel blauw-grijs als basis, **accent 1 = teal/groen**, **accent 2 = violet/paars** (samen in de golf bij "Lola luistert…"). Groen = klaar, oranje = wacht op jou, rood = fout/noodstop.
 - **Mascotte:** een schattige **keeshond** (die de naam Lola draagt in de beelden — de hond mag Lola voorstellen). In de home staat hij groot, met daaronder "Lola luistert…" en de zin "Zeg het maar!" (zonder naam in de publieke repo).
 - **Stem:** een **golfvorm** in teal → violet die meebeweegt als Lola luistert of praat.
-- **Kaarten:** één onderwerp per kaart, icoon links, titel, 1–2 regels, pijl rechts. Cijfers groot (bv. "€1.886,70 van €2.100").
+- **Kaarten:** één onderwerp per kaart, icoon links, titel, 1–2 regels, pijl rechts. Cijfers groot.
 - **Knoppen:** één duidelijke actie per scherm (bv. "Open & controleer op laptop").
 - **Noodstop:** apart, rood scherm met de hond in een hesje, tekst "NOODSTOP IS ACTIEF".
 

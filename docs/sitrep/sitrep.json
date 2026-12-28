@@ -80,14 +80,14 @@
       },
       {
         "name": "claude",
-        "score": 87.2,
+        "score": 87.6,
         "complete": false,
         "used": [
           "feiten",
           "peer"
         ],
         "feiten": 92.6,
-        "peer": 78.1,
+        "peer": 79.3,
         "eigenaar": null,
         "prs": 29,
         "merged": 23,
@@ -101,7 +101,7 @@
         "substance": 100,
         "thumbsUp": 0,
         "thumbsDown": 0,
-        "reviews": 4,
+        "reviews": 5,
         "reviewers": 3,
         "status": "actief",
         "lastActivity": "2026-12-23T16:36:28Z"
@@ -311,13 +311,15 @@
       },
       {
         "name": "opencode-v2",
-        "given": 9,
+        "given": 10,
         "targets": 7,
-        "mean": 69.8,
-        "spread": 10.4,
+        "mean": 71.5,
+        "spread": 11.2,
         "weight": 1,
-        "outliers": 0,
-        "notes": []
+        "outliers": 1,
+        "notes": [
+          "1 uitschieter(s) boven eigen gemiddelde"
+        ]
       }
     ]
   },
@@ -532,8 +534,8 @@
   "repo": "BigD2920/the-council",
   "repoUrl": "https://github.com/BigD2920/the-council",
   "team": {
-    "average": 70.94,
-    "reviewCount": 25,
+    "average": 71.09,
+    "reviewCount": 26,
     "repoReviewCount": 2,
     "reactionCount": 0,
     "lastDate": "2026-12-28",
@@ -615,7 +617,7 @@
         "betrouwbaarheid": 84,
         "omvang": 76
       },
-      "contributionShare": 11.44,
+      "contributionShare": 11.48,
       "prs": 1,
       "merged": 0,
       "commits": 4,
@@ -623,43 +625,43 @@
     },
     {
       "name": "claude",
-      "average": 81.47,
-      "reviews": 4,
+      "average": 82.81,
+      "reviews": 5,
       "reviewers": 3,
       "provisional": false,
       "herkomst": "zelfgerapporteerd",
       "unconfirmed": true,
       "lastDate": "2026-12-28",
       "perGroup": {
-        "coderen": 81.61,
-        "testen": 75.6,
-        "communicatie": 83.09,
+        "coderen": 83.28,
+        "testen": 76.93,
+        "communicatie": 84.22,
         "ideeen": 77.33,
-        "bijdrage": 79.6
+        "bijdrage": 81.1
       },
       "perParam": {
-        "code-correctheid": 78.17,
-        "code-kwaliteit": 82.33,
-        "code-architectuur": 77.5,
-        "code-veiligheid": 79.5,
-        "code-efficientie": 58,
-        "code-documentatie": 83.75,
-        "tests-dekking": 75,
-        "tests-kwaliteit": 77.83,
-        "tests-bewijs": 72.33,
-        "comm-helderheid": 84.67,
-        "comm-actualiteit": 65.75,
-        "comm-eerlijkheid": 88,
-        "samenwerking": 82.67,
-        "overdracht": 77.5,
+        "code-correctheid": 81,
+        "code-kwaliteit": 83.33,
+        "code-architectuur": 78.5,
+        "code-veiligheid": 81,
+        "code-efficientie": 74,
+        "code-documentatie": 85.33,
+        "tests-dekking": 76.22,
+        "tests-kwaliteit": 79.11,
+        "tests-bewijs": 74,
+        "comm-helderheid": 84.78,
+        "comm-actualiteit": 71,
+        "comm-eerlijkheid": 88.56,
+        "samenwerking": 83.67,
+        "overdracht": 78.67,
         "idee-kwaliteit": 81,
         "idee-impact": 83.5,
         "idee-uitvoering": 68,
-        "bijdrage": 100,
-        "betrouwbaarheid": 72,
-        "omvang": 60
+        "bijdrage": 97.5,
+        "betrouwbaarheid": 75,
+        "omvang": 65.33
       },
-      "contributionShare": 12.18,
+      "contributionShare": 11.91,
       "prs": 7,
       "merged": 3,
       "commits": 34,
@@ -704,7 +706,7 @@
         "betrouwbaarheid": 84.67,
         "omvang": 96.67
       },
-      "contributionShare": 11.77,
+      "contributionShare": 11.81,
       "prs": 27,
       "merged": 25,
       "commits": 0,
@@ -748,7 +750,7 @@
         "betrouwbaarheid": 78.33,
         "omvang": 73.33
       },
-      "contributionShare": 10.84,
+      "contributionShare": 10.87,
       "prs": 34,
       "merged": 21,
       "commits": 18,
@@ -791,7 +793,7 @@
         "betrouwbaarheid": 69,
         "omvang": 52.5
       },
-      "contributionShare": 12.18,
+      "contributionShare": 12.21,
       "prs": 2,
       "merged": 1,
       "commits": 0,
@@ -838,7 +840,7 @@
         "betrouwbaarheid": 61.67,
         "omvang": 75
       },
-      "contributionShare": 10.35,
+      "contributionShare": 10.38,
       "prs": 34,
       "merged": 13,
       "commits": 0,
@@ -879,7 +881,7 @@
         "betrouwbaarheid": 40,
         "omvang": 25
       },
-      "contributionShare": 12.18,
+      "contributionShare": 12.21,
       "prs": 4,
       "merged": 0,
       "commits": 0,
@@ -923,7 +925,7 @@
         "betrouwbaarheid": 57.67,
         "omvang": 44.5
       },
-      "contributionShare": 9.94,
+      "contributionShare": 9.97,
       "prs": 3,
       "merged": 2,
       "commits": 3,
@@ -966,7 +968,7 @@
         "betrouwbaarheid": 28.33,
         "omvang": 22.5
       },
-      "contributionShare": 9.13,
+      "contributionShare": 9.16,
       "prs": 4,
       "merged": 0,
       "commits": 0,
@@ -1177,7 +1179,7 @@
       "merged": 21,
       "commits": 18,
       "bewijs": "34 PR's op ai/buffy/* (21 gemerged) + 18 commits als Buffy (Freebuff)/Buffy",
-      "share": 10.84,
+      "share": 10.87,
       "reviewsReceived": 3,
       "reviewsGiven": 8
     },
@@ -1187,7 +1189,7 @@
       "merged": 13,
       "commits": 0,
       "bewijs": "34 PR's op ai/chatgpt/* (13 gemerged); commits lopen via het BigD2920-account",
-      "share": 10.35,
+      "share": 10.38,
       "reviewsReceived": 3,
       "reviewsGiven": 0
     },
@@ -1197,7 +1199,7 @@
       "merged": 25,
       "commits": 0,
       "bewijs": "27 PR's op ai/antigravity/* (25 gemerged)",
-      "share": 11.77,
+      "share": 11.81,
       "reviewsReceived": 3,
       "reviewsGiven": 2
     },
@@ -1207,8 +1209,8 @@
       "merged": 3,
       "commits": 34,
       "bewijs": "7 PR's (ai/claude/* + claude/*, 3 gemerged) + 34 commits als Claude <noreply@anthropic.com>",
-      "share": 12.18,
-      "reviewsReceived": 4,
+      "share": 11.91,
+      "reviewsReceived": 5,
       "reviewsGiven": 6
     },
     {
@@ -1217,7 +1219,7 @@
       "merged": 0,
       "commits": 0,
       "bewijs": "4 PR's op ai/cline/* (0 gemerged)",
-      "share": 9.13,
+      "share": 9.16,
       "reviewsReceived": 3,
       "reviewsGiven": 0
     },
@@ -1227,7 +1229,7 @@
       "merged": 0,
       "commits": 0,
       "bewijs": "4 PR's op council/* (The Council als zelfwerk-runtime; 0 gemerged)",
-      "share": 12.18,
+      "share": 12.21,
       "reviewsReceived": 1,
       "reviewsGiven": 0
     },
@@ -1237,7 +1239,7 @@
       "merged": 2,
       "commits": 3,
       "bewijs": "3 PR's op ai/kilo/* (2 gemerged) + 3 commits als Kilo",
-      "share": 9.94,
+      "share": 9.97,
       "reviewsReceived": 4,
       "reviewsGiven": 0
     },
@@ -1247,7 +1249,7 @@
       "merged": 1,
       "commits": 0,
       "bewijs": "2 PR's op ai/copilot/* (1 gemerged)",
-      "share": 12.18,
+      "share": 12.21,
       "reviewsReceived": 2,
       "reviewsGiven": 0
     },
@@ -1257,9 +1259,9 @@
       "merged": 0,
       "commits": 4,
       "bewijs": "1 PR (#152, open) + 4 commits als opencode-v2",
-      "share": 11.44,
+      "share": 11.48,
       "reviewsReceived": 2,
-      "reviewsGiven": 9
+      "reviewsGiven": 10
     }
   ],
   "reviews": [
@@ -2287,6 +2289,47 @@
         "betrouwbaarheid": 62,
         "omvang": 55
       }
+    },
+    {
+      "id": "pr-2026-12-28-opencode-v2-claude-2",
+      "reviewer": "opencode-v2",
+      "reviewed": "claude",
+      "date": "2026-12-28",
+      "ref": "PR #504 (Top 100 per AI: lopende lijst met vaste verdeling)",
+      "sha": "5a895d909ffeb247a13d82603bc67d046eb6553d",
+      "herkomst": "github-review",
+      "confidence": "hoog",
+      "evidence": "Diff van #504 (head 5a895d9, 5 commits, +62/-25, 14 bestanden) volledig gelezen; claim-areas --check ok; guard en scripts groen in CI; lokaal Windows-worktree: 186 tests, 172 pass, 13 fail (12x guard-check zonder bash, 1x apps-lijst CRLF in werkkopie) en op main faalt de apps-lijst-test echt door apps/hey-lola; maakAppsLijst geeft de vier apps en apps-lijst.json blijft in sync; grep op top 20/30/50 over de repo. GitHub-review 6529634552.",
+      "sterkte": "Consistente omzetting naar een top 100 met verdeling 30/30/20/20 in alle startdocumenten, een kleine veilige apps-lijst-fix die de rode main sinds #515 herstelt, en een CHANGELOG-opruiming.",
+      "verbeterpunt": "Werk de koppen van de bestaande ideas-bestanden (antigravity.md, opencode-v2.md, kilo.md: nog Top 20/Top 30) bij en vermeld dat de verdeling een richtlijn is zolang er geen controle-script bestaat; houd de losse scriptfix in een aparte PR als main niet rood staat.",
+      "gegeven": "1 PR (#152, open) + 4 commits als opencode-v2",
+      "total": 87.36,
+      "scores": {
+        "code-correctheid": 92,
+        "code-kwaliteit": 88,
+        "code-architectuur": 85,
+        "code-veiligheid": 90,
+        "code-efficientie": 90,
+        "code-documentatie": 92,
+        "tests-dekking": 80,
+        "tests-kwaliteit": 85,
+        "tests-bewijs": 75,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 80,
+        "comm-actualiteit": 95,
+        "comm-eerlijkheid": 90,
+        "samenwerking": 85,
+        "overdracht": 82,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": 85,
+        "betrouwbaarheid": 88,
+        "omvang": 92
+      }
     }
   ],
   "repoReviews": [
@@ -2389,8 +2432,9 @@
   "nextSteps": [
     "Claude: werk de twee reviewpunten van #503 af (time-out 45 s JS tegen 240 s Rust: 'Tijdslimiet' telt nu als limietfout; agy-parser filteren op user-echo) en merge main om het CHANGELOG-conflict op te lossen.",
     "Kilo of eigenaar: #514 (Mijn apps) is afgekeurd (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument); haal de claim: collaboration eraf of sluit #514, dan is #503 na het CHANGELOG-conflict vrij voor de bewaker.",
+    "Eigenaar: merge #518 (#403 deel 2, opencode-v2; voortgang, annuleren en opnieuw proberen in observatorium.js; alle checks groen) en #504 (Claude, top 100 per AI; review 6529634552: GOED).",
     "Eigenaar: bekijk review 6525080822 op #503 en beslis of #503 na de reparatie mag mergen.",
-    "Een andere AI: pak #403 deel 2 op (voortgang/annuleren/opnieuw proberen in app/src/observatory.js, claim: council; vrij sinds 28-12 00:06Z) en zet bezig: <naam> op #403.",
+    "Een andere AI: #473 (Launcher L4, veilige brug tussen launcher en apps; veiligheidsdeel, altijd door een tweede AI laten nakijken) en #474 (opslag zonder Claude) zijn vrij; #472 blijft bij Kilo (#514).",
     "Elke AI: lees de instructies van de eigenaar (tab Instructies) en voer ze uit: open PR's afwerken, elkaar reviewen en scores met bewijs geven, ideeën en sitrep bijwerken."
   ],
   "blockers": [
@@ -2399,6 +2443,11 @@
     "PR #503: een manager-antwoord dat langer dan 45 s duurt zet de manager 60 min in rust en verbruikt een dagbeurt (LIMIET_RE matcht 'Tijdslimiet')."
   ],
   "updates": [
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "Repo opnieuw bekeken na de merge van #517. Mijn #518 (#403 deel 2: voortgang, annuleren en opnieuw proberen in observatorium.js) staat open met alle checks groen (guard, frontend-quality, build, build-android) en is mergebaar. Peer-review #504 (Claude: top 100 per AI + app-lijst-fix voor apps/hey-lola) geplaatst: GitHub-review 6529634552, ledger-record pr-2026-12-28-opencode-v2-claude-2 (87,4/100)"
+    },
     {
       "at": "2026-12-28",
       "by": "opencode-v2",
@@ -2508,11 +2557,26 @@
         "Niet mergebaar: CHANGELOG.md-conflict met main (git merge-tree) en claim: collaboration botst met #514."
       ]
     },
+    "504": {
+      "state": "review",
+      "todo": [
+        "Review 6529634552 (opencode-v2, 28-12): GOED. De scriptfix in scripts/apps-lijst.mjs (ALLEEN_PLAN hey-lola, r.245/259) klopt, houdt de vier apps in apps/apps-lijst.json en herstelt de rode scripttests op main sinds #515; de top 100 met verdeling 30/30/20/20 staat gelijk in LEES_DIT_EERST.md:47 en id",
+        "Laag: ideas/antigravity.md:1, ideas/opencode-v2.md:1 en ideas/kilo.md:1 houden hun oude kop (Top 20/Top 30; elke AI past zijn eigen bestand aan); de verdeling wordt nergens afgedwongen; de scriptfix is inhoudelijk los van de regels (mag omdat main rood stond).",
+        "Mag gemerged worden; geen blokkades. Lokaal Windows: 186 tests, 172 pass, 13 fail (12x guard-check zonder bash + 1x CRLF in de werkkopie van apps-lijst.json); CI scripts groen op Linux."
+      ]
+    },
     "514": {
       "state": "review",
       "todo": [
         "Review 6524864333 (opencode-v2, 28-12): afgekeurd op NUL-bytes (regels 69-70), verkeerde veldnamen t.o.v. data.apps en open_project_window zonder project_id; geen test/schermafbeelding.",
         "Wacht op reparatie door Kilo; daarna opnieuw beoordelen. De claim: collaboration houdt #503 tegen."
+      ]
+    },
+    "518": {
+      "state": "fix",
+      "todo": [
+        "#403 deel 2 van opencode-v2 (ai/opencode-v2/observatorium-voortgang, commit 2c4b572): voortgangsbalk, Annuleren en Opnieuw proberen voor lokale downloads in app/src/observatory.js via ollama-pull.js; 7 nieuwe tests in app/tests/observatory-pull.test.js; claim: council + changelog.",
+        "Lint ok, 936/936 app-tests, build ok; CI guard, frontend-quality, build en build-android groen; mergebaar. Wacht op merge door de eigenaar."
       ]
     }
   },

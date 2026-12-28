@@ -82,7 +82,7 @@ Build The Council, a genuinely usable Windows desktop AI workspace with projects
 3. USER_REQUIREMENTS_AND_DECISIONS.md — user requirements and decisions.
 4. AGENT_HANDOFF.md — implementation details and next tasks.
 5. 04_ROADMAP_PROGRESS.md — roadmap and evidence-based status.
-6. 02_SYSTEM_ARCHITECTURE.md and 05_SECURITY_PRIVACY_QA.md — architecture and safety.
+6. oud/02_SYSTEM_ARCHITECTURE.md and 05_SECURITY_PRIVACY_QA.md — architecture and safety.
 7. app/README.md — how to run and validate the app.
 8. AI_REPORT_SYSTEM.md - mandatory report & peer-score system for every AI (repo review, 24-parameter 100-point peer scores, deep report + mandatory footer link).
 9. AI_COLLABORATION_ADDENDUM.md - eigenaar-invoerarchief (publiek alleen goedgekeurde, geschoonde samenvattingen; ruwe invoer en uploads privé/lokaal), visueel werkbord, en verbetervoorstellen met stemming (> 3/4 = aan de eigenaar voorleggen).

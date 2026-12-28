@@ -2,6 +2,19 @@
 - `app/src/observatory.js`: de lokale downloads in het AI-observatorium (de Europese modelbibliotheek en de knop *Lokaal downloaden* per familie) gebruiken nu `pullModelWithProgress` en `cancelModelPull` uit `app/src/ollama-pull.js`: een voortgangsbalk met percentage en gedownloade/totale grootte via de `ollama-pull-progress`-events, een knop *Annuleren* tijdens de download en een knop *Opnieuw proberen* na een fout of annulering. De status blijft in `runtime.pullStates` staan zodat een hertekende pagina de voortgang blijft tonen (het Europese bibliotheekpaneel blijft daarbij open), en *Geinstalleerd* verschijnt pas na bevestiging in `ollama_list_models`.
 - Nieuwe tests: 7 JS-tests in `app/tests/observatory-pull.test.js` (bezig, klaar, geannuleerd, mislukt, opnieuw proberen, nooit installed zonder bevestiging, en de weergave in beide panelen). (opencode-v2)
 
+## Unreleased - De Softwarefabriek als startpagina
+- `README.md` toont alle apps en de vaste volgorde: Drive en sollicitaties, denktank, apps. De vroegere startpagina staat in `docs/THE_COUNCIL.md`.
+- Nieuw: `werkwijze/`, `apps/overzicht.json` en `scripts/overzicht.mjs` (maakt de tabel, controleert de links).
+- Nieuw voor de managers en voor nieuwe apps: `werkwijze/5` tot `7`. Elf oude documenten staan nu in `oud/`.
+- Hey Lola: ontwerpbord 1 vervangen door een versie zonder echte gegevens, plus drie workflows.
+
+## Unreleased - Hey Lola: plan gelijk met de echte stand
+- `apps/hey-lola/` verwijst naar de code in `BigD2920/HeyLola`, met de stand en de vrije taken #520 tot #527. De Python-aanpak is als achterhaald gemarkeerd.
+- Regels: Claude en Antigravity mogen mergen wat groen en nagekeken is (besluit eigenaar 28-12-2026).
+
+## Unreleased - scripttests op main hersteld
+- `scripts/apps-lijst.mjs` slaat `apps/hey-lola` over zolang die map alleen een plan is (nog geen `app.json`). Daardoor faalden de scripttests op `main` sinds #515.
+
 ## Unreleased - Model downloaden met streaming voortgang en annuleren (#403, deel 1)
 - Nieuw `app/src-tauri/src/ollama_pull.rs` (vervangt inline `ollama_pull` in `lib.rs`): `ollama_pull` streamt voortgang met `stream: true` via `ollama-pull-progress`-events (bytes, totaal, percentage), behoudt de strenge modelnaamvalidatie, en `ollama_pull_cancel` stopt een lopende download.
 - Nieuw `app/src/ollama-pull.js` (pure helper, los van `observatory.js` i.v.m. `claim: council` op #415): formatteert voortgang in NL, ondersteunt annuleren en opnieuw proberen, en zet de status pas op *Geïnstalleerd* zodra `ollama_list_models` het model echt toont.
@@ -15,11 +28,12 @@
 ## Unreleased - streaming antwoorden in duo-sessies (#407)
 - Werker en Controleur antwoorden verschijnen live terwijl ze gegenereerd worden (Ollama `/api/chat` met `stream: true`); stop breek de aanroep af, fallback naar volledig antwoord als streaming niet beschikbaar is. `app/src-tauri/src/lib.rs` (`ollama_chat_stream`, `ollama_chat_stop`, `STREAM_HANDLES`), `app/src/council-chat.js` (`makeAskStream`), `app/src/pages/duo.js` (`duo-live-text`), `app/src/style.css` (`.duo-live`, `#duo-live-text`), `app/src-tauri/Cargo.toml` (`reqwest` stream feature, `futures-util`). (kilo)
 
-## Unreleased - van top 20 naar kant-en-klaar voorstel
 ## Unreleased - improvement cycle: niet-onafhankelijke kritiek markeren (#484, punt 1)
 - `app/src/improvement.js`: `runImprovementCycle` returned nu `criticIsIndependent` — `false` als de gekozen criticus een van de voorstel-auteurs is (niet onafhankelijk), `true` als het een derde partij is. Zo kan de UI tonen wanneer kritiek niet onafhankelijk is.
 - `app/tests/improvement.test.js`: 2 nieuwe tests (criticIsIndependent=false met 1 lid, =true met 7 leden uit 3 regio's). (kilo)
-- Elke AI geeft bij elk bezoek een nieuwe top 20 (minstens 5 over geld verdienen) en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
+
+## Unreleased - van top 20 naar kant-en-klaar voorstel
+- Elke AI bouwt aan een top 100 (30 geld verdienen, 30 apps, 20 leven met AI en Drive, 20 vrij), met nieuwe ideeën bij elk bezoek, en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
 - Wekelijks AI-nieuws in `docs/research/ai-nieuws/`.
 
 ## Unreleased - JobHunter J2: verbinding en synchronisatie (#463)
@@ -527,7 +541,7 @@
 
 ## 2026-12-14 — v0.14.2 Non-Interrupting Queued Messages & Live Draft Preservation (Antigravity)
 - **Non-Interrupting Message Queue (`app/src/chat-queue.js`, `app/src/main.js`, `app/src/companion.js`, `app/src/style.css`)**: added a sleek collapsible **Berichten in wachtrij** panel above the composer in both *Chat* and *Companion*. While The Council is busy answering, the user can keep typing (with draft text, focus, and cursor position preserved across every live activity re-render) and press `Enter` or click **＋ In wachtrij** to queue follow-up prompts (including attached screenshots) without interrupting the active run. Each queued message supports **→** (prioritize next), **✎** (load back into the input for editing), and **🗑** (delete), and automatically drains in FIFO order once the active Council/Ollama run completes.
-- **Owner Requirement Recorded**: persisted the non-interrupting queue requirement in `AGENTS.md`, `AI_CONTEXT_PACK.md`, `AI_COLLABORATION_ADDENDUM.md`, `AI_REPORT_SYSTEM.md`, `AI_TEAM_ROOM.md`, `AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md`.
+- **Owner Requirement Recorded**: persisted the non-interrupting queue requirement in `AGENTS.md`, `AI_CONTEXT_PACK.md`, `AI_COLLABORATION_ADDENDUM.md`, `AI_REPORT_SYSTEM.md`, `AI_TEAM_ROOM.md`, `oud/AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md`.
 - Tests: `npm --prefix app test` (`node --test`) 79/79 pass (3 new tests in `app/tests/chat-queue.test.js`); `npm --prefix app run build` (`vite build`, 24 modules, 935 ms) pass; Windows CI pending push on PR #10.
 
 ## 2026-12-14 — v0.14.1 Clickable Recruitment, Top-3 Collaborating Specialist Teams, Chat Screenshots & Enter-to-Send (Antigravity)
@@ -535,7 +549,7 @@
 - **Voice & Screen Share Top-3 Integration (`app/src/voice.js`, `app/src/screen.js`)**: wired *Voice* to run Top-3 Voicechat specialists behind the scenes with peer error-checking before the single active Dutch speaking voice replies (with collapsible critique in the transcript); wired *Scherm delen* to run Top-3 Vision specialists with independent screen analysis, peer error-checking for hallucinations/misreadings, and improved synthesis.
 - **Clickable 20-Seat Recruitment (`app/src/main.js`, `app/src/governance-ui.js`)**: added direct same-bloc candidate dropdown + `＋ Rekruteer` button on every open unpinned seat on *Council-leden* and immediate confirmation banners with `Ga naar Verbeteringen →` links when creating seat proposals.
 - **Chat Screenshots & Enter-to-Send (`app/src/main.js`, `app/src/council-chat.js`, `app/src/companion.js`)**: added `Team/rol` selector (`#chat-team`), `📎 Screenshot` file upload, `Ctrl+V` clipboard image paste, drag-and-drop image attach (auto-downscaled JPEG ≤1400px, routed to Top-3 Vision specialists under prompt-injection guard, never saved to disk), and `Enter` = send / `Shift+Enter` = newline across Chat, Companion, Voice, and Screen inputs.
-- **Owner Requirements Persisted in Repo Docs**: updated `AGENTS.md`, `AI_CONTEXT_PACK.md`, `USER_REQUIREMENTS_AND_DECISIONS.md`, `01_PRODUCT_REQUIREMENTS.md`, `03_AI_COUNCIL_AND_BENCHMARKS.md`, `AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md` so all future AI contributors automatically follow these rules.
+- **Owner Requirements Persisted in Repo Docs**: updated `AGENTS.md`, `AI_CONTEXT_PACK.md`, `USER_REQUIREMENTS_AND_DECISIONS.md`, `oud/01_PRODUCT_REQUIREMENTS.md`, `03_AI_COUNCIL_AND_BENCHMARKS.md`, `oud/AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md` so all future AI contributors automatically follow these rules.
 - Tests: `node --test` 76/76 pass (5 new tests in `specialist-teams.test.js`); `npm run build` (`vite build`, 23 modules, 913ms) pass; Windows CI run `49396291974` passed (9m4s, 76 JS tests + 18 Rust tests + MSI/NSIS uploaded).
 
 ## 2026-12-14 — v0.14.0 Complete Council MVP: Companion, Voice, Vision, Live Benchmarks & All-20 Improvement Board (Antigravity)

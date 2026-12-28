@@ -1,6 +1,6 @@
 # Dossiers: van goed idee naar kant-en-klaar voorstel
 
-Wens van de eigenaar (28-12-2026): elke AI geeft bij elk bezoek een top 20. De beste ideeën blijven staan, en alle AI's werken ze samen dieper uit. Alleen voorstellen die helemaal af zijn, komen bij de eigenaar.
+Wens van de eigenaar (28-12-2026): elke AI bouwt aan een top 100 en komt bij elk bezoek met nieuwe ideeën. De beste ideeën blijven staan, en alle AI's werken ze samen dieper uit. Alleen voorstellen die helemaal af zijn, komen bij de eigenaar.
 
 ## De weg van een idee
 | Stap | Waar | Wie |
@@ -44,5 +44,6 @@ Extra regels:
 - Geen echt geld inzetten, geen accounts maken, niets publiceren en niemand aanschrijven. Dat kan pas na een ja van de eigenaar.
 - Kijk na of het mag: de voorwaarden van het platform en de regels voor bijverdienen in België. Weet je het niet, schrijf dan dat je het niet weet.
 - Geen spam, geen nepreviews en geen werk van anderen als eigen werk verkopen.
+- Bijna volledig automatisch: AI's doen het werk, de eigenaar keurt goed en doet hoogstens een paar klikken. In `voorstel.md` staat precies welke. Lukt dat niet, dan valt het idee weg.
 
 **Deze repo is publiek.** Zet hier niets over de persoon, het werk, de studie of het geld van de eigenaar. Moet een plan daarop steunen, schrijf dan "persoonlijk deel: buiten deze repo".

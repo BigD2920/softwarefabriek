@@ -136,6 +136,15 @@ test("weigert appmap zonder app.json", (t) => {
   verwachtFout(appsDir, /apps\/leeg: app\.json ontbreekt/);
 });
 
+test("map die nog alleen een plan is, telt niet mee tot ze een app.json heeft", (t) => {
+  const appsDir = nieuweMap(t);
+  maakApp(appsDir, "a", { app: basisApp({ id: "a" }) });
+  maakApp(appsDir, "hey-lola", { app: null, bestanden: [] });
+  assert.deepEqual(maakAppsLijst(appsDir).apps.map((x) => x.id), ["a"]);
+  maakApp(appsDir, "hey-lola", { app: basisApp({ id: "hey-lola" }), bestanden: [] });
+  verwachtFout(appsDir, /startbestand ontbreekt: apps\/hey-lola\/index\.html/);
+});
+
 test("weigert ongeldige JSON in app.json", (t) => {
   const appsDir = nieuweMap(t);
   maakApp(appsDir, "a", { ongeldigeJson: true });
