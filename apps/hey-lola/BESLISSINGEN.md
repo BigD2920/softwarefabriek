@@ -20,6 +20,14 @@ Alle beslissingen van Diego, met datum. **Alles wat Diego zegt, wordt hier metee
 | 12 | **Veel testen**: proofs, stressproeven, alles aantoonbaar. | `09-TESTEN-EN-BEWIJS.md`. |
 | 13 | **Iedereen mag meedenken**: elke AI die meebouwt, mag ideeën en verbeteringen voorstellen. | `ideeen/<naam>.md`; regels in `09` §6. |
 
+## 28-12-2026 (tweede ronde)
+
+| # | Beslissing | Gevolg |
+|---|---|---|
+| 14 | De **sitrep van The Council mag in Lola** worden getoond. Ingang: **tandwiel (Instellingen) onderaan → Agents → bovenaan Citrep**. | Agents-pagina met blok "Sitrep" (alleen lezen). Zie `02c` T3.11 en `08` §7. |
+| 15 | De **Citrep moet eerlijk zijn**: AI's geven elkaar geen voorkeursscores en niet steeds hetzelfde cijfer. Je moet kunnen zien wie van de gratis AI's overall het beste werkt, **in depth**. | Eerlijkheidsregels (ijkvragen, jury-controle, harde feiten, rotatie) in `03` §4b en taak T3.10. Diepgaand blad per AI in T3.11. |
+| 16 | **Ontwerp 3** (Google Sites-voorbeeld van Diego) is het **startpunt voor de look**. De **mic-knop** moet mooier/strakker. | Taak T2.10. De beelden zijn nog niet bij mij geraakt (de link vraagt login); Diego uploadt ze in `files/`. Tot dan basislook uit `08`. |
+
 ## Nog onbekend (geen beslissing van Diego nodig; moet getest worden)
 
 - Werken `claude` en `agy` headless met Diego's login, en mag dat? (T3.1)
