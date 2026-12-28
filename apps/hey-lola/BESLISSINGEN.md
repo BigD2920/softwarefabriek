@@ -52,6 +52,8 @@ Alle beslissingen van Diego, met datum. **Alles wat Diego zegt, wordt hier metee
 | 24 | Lola moet **zo snel mogelijk** bruikbaar zijn. De eigenaar praat met Claude en Antigravity, en die sturen zelf de andere AI's aan **zonder telkens toestemming**. | [BOUWPLAN.md](BOUWPLAN.md) stap 1 tot 6. Betalen, versturen, wissen en publiceren blijven een ja vragen. |
 | 25 | Het plan bevat **alle technische details van begin tot einde**, met tests en stresstests. | [BOUWPLAN.md](BOUWPLAN.md), en stap 9. |
 | 26 | Alle gratis Nederlandse stemmen erin, ook **Vlaamse en vrouwenstemmen**. | Stap 6, #523. |
+| 27 | De workflow krijgt **wisselbare weergaven** achter een klein, bijna verstopt tandwieltje, in plaats van één gekozen ontwerp. | #548: één set gegevens, losse skins. |
+| 28 | Staat Lola niet op de voorgrond, dan is er een **kleine Lola op het bureaublad**. | Stap 11, #549. |
 
 ## Nog onbekend (geen beslissing van Diego nodig; moet getest worden)
 

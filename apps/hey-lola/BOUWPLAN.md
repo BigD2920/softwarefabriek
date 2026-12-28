@@ -30,6 +30,7 @@ De code staat in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola): Node 2
 | 8 | Scores vanzelf vers houden | 0 | #524 | ja |
 | 9 | Stresstest van het geheel | 2, 4, 5 en 6 | #527 | ja |
 | 10 | Gsm | 4 en 9 | #526 | nee |
+| 11 | Kleine Lola op het bureaublad als het venster niet vooraan staat | 0, 1, 2, 4, 5 en 6 | #549 | nee |
 
 De stappen 4, 6 en 8 kunnen naast 1 gebouwd worden. **Eerste bruikbare Lola = 0, 1, 2, 4, 5 en 6.** Is Antigravity er niet, dan vult de beste gratis AI zijn stoel.
 
@@ -115,7 +116,7 @@ Zoals #523, met deze aanvullingen:
 **Stresstest:** 100 keer "Hey Lola" en 1 uur gewoon geluid. Doel: minstens 90 herkend, hoogstens 2 valse. Dit zijn doelen, geen metingen.
 
 ### 7. Meekijken
-Het scherm "Workflow" leest alleen de tabel `taken` en de limieten. Toont het iets, dan is het echt gebeurd. De vormgeving volgt later uit de keuze van de eigenaar; bouw eerst een gewone lijst. Lola kan het ook voorlezen: "Wie doet wat?"
+Het scherm "Workflow" leest alleen de tabel `taken` en de limieten. Toont het iets, dan is het echt gebeurd. Bouw eerst een gewone lijst. Daarna komen er wisselbare weergaven op dezelfde gegevens, zoals in #548. Lola kan het ook voorlezen: "Wie doet wat?"
 **Test:** leeg, 1 taak, 200 taken, een AI zonder verbruik.
 
 ### 8. Scores
@@ -128,6 +129,9 @@ De uitvoer is een tabel met proef, verwacht, gemeten en geslaagd. Een gezakte pr
 
 ### 10. Gsm
 Zoals #526. Pas na stap 9.
+
+### 11. Kleine Lola op het bureaublad
+Zoals #549. Een extraatje: het mag de eerste bruikbare Lola niet vertragen. Ze toont alleen wat echt gebeurt en keurt zelf niets goed.
 
 ## Lola is klaar als
 - [ ] De eigenaar dubbelklikt, zegt "Hey Lola", geeft een taak en krijgt een nagekeken resultaat, zonder tussendoor iets toe te staan.
