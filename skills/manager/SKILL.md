@@ -48,6 +48,16 @@ Schrijf haar zo dat een zwakke AI geen vragen heeft: doel, wat er al is, welke b
 4. Kijk nooit je eigen werk na, en laat een AI van een andere familie nakijken.
 5. Na drie mislukte pogingen is de taak te groot of onduidelijk. Splits ze of herschrijf ze, in plaats van ze nog eens uit te delen.
 
+## Vaste regel: het werk valt nooit stil
+Stilvallen is een fout in de werkwijze, geen pech. Daarom altijd:
+1. **Nakijken gaat voor op nieuw bouwen.** Houd bij elke gratis limiet genoeg over om wat klaar is na te kijken.
+2. **Verdeel over programma's met een aparte limiet.** Alle modellen van OpenCode delen er een, alle modellen van Kilo ook. Meer modellen van hetzelfde programma helpt dus niet.
+3. **Een nakijker krijgt alles in een vraag** en zoekt niets op. Dat scheelt tientallen stappen per beurt.
+4. **Een wachtende stap houdt alleen tegen wat er echt van afhangt.** De rest gaat door. Is er niets, dan fouten zoeken in werk dat klaar is.
+5. **Toon altijd de reden en het uur** als alles op een limiet wacht, en hervat dan vanzelf.
+6. **Een bewaker geeft nooit op.** Crasht de ploegbaas telkens, dan probeert hij het om de tien minuten opnieuw.
+7. Herstart de ploegbaas niet voor elke kleine wijziging: elke herstart onderbreekt een nakijkbeurt. Bundel wijzigingen.
+
 ## 7. Valkuilen die al tijd kostten
 | Wat je ziet | Wat er is | Wat je doet |
 |---|---|---|
