@@ -9,5 +9,6 @@
 | 5 | [Managers](5-managers.md) | Claude en Antigravity | Bij de start van elke sessie |
 | 6 | [Van idee tot app](6-van-idee-tot-app.md) | Iedereen | Als de eigenaar iets nieuws vertelt |
 | 7 | [Als er iets misgaat](7-als-er-iets-misgaat.md) | Iedereen | Limiet op, noodstop, fout of gelekt gegeven |
+| 8 | [Gratis modellen](8-gratis-modellen.md) | Managers | Voor je een taak uitdeelt |
 
 De regels zelf staan in [LEES_DIT_EERST.md](../LEES_DIT_EERST.md). Oude documenten staan in [oud/](../oud/README.md).

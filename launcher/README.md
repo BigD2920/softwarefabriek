@@ -2,6 +2,8 @@
 
 Eén startscherm voor alle apps, op gsm en pc. Losse webapp, zonder framework en zonder The Council.
 
+**Waar dit naartoe gaat: [de werkkamer](WERKKAMER.md).** Lees dat voor je iets bouwt.
+
 ## Openen
 ```
 node launcher/start.mjs      # http://localhost:4173

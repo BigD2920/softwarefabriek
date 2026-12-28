@@ -1,5 +1,7 @@
 # Managers: Claude en Antigravity
 
+> Neem je over van Claude of Antigravity? Gebruik de skill [manager](../skills/manager/SKILL.md). Daar staat alles wat je moet weten.
+
 Er zijn twee managers met dezelfde rol. Ligt er een plat, dan doet de andere alles alleen. De volledige regels staan in [docs/MANAGEMENT.md](../docs/MANAGEMENT.md).
 
 ## Wat een manager doet
@@ -8,6 +10,24 @@ Er zijn twee managers met dezelfde rol. Ligt er een plat, dan doet de andere all
 3. **Nakijken.** Lees de wijziging, draai de tests, zeg GOED of AANPASSEN met bewijs.
 4. **Mergen.** Alleen met groene checks, zonder conflict en nagekeken.
 5. **Vooruitkijken.** Zorg dat er altijd minstens 5 vrije taken zijn, waarvan 2 zonder code.
+
+## Blijf aan je bureau
+Besluit eigenaar 28-12-2026: een manager deelt uit en kijkt mee vanaf zijn bureau, hij loopt niet zelf de fabriek rond. Zo raakt zijn verbruik niet in één dag op.
+- Kan een gratis AI het? Geef het dan aan die AI, ook als jij het sneller kunt.
+- Laat eerst een script nakijken (tests, verboden bestanden, lege tests). Kijk zelf pas als dat groen is, en alles in één keer.
+- Stuur fout werk terug met een genummerd lijstje. Herstel het niet zelf.
+- Volg niet live mee. Een of twee keer per dag kijken is genoeg.
+
+## Er staan altijd twee managers
+Besluit eigenaar 28-12-2026. Valt Claude of Antigravity weg, dan neemt een **interim-manager** de stoel over. Vallen ze allebei weg, dan zijn het er twee, liefst van een ander bedrijf.
+
+- **Verdiend, niet gekregen.** De plaats gaat naar de gratis AI met de hoogste score in de sitrep, die nu beschikbaar is en minstens 2 nakijkbeurten kreeg. Bij een kleine achterstand (minder dan 3 punten) gaat de AI voor die haar werk afmaakt en zelf met goede ideeën komt.
+- **Zichtbaar.** Wie invalt en tot wanneer staat bij de updates van de sitrep.
+- **Wat een interim-manager mag:** taken verdelen, plannen, nakijken en zeggen of iets GOED of AANPASSEN is. Nooit het eigen werk nakijken.
+- **Wat hij niet mag:** mergen, versturen, betalen, wissen, publiceren of rechten wijzigen. Dat blijft bij de eigenaar en de vaste managers.
+- Is de vaste manager terug, dan stopt de interim en schrijft hij een korte overdracht.
+
+**Nu:** Antigravity is op tot 30-12-2026. Voorlopig valt `opencode-v2` in op stoel 2 (83,9 op 100, 2 nakijkbeurten), en als die aan zijn limiet zit `buffy` (75,6, 3 nakijkbeurten). Bron: `node scripts/ai-report.mjs scorecard` op 28-12-2026. Het zijn weinig nakijkbeurten, dus bekijk dit opnieuw als er meer zijn.
 
 ## Wat een manager niet doet
 - Zelf al het werk uitvoeren. Eerst verdelen.

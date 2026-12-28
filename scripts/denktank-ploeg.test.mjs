@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { TITEL, NIEUW, ROLLEN, leesDossiers, leesBijdragen, kiesBeurt, maakPrompt, maakVeilig, controleerLinks, draai } from "./denktank-ploeg.mjs";
+import { TITEL, NIEUW, ROLLEN, leesDossiers, leesBijdragen, kiesBeurt, maakPrompt, maakVeilig, controleerLinks, draai, draaiReeks } from "./denktank-ploeg.mjs";
 
 const bot = { login: "github-actions[bot]" };
 const nu = new Date().toISOString();
@@ -118,4 +118,33 @@ test("geen enkel antwoord is een fout en plaatst niets", async () => {
   const { haal, log } = nepNet({ model: () => ({ status: 429 }) });
   await assert.rejects(draai({ env, map, haal }), /Geen enkel model/);
   assert.ok(!log.some(l => l.url.includes("api.github.com") && l.method === "POST"));
+});
+
+test("een tijdelijke zoekfout krijgt een tweede kans; zonder web vraagt de prompt geen links", async () => {
+  let keer = 0;
+  const een = nepNet({ model: b => b.tools && keer++ === 0 ? { status: 500 } : { status: 200, tekst: LANG } });
+  await draai({ env, map, haal: een.haal });
+  assert.match(een.log.at(-1).body.body, /kreeg een zoekfunctie/);
+
+  const twee = nepNet({ model: b => b.tools ? { status: 500 } : { status: 200, tekst: LANG } });
+  await draai({ env, map, haal: twee.haal });
+  const vragen = twee.log.filter(l => l.url.includes("/chat/completions")).map(l => l.body);
+  assert.equal(vragen.filter(b => b.tools).length, 2);
+  assert.ok(vragen.every(b => b.messages[0].content.includes("geen webtoegang") === !b.tools));
+});
+
+test("een start plaatst hoogstens drie bijdragen, met rust ertussen", async () => {
+  const { haal, log } = nepNet();
+  const pauzes = [];
+  assert.equal(await draaiReeks({ env, map, haal }, async ms => { pauzes.push(ms); }), 3);
+  assert.equal(pauzes.length, 2);
+  assert.equal(log.filter(l => l.method === "POST" && l.url.endsWith("/comments")).length, 3);
+});
+
+test("een latere fout maakt de start niet rood, een eerste fout wel", async () => {
+  let keer = 0;
+  const later = nepNet({ model: () => keer++ ? { status: 429 } : { status: 200, tekst: LANG } });
+  assert.equal(await draaiReeks({ env, map, haal: later.haal }, async () => {}), 1);
+  const meteen = nepNet({ model: () => ({ status: 429 }) });
+  await assert.rejects(draaiReeks({ env, map, haal: meteen.haal }, async () => {}), /Geen enkel model/);
 });
