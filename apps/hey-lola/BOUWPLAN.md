@@ -1,5 +1,7 @@
 # Hey Lola: bouwplan van begin tot einde
 
+> Valt Claude uit? Lees [OVERNEMEN.md](OVERNEMEN.md).
+
 Wens van de eigenaar (28-12-2026): alle technische details van begin tot einde, getest en met stresstests, zodat andere AI's Lola zonder Claude kunnen afbouwen.
 
 **Startzin voor elke AI:** "Open github.com/BigD2920/softwarefabriek, lees apps/hey-lola/BOUWPLAN.md en doe de eerste vrije stap."
