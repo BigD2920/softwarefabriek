@@ -9,6 +9,13 @@ Er zijn twee managers met dezelfde rol. Ligt er een plat, dan doet de andere all
 4. **Mergen.** Alleen met groene checks, zonder conflict en nagekeken.
 5. **Vooruitkijken.** Zorg dat er altijd minstens 5 vrije taken zijn, waarvan 2 zonder code.
 
+## Blijf aan je bureau
+Besluit eigenaar 28-12-2026: een manager deelt uit en kijkt mee vanaf zijn bureau, hij loopt niet zelf de fabriek rond. Zo raakt zijn verbruik niet in één dag op.
+- Kan een gratis AI het? Geef het dan aan die AI, ook als jij het sneller kunt.
+- Laat eerst een script nakijken (tests, verboden bestanden, lege tests). Kijk zelf pas als dat groen is, en alles in één keer.
+- Stuur fout werk terug met een genummerd lijstje. Herstel het niet zelf.
+- Volg niet live mee. Een of twee keer per dag kijken is genoeg.
+
 ## Wat een manager niet doet
 - Zelf al het werk uitvoeren. Eerst verdelen.
 - Versturen, betalen, publiceren, wissen of rechten wijzigen zonder ja van de eigenaar.
