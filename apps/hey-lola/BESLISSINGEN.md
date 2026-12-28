@@ -54,6 +54,9 @@ Alle beslissingen van Diego, met datum. **Alles wat Diego zegt, wordt hier metee
 | 26 | Alle gratis Nederlandse stemmen erin, ook **Vlaamse en vrouwenstemmen**. | Stap 6, #523. |
 | 27 | De workflow krijgt **wisselbare weergaven** achter een klein, bijna verstopt tandwieltje, in plaats van één gekozen ontwerp. | #548: één set gegevens, losse skins. |
 | 28 | Staat Lola niet op de voorgrond, dan is er een **kleine Lola op het bureaublad**. | Stap 11, #549. |
+| 29 | Er staan **altijd twee managers**. De beste gratis AI's vallen in als interim, op verdienste. | Regels en rechten: [werkwijze/5](../../werkwijze/5-managers.md). |
+| 30 | De eigenaar kan **met zijn stem goedkeuren**, in hetzelfde gesprek na "Hey Lola", terwijl de managers zichtbaar aan het werk gaan. | [BOUWPLAN.md](BOUWPLAN.md) stap 4 en 6. |
+| 31 | Een AI die stilstaat, krijgt automatisch een por. Helpt dat niet, dan gaat haar taak naar een andere. Wie klaar is, krijgt meteen nieuw werk. | Stap 5. |
 
 ## Nog onbekend (geen beslissing van Diego nodig; moet getest worden)
 
