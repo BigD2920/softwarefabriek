@@ -1086,27 +1086,304 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
       await ref.set(body); S.remoteProg = body;
     }).catch(() => toast('Opslaan lukte niet'));
   }
-  // Voortgang bewaren: reservekopie maken en terugzetten (werkt ook zonder aanmelding).
-  function progressSnapshot() {
+  // Voortgang en gegevens bewaren: volledige reservekopie maken en terugzetten.
+  const VOORKEUR_SLEUTELS = ['sp-vak', 'sb-exnav', 'sp-gsm', 'sb-wrap', 'sb-slside', 'sp-proef-start', 'sb-app-url'];
+  const isVlakObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const legeProgress = () => ({ res: {}, zwak: {}, done: {}, days: {}, typed: {}, slides: {} });
+
+  async function maakUitvoer() {
+    try { await Promise.allSettled([saving, podSaving]); } catch (e) {}
     const meta = document.querySelector('meta[name="app-version"]');
-    return { app: 'StudyBuddy', versie: meta ? meta.content : '', geexporteerd: new Date().toISOString(), progress: S.progress };
-  }
-  function exportProgress() {
-    const data = JSON.stringify(progressSnapshot(), null, 2);
-    offerDownload('studybuddy-voortgang-' + today() + '.json', new Blob([data], { type: 'application/json' }));
-  }
-  async function importProgress(file) {
+    const saved = {};
+    Object.entries(S.saved || {}).forEach(([k, v]) => {
+      if (k === 'podcast' || !isVlakObject(v)) return;
+      saved[k] = JSON.parse(JSON.stringify(v));
+    });
+    const podcast = JSON.parse(JSON.stringify(podState()));
+    const voorkeuren = {};
+    VOORKEUR_SLEUTELS.forEach((k) => {
+      try { const v = localStorage.getItem(k); if (v !== null) voorkeuren[k] = v; } catch (e) {}
+    });
     try {
-      const data = JSON.parse(await file.text());
-      const incoming = data && typeof data === 'object' ? (data.progress || data) : null;
-      if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('geen StudyBuddy-voortgang in dit bestand');
-      S.progress = mergeProg(S.progress, incoming);
-      saveProgress();
-      toast('Voortgang samengevoegd');
-      setTimeout(() => location.reload(), 600);
-    } catch (e) {
-      alert('Importeren mislukt: ' + (e && e.message ? e.message : e));
+      const inst = JSON.parse(localStorage.getItem('studio-inst:studybuddy') || 'null');
+      if (isVlakObject(inst)) voorkeuren['studio-inst:studybuddy'] = inst;
+    } catch (e) {}
+    let studiepakket = {};
+    try {
+      const lsPak = JSON.parse(localStorage.getItem('studiepakket:studybuddy') || '{}');
+      if (isVlakObject(lsPak)) studiepakket = lsPak;
+    } catch (e) {}
+    if (window.StudioPakket && SBHost.claudeDb() && SBHost.claudeUser()) {
+      try {
+        const lijst = await window.StudioPakket.opslag({ sleutel: 'studybuddy', db: SBHost.claudeDb(), user: SBHost.claudeUser() }).lijst();
+        if (Array.isArray(lijst) && lijst.length) {
+          const map = Object.assign({}, studiepakket);
+          lijst.forEach((it) => { if (it && it._k) { const c = Object.assign({}, it); delete c._k; map[it._k] = c; } });
+          studiepakket = map;
+        }
+      } catch (e) {}
     }
+    return {
+      formaat: 'studybuddy-gegevens',
+      formaatVersie: 1,
+      app: 'StudyBuddy',
+      versie: meta ? meta.content : '',
+      geexporteerd: new Date().toISOString(),
+      progress: JSON.parse(JSON.stringify(S.progress || legeProgress())),
+      saved,
+      podcast,
+      voorkeuren,
+      studiepakket,
+    };
+  }
+
+  function leesInvoer(tekst) {
+    if (typeof tekst !== 'string' || !tekst.trim()) return { ok: false, fout: 'Het bestand is leeg.' };
+    if (tekst.length > 10000000) return { ok: false, fout: 'Het bestand is te groot (max 10 MB).' };
+    let o;
+    try { o = JSON.parse(tekst.replace(/^\uFEFF/, '')); } catch (e) { return { ok: false, fout: 'Dit bestand bevat geen geldige JSON.' }; }
+    if (!isVlakObject(o)) return { ok: false, fout: 'Dit is geen geldig StudyBuddy-bestand.' };
+    if (o.formaat === 'studio-studiepakket') return { ok: false, fout: 'Dit is een studiepakket uit een andere app. Kies het bij "Lessen en deadlines".' };
+    if (o.app && o.app !== 'StudyBuddy') return { ok: false, fout: 'Dit bestand hoort bij "' + String(o.app).slice(0, 40) + '", niet bij StudyBuddy.' };
+    const progVelden = ['res', 'zwak', 'done', 'days', 'typed', 'slides', 'lesOv', 'exams', 'rep', 'examDates', 'hist', 'ach', 'sol', 'zh'];
+    const isNieuw = o.formaat === 'studybuddy-gegevens';
+    const isOud = !o.formaat && isVlakObject(o.progress) && (o.app === 'StudyBuddy' || progVelden.some((k) => k in o.progress));
+    if (!isNieuw && !isOud) return { ok: false, fout: 'Geen StudyBuddy-gegevens gevonden in dit bestand.' };
+    if (!isVlakObject(o.progress)) return { ok: false, fout: 'De voortgang in dit bestand is beschadigd.' };
+    if (o.saved !== undefined && (!isVlakObject(o.saved) || Object.values(o.saved).some((v) => !isVlakObject(v)))) return { ok: false, fout: 'De bewaarde uitwerkingen in dit bestand zijn beschadigd.' };
+    if (o.podcast !== undefined && !isVlakObject(o.podcast)) return { ok: false, fout: 'De podcastgegevens in dit bestand zijn beschadigd.' };
+    if (o.voorkeuren !== undefined && !isVlakObject(o.voorkeuren)) return { ok: false, fout: 'De voorkeuren in dit bestand zijn beschadigd.' };
+    if (o.studiepakket !== undefined && !isVlakObject(o.studiepakket)) return { ok: false, fout: 'Het studiepakket in dit bestand is beschadigd.' };
+    const bundel = {
+      versie: typeof o.versie === 'string' ? o.versie : '',
+      geexporteerd: typeof o.geexporteerd === 'string' ? o.geexporteerd : '',
+      progress: JSON.parse(JSON.stringify(o.progress)),
+      saved: isVlakObject(o.saved) ? JSON.parse(JSON.stringify(o.saved)) : {},
+      podcast: isVlakObject(o.podcast) ? JSON.parse(JSON.stringify(o.podcast)) : null,
+      voorkeuren: isVlakObject(o.voorkeuren) ? JSON.parse(JSON.stringify(o.voorkeuren)) : null,
+      studiepakket: isVlakObject(o.studiepakket) ? JSON.parse(JSON.stringify(o.studiepakket)) : null,
+    };
+    const doneMap = isVlakObject(bundel.progress.done) ? bundel.progress.done : {};
+    const resMap = isVlakObject(bundel.progress.res) ? bundel.progress.res : {};
+    const podDone = bundel.podcast && isVlakObject(bundel.podcast.done) ? bundel.podcast.done : {};
+    const overzicht = {
+      oefeningenAf: Object.values(doneMap).filter((v) => !!v && (typeof v !== 'object' || !!v.v)).length,
+      quizOnderdelen: Object.values(resMap).filter((v) => String(v || '').length > 0).length,
+      uitwerkingen: Object.keys(bundel.saved).filter((k) => k !== 'feedback').length,
+      meldingen: Array.isArray((bundel.saved.feedback || {}).items) ? bundel.saved.feedback.items.length : 0,
+      podcastAf: Object.values(podDone).filter(Boolean).length,
+      pakketItems: bundel.studiepakket ? Object.keys(bundel.studiepakket).length : 0,
+    };
+    return { ok: true, bundel, overzicht };
+  }
+
+  async function voerIn(bron, opts) {
+    const modus = (opts && opts.modus === 'vervang') ? 'vervang' : 'samenvoegen';
+    const r = (bron && bron.ok === true && bron.bundel) ? bron : leesInvoer(bron);
+    if (!r.ok) return r;
+    const b = r.bundel;
+    const db = S.db || lokaleDb; const uid = S.uid || 'lokaal'; const pad = 'data/users/' + uid;
+
+    S.progress = modus === 'vervang'
+      ? Object.assign(legeProgress(), JSON.parse(JSON.stringify(b.progress)))
+      : mergeProg(S.progress, b.progress);
+    S.remoteProg = JSON.parse(JSON.stringify(S.progress));
+    try { await db.collection(pad).doc('progress').set(Object.assign({}, S.progress, { updated: new Date().toISOString() })); } catch (e) {}
+
+    if (modus === 'vervang') {
+      const bestaandeIds = new Set(Object.keys(S.saved || {}).filter((k) => k !== 'podcast'));
+      try { const sn = await db.collection(pad).get(); (sn.docs || []).forEach((d) => { if (d.id !== 'progress' && d.id !== 'podcast') bestaandeIds.add(d.id); }); } catch (e) {}
+      for (const oudId of bestaandeIds) {
+        if (!Object.prototype.hasOwnProperty.call(b.saved, oudId)) {
+          delete S.saved[oudId];
+          try { const ref = db.collection(pad).doc(oudId); if (typeof ref.delete === 'function') await ref.delete(); } catch (e) {}
+        }
+      }
+      for (const [k, v] of Object.entries(b.saved)) {
+        if (k === 'podcast') continue;
+        S.saved[k] = JSON.parse(JSON.stringify(v));
+        try { await db.collection(pad).doc(k).set(S.saved[k]); } catch (e) {}
+      }
+    } else {
+      for (const [k, v] of Object.entries(b.saved)) {
+        if (k === 'podcast') continue;
+        if (k === 'feedback' && isVlakObject(S.saved.feedback) && Array.isArray(S.saved.feedback.items) && Array.isArray(v.items)) {
+          const gezien = new Set(S.saved.feedback.items.map((i) => (i && i.t) + '|' + (i && i.tekst)));
+          const extra = v.items.filter((i) => i && !gezien.has(i.t + '|' + i.tekst));
+          S.saved.feedback = { items: S.saved.feedback.items.concat(extra).slice(-200) };
+        } else if (!S.saved[k] || String(v.at || '') >= String((S.saved[k] || {}).at || '')) {
+          S.saved[k] = JSON.parse(JSON.stringify(v));
+        }
+        try { await db.collection(pad).doc(k).set(S.saved[k]); } catch (e) {}
+      }
+    }
+
+    if (b.podcast) {
+      S.saved.podcast = modus === 'vervang' ? JSON.parse(JSON.stringify(b.podcast)) : podMerge(S.saved.podcast, b.podcast);
+      S.podLoaded = true;
+      try { localStorage.setItem('sb-podcast', JSON.stringify(S.saved.podcast)); } catch (e) {}
+      try { await db.collection(pad).doc('podcast').set(JSON.parse(JSON.stringify(S.saved.podcast))); } catch (e) {}
+    }
+
+    if (b.voorkeuren) {
+      if (modus === 'vervang') {
+        VOORKEUR_SLEUTELS.forEach((k) => {
+          if (!Object.prototype.hasOwnProperty.call(b.voorkeuren, k)) { try { localStorage.removeItem(k); } catch (e) {} }
+        });
+      }
+      VOORKEUR_SLEUTELS.forEach((k) => {
+        const w = b.voorkeuren[k];
+        if (typeof w !== 'string') return;
+        if (k === 'sb-app-url') { const g = geldigeAppUrl(w); if (g) { try { localStorage.setItem(k, g); } catch (e) {} } return; }
+        if (k === 'sp-vak') { if (w === 'csharp' || w === 'webtech') { S.vak = w; try { localStorage.setItem(k, w); } catch (e) {} } return; }
+        try { localStorage.setItem(k, w); } catch (e) {}
+      });
+      const stInst = b.voorkeuren['studio-inst:studybuddy'];
+      if (isVlakObject(stInst)) {
+        try { localStorage.setItem('studio-inst:studybuddy', JSON.stringify(stInst)); } catch (e) {}
+        if (window.studioMenu && window.studioMenu.inst) {
+          ['thema', 'palet', 'contrast', 'beweging', 'grootte', 'ruim'].forEach((veld) => {
+            if (stInst[veld] !== undefined) { try { window.studioMenu.inst.zet(veld, stInst[veld]); } catch (e) {} }
+          });
+        }
+      }
+    }
+
+    if (b.studiepakket) {
+      let curPak = {};
+      if (modus !== 'vervang') {
+        try { const p = JSON.parse(localStorage.getItem('studiepakket:studybuddy') || '{}'); if (isVlakObject(p)) curPak = p; } catch (e) {}
+      }
+      const samengevoegdPak = Object.assign({}, curPak, b.studiepakket);
+      try { localStorage.setItem('studiepakket:studybuddy', JSON.stringify(samengevoegdPak)); } catch (e) {}
+      if (window.StudioPakket && SBHost.claudeDb() && SBHost.claudeUser()) {
+        try {
+          const op = window.StudioPakket.opslag({ sleutel: 'studybuddy', db: SBHost.claudeDb(), user: SBHost.claudeUser() });
+          for (const [k, it] of Object.entries(b.studiepakket)) { if (isVlakObject(it)) await op.zet(k, it); }
+        } catch (e) {}
+      }
+    }
+
+    achBase = null; try { checkAch(); } catch (e) {}
+    try { $('streak').textContent = '🔥 ' + streak(); } catch (e) {}
+    try { route(); } catch (e) {}
+    return { ok: true, overzicht: r.overzicht, modus };
+  }
+
+  async function exportProgress() {
+    const bundel = await maakUitvoer();
+    const data = JSON.stringify(bundel, null, 2) + '\n';
+    await offerDownload('studybuddy-gegevens-' + today() + '.json', new Blob([data], { type: 'application/json' }));
+    return bundel;
+  }
+
+  function overzichtTekst(ov) {
+    const delen = [
+      ov.oefeningenAf + (ov.oefeningenAf === 1 ? ' oefening' : ' oefeningen') + ' afgevinkt',
+      ov.uitwerkingen + (ov.uitwerkingen === 1 ? ' uitwerking' : ' uitwerkingen'),
+      ov.quizOnderdelen + ' quiz-onderdelen',
+    ];
+    if (ov.podcastAf) delen.push(ov.podcastAf + ' podcast-afleveringen');
+    if (ov.pakketItems) delen.push(ov.pakketItems + ' gedeelde items');
+    return delen.join(', ');
+  }
+
+  function bouwBeheerPaneel(opt) {
+    const zonderRand = !!(opt && opt.zonderRand);
+    const wrap = el('div', 'sb-beheer' + (zonderRand ? ' sb-zonder-rand' : ''));
+
+    // 1. Uitvoer en invoer
+    const geg = el('div', 'sb-blok');
+    geg.appendChild(el('b', 'sb-kop', '💾 StudyBuddy-gegevens (uitvoer en invoer)'));
+    geg.appendChild(el('p', 'sb-sub', 'Bewaar al je voortgang, code en instellingen als één JSON-bestand of zet een bestand terug.'));
+    const rij = el('div', 'sb-beheer-rij');
+    const expB = el('button', 'sb-knop prim sb-exp-btn', '⬇ Uitvoeren'); expB.type = 'button';
+    const impLab = el('label', 'sb-knop sb-imp-lbl', '⬆ Invoeren');
+    const impIn = el('input', 'sb-imp-file'); impIn.type = 'file'; impIn.accept = '.json,application/json'; impIn.setAttribute('aria-label', 'StudyBuddy-gegevensbestand kiezen');
+    impLab.appendChild(impIn);
+    rij.append(expB, impLab);
+    const preview = el('div', 'sb-imp-preview'); preview.hidden = true;
+    const st = el('p', 'sb-status sb-imp-status', ''); st.setAttribute('role', 'status');
+    const zetStatus = (tekst, fout) => { st.textContent = tekst; st.classList.toggle('sb-fout', !!fout); };
+
+    expB.addEventListener('click', async () => {
+      try {
+        const b = await exportProgress();
+        const r = leesInvoer(JSON.stringify(b));
+        zetStatus('Uitgevoerd (' + (r.ok ? overzichtTekst(r.overzicht) : 'gereed') + ').', false);
+      } catch (e) { zetStatus('Uitvoeren lukte niet.', true); }
+    });
+
+    const toonVoorbeeld = (gelezen, bestandsnaam) => {
+      preview.replaceChildren();
+      if (!gelezen.ok) {
+        preview.hidden = true;
+        zetStatus(gelezen.fout, true);
+        return;
+      }
+      zetStatus('', false);
+      preview.hidden = false;
+      preview.appendChild(el('p', 'sb-sub', 'Gevonden' + (bestandsnaam ? ' in ' + bestandsnaam : '') + ': ' + overzichtTekst(gelezen.overzicht) + '.'));
+      const knoppen = el('div', 'sb-beheer-rij');
+      const bMerge = el('button', 'sb-knop prim sb-imp-merge', 'Invoeren (samenvoegen)'); bMerge.type = 'button';
+      const bVervang = el('button', 'sb-knop sb-imp-replace', 'Exact overnemen'); bVervang.type = 'button';
+      const bAnnuleer = el('button', 'sb-knop sb-imp-cancel', 'Annuleren'); bAnnuleer.type = 'button';
+      const voerUit = async (modus) => {
+        bMerge.disabled = bVervang.disabled = bAnnuleer.disabled = true;
+        const uit = await voerIn(gelezen, { modus });
+        preview.hidden = true; preview.replaceChildren();
+        if (!uit.ok) { zetStatus(uit.fout, true); return; }
+        const melding = (modus === 'vervang' ? 'Gegevens exact overgenomen: ' : 'Gegevens samengevoegd: ') + overzichtTekst(uit.overzicht) + '.';
+        zetStatus(melding, false);
+        toast(modus === 'vervang' ? 'Gegevens overgenomen' : 'Gegevens samengevoegd');
+      };
+      bMerge.addEventListener('click', () => voerUit('samenvoegen'));
+      bVervang.addEventListener('click', () => voerUit('vervang'));
+      bAnnuleer.addEventListener('click', () => { preview.hidden = true; preview.replaceChildren(); zetStatus('Invoeren geannuleerd.', false); });
+      knoppen.append(bMerge, bVervang, bAnnuleer);
+      preview.appendChild(knoppen);
+    };
+
+    impIn.addEventListener('change', async () => {
+      const f = impIn.files && impIn.files[0]; if (!f) return;
+      if (f.size > 10000000) { zetStatus('Het bestand is te groot (max 10 MB).', true); impIn.value = ''; return; }
+      try {
+        const tekst = await f.text();
+        toonVoorbeeld(leesInvoer(tekst), f.name);
+      } catch (e) { zetStatus('Het bestand kon niet gelezen worden.', true); }
+      impIn.value = '';
+    });
+    geg.append(rij, preview, st);
+
+    // 2. Adres van de app
+    const adr = el('div', 'sb-blok');
+    adr.appendChild(el('b', 'sb-kop', '🌐 Adres van StudyBuddy'));
+    adr.appendChild(el('p', 'sb-sub', 'Gebruikt voor "Open in browser". Leeg = het eigen adres van deze pagina.'));
+    const urlIn = el('input', 'sb-url-input'); urlIn.type = 'url'; urlIn.placeholder = standaardAppUrl();
+    urlIn.setAttribute('aria-label', 'Adres van StudyBuddy');
+    try { urlIn.value = localStorage.getItem(APP_URL_KEY) || ''; } catch (e) {}
+    const urlRij = el('div', 'sb-beheer-rij');
+    const urlBewaar = el('button', 'sb-knop prim sb-url-save', 'Adres bewaren'); urlBewaar.type = 'button';
+    const urlReset = el('button', 'sb-knop sb-url-reset', 'Standaard'); urlReset.type = 'button';
+    const urlSt = el('p', 'sb-status sb-url-status', ''); urlSt.setAttribute('role', 'status');
+    urlBewaar.addEventListener('click', () => {
+      const res = zetAppUrl(urlIn.value);
+      if (!res.ok) { urlSt.textContent = res.fout; urlSt.classList.add('sb-fout'); return; }
+      urlIn.value = res.eigen ? res.url : '';
+      urlSt.textContent = res.eigen ? ('Ingesteld op ' + res.url) : ('Standaardadres actief: ' + res.url);
+      urlSt.classList.remove('sb-fout');
+    });
+    urlReset.addEventListener('click', () => {
+      const res = zetAppUrl('');
+      urlIn.value = '';
+      urlSt.textContent = 'Standaardadres actief: ' + res.url;
+      urlSt.classList.remove('sb-fout');
+    });
+    urlRij.append(urlBewaar, urlReset);
+    adr.append(urlIn, urlRij, urlSt);
+
+    wrap.append(geg, adr);
+    return wrap;
   }
   // ===== achievements =====
   let achBase = null;
@@ -1312,6 +1589,11 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
     aiTekst: async (prompt, opts) => { if (!S.sample) { const err = new Error('Geen AI verbonden'); err.code = 'no_ai'; throw err; } return S.sample(prompt, opts); },
     aiJson: async (prompt, opts) => { if (!S.sample) { const err = new Error('Geen AI verbonden'); err.code = 'no_ai'; throw err; } return S.sample.json(prompt, opts); },
     download: (naam, blob) => offerDownload(naam, blob),
+    maakUitvoer,
+    leesInvoer,
+    voerIn,
+    uitvoeren: exportProgress,
+    instellingenPaneel: bouwBeheerPaneel,
     _laatsteDownload: null,
     status: () => ({ inClaude: inClaudeHost(), opslag: S.db === lokaleDb ? 'toestel' : (S.db ? 'extern' : 'geen'), uid: S.uid, ai: !!S.sample, appUrl: appUrl() }),
   };
@@ -3608,15 +3890,9 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
       h('div', 'links',
         /*INHOUD:BRONNEN_LINKS*/),
       el('p', 'small muted', /*INHOUD:BRONNEN_BOEK*/)));
-    const prog = h('section', 'card stack', el('span', 'eyebrow', 'Jouw gegevens'), el('h2', '', 'Voortgang bewaren'),
-      el('p', 'muted', 'Je voortgang staat op dit toestel (en in je privé-repo als je bent aangemeld). Maak hier een reservekopie of zet ze terug op een ander toestel.'));
-    const exp = el('button', 'btn primary', '⬇ Voortgang exporteren');
-    exp.addEventListener('click', exportProgress);
-    const imp = el('button', 'btn ghost', '⬆ Voortgang importeren');
-    const pick = el('input'); pick.type = 'file'; pick.accept = 'application/json,.json'; pick.hidden = true;
-    pick.addEventListener('change', () => { const f = pick.files && pick.files[0]; if (f) importProgress(f); pick.value = ''; });
-    imp.addEventListener('click', () => pick.click());
-    prog.append(h('div', 'row', exp, imp, pick));
+    const prog = h('section', 'card stack', el('span', 'eyebrow', 'Jouw gegevens'), el('h2', '', 'Voortgang en instellingen bewaren'),
+      el('p', 'muted', 'Je voortgang en oefencode staan op dit toestel (en in je online opslag als die gekoppeld is). Maak hier of via ⚙ bovenaan een volledige reservekopie of zet ze terug.'));
+    prog.appendChild(bouwBeheerPaneel({ zonderRand: true }));
     v.appendChild(prog);
     v.appendChild(el('p', 'small muted', 'StudyBuddy versie 1.0.11 (2026-12-10)'));
   }
@@ -5173,6 +5449,20 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
 #studioGear .sgm-panels{position:absolute;right:0;top:calc(100% + 62px);z-index:60;width:min(calc(100vw - 24px),26rem)}
 #studioGear .sgm-panel:not([hidden]){background:var(--surface,#fff);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px #0003}
 .sup-balk{z-index:200}
+.sb-beheer{display:grid;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line,#d0d0d0);max-width:100%;box-sizing:border-box}
+.sb-beheer.sb-zonder-rand{margin-top:0;padding-top:0;border-top:0}
+.sb-blok{display:grid;gap:6px;min-width:0}
+.sb-kop{font-size:.95em}
+.sb-sub{margin:0;font-size:.85em;color:var(--muted,#666);overflow-wrap:anywhere}
+.sb-beheer-rij{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sb-knop{cursor:pointer;padding:6px 10px;border-radius:8px;border:1px solid var(--line,#d0d0d0);background:var(--surface-2,#f3f4f8);color:inherit;font:inherit;font-size:.88em;line-height:1.2}
+.sb-knop.prim{background:var(--acc,#5a3fc0);color:#fff;border-color:transparent}
+.sb-imp-file{display:none}
+.sb-imp-preview{display:grid;gap:6px;padding:8px;border:1px solid var(--line,#d0d0d0);border-radius:8px;background:var(--surface-2,#f3f4f8)}
+.sb-url-input{width:100%;max-width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid var(--line,#d0d0d0);background:var(--surface,#fff);color:inherit;font:inherit;font-size:.9em}
+.sb-status{margin:0;font-size:.85em;overflow-wrap:anywhere}
+.sb-status:empty{display:none}
+.sb-status.sb-fout{color:#c51f1a;font-weight:600}
 @media (max-width:600px){#studioGear .sgm-panels{position:fixed;left:12px;right:12px;top:112px;width:auto}}
 @media (max-width:440px){html.studio-tekst-112 .brand>span:last-child,html.studio-tekst-125 .brand>span:last-child{display:none}}
 /* studio-menu 1.0.0 (gebundeld, niet met de hand aanpassen) */
@@ -6136,9 +6426,14 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
       ],
       contrast: { licht: { '--muted': '#363d4d', '--line': '#9aa2b5' }, donker: { '--muted': '#d6dbe6', '--line': '#5a6275' } },
       extra: [
-        { id: 'pakket', icon: '📥', label: 'Lessen en deadlines uit je andere apps', build: () => StudioPakket.importPaneel({
-          opslag: StudioPakket.opslag({ sleutel: 'studybuddy', db: DB(), user: H ? H.claudeUser() : null }),
-        }) },
+        { id: 'pakket', icon: '📥', label: 'Lessen en deadlines uit je andere apps', build: () => {
+          const houder = document.createElement('div');
+          houder.appendChild(StudioPakket.importPaneel({
+            opslag: StudioPakket.opslag({ sleutel: 'studybuddy', db: DB(), user: H ? H.claudeUser() : null }),
+          }));
+          if (H && typeof H.instellingenPaneel === 'function') houder.appendChild(H.instellingenPaneel());
+          return houder;
+        } },
       ],
       db: DB(),
     });
