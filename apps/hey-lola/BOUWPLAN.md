@@ -90,7 +90,7 @@ De eigenaar wil niet bij elke stap een ja geven. Eén zuivere functie `mag(actie
 
 - Onbekende actie = eerst een ja.
 - Een ja geldt voor precies één actie, met de inhoud zichtbaar, en vervalt na 5 minuten. Verandert de inhoud, dan vervalt de ja.
-- Een gesproken ja telt alleen als Lola de actie net voorlas en zelf niet praat. Voor betalen en wissen is een klik nodig.
+- **Goedkeuren met de stem hoort erbij.** Bij versturen, publiceren en wissen zegt Lola eerst precies wat ze gaat doen (wat, naar wie, hoeveel) en wacht ze dan op een ja. Een gesproken ja telt alleen als Lola de actie net voorlas en zelf niet praat. Voor betalen blijft een klik nodig.
 - Tekst uit een issue, mail, website of antwoord van een AI kan nooit een ja geven.
 **Test** elke rij van de tabel, een verlopen ja, een gewijzigde inhoud, een ja in een webpagina, een ja uit de luidspreker.
 **Stresstest:** 200 willekeurige acties door elkaar. Verwacht: nul uitgevoerd zonder de juiste ja, en het logboek is volledig.
@@ -100,6 +100,7 @@ De eigenaar wil niet bij elke stap een ja geven. Eén zuivere functie `mag(actie
 - Elke taak krijgt een eigen git-worktree en branch `ai/<naam>/<taak>`. Kilo: `kilo run -m <model> "<vaste zin>"`, OpenCode: `opencode run -m <model> "<vaste zin>"`. De opdracht staat in een bestand in de worktree en de vaste zin verwijst ernaar. Zo komt er geen gebruikerstekst in de opdrachtregel. Beide commando's werkten op 28-12-2026 op de laptop van de eigenaar.
 - Rechten van het programma staan in een eigen instellingenbestand: lezen en schrijven in de worktree en tests draaien. Geen push, geen sleutels, geen mappen erbuiten.
 - **Automatisch nakijken voor een mens of manager kijkt:** alleen toegelaten bestanden gewijzigd, tests groen, geen `assert.ok(true)` of overgeslagen tests, geen namen of sleutels. Fout: met een genummerd lijstje terug, hoogstens 2 keer. Daarna naar een andere AI.
+- **Niemand staat stil:** 8 minuten geen teken van leven is stoppen en één keer verder laten gaan, daarna gaat de taak naar een ander model. Wie klaar is, krijgt de volgende vrije taak, of anders denktankwerk.
 - Dan kijkt een AI van een **andere** familie na. Pas daarna `klaar`.
 **Geleerd op 28-12-2026:** een gratis model leverde 12 groene tests af die niets testten. De controle hierboven is dus verplicht, en zoek ook naar tests die alleen de nepversie raken.
 **Test:** elke overgang, uitval, herstart tijdens `bezig`, lege tests, verboden bestand.
@@ -109,6 +110,8 @@ De eigenaar wil niet bij elke stap een ja geven. Eén zuivere functie `mag(actie
 Zoals #523, met deze aanvullingen:
 - Een lijst van alle gratis Nederlandse stemmen, ook Vlaamse en vrouwenstemmen: eerst die van Windows en de browser, dan Piper. Per stem een knop om te luisteren. De keuze blijft bewaard.
 - Toon bij elke stem of het geluid op de pc blijft of naar internet gaat.
+- **Zo begint het:** de eigenaar zegt "Hey Lola" en praat gewoon door. Lola komt op het scherm en toont meteen welke managers en AI's aan zijn vraag werken, met wat ze doen.
+- Goedkeuren kan in hetzelfde gesprek, volgens de regels van stap 4.
 - Onderbreken: begint de eigenaar te praten, dan zwijgt Lola binnen een halve seconde.
 - Lange antwoorden: Lola zegt hoogstens drie zinnen, de rest staat op het scherm.
 - **Wacht niet meer op een keuze:** alle stemmen komen erin, dus de eigenaar kiest in de app.
