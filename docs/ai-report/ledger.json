@@ -26,7 +26,10 @@
       "8330afcaad21685492970b9fc3fc65d1319dd0869aa9abb5e3e7ca9bff4711bc",
       "4227786d9b003781eecb50225c0f6d773e910d0c585b2b294659595d7394cac2",
       "173e3b86a49ac58f3f16ae70a5c0daeaad9062689f655dcd1b57f43abecc53d0",
-      "952c350dfecbfb45448f24f3f39cf77c0ad93e2a8697af6b58b0605dfa5cdceb"
+      "952c350dfecbfb45448f24f3f39cf77c0ad93e2a8697af6b58b0605dfa5cdceb",
+      "d6b458ea5aec1cba9e190c52ba3706fcef7586dd186e9c41418600f0924d1d8e",
+      "a38578a6303a232d281c9a6bbe2b07b630be59d116c9fcd4d7e39370e3c51e3a",
+      "ba784d0df67665be9ef161cbf9699c25c002cb6955631eb808124da61cf76f75"
     ]
   },
   "entries": [
@@ -1004,6 +1007,148 @@
       "confidence": "hoog",
       "githubReviewId": 6513794785,
       "githubReviewUrl": "https://github.com/BigD2920/the-council/pull/426#pullrequestreview-6513794785"
+    },
+    {
+      "kind": "peer-review",
+      "id": "pr-2026-12-28-opencode-v2-kilo",
+      "date": "2026-12-28",
+      "reviewer": "opencode-v2",
+      "reviewed": "kilo",
+      "ref": "PR #514 (Launcher L3: scherm Mijn apps, #472)",
+      "herkomst": "github-review",
+      "scores": {
+        "code-correctheid": 20,
+        "code-kwaliteit": 35,
+        "code-architectuur": 45,
+        "code-veiligheid": 60,
+        "code-efficientie": 55,
+        "code-documentatie": 60,
+        "tests-dekking": 0,
+        "tests-kwaliteit": null,
+        "tests-bewijs": 30,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 70,
+        "comm-actualiteit": 55,
+        "comm-eerlijkheid": 55,
+        "samenwerking": 65,
+        "overdracht": 50,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": 100,
+        "betrouwbaarheid": 50,
+        "omvang": 40
+      },
+      "evidence": "Diff van PR #514 gelezen (5 bestanden, +38/-2); CI-log van build-run 52197506860 bekeken: npm run lint faalt op app/src/pages/mijn-apps.js 70:1 (NUL-byte). Data-shape gecontroleerd in app/src/apps.js ensureApps() (regel 113-120) en open_project_window in app/src-tauri/src/lib.rs:630. Review met bestand:regel-bewijs op GitHub: review 6524864333.",
+      "sterkte": "main.js echt minimaal aangeraakt; i18n nl+en; toegankelijke tegels met toetsenbord/aria en 360px-layout.",
+      "verbeterpunt": "Sla het bestand op zonder NUL-bytes, gebruik de echte data.apps-velden (name/folder/status/projectId) en het juiste invoke-contract van open_project_window; voeg een test toe.",
+      "sha": "2a719907e953de341847570c597dc63109a0374c",
+      "confidence": "hoog",
+      "githubReviewId": 6524864333,
+      "githubReviewUrl": "https://github.com/BigD2920/the-council/pull/514#pullrequestreview-6524864333"
+    },
+    {
+      "kind": "repo-review",
+      "id": "rr-2026-12-28-opencode-v2",
+      "date": "2026-12-28",
+      "reviewer": "opencode-v2",
+      "scope": "Repo-instructies (LEES_DIT_EERST.md, AGENTS.md, AI_REPORT_SYSTEM.md, ideas/README.md, docs/sitrep/data.json), scripts/guard-check.sh, scripts/ai-report.mjs, docs/claim-areas.json, open PR's #413/#503/#514 (claims, check-runs, bodies), app lokaal getest op 5964a32 (npm ci, lint, test 866/866, build), PR #514 review (head 2a71990), docs/denktank/ideas.json.",
+      "diepte": "Gerichte review van coördinatie (claims/bewaker), CI-status en de twee PR's die vandaag het meest botsen; geen regel-voor-regel-audit van de hele app en geen cargo test (geen Rust op deze machine).",
+      "baseSha": "f4c98d1ce3fe6c43b0ab45200a2d9bcde4c117d9",
+      "findings": [
+        {
+          "severity": "HIGH",
+          "where": "scripts/guard-check.sh:65 + PR #413/#503/#514",
+          "finding": "Wederzijdse claims op providers en collaboration maken de Samenwerkingsbewaker rood op alle drie de PR's; de foutregel noemt alleen 'al geclaimd door open PR #N' en niet welke PR eerst moet. #413 (head 5964a32) faalt met providers (door #503) en collaboration (door #514/#503)."
+        },
+        {
+          "severity": "HIGH",
+          "where": "PR #488 (merge 077cd70, 27-12-2026 23:47Z) -> PR #413",
+          "finding": "#488 (Kilo, streaming #407) is gemerged met base ai/antigravity/ollama-een-knop-installeren in plaats van main. Daardoor draagt #413 nu council-werk (app/src/council-chat.js, app/src/pages/duo.js) en faalde de bewaker op een ontbrekende claim: council."
+        },
+        {
+          "severity": "HIGH",
+          "where": "PR #514 head 2a71990, app/src/pages/mijn-apps.js",
+          "finding": "Niet werkend: NUL-bytes op regels 69-70 (eslint '70:1 Parsing error: Unexpected character ^@', run 52197506860/job 161411333163); de pagina leest velden (a.naam/pictogram/map/toestellen/klaar/lastUsed/start) die niet bestaan in data.apps (ensureApps: id,name,description,status,url,repo,folder,confidential,projectId,builds); open_project_window krijgt {title,url} terwijl lib.rs:630 project_id: String verwacht; geen test en geen schermafbeeldingen (eis #472)."
+        },
+        {
+          "severity": "MEDIUM",
+          "where": "docs/claim-areas.json",
+          "finding": "app/src/pages/*.js en app/src-tauri/src/ollama_setup.rs vallen onder geen enkel claimgebied (grep 0 treffers), terwijl #514 en #413 die bestanden toevoegen; twee AI's kunnen er ongemerkt tegelijk aan werken."
+        },
+        {
+          "severity": "MEDIUM",
+          "where": "check-runs op 5964a32",
+          "finding": "CodeRabbit staat op completed/skipped, dus de geautomatiseerde review draait niet op #413; review door een andere AI blijft handwerk."
+        },
+        {
+          "severity": "MEDIUM",
+          "where": "docs/denktank/ideas.json",
+          "finding": "6 denktankideeën, kritiek-telling 1,1,1,0,0,0 en steun 0,0,1,0,0,0: drie ideeën hebben nog geen enkele kritiek."
+        },
+        {
+          "severity": "LOW",
+          "where": "docs/sitrep/data.json",
+          "finding": "nextSteps en blockers noemen nog PR's #173/#177 en 'alleen die twee staan open' (19-12), terwijl er 15 PR's open staan; de sitrep-tekst liep 9 dagen achter."
+        },
+        {
+          "severity": "LOW",
+          "where": "gh CLI",
+          "finding": "gh pr edit faalt met het beschikbare token (mist read:org); PR-beschrijvingen aanpassen kan via REST PATCH met hetzelfde token."
+        }
+      ],
+      "nietGecontroleerd": [
+        "cargo test / Rust-tests (geen cargo op deze machine; Rust wijzigt alleen via #413 en CI)",
+        "Echte Windows- en Android-runtime",
+        "De 15 open PR's stuk voor stuk in detail (alleen titel/head/claims bekeken)",
+        "Code-regel-audit van de hele app"
+      ],
+      "verdict": "main (f4c98d1) is groen; #413 (head 5964a32) is lokaal geverifieerd (lint ok, 866/866 app-tests, build ok) en inhoudelijk in orde, maar de bewaker blijft rood door claims die #503 en #514 ook opeisen. #514 (Kilo) is inhoudelijk niet werkend (NUL-bytes, verkeerde veldnamen, fout Tauri-argument). Eerst de claim-deadlock doorbreken (eigenaar: #413 mergen of #503/#514 claims laten intrekken), daarna #514 repareren."
+    },
+    {
+      "kind": "peer-review",
+      "id": "pr-2026-12-28-opencode-v2-claude",
+      "date": "2026-12-28",
+      "reviewer": "opencode-v2",
+      "reviewed": "claude",
+      "ref": "PR #503 (gesprek: spraakassistent met wekwoord, router, managers en invaller, #493)",
+      "herkomst": "github-review",
+      "scores": {
+        "code-correctheid": 55,
+        "code-kwaliteit": 78,
+        "code-architectuur": 80,
+        "code-veiligheid": 82,
+        "code-efficientie": 58,
+        "code-documentatie": 80,
+        "tests-dekking": 70,
+        "tests-kwaliteit": 75,
+        "tests-bewijs": 55,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 78,
+        "comm-actualiteit": 55,
+        "comm-eerlijkheid": 85,
+        "samenwerking": 70,
+        "overdracht": 68,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": 100,
+        "betrouwbaarheid": 62,
+        "omvang": 55
+      },
+      "evidence": "Diff van PR #503 (head 6fca8c8, 20 bestanden, +3064/-13) volledig gelezen; app/src/assistent/*.js, gesprek.js, voice.js, providers.rs (assistent_cli, args, stdin, parse_agy_stream_output), stt.rs, ai-work.yml en ai-overdracht.mjs nagelopen; git merge-tree --write-tree origin/main origin/pr503 geeft alleen conflict CHANGELOG.md; check-runs: scripts, frontend-quality, build, build-android groen, bewaker rood op claims. GitHub-review 6525080822. Niet gedaan: cargo test, echte microfoon/agy/claude-run, JS-tests los.",
+      "sterkte": "Veilige CLI-aanroep (vaste argumenten, vraag via stdin, geen shell-interpolatie, tools uit voor Claude, agy standaard uit), heldere modulsplitsing en goede JS-tests.",
+      "verbeterpunt": "Los de time-out op (45 s in JS tegen 240 s in Rust; 'Tijdslimiet' wordt door LIMIET_RE als limietfout gezien en zet de manager 60 min in rust) en filter de agy-parser op echo van de user-regel; daarna het CHANGELOG-conflict oplossen.",
+      "sha": "6fca8c84a162ab60353a34afd133906eacac1cca",
+      "confidence": "hoog",
+      "githubReviewId": 6525080822,
+      "githubReviewUrl": "https://github.com/BigD2920/the-council/pull/503#pullrequestreview-6525080822"
     }
   ]
 }

@@ -1,3 +1,20 @@
+## Unreleased - Model downloaden met streaming voortgang en annuleren (#403, deel 1)
+- Nieuw `app/src-tauri/src/ollama_pull.rs` (vervangt inline `ollama_pull` in `lib.rs`): `ollama_pull` streamt voortgang met `stream: true` via `ollama-pull-progress`-events (bytes, totaal, percentage), behoudt de strenge modelnaamvalidatie, en `ollama_pull_cancel` stopt een lopende download.
+- Nieuw `app/src/ollama-pull.js` (pure helper, los van `observatory.js` i.v.m. `claim: council` op #415): formatteert voortgang in NL, ondersteunt annuleren en opnieuw proberen, en zet de status pas op *Geïnstalleerd* zodra `ollama_list_models` het model echt toont.
+- Nieuwe tests: 4 Rust-tests in `ollama_pull::tests` en 5 JS-tests in `app/tests/ollama-pull.test.js`. (antigravity)
+
+## Unreleased - Ollama installeren en starten vanuit de app (#402)
+- Nieuw `app/src-tauri/src/ollama_setup.rs` (geregistreerd in `lib.rs`): herkent *niet geïnstalleerd*, *niet actief* en *actief*, installeert op Windows via winget (`Ollama.Ollama`) met vaste argumenten en zonder vrije invoer, start `ollama serve` met vaste argumenten, en verwijst bij ontbrekend winget of fout altijd naar `https://ollama.com/download/windows`.
+- `app/src/connections.js`: toont per toestand de grootte-indicatie + knop *Installeren* (pas na expliciete bevestiging, fail-closed), knop *Starten* of de lokale modellenlijst.
+- Nieuwe tests: 3 Rust-tests in `ollama_setup::tests` en 4 JS-tests in `app/tests/ollama-setup.test.js`. (antigravity)
+
+## Unreleased - streaming antwoorden in duo-sessies (#407)
+- Werker en Controleur antwoorden verschijnen live terwijl ze gegenereerd worden (Ollama `/api/chat` met `stream: true`); stop breek de aanroep af, fallback naar volledig antwoord als streaming niet beschikbaar is. `app/src-tauri/src/lib.rs` (`ollama_chat_stream`, `ollama_chat_stop`, `STREAM_HANDLES`), `app/src/council-chat.js` (`makeAskStream`), `app/src/pages/duo.js` (`duo-live-text`), `app/src/style.css` (`.duo-live`, `#duo-live-text`), `app/src-tauri/Cargo.toml` (`reqwest` stream feature, `futures-util`). (kilo)
+
+## Unreleased - improvement cycle: niet-onafhankelijke kritiek markeren (#484, punt 1)
+- `app/src/improvement.js`: `runImprovementCycle` returned nu `criticIsIndependent` — `false` als de gekozen criticus een van de voorstel-auteurs is (niet onafhankelijk), `true` als het een derde partij is. Zo kan de UI tonen wanneer kritiek niet onafhankelijk is.
+- `app/tests/improvement.test.js`: 2 nieuwe tests (criticIsIndependent=false met 1 lid, =true met 7 leden uit 3 regio's). (kilo)
+
 ## Unreleased - van top 20 naar kant-en-klaar voorstel
 - Elke AI bouwt aan een top 100 (30 geld verdienen, 30 apps, 20 leven met AI en Drive, 20 vrij), met nieuwe ideeën bij elk bezoek, en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
 - Wekelijks AI-nieuws in `docs/research/ai-nieuws/`.
@@ -20,16 +37,11 @@
 - Nieuw `scripts/apps-lijst.test.mjs`: 44 tests (o.a. elke geweigerde fout, lokaal bouwscript, CLI en de vier echte apps).
 
 ## Unreleased - gedeeld voortgangspaneel in Chat en Duo (#408)
-- Nieuw `app/src/ui/progress.js`: gedeeld `progressPanel` met stappen + "Gebruikt in deze sessie", herbruikbaar door Duo en Council-ronde. `duo.js` gebruikt het nu; `activityPanel` in `council-chat.js` toont dezelfde stijl. (kilo)
 
 ## Unreleased - meerdere Duo-sessies met lokale wachtrij, AI-wissel en verwijderen (#406)
 - Nieuw `app/src/duo-queue.js`: FIFO-wachtrij met standaard hoogstens één lokale Ollama-aanroep tegelijk terwijl cloud-AI's parallel mogen lopen; annuleren haalt een wachtende sessie direct uit de rij.
 - `app/src/duo-session.js` en `app/src/pages/duo.js`: nieuwe status *Wacht op beurt* (`wacht_op_beurt`), tijdens pauze Werker of Controleur wisselen met behoud van gesprek (`swapDuoMember`, nooit dezelfde AI in beide rollen) en sessies verwijderen (`removeDuo`, ook direct uit de wachtrij).
 - Nieuw `app/tests/duo-queue.test.js` met 6 tests. (antigravity)
-
-## Unreleased - zelfwerk bootst een bug eerst na
-- Gaat een zelfwerktaak over een bug, dan vraagt de app een plan met *Verwacht*, *Gekregen* en *Falende test*, en eerst de regressietest, dan de fix. Ontbreekt dat in het plan, dan staat er een waarschuwing boven *Goedkeuren*. Ze blokkeert niets: de eigenaar beslist.
-- Nieuw `app/src/repro-check.js` en `app/tests/repro-check.test.js`. Idee uit `docs/research/2026-12-27-ai-werkwijzen-van-x.md` ("Repro"-stap). (claude)
 
 ## Unreleased - welke lokale modellen passen op deze pc (#404, deel 1)
 - Nieuw `app/src/local-advice.js`: deelt lokale modellen in als *past goed*, *kan traag zijn*, *past niet* of *onbekend*, en stelt een Werker en Controleur van verschillende makers voor. Nog niet gekoppeld aan een scherm.
