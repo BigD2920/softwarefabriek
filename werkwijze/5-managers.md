@@ -26,7 +26,7 @@ Er zijn twee managers met dezelfde rol. Ligt er een plat, dan doet de andere all
 Dit is een beginpunt, geen meting. Merk je iets anders, pas de tabel dan aan met een voorbeeld.
 
 ## Verbruik
-Onder 25%: alleen verdelen en nakijken. Onder 10%: overdracht schrijven en stoppen. Meld `limiet: <naam> tot <datum>` op [issue 357](https://github.com/BigD2920/the-council/issues/357).
+Onder 25%: alleen verdelen en nakijken. Onder 10%: overdracht schrijven en stoppen. Meld `limiet: <naam> tot <datum>` op [issue 357](https://github.com/BigD2920/softwarefabriek/issues/357).
 
 ## Overleg tussen de managers
 Dat loopt in de privérepo, in de vaste issue POSTVAK. Zet niets daarvan hier.
