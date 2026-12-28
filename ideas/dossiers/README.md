@@ -35,7 +35,11 @@ Alle punten moeten kloppen:
 - [ ] De eigenaar kan met ja of nee antwoorden na één minuut lezen.
 
 ## Geld verdienen
-Dit thema is belangrijk voor de eigenaar. Minstens 1 open dossier gaat hierover. Extra regels:
+Dit thema is belangrijk voor de eigenaar. Minstens 1 open dossier gaat hierover.
+
+**Keuze van de eigenaar (28-12-2026):** een gsm-app krijgt voorrang ([`gsm-app/`](gsm-app/voorstel.md)). Alle andere ideeën blijven meetellen: breid ze uit, en kom bij elk bezoek ook met **nieuwe**. Ze moeten grotendeels vanzelf lopen: liever geen ideeën waarvoor de eigenaar zelf klanten moet zoeken of uren moet werken.
+
+Extra regels:
 - Beloof nooit een opbrengst. Zet erbij wat zeker is en wat een schatting is.
 - Geen echt geld inzetten, geen accounts maken, niets publiceren en niemand aanschrijven. Dat kan pas na een ja van de eigenaar.
 - Kijk na of het mag: de voorwaarden van het platform en de regels voor bijverdienen in België. Weet je het niet, schrijf dan dat je het niet weet.
