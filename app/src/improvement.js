@@ -113,7 +113,9 @@ export async function runImprovementCycle({ data, keys = {}, claudeAvailable = f
   const critKey = m => (m.kind === "cli" ? `cli|${m.tool}` : memberKey(m));
   const authorKeys = new Set(participants.map(critKey));
   const criticPool = [...members, ...(Array.isArray(benchPool) ? benchPool : []), ...(claudeChair ? [claudeChair] : [])];
-  const critic = criticPool.find(p => !authorKeys.has(critKey(p))) || participants.find(p => p.kind === "cloud") || participants[0];
+  const independentCritic = criticPool.find(p => !authorKeys.has(critKey(p)));
+  const critic = independentCritic || participants.find(p => p.kind === "cloud") || participants[0];
+  const criticIsIndependent = !!independentCritic;
   if (proposals.length >= 2 && critic) {
     onProgress("Onafhankelijke kritiek op verbetervoorstellen…");
     try {
@@ -127,7 +129,7 @@ export async function runImprovementCycle({ data, keys = {}, claudeAvailable = f
   if (critique) {
     for (const p of proposals) p.critique = clip(critique, 600);
   }
-  return { proposals, critique, telemetry, participantCount: participants.length, repeatedCount: repeats.length };
+  return { proposals, critique, telemetry, participantCount: participants.length, criticIsIndependent, repeatedCount: repeats.length };
 }
 
 export function formatProposalHandoffBrief(proposal) {
