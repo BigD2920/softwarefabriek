@@ -1,7 +1,6 @@
 // Mijn apps - launcher dashboard (issue #472, Launcher L3)
 // Toont app-tegels met pictogram, naam en teller; laatst gebruikt bovenaan.
 // Apps die nog niet klaar zijn (klaar: false) worden grijs getoond.
-import { entryLabel } from "./specialist-teams.js";
 
 export function mijnAppsView(data, esc) {
   const apps = (Array.isArray(data.apps) ? data.apps : []).slice();
