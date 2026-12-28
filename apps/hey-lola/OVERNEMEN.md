@@ -14,6 +14,8 @@ Dubbelklik op het bureaublad op **Hey Lola verder bouwen**. Draait alles al, dan
 | Stand van nu | `verslag.md` naast het script op de laptop |
 
 ## Wat jij als overnemende AI doet
+Lees eerst de skill [manager](../../skills/manager/SKILL.md).
+
 1. Kijk in `verslag.md` of er iets vaststaat. Een limiet lost zichzelf op: het script probeert het later opnieuw, of geeft het werk aan een andere AI.
 2. Is er een groep stappen klaar, maak dan een pull request van `ploeg/klaar` naar `main` en laat een AI van een andere familie die nakijken.
 3. Mergen mag alleen wie dat volgens [de managersregels](../../werkwijze/5-managers.md) mag. Een invaller zet de pull request klaar voor de eigenaar.
