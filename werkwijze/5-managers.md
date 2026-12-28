@@ -1,5 +1,7 @@
 # Managers: Claude en Antigravity
 
+> Neem je over van Claude of Antigravity? Gebruik de skill [manager](../skills/manager/SKILL.md). Daar staat alles wat je moet weten.
+
 Er zijn twee managers met dezelfde rol. Ligt er een plat, dan doet de andere alles alleen. De volledige regels staan in [docs/MANAGEMENT.md](../docs/MANAGEMENT.md).
 
 ## Wat een manager doet
