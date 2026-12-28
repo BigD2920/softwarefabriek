@@ -1,3 +1,6 @@
+## Unreleased - scripttests op main hersteld
+- `scripts/apps-lijst.mjs` slaat `apps/hey-lola` over zolang die map alleen een plan is (nog geen `app.json`). Daardoor faalden de scripttests op `main` sinds #515.
+
 ## Unreleased - Model downloaden met streaming voortgang en annuleren (#403, deel 1)
 - Nieuw `app/src-tauri/src/ollama_pull.rs` (vervangt inline `ollama_pull` in `lib.rs`): `ollama_pull` streamt voortgang met `stream: true` via `ollama-pull-progress`-events (bytes, totaal, percentage), behoudt de strenge modelnaamvalidatie, en `ollama_pull_cancel` stopt een lopende download.
 - Nieuw `app/src/ollama-pull.js` (pure helper, los van `observatory.js` i.v.m. `claim: council` op #415): formatteert voortgang in NL, ondersteunt annuleren en opnieuw proberen, en zet de status pas op *Geïnstalleerd* zodra `ollama_list_models` het model echt toont.
@@ -11,11 +14,12 @@
 ## Unreleased - streaming antwoorden in duo-sessies (#407)
 - Werker en Controleur antwoorden verschijnen live terwijl ze gegenereerd worden (Ollama `/api/chat` met `stream: true`); stop breek de aanroep af, fallback naar volledig antwoord als streaming niet beschikbaar is. `app/src-tauri/src/lib.rs` (`ollama_chat_stream`, `ollama_chat_stop`, `STREAM_HANDLES`), `app/src/council-chat.js` (`makeAskStream`), `app/src/pages/duo.js` (`duo-live-text`), `app/src/style.css` (`.duo-live`, `#duo-live-text`), `app/src-tauri/Cargo.toml` (`reqwest` stream feature, `futures-util`). (kilo)
 
-## Unreleased - van top 20 naar kant-en-klaar voorstel
 ## Unreleased - improvement cycle: niet-onafhankelijke kritiek markeren (#484, punt 1)
 - `app/src/improvement.js`: `runImprovementCycle` returned nu `criticIsIndependent` — `false` als de gekozen criticus een van de voorstel-auteurs is (niet onafhankelijk), `true` als het een derde partij is. Zo kan de UI tonen wanneer kritiek niet onafhankelijk is.
 - `app/tests/improvement.test.js`: 2 nieuwe tests (criticIsIndependent=false met 1 lid, =true met 7 leden uit 3 regio's). (kilo)
-- Elke AI geeft bij elk bezoek een nieuwe top 20 (minstens 5 over geld verdienen) en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
+
+## Unreleased - van top 20 naar kant-en-klaar voorstel
+- Elke AI bouwt aan een top 100 (30 geld verdienen, 30 apps, 20 leven met AI en Drive, 20 vrij), met nieuwe ideeën bij elk bezoek, en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
 - Wekelijks AI-nieuws in `docs/research/ai-nieuws/`.
 
 ## Unreleased - JobHunter J2: verbinding en synchronisatie (#463)

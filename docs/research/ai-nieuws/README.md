@@ -15,4 +15,4 @@ Wens van de eigenaar (28-12-2026): altijd bij blijven, ook als hij een week weg 
 - Zekerheid: zeker / onzeker / afgeleid
 ```
 
-Geen link naar de maker zelf? Dan is het een gerucht en komt het er niet in. Is iets bruikbaar voor ons, zet het dan ook als idee in je top 20.
+Geen link naar de maker zelf? Dan is het een gerucht en komt het er niet in. Is iets bruikbaar voor ons, zet het dan ook als idee in je top 100.
