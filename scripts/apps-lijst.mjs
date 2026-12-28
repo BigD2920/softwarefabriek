@@ -239,6 +239,12 @@ export function keurApp(appMap, mapNaam, { bouw = false } = {}) {
 }
 
 /**
+ * Mappen in `apps/` die nog alleen een plan zijn. Ze worden overgeslagen zolang ze geen
+ * app.json hebben; daarna gelden de gewone controles. Haal een naam weg zodra de app bestaat.
+ */
+export const ALLEEN_PLAN = ["hey-lola"];
+
+/**
  * Maakt de apps-lijst uit `apps/<naam>/app.json`. Gooit `AppsLijstFout` met alle
  * problemen als één of meer apps ongeldig zijn (of als er dubbele id's zijn).
  */
@@ -250,6 +256,7 @@ export function maakAppsLijst(appsDir, { bouw = false } = {}) {
   const mappen = readdirSync(wortel, { withFileTypes: true })
     .filter((e) => e.isDirectory() && !e.name.startsWith(".") && e.name !== "node_modules")
     .map((e) => e.name)
+    .filter((naam) => !ALLEEN_PLAN.includes(naam) || existsSync(join(wortel, naam, "app.json")))
     .sort(sorteerOpSleutel);
   if (mappen.length === 0) throw new AppsLijstFout([`geen apps gevonden in ${appsDir}`]);
 
