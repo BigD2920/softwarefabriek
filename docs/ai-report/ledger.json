@@ -33,7 +33,8 @@
       "ae8c6ebaf624a6d72ad6bced86a4b462a0aa9b97effbefc45dc7aa2cdc9e72ed",
       "30b742d634bbfb26a3f8dc5146a4a3126b1b777270552910cebcc1808bf1cb64",
       "393e152bec7526eba8202ad422fe9293bfc68f39c6c19fdaf8bf70f38fd6e27a",
-      "b38670cce25def3e0c946c42009dbfb0fdbf2b821474c73d33629aa3819d7908"
+      "b38670cce25def3e0c946c42009dbfb0fdbf2b821474c73d33629aa3819d7908",
+      "7be19e526ae00683444bd4ac8dd38a2366e9c8dbeb35e61560b66aa851704e99"
     ]
   },
   "entries": [
@@ -1313,6 +1314,44 @@
       "evidence": "Bewijs uit server/toestemming.ts regels 39-73 en 180-226 en tests/toestemming.test.ts regels 54 en 229, plus eigen runs npx tsx --test tests/toestemming.test.ts met 8 groen en npm test met 21 groen en lint en build groen (oordeel AANPASSEN, lint, tests en build automatisch gedraaid)",
       "sterkte": "Sterke zuivere kern met eenmalige ja, vervalbinding, bronregels en volledig logboek, getest via de echte exports inclusief geseede stresstest met 200 acties",
       "verbeterpunt": "Herstel de betalendetectie door rekening en inhoud en doel mee te nemen en werkwoordstammen te gebruiken zodat betalen altijd een klik vraagt en imperatiefvormen nooit als vanzelf doorgaan"
+    },
+    {
+      "kind": "peer-review",
+      "id": "pr-2026-12-28-nemotron-vl-kilo-app",
+      "date": "2026-12-28",
+      "reviewer": "nemotron-vl",
+      "reviewed": "kilo-app",
+      "ref": "HeyLola 4-toestemming",
+      "herkomst": "zelfgerapporteerd",
+      "scores": {
+        "code-correctheid": 75,
+        "code-kwaliteit": 70,
+        "code-architectuur": null,
+        "code-veiligheid": 90,
+        "code-efficientie": null,
+        "code-documentatie": null,
+        "tests-dekking": 90,
+        "tests-kwaliteit": 80,
+        "tests-bewijs": null,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": null,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": null,
+        "samenwerking": null,
+        "overdracht": null,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      },
+      "evidence": "server/toestemming.ts:201-237 en tests/toestemming.test.ts; `npx tsx --test tests/toestemming.test.ts` → 8 tests, 8 geslaagd, 0 gefaald. (oordeel AANPASSEN, lint, tests en build automatisch gedraaid)",
+      "sterkte": "Alle toestemmingsregels uit stap 4 zijn geïmplementeerd en alle 8 tests, inclusief de geselde stresstest met 200 acties, slagen.",
+      "verbeterpunt": "Laat gebruik een mislukte poging de ja niet laten verliezen en verwijder de dode gebruikt/al-gebruikt-code."
     }
   ]
 }
