@@ -1,0 +1,87 @@
+/* Gesprek-pagina: rustige spraakassistent (wekwoord, lokale STT, managers en invallers). */
+#view:has(.gesprek-root){width:min(1100px,100%)}
+.gesprek-root{display:flex;flex-direction:column;gap:14px}
+.gesprek-root .intro{margin:0}
+.gesprek-root .intro p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
+.gesprek-root .panel{padding:16px}
+.gesprek-root .pill.ok{background:#17352c;color:#7fe0bd;border-color:#2c5c4d}
+.gesprek-root .pill.warn{background:#3a3020;color:#f0cf8a;border-color:#6a5531}
+.gesprek-root .pill.bad{background:#382a30;color:#e5a5aa;border-color:#5f3d46}
+.gesprek-melding{border:1px solid #49436f;background:#24213b;color:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:12px}
+.gesprek-fout{margin:0;border:1px solid #5f3d46;background:#2b1e24;color:#e5a5aa;border-radius:10px;padding:10px 12px;font-size:12px}
+.gesprek-muted{color:var(--muted);font-size:12px;margin:3px 0}
+
+.gesprek-hero{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px;border-radius:14px}
+.gesprek-knop{position:relative;width:168px;height:168px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 35%,#222a3b,#141925 70%);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.gesprek-knop:hover{border-color:var(--accent-soft)}
+.gesprek-knop b{font-size:17px}
+.gesprek-knop small{font-size:11px;color:var(--muted);max-width:130px;line-height:1.35}
+.gesprek-knop-ring{position:absolute;inset:-7px;border-radius:50%;border:1px solid transparent;pointer-events:none}
+.gesprek-knop.slaapt{border-color:var(--line)}
+.gesprek-knop.slaapt .gesprek-knop-ring{border-color:#333b52}
+.gesprek-knop.luistert{border-color:var(--accent);box-shadow:0 0 38px #9286ec44}
+.gesprek-knop.luistert .gesprek-knop-ring{border-color:var(--accent-soft);animation:gesprek-puls 1.6s ease-out infinite}
+.gesprek-knop.denkt{border-color:#5aa9ff;box-shadow:0 0 38px #5aa9ff33}
+.gesprek-knop.denkt .gesprek-knop-ring{border-color:#5aa9ff;animation:gesprek-puls 1s ease-out infinite}
+.gesprek-knop.spreekt{border-color:#63d6bd;box-shadow:0 0 38px #63d6bd33}
+.gesprek-knop.spreekt .gesprek-knop-ring{border-color:#63d6bd;animation:gesprek-puls 1.2s ease-out infinite}
+@keyframes gesprek-puls{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.16);opacity:0}}
+.gesprek-niveau{width:min(360px,80%);height:8px;border-radius:20px;background:var(--bg-2);border:1px solid var(--line);overflow:hidden}
+.gesprek-niveau i{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,var(--accent),#63d6bd);transition:width .08s linear}
+.gesprek-acties{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+.gesprek-btn{border:1px solid var(--line);border-radius:7px;background:var(--panel-2);color:var(--text);padding:8px 12px;font:inherit;font-size:12px;cursor:pointer}
+.gesprek-btn:hover:not(:disabled){border-color:var(--accent-soft)}
+.gesprek-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:bold}
+.gesprek-btn:disabled{opacity:.45;cursor:default}
+
+.gesprek-root .paneltitle{margin-bottom:8px}
+.gesprek-laatste{display:flex;flex-direction:column;gap:8px}
+.gesprek-vraag{margin:0;font-size:13px;line-height:1.5;background:var(--panel-2);border-radius:8px;padding:9px 11px;overflow-wrap:anywhere}
+.gesprek-antwoord p{margin:0;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.gesprek-duim{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.gesprek-duim button{border:1px solid var(--line);background:var(--bg-2);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:13px}
+.gesprek-duim button.sel{border-color:var(--accent);background:#24213b}
+.gesprek-duim small{color:var(--muted);font-size:11px}
+.gesprek-typ{display:flex;gap:8px;margin-top:6px}
+.gesprek-typ input{flex:1;min-width:0}
+.gesprek-root input:not([type=checkbox]),.gesprek-root select{background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:13px}
+.gesprek-root input:focus-visible,.gesprek-root button:focus-visible,.gesprek-knop:focus-visible,.gesprek-duim button:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px}
+
+.gesprek-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gesprek-card{min-width:0;display:flex;flex-direction:column;gap:8px}
+.gesprek-card h3{font-size:13px;letter-spacing:.4px}
+.gesprek-card small{color:var(--muted);font-size:11px;line-height:1.45}
+
+.gesprek-stappen,.gesprek-invallers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.gesprek-stap{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12px;border-left:3px solid var(--line);padding:2px 0 2px 8px}
+.gesprek-stap b{font-weight:600}
+.gesprek-stap span{color:var(--muted)}
+.gesprek-stap em{margin-left:auto;font-style:normal;font-size:10px;color:var(--muted);white-space:nowrap}
+.gesprek-stap.klaar{border-left-color:#61d6a5}
+.gesprek-stap.bezig{border-left-color:var(--accent)}
+.gesprek-stap.bezig em{color:var(--accent-soft)}
+.gesprek-stap.fout{border-left-color:#e5a5aa}
+.gesprek-invallers li{background:var(--bg-2);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.gesprek-invallers li>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gesprek-invallers b{font-size:12px;overflow-wrap:anywhere}
+.gesprek-invallers small{display:block;margin-top:3px}
+
+.gesprek-manager{background:var(--bg-2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;display:flex;flex-direction:column;gap:5px}
+.gesprek-manager>div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gesprek-manager b{font-size:12px}
+.gesprek-manager .pill{font-size:10px}
+.gesprek-manager .gesprek-btn{align-self:flex-start}
+.gesprek-usage{display:flex;flex-direction:column;gap:2px}
+.gesprek-stt{background:var(--bg-2);border:1px solid var(--line);border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.gesprek-stt p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+
+.gesprek-instellingen-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,180px);gap:12px}
+.gesprek-instellingen label{display:flex;flex-direction:column;gap:5px;font-size:12px}
+.gesprek-check{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:7px!important;margin-top:4px}
+.gesprek-check small{flex-basis:100%;padding-left:22px}
+.gesprek-check input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px}
+
+@media (max-width:950px){.gesprek-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.gesprek-instellingen-grid{grid-template-columns:minmax(0,1fr)}.gesprek-knop{width:146px;height:146px}}
+@media (prefers-reduced-motion:reduce){.gesprek-knop .gesprek-knop-ring{animation:none!important}.gesprek-knop{transition:none}}

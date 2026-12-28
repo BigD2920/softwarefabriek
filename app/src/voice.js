@@ -45,7 +45,7 @@ export function pickDutchVoice(voices, preferredName = "") {
   return (
     voices.find(v => /^nl-BE/i.test(v.lang)) ||
     voices.find(v => /^nl/i.test(v.lang)) ||
-    voices[0]
+    null
   );
 }
 
@@ -353,7 +353,13 @@ export function speakText(rt, text, onStateChange = () => {}) {
       rt.speaking = false;
       onStateChange();
     };
-    synth.speak(utter);
+    try {
+      synth.speak(utter);
+    } catch {
+      if (rt._speakSeq !== seq) return;
+      rt.speaking = false;
+      onStateChange();
+    }
   };
   speakAt(0);
 }

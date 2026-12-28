@@ -1,3 +1,11 @@
+## Unreleased - spraakassistent "Gesprek", eerste versie (#493, #494, #495)
+- Nieuwe pagina Gesprek: zeg "Hey Nova" (naam instelbaar), stel je vraag en hoor het antwoord. Spraakherkenning is lokaal (whisper.cpp); wat je zegt zonder wekwoord wordt meteen weggegooid.
+- Router: korte vragen gaan naar één gratis model, gewone naar drie, en alleen zware vragen of "vraag Claude" naar een manager (standaard hoogstens 10 per dag). Is een manager op zijn limiet, dan neemt de beste gratis invaller over, gekozen op betrouwbaarheid, snelheid, inzet, kwaliteit en jouw duimpjes.
+- Claude draait hier met een zuinige vaste aanroep zonder tools; Antigravity staat standaard uit. (opencode, nagekeken en verbeterd door claude)
+- Antigravity zonder tegoed: de pagina leest het tegoed zelf, toont tot wanneer het op is en geeft hem tot dan geen vragen; de invaller antwoordt.
+- `pickDutchVoice` geeft voortaan `null` als er geen Nederlandse stem is, in plaats van de eerste (vaak Engelse) stem.
+- `scripts/ai-overdracht.mjs` (in de AI-werkwatch): meldt iemand `limiet: <naam> tot <datum>` op #357, dan komen de open taken van die AI vanzelf vrij voor een andere. (claude)
+
 ## Unreleased - Hey Lola: plan gelijk met de echte stand
 - `apps/hey-lola/` verwijst naar de code in `BigD2920/HeyLola`, met de stand en de vrije taken #520 tot #527. De Python-aanpak is als achterhaald gemarkeerd.
 - Regels: Claude en Antigravity mogen mergen wat groen en nagekeken is (besluit eigenaar 28-12-2026).

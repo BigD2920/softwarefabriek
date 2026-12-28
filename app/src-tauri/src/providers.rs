@@ -24,6 +24,8 @@ const MAX_TOTAL_CHARS: usize = 48_000;
 const MAX_IMAGE_DATA_URL_BYTES: usize = 4 * 1024 * 1024;
 const MAX_IMAGES_PER_REQUEST: usize = 2;
 const CLI_TIMEOUT: Duration = Duration::from_secs(240);
+// Korter dan CLI_TIMEOUT: in een gesprek wacht niemand vier minuten.
+const ASSISTENT_TIMEOUT: Duration = Duration::from_secs(90);
 
 pub struct CloudProvider {
     pub id: &'static str,
@@ -45,6 +47,7 @@ pub const CLOUD_PROVIDERS: &[CloudProvider] = &[
 ];
 
 pub const CLI_TOOLS: &[&str] = &["claude", "gemini"];
+pub const ASSISTENT_CLI_TOOLS: &[&str] = &["claude", "agy"];
 
 /// AI programs on the user's PC that can be updated automatically.
 ///
@@ -447,6 +450,84 @@ pub fn cli_args(tool: &str) -> Result<Vec<&'static str>, String> {
     }
 }
 
+pub fn assistent_cli_args(tool: &str) -> Result<Vec<&'static str>, String> {
+    match tool {
+        "claude" => Ok(vec![
+            "-p",
+            "--output-format",
+            "text",
+            "--strict-mcp-config",
+            "--setting-sources=",
+            "--tools=",
+            "--disable-slash-commands",
+            "--no-session-persistence",
+        ]),
+        "agy" => Ok(vec![
+            "--input-format",
+            "stream-json",
+            "--output-format",
+            "stream-json",
+            "--mode",
+            "plan",
+        ]),
+        _ => Err("Onbekend programma. Alleen Claude Code en Antigravity zijn toegestaan.".to_string()),
+    }
+}
+
+fn is_allowed_cli_arg(arg: &str) -> bool {
+    arg.chars().all(|c| c.is_ascii_alphanumeric() || "-_=".contains(c))
+        && (!arg.contains('=') || matches!(arg, "--setting-sources=" | "--tools="))
+}
+
+pub fn build_agy_stdin(prompt: &str) -> Result<String, String> {
+    let mut line = serde_json::to_string(&serde_json::json!({
+        "event": "user",
+        "message": { "content": prompt }
+    }))
+    .map_err(|e| format!("Agy-aanvraag kon niet worden gemaakt: {e}"))?;
+    line.push('\n');
+    Ok(line)
+}
+
+pub fn parse_agy_stream_output(output: &str) -> Result<String, String> {
+    let mut last: Option<String> = None;
+    for line in output.lines() {
+        let line = line.trim();
+        if line.is_empty() { continue; }
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(line) else { continue; };
+        // Een teruggestuurde vraag is geen antwoord.
+        let from_user = [&value["event"], &value["type"], &value["role"], &value["message"]["role"]]
+            .iter()
+            .any(|field| field.as_str() == Some("user"));
+        if from_user { continue; }
+        if let Some(text) = extract_agy_text(&value) {
+            if !text.trim().is_empty() {
+                last = Some(text);
+            }
+        }
+    }
+    last.map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| "Antigravity gaf geen leesbaar antwoord.".to_string())
+}
+
+fn extract_agy_text(value: &serde_json::Value) -> Option<String> {
+    // Tolerant: accepteer enkele bekende vormen uit stream-json/resultaten.
+    if let Some(s) = value["message"]["content"].as_str() { return Some(s.to_string()); }
+    if let Some(s) = value["content"].as_str() { return Some(s.to_string()); }
+    if let Some(s) = value["result"].as_str() { return Some(s.to_string()); }
+    if let Some(s) = value["text"].as_str() { return Some(s.to_string()); }
+    if let Some(parts) = value["message"]["content"].as_array() {
+        let text = parts.iter().filter_map(|p| p["text"].as_str().or_else(|| p.as_str())).collect::<Vec<_>>().join("");
+        if !text.is_empty() { return Some(text); }
+    }
+    if let Some(parts) = value["content"].as_array() {
+        let text = parts.iter().filter_map(|p| p["text"].as_str().or_else(|| p.as_str())).collect::<Vec<_>>().join("");
+        if !text.is_empty() { return Some(text); }
+    }
+    None
+}
+
 fn base_command(tool: &str) -> Command {
     // npm installs these tools as .cmd shims on Windows, which only cmd.exe can start.
     // Only fixed, validated arguments go through cmd.exe; user text goes over stdin.
@@ -474,13 +555,25 @@ fn run_cli(tool: &str, prompt: &str, timeout: Duration) -> Result<String, String
     run_process(tool, &args, prompt, &workdir, timeout)
 }
 
+fn run_assistent_cli(tool: &str, prompt: &str, timeout: Duration) -> Result<String, String> {
+    let args = assistent_cli_args(tool)?;
+    let workdir = std::env::temp_dir().join("the-council-cli");
+    std::fs::create_dir_all(&workdir).map_err(|e| format!("Werkmap kon niet worden gemaakt: {e}"))?;
+    let stdin_payload = if tool == "agy" { build_agy_stdin(prompt)? } else { prompt.to_string() };
+    let output = run_process(tool, &args, &stdin_payload, &workdir, timeout)?;
+    if tool == "agy" {
+        return parse_agy_stream_output(&output);
+    }
+    Ok(output)
+}
+
 /// Starts an allowed CLI tool with fixed arguments in `workdir`, sends `prompt` over stdin
-/// and returns stdout. Only `CLI_TOOLS` may be started.
+/// and returns stdout. Only `CLI_TOOLS` / assistent-tools may be started.
 pub fn run_process(tool: &str, args: &[&str], prompt: &str, workdir: &std::path::Path, timeout: Duration) -> Result<String, String> {
-    if !CLI_TOOLS.contains(&tool) {
+    if !CLI_TOOLS.contains(&tool) && !ASSISTENT_CLI_TOOLS.contains(&tool) {
         return Err("Onbekend programma.".to_string());
     }
-    if args.iter().any(|a| !a.chars().all(|c| c.is_ascii_alphanumeric() || "-_".contains(c))) {
+    if args.iter().any(|a| !is_allowed_cli_arg(a)) {
         return Err("Ongeldige programma-argumenten.".to_string());
     }
     let mut child = base_command(tool)
@@ -516,7 +609,9 @@ pub fn run_process(tool: &str, args: &[&str], prompt: &str, workdir: &std::path:
     let output = out_reader.join().unwrap_or_default();
     let errors = err_reader.join().unwrap_or_default();
     if !status.success() {
-        let detail: String = errors.trim().chars().take(300).collect();
+        // Sommige programma's melden een bereikte limiet op stdout in plaats van stderr.
+        let source = if errors.trim().is_empty() { &output } else { &errors };
+        let detail: String = source.trim().chars().take(300).collect();
         return Err(format!("{tool} gaf een fout: {detail}"));
     }
     let answer = output.trim().to_string();
@@ -877,9 +972,15 @@ pub async fn ai_tool_update(tool_id: String) -> Result<AiToolUpdate, String> {
 #[tauri::command]
 pub async fn cli_status() -> Vec<CliStatus> {
     tauri::async_runtime::spawn_blocking(|| {
-        CLI_TOOLS
+        let mut tools: Vec<&str> = CLI_TOOLS.to_vec();
+        for tool in ASSISTENT_CLI_TOOLS {
+            if !tools.contains(tool) {
+                tools.push(tool);
+            }
+        }
+        tools
             .iter()
-            .map(|tool| CliStatus { tool: tool.to_string(), available: command_exists(tool) })
+            .map(|tool| CliStatus { tool: (*tool).to_string(), available: command_exists(tool) })
             .collect()
     })
     .await
@@ -898,12 +999,50 @@ pub async fn cli_chat(tool: String, prompt: String) -> Result<String, String> {
         .map_err(|e| format!("Achtergrondtaak mislukt: {e}"))?
 }
 
+#[tauri::command]
+pub async fn assistent_cli(tool: String, prompt: String) -> Result<String, String> {
+    assistent_cli_args(&tool)?;
+    let length = prompt.chars().count();
+    if length == 0 || length > MAX_TOTAL_CHARS {
+        return Err("De vraag is leeg of te lang.".to_string());
+    }
+    tauri::async_runtime::spawn_blocking(move || run_assistent_cli(&tool, &prompt, ASSISTENT_TIMEOUT))
+        .await
+        .map_err(|e| format!("Achtergrondtaak mislukt: {e}"))?
+}
+
+#[tauri::command]
+pub async fn agy_usage() -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let captured = capture_process("agy", &["usage", "--json"], Duration::from_secs(30))?;
+        if !captured.success {
+            let detail = if captured.stderr.trim().is_empty() { &captured.stdout } else { &captured.stderr };
+            return Err(format!("agy usage gaf een fout: {}", tail(detail, 300)));
+        }
+        let out = captured.stdout.trim().to_string();
+        if out.is_empty() {
+            return Err("agy usage gaf geen uitvoer.".to_string());
+        }
+        Ok(out)
+    })
+    .await
+    .map_err(|e| format!("Achtergrondtaak mislukt: {e}"))?
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn msg(role: &str, content: &str) -> ProviderMessage {
         ProviderMessage { role: role.into(), content: content.into(), image_data_url: None }
+    }
+
+    #[test]
+    fn agy_echo_van_de_vraag_is_geen_antwoord() {
+        let echo = build_agy_stdin("Wat is 2 plus 2?").unwrap();
+        assert!(parse_agy_stream_output(&echo).is_err());
+        let output = format!("{}\n{}", r#"{"event":"assistant","message":{"content":"Vier."}}"#, echo);
+        assert_eq!(parse_agy_stream_output(&output).unwrap(), "Vier.");
     }
 
     #[test]
@@ -1008,6 +1147,35 @@ mod tests {
         assert!(cli_args("gemini").is_ok());
         assert!(cli_args("gemini").unwrap().contains(&"--skip-trust"), "zonder --skip-trust weigert Gemini in een niet-vertrouwde map");
         assert!(cli_args("calc & del").is_err());
+    }
+
+    #[test]
+    fn assistent_cli_args_are_fixed_and_safe() {
+        let claude = assistent_cli_args("claude").unwrap();
+        assert_eq!(claude, vec!["-p", "--output-format", "text", "--strict-mcp-config", "--setting-sources=", "--tools=", "--disable-slash-commands", "--no-session-persistence"]);
+        let agy = assistent_cli_args("agy").unwrap();
+        assert_eq!(agy, vec!["--input-format", "stream-json", "--output-format", "stream-json", "--mode", "plan"]);
+        assert!(assistent_cli_args("gemini").is_err());
+        assert!(assistent_cli_args("calc & del").is_err());
+        for arg in assistent_cli_args("claude").unwrap().iter().chain(assistent_cli_args("agy").unwrap().iter()) {
+            assert!(is_allowed_cli_arg(arg), "{arg}");
+        }
+        assert!(!is_allowed_cli_arg("--evil=1"));
+    }
+
+    #[test]
+    fn agy_stdin_and_output_are_parsed() {
+        let stdin = build_agy_stdin("Hallo").unwrap();
+        let value: serde_json::Value = serde_json::from_str(&stdin).unwrap();
+        assert_eq!(value["event"], "user");
+        assert_eq!(value["message"]["content"], "Hallo");
+
+        let output = "{\"type\":\"status\",\"ok\":true}\n{\"type\":\"result\",\"message\":{\"content\":\"Kort antwoord\"}}\n";
+        assert_eq!(parse_agy_stream_output(output).unwrap(), "Kort antwoord");
+
+        let output2 = "{\"result\":\"Laatste\"}\n";
+        assert_eq!(parse_agy_stream_output(output2).unwrap(), "Laatste");
+        assert!(parse_agy_stream_output("{\"type\":\"status\"}\n").is_err());
     }
 
     #[test]
