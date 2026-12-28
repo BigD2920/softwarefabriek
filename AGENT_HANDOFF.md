@@ -1,5 +1,13 @@
 # Latest handoff — continuity protocol work — 2026-12-15
 
+## Latest continuation checkpoint — 2026-12-29 (Flint)
+
+- Fix `ReferenceError: memoryConsent is not defined` in `councilSubmit` (gemerged via PR #349, branch `ai/opencode-v2/council-memory-consent`, commit `6b0f11ea5b79b1c0f2382cd58c0c16d3d40d5c71`).
+- Wijziging: `app/src/council-chat.js` — `memoryConsent` is nu vooraf gedekt (`let memoryConsent = null;`) en wordt in de try-block toegewezen; beschikbaar voor `rememberFromMessage` na een Council-ronde.
+- Tests: `node --test tests/council-chat.test.js` → 6 pass, 0 fail; volledige suite → 180 pass, 0 fail.
+- `CHANGELOG.md` bewust niet aangeraakt: open PR's #514/#503 claimen dat gebied.
+- Volgende stap: CHANGELOG-entry voor deze fix zodra #514/#503 gemerged zijn.
+
 ## Latest continuation checkpoint — 2026-12-21 (Kilo)
 
 - Issue #259 [PRIORITEIT 1] zelfverbetering: R1 staat al op main (`ai/council`-branches + verboden paden + Rust-tests, PR #302, gemerged).
