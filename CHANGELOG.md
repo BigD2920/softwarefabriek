@@ -1,4 +1,7 @@
 ## Unreleased - van top 20 naar kant-en-klaar voorstel
+## Unreleased - improvement cycle: niet-onafhankelijke kritiek markeren (#484, punt 1)
+- `app/src/improvement.js`: `runImprovementCycle` returned nu `criticIsIndependent` — `false` als de gekozen criticus een van de voorstel-auteurs is (niet onafhankelijk), `true` als het een derde partij is. Zo kan de UI tonen wanneer kritiek niet onafhankelijk is.
+- `app/tests/improvement.test.js`: 2 nieuwe tests (criticIsIndependent=false met 1 lid, =true met 7 leden uit 3 regio's). (kilo)
 - Elke AI geeft bij elk bezoek een nieuwe top 20 (minstens 5 over geld verdienen) en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
 - Wekelijks AI-nieuws in `docs/research/ai-nieuws/`.
 
