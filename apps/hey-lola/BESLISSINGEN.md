@@ -37,6 +37,14 @@ Alle beslissingen van Diego, met datum. **Alles wat Diego zegt, wordt hier metee
 | 19 | **Workflow-weergave = bord 3** (`workflow-bord.webp`): standaard de **modulaire kaartketen** (concept 04). Schakelaar "Lijst" / "Stroom". Per thema mag de vorm verschillen (bv. natuurpad, HUD). | Taak T2.13; uitleg in `ONTWERP.md` §3. |
 | 20 | **De 3 beelden staan in de repo** onder `apps/hey-lola/docs/ontwerp/` (verkleind als webp). Plakprompt voor een bouwer-AI: `ONTWERP-PROMPT.md`. | Klaar in deze PR. |
 
+## 28-12-2026 (vierde ronde — na de analyse van de eerste versie)
+
+| # | Beslissing | Gevolg |
+|---|---|---|
+| 21 | Hey Lola wordt een **nieuwe, eigen app** in de repo `BigD2920/HeyLola`. **Vervangt de plaats uit beslissing 2.** | Code daar, plannen hier. De techniek is Node en TypeScript, niet Python. |
+| 22 | Diego gaf Claude de vrije hand ("doe maar alles wat je lijkt dat nodig is") na het advies om bruikbare delen van PR #503 over te nemen. **Verruimt beslissing 2** op dit punt. | Wekwoord en Claude-aanroep: #520 en #522. De database en de rest blijven gescheiden. |
+| 23 | **Claude en Antigravity mogen zelf mergen.** | Alleen wat groen en nagekeken is. Betalen, versturen, wissen en publiceren blijven zijn eigen klik. |
+
 ## Nog onbekend (geen beslissing van Diego nodig; moet getest worden)
 
 - Werken `claude` en `agy` headless met Diego's login, en mag dat? (T3.1)

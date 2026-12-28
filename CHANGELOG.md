@@ -1,3 +1,7 @@
+## Unreleased - Hey Lola: plan gelijk met de echte stand
+- `apps/hey-lola/` verwijst naar de code in `BigD2920/HeyLola`, met de stand en de vrije taken #520 tot #527. De Python-aanpak is als achterhaald gemarkeerd.
+- Regels: Claude en Antigravity mogen mergen wat groen en nagekeken is (besluit eigenaar 28-12-2026).
+
 ## Unreleased - scripttests op main hersteld
 - `scripts/apps-lijst.mjs` slaat `apps/hey-lola` over zolang die map alleen een plan is (nog geen `app.json`). Daardoor faalden de scripttests op `main` sinds #515.
 

@@ -8,7 +8,7 @@ Deze apps staan hier zodat elke AI eraan kan werken. Lees eerst [`LEES_DIT_EERST
 | SneakPeak | [`sneakpeak/`](sneakpeak/README.md) | lessen opnemen met laptop en gsm |
 | JobHunter | [`jobhunter/`](jobhunter/README.md) | solliciteren in één app |
 | Webshop Projectplanner | [`webshop-projectplanner/`](webshop-projectplanner/README.md) | planner voor een schoolopdracht |
-| Hey Lola | [`hey-lola/`](hey-lola/README.md) | persoonlijke stem-werkplek met twee AI-managers (plan klaar, nog niets gebouwd) |
+| Hey Lola | [`hey-lola/`](hey-lola/README.md) | persoonlijke stem-werkplek; code in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola), hier alleen de plannen |
 
 ## Vaste regels
 1. **Deze repo is openbaar.** Nooit echte namen, adressen, woonplaats, werkgever, CV's, vacatures, sleutels of privélinks en geen lesmateriaal van een school in code, tests, screenshots of PR's. Gebruik verzonnen voorbeelden.
