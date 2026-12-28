@@ -1,3 +1,7 @@
+## Unreleased - Fix ReferenceError voor memoryConsent na een Council-ronde (PR #349)
+- `app/src/council-chat.js`: `memoryConsent` is nu vooraf gedekt (`let memoryConsent = null;`) en wordt in de try-block toegewezen; beschikbaar voor `rememberFromMessage` na een Council-ronde. Voorheen gooit `councilSubmit` met `ReferenceError: memoryConsent is not defined` zodra een eindantwoord bestond.
+- Regressietests: de twee bestaande tests in `app/tests/council-chat.test.js` (6/6 groen; volledige suite 180/180).
+
 ## Unreleased - De Softwarefabriek wordt een werkkamer
 - `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
 - Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).
