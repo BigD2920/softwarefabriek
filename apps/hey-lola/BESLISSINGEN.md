@@ -1,0 +1,28 @@
+# Hey Lola — beslissingen
+
+Alle beslissingen van Diego, met datum. **Alles wat Diego zegt, wordt hier meteen een regel en daarna een stap in `02-STAPPEN.md`.** Een beslissing wordt nooit stil veranderd. Een nieuwe beslissing komt eronder, met een nieuwe datum.
+
+## 28-12-2026
+
+| # | Beslissing | Gevolg |
+|---|---|---|
+| 1 | De app heet **Lola**. Het codewoord is **"Hey Lola"**. | Overal in scherm, stem en docs. |
+| 2 | **Aparte app**, los van de code en database van The Council en Job Hunter. Maar de plannen en de app staan in de **repo van The Council**, onder `apps/hey-lola/`. | AI's komen binnen via The Council en vinden daar alles. Eigen map, eigen database. |
+| 3 | Later komt er een nieuwe repo **"De Softwarefabriek"** waar alle apps samenkomen. Tot Lola af is, blijft het bij de werkwijze van de Console. | Geen werk nu. Wel zo gebouwd dat verhuizen simpel is (eigen map). |
+| 4 | De repo is **publiek**. | Geen persoonsgegevens, sleutels of privébestanden erin. Paden gebruiken `%USERPROFILE%`. |
+| 5 | **Telefoon hoort erbij**, maar de **computer is de hoofdzaak**. Eerst werkt Lola volledig op de pc, daarna de telefoon. | T2.6 wordt verplicht, na de computer. |
+| 6 | Een **sneltoets** is altijd aanwezig; als "Hey Lola" niet betrouwbaar lukt, is de sneltoets de noodoplossing. | Zit in T4.1 en T4.2. |
+| 7 | **Twee managers**: Claude en Antigravity. Zijn die er niet ("de mist in" of op), dan nemen **de twee beste AI's van dat moment** (hoogste Citrep) de twee stoelen over, **bij voorkeur van verschillende providers**. | Zie `03` §1. De pool wordt zo breed en gespreid mogelijk gebruikt, zodat geen enkele AI te snel op is. |
+| 8 | **Usage moet uitgesmeerd worden**: geen enkele AI krijgt te veel; geen enkele valt uit. Zwakke AI's zakken op de ranglijst. | T5.10 en `07` §9. |
+| 9 | **Desktop maatje**: een schattig **keeshondje**. Stijl en foto's volgen later van Diego. | T7.1 (fase 7). Eerst de rest functioneel. |
+| 10 | **Alles wat Diego zegt wordt meteen vastgelegd** als beslissing en omgezet in stappen. Niet wachten, niet opnieuw vragen wat al beslist is. | Dit bestand + `02-STAPPEN.md`. |
+| 11 | **Eerst functioneel, dan mooi.** Thema's, layout en stijl mogen later bijgeschaafd worden. | Volgorde: werken → testen → thema's verfijnen. |
+| 12 | **Veel testen**: proofs, stressproeven, alles aantoonbaar. | `09-TESTEN-EN-BEWIJS.md`. |
+| 13 | **Iedereen mag meedenken**: elke AI die meebouwt, mag ideeën en verbeteringen voorstellen. | `ideeen/<naam>.md`; regels in `09` §6. |
+
+## Nog onbekend (geen beslissing van Diego nodig; moet getest worden)
+
+- Werken `claude` en `agy` headless met Diego's login, en mag dat? (T3.1)
+- Lukt "Hey Lola" lokaal betrouwbaar? (T4.1)
+- Wat kan de gratis Gemini API met beeld en video? (T5.8)
+- Kloppen de gratis limieten uit het Gemini-rapport (27-12-2026) nog? (bij elke bouw + maandelijks)
