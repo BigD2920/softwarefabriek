@@ -12,11 +12,11 @@ Deze map staat in de publieke repo van The Council, onder `apps/hey-lola/`. Werk
 0. `BESLISSINGEN.md` (alle beslissingen van de eigenaar, met datum)
 1. `00-START-HIER.md` (regels en woordenlijst)
 2. `01-PLAN.md` (architectuur, mappen, datamodel)
-3. `02-STAPPEN.md` en `02b-STAPPEN-FASE-5-7.md` (jouw taak staat hier)
+3. `02-STAPPEN.md`, `02b-STAPPEN-FASE-5-7.md` en `02c-STAPPEN-AGENTS-EN-CITREP.md` (jouw taak staat hier)
 4. `03-MANAGERS-EN-SCOREBORD.md`, `04-STEM-EN-HEY-LOLA.md`, `07-VERMOGENS-EN-TOOLS.md`, `08-SCHERM-EN-THEMAS.md` of `09-TESTEN-EN-BEWIJS.md` als je taak daarover gaat
 
 ## Werkwijze
-1. Kies **één open taak** uit `02-STAPPEN.md` (of `02b`) waarvan alle "hangt af van"-taken af zijn. Zeg welke taak je neemt.
+1. Kies **één open taak** uit `02-STAPPEN.md` (of `02b`, `02c`) waarvan alle "hangt af van"-taken af zijn. Zeg welke taak je neemt.
 2. Maak een branch `taak/<id>-<korte-naam>`.
 3. Bouw alleen wat de taak vraagt. Klein en getest.
 4. Schrijf tests in `tests/` met nep-antwoorden waar netwerk nodig is.

@@ -110,12 +110,28 @@ Spelregels om managers zuinig te gebruiken:
 - De ranglijst is een hulpmiddel, geen waarheid. Het scherm toont aantal oordelen en datum van de laatste ronde.
 - Modelfamilies veranderen en limieten veranderen. Scores van 14+ dagen wegen half.
 
+## 4b. Eerlijk scoren: voorkeur en platte cijfers eruit (beslist 28-12)
+
+Diego: "het moet wel eerlijk zijn; ze mogen elkaar geen voorkeursscore geven of altijd dezelfde score." Zo dwingen we dat af (taak T3.10):
+
+1. **Ijkvragen.** 10 vaste oefenvragen met een bekend goed antwoord (3 goed, 3 half, 3 fout, 1 leeg). Elke beoordelaar krijgt af en toe zo'n vraag. Zo meten we of hij streng of mild is en of hij foute antwoorden herkent.
+2. **Jury-kwaliteit wegen.** Per beoordelaar houden we bij: gemiddelde, spreiding, hoe vaak hij hetzelfde cijfer geeft, hoe vaak hij afwijkt van de andere beoordelaar. Te mild, te streng of te vlak → zijn score telt half of niet mee (gewicht 0,5 of 0) en er staat een waarschuwing.
+3. **Geen platte cijfers.** Geeft een jury 3× hetzelfde cijfer voor één kandidaat, dan moet hij een korte reden plus één concreet punt geven. Anders telt de score niet.
+4. **Rotatie.** Dezelfde beoordelaar beoordeelt dezelfde kandidaat max 2× per week. Over tijd minstens 3 verschillende beoordelaars per kandidaat.
+5. **Blind en familie uit.** Modelnamen verborgen, volgorde willekeurig, nooit hetzelfde model of dezelfde familie als de kandidaat (zoals in §4).
+6. **Harde feiten wegen mee.** Snelheid (gemeten ms), mislukkingen/timeouts, en of het antwoord aangepast moest worden (manager zei "AANPASSEN" of Diego klikte "fout"). Voorstel gewicht: **jury 60% · harde feiten 25% · duim van Diego 15%**. Aanpasbaar in `config/providers.yaml`.
+7. **Voorkeur opsporen.** Geeft beoordelaar X kandidaat Y steeds veel hoger dan andere beoordelaars (verschil > 1,5 punt), dan krijgt die combinatie minder gewicht en verschijnt een waarschuwing ("jury X lijkt mild voor Y").
+8. **N/B mag.** Een AI met minder dan 5 oordelen staat op "nog niet beoordeeld", nooit op een verzonnen score.
+
+**Diepgaand per AI (wat je op de Agents-pagina ziet, taak T3.11):** score per taaksoort, trend 7 en 30 dagen, aantal oordelen, gemiddelde snelheid, mislukkingen, 2 sterke en 2 zwakke antwoorden met de juryreden, van wie de oordelen kwamen, het gewicht van zijn score, en de laatste ronde. Zo zie je wie van de gratis AI's overall het beste werkt.
+
 ## 5. Wat het scherm toont
 
 - **Statusbalk:** actieve AI's, "stoel 1: Claude / invaller X", "stoel 2: Antigravity / invaller Y", waarschuwing bij 80% teller, "manager op".
 - **Tab Ranglijst:** per AI de score per categorie, aantal oordelen, laatste ronde, kleine balk.
 - **Tab Managers:** stoelen, cooldown-tijd, aanroepen vandaag/deze week, schakelaar "achtergrondrondjes aan/uit", grens instellen.
 - **Goedkeuringen:** kaart met wat er gaat gebeuren en knoppen Goed / Nee. Nooit automatisch doorgaan.
+- **Agents-pagina (tandwiel → Agents):** bovenaan de Citrep-scorekaart, diepgaand per AI, jury-controle en de sitrep van The Council. Zie `08-SCHERM-EN-THEMAS.md` §7.
 
 ## 6. Testgevallen die zeker in `tests/` moeten
 
@@ -127,3 +143,4 @@ Spelregels om managers zuinig te gebruiken:
 6. Tegoedwacht: 80% waarschuwing; 100% → alleen riskant werk via manager.
 7. Manager terug uit cooldown → stoel terug naar manager.
 8. Achtergrondrondje start niet tijdens een gesprek of buiten de uren.
+9. Eerlijkheid: jury die altijd hetzelfde cijfer geeft of één kandidaat voortrekt → gewicht omlaag/zakt uit + waarschuwing (zie T3.10).
