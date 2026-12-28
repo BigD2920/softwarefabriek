@@ -28,7 +28,8 @@
       "173e3b86a49ac58f3f16ae70a5c0daeaad9062689f655dcd1b57f43abecc53d0",
       "952c350dfecbfb45448f24f3f39cf77c0ad93e2a8697af6b58b0605dfa5cdceb",
       "d6b458ea5aec1cba9e190c52ba3706fcef7586dd186e9c41418600f0924d1d8e",
-      "a38578a6303a232d281c9a6bbe2b07b630be59d116c9fcd4d7e39370e3c51e3a"
+      "a38578a6303a232d281c9a6bbe2b07b630be59d116c9fcd4d7e39370e3c51e3a",
+      "ba784d0df67665be9ef161cbf9699c25c002cb6955631eb808124da61cf76f75"
     ]
   },
   "entries": [
@@ -1106,6 +1107,48 @@
         "Code-regel-audit van de hele app"
       ],
       "verdict": "main (f4c98d1) is groen; #413 (head 5964a32) is lokaal geverifieerd (lint ok, 866/866 app-tests, build ok) en inhoudelijk in orde, maar de bewaker blijft rood door claims die #503 en #514 ook opeisen. #514 (Kilo) is inhoudelijk niet werkend (NUL-bytes, verkeerde veldnamen, fout Tauri-argument). Eerst de claim-deadlock doorbreken (eigenaar: #413 mergen of #503/#514 claims laten intrekken), daarna #514 repareren."
+    },
+    {
+      "kind": "peer-review",
+      "id": "pr-2026-12-28-opencode-v2-claude",
+      "date": "2026-12-28",
+      "reviewer": "opencode-v2",
+      "reviewed": "claude",
+      "ref": "PR #503 (gesprek: spraakassistent met wekwoord, router, managers en invaller, #493)",
+      "herkomst": "github-review",
+      "scores": {
+        "code-correctheid": 55,
+        "code-kwaliteit": 78,
+        "code-architectuur": 80,
+        "code-veiligheid": 82,
+        "code-efficientie": 58,
+        "code-documentatie": 80,
+        "tests-dekking": 70,
+        "tests-kwaliteit": 75,
+        "tests-bewijs": 55,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 78,
+        "comm-actualiteit": 55,
+        "comm-eerlijkheid": 85,
+        "samenwerking": 70,
+        "overdracht": 68,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": 100,
+        "betrouwbaarheid": 62,
+        "omvang": 55
+      },
+      "evidence": "Diff van PR #503 (head 6fca8c8, 20 bestanden, +3064/-13) volledig gelezen; app/src/assistent/*.js, gesprek.js, voice.js, providers.rs (assistent_cli, args, stdin, parse_agy_stream_output), stt.rs, ai-work.yml en ai-overdracht.mjs nagelopen; git merge-tree --write-tree origin/main origin/pr503 geeft alleen conflict CHANGELOG.md; check-runs: scripts, frontend-quality, build, build-android groen, bewaker rood op claims. GitHub-review 6525080822. Niet gedaan: cargo test, echte microfoon/agy/claude-run, JS-tests los.",
+      "sterkte": "Veilige CLI-aanroep (vaste argumenten, vraag via stdin, geen shell-interpolatie, tools uit voor Claude, agy standaard uit), heldere modulsplitsing en goede JS-tests.",
+      "verbeterpunt": "Los de time-out op (45 s in JS tegen 240 s in Rust; 'Tijdslimiet' wordt door LIMIET_RE als limietfout gezien en zet de manager 60 min in rust) en filter de agy-parser op echo van de user-regel; daarna het CHANGELOG-conflict oplossen.",
+      "sha": "6fca8c84a162ab60353a34afd133906eacac1cca",
+      "confidence": "hoog",
+      "githubReviewId": 6525080822,
+      "githubReviewUrl": "https://github.com/BigD2920/the-council/pull/503#pullrequestreview-6525080822"
     }
   ]
 }

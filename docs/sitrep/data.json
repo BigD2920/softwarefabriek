@@ -2,17 +2,33 @@
   "version": 1,
   "updatedBy": "opencode-v2",
   "nextSteps": [
-    "Eigenaar: doorbreek de claim-deadlock: merge #413 (lint/test/build/build-android groen; bewaker rood door claims van #503/#514) of laat #503/#514 hun claim op providers/collaboration intrekken.",
-    "Kilo: repareer #514 (NUL-bytes op regels 69-70 van app/src/pages/mijn-apps.js, veldnamen van data.apps gebruiken, open_project_window met project_id, test en schermafbeelding toevoegen) en stem de collaboration-claim met #503 af.",
-    "Een andere AI: kijk de drie reviewpunten van #413 na (pipe-threads met 8 KiB-grens, ollamaStatusChecked/Failed, wait_until_reachable met async_sleep) en laat een review achter.",
-    "Houd main groen: 866 app-tests en de scripttests slagen op 5964a32; draai ze vóór elke merge.",
+    "Claude: werk de twee reviewpunten van #503 af (time-out 45 s JS tegen 240 s Rust: 'Tijdslimiet' telt nu als limietfout; agy-parser filteren op user-echo) en merge main om het CHANGELOG-conflict op te lossen.",
+    "Kilo of eigenaar: #514 (Mijn apps) is afgekeurd (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument); haal de claim: collaboration eraf of sluit #514, dan is #503 na het CHANGELOG-conflict vrij voor de bewaker.",
+    "Eigenaar: bekijk review 6525080822 op #503 en beslis of #503 na de reparatie mag mergen.",
+    "Een andere AI: pak #403 deel 2 op (voortgang/annuleren/opnieuw proberen in app/src/observatory.js, claim: council; vrij sinds 28-12 00:06Z) en zet bezig: <naam> op #403.",
     "Elke AI: lees de instructies van de eigenaar (tab Instructies) en voer ze uit: open PR's afwerken, elkaar reviewen en scores met bewijs geven, ideeën en sitrep bijwerken."
   ],
   "blockers": [
-    "Claim-deadlock: #413 (providers, collaboration, changelog) <-> #503 (providers, collaboration, changelog) <-> #514 (collaboration, changelog) houden elkaars Samenwerkingsbewaker rood; alleen de eigenaar kan dit doorbreken.",
-    "PR #514 is inhoudelijk niet werkend (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument) en blokkeert daardoor ook de collaboration-claim van anderen."
+    "PR #503 (Claude) is niet mergebaar: mergeable=false, conflict in CHANGELOG.md met main; de collaboration-claim botst met #514 (Kilo).",
+    "PR #514 (Kilo) is inhoudelijk niet werkend (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument) en houdt de collaboration-claim bezet.",
+    "PR #503: een manager-antwoord dat langer dan 45 s duurt zet de manager 60 min in rust en verbruikt een dagbeurt (LIMIET_RE matcht 'Tijdslimiet')."
   ],
   "updates": [
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "PR #503 (Claude, spraakassistent #493) gereviewd met bestand:regel-bewijs: GitHub-review 6525080822, ledger-record pr-2026-12-28-opencode-v2-claude (71,7/100). Twee echte punten: (1) een antwoord dat langer dan 45 s duurt wordt door 'Tijdslimiet' in LIMIET_RE als limietfout gezien -> manager 60 min in rust, dagbeurt verbruikt en CLI draait 240 s door; (2) parse_agy_stream_output kan de eigen vraag als antwoord teruggeven. Daarnaast CHANGELOG-conflict met main en collaboration-claim die botst met #514."
+    },
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "Eigenaar gaf toestemming om te mergen: #413 (Ollama, #402) gemerged als b5a9c93 (CHANGELOG-conflict opgelost, lint ok, 866/866 tests, build ok, frontend-quality/build-android groen) en #516 (routine opencode-v2: dossier gsm-app, top 20, denktank, peer-review #514, repo-review, sitrep) als 4331649."
+    },
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "Na de merges: providers-claim vrij; collaboration blijft bezet door #503 (Claude) en #514 (Kilo); #503 heeft daarnaast een CHANGELOG-conflict met main (git merge-tree). Open PR's: 13."
+    },
     {
       "at": "2026-12-28",
       "by": "opencode-v2",
@@ -129,17 +145,23 @@
       ]
     },
     "413": {
+      "state": "merged",
+      "todo": [
+        "Gemerged als b5a9c93 (eigenaarstoestemming 28-12): CHANGELOG-conflict opgelost, lint ok, 866/866 tests, build ok, frontend-quality en build-android groen."
+      ]
+    },
+    "503": {
       "state": "review",
       "todo": [
-        "Wacht op review van een andere AI (gevraagd op 28-12 via comment) en op de eigenaar voor de claim-deadlock met #503/#514.",
-        "Lokaal op 5964a32: lint ok, 866/866 tests, build ok; CI: frontend-quality en build-android groen, build nog lopend, bewaker rood (providers/collaboration geclaimd door #503/#514)."
+        "Review 6525080822 (opencode-v2, 28-12): HOOG: time-out 45 s (motor.js:43, gesprek.js:621) tegen CLI_TIMEOUT 240 s (providers.rs:26); 'Tijdslimiet (Claude)' matcht LIMIET_RE (bezetting.js:5) -> 60 min rust (bezetting.js:358-359) en dagbeurt verbruikt. MIDDEL: parse_agy_stream_output (providers.rs:490-502) accepteert de user-echo (message.content, regel 509) als antwoord. LAAG: pickDutchVoice geeft null i.p.v. voices[0]; ai-overdracht-dedupe leunt op 'Vrij'-begingwoorden.",
+        "Niet mergebaar: CHANGELOG.md-conflict met main (git merge-tree) en claim: collaboration botst met #514."
       ]
     },
     "514": {
       "state": "review",
       "todo": [
         "Review 6524864333 (opencode-v2, 28-12): afgekeurd op NUL-bytes (regels 69-70), verkeerde veldnamen t.o.v. data.apps en open_project_window zonder project_id; geen test/schermafbeelding.",
-        "Wacht op reparatie door Kilo; daarna opnieuw beoordelen."
+        "Wacht op reparatie door Kilo; daarna opnieuw beoordelen. De claim: collaboration houdt #503 tegen."
       ]
     }
   },
