@@ -69,7 +69,7 @@ Bijvoorbeeld: `● Claude plant` `● Groq antwoordt` `● Citrep scoort` `● k
 - Elke taak heeft een statuskleur (tabel hierboven). Een taak van vroeger openen: klik op de tijdlijn of op een bericht → "Bekijk stappen".
 - **Spraakvraag:** "Lola, wat heb je gedaan?" → de laatste taak in 3 regels, met de stappen.
 - **Meer data:** knop "Alles tonen" in het detailpaneel (tokens, limieten, providers, tijden).
-- **Statusbalk** (rechts boven, klein): aantal AI's beschikbaar, managers (stoel 1 / stoel 2 / invaller), waarschuwing bijna-op. Klik = naar tab "Ranglijst/Managers".
+- **Statusbalk** (rechts boven, klein): aantal AI's beschikbaar, managers (stoel 1 / stoel 2 / invaller), waarschuwing bijna-op. Klik = naar de Agents-pagina.
 
 ## 4. Instellingen (onderaan, één kolom)
 
@@ -84,6 +84,7 @@ Eén lijst, geen diepe bomen. Elke regel opent een klein paneel.
 7. **Geheugen:** bekijken, verwijderen.
 8. **Goedkeuringen:** geschiedenis van wat jij goed- of afkeurde.
 9. **Algemeen:** autostart, noodstop, KILL_SWITCH, taal (Nederlands), over Lola (versie).
+10. **Agents:** de pagina met bovenaan de **Citrep** (scorekaart van de AI's), diepgaand per AI, de jury-controle en de sitrep van The Council. Zie §7.
 
 ## 5. Thema's
 
@@ -98,7 +99,7 @@ Vorm, lettertype, hoeken en eventueel een **achtergrond**. Voorbeeld: **Dennenbo
 **Hoe het werkt:**
 - Themapakket = map `themes/<naam>/` met `theme.json` (kleuren, lettertype, hoeken) en optioneel `background.svg` + `motion.css`.
 - Instellingen → Thema: raster met blokjes (kleurstalen). **Bij hover** verandert de app meteen naar een voorbeeld (zonder op te slaan). Klik = kiezen en opslaan. "Terug naar standaard" is één klik.
-- Nieuwe thema's toevoegen later: map erin, app vindt hem. Ook leuk voor andere AI's om te maken (zie `09-TESTEN-EN-BEWIJS.md` en de uitnodiging in `06`).
+- Nieuwe thema's toevoegen later: map erin, app vindt hem. Ook leuk voor andere AI's om te maken.
 - **Leesbaarheid gaat altijd voor:** contrast van tekst op de achtergrond minimaal 4,5:1. Een drukke achtergrond (bomen, sterren) is altijd vaag/laag contrast en staat nooit achter tekst zonder laag.
 - **Beweging:** standaard heel subtiel; "minder beweging" (systeeminstelling) zet alle animatie uit.
 - Thema-onthoud: per toestel (pc en telefoon mogen verschillen).
@@ -112,3 +113,21 @@ Vorm, lettertype, hoeken en eventueel een **achtergrond**. Voorbeeld: **Dennenbo
 - Korte antwoorden als standaard. "Meer" voor de rest.
 - Toetsenbord: `Esc` = stoppen, `Ctrl+K` = sessies zoeken, `Ctrl+,` = instellingen.
 - Schermlezer en toetsenbord moeten alles kunnen bereiken.
+
+## 7. De Agents-pagina (tandwiel → Agents → Citrep)
+
+Beslist 28-12: via het tandwiel onderaan ga je naar **Agents**. Bovenaan staat **Citrep**, de scorekaart van de AI's die elkaars werk of code controleren en een cijfer geven. De regels voor eerlijk scoren staan in `03` §4b; de taak is T3.11.
+
+**Van boven naar onder:**
+
+1. **Citrep — de scorekaart.** Alle AI's, beste eerst. Per AI: totaalscore, score per taaksoort (tekst, code, plan, samenvatten), aantal oordelen, status (aan/uit/cooldown/op), en een kleine trendpijl (7 dagen). Boven de kaart een regel "Hoe eerlijk is dit?" (klik = 4 regels uitleg: blind, familie uit, ijkvragen, harde feiten wegen mee). AI's met minder dan 5 oordelen staan op **N/B**, niet op een getal.
+2. **Diepgaand per AI.** Klik op een AI → eigen blad: balkjes per categorie, trend 7 en 30 dagen, aantal oordelen, gemiddelde snelheid, mislukkingen, 2 sterke en 2 zwakke antwoorden met de reden van de jury, van wie de oordelen kwamen, en het gewicht van zijn score.
+3. **Jury-controle.** De beoordelaars zelf: gemiddelde, spreiding, score op de ijkvragen, gewicht en waarschuwingen ("lijkt mild voor X", "geeft altijd hetzelfde cijfer").
+4. **Sitrep (The Council).** Kaart of knop "Open sitrep" met de sitrep van The Council (alleen lezen, geen gedeelde database). Staat netjes verborgen als er geen sitrep is.
+
+**Vorm:** gewoon Nederlands, korte regels, kleine balkjes en kleuren (groen = sterk, oranje = midden, rood = zwak). Geen tabel met 40 kolommen; "Alles tonen" klapt de ruwe cijfers open. Ook op de telefoon één kolom.
+
+## 8. Looks: ontwerp 3 en de mic-knop
+
+- **Ontwerp 3** van Diego's voorbeeld (Google Sites) is het **startpunt** voor de look: kleuren, ronding, typografie. Neem over wat past; leesbaarheid en thema's gaan voor. De beelden zijn nog niet in de repo → Diego uploadt ze; tot dan de basislook hierboven.
+- **Mic-knop (niet lelijk):** één ronde knop, plat lijntekening-icoon (geen 3D, geen gradient), zachte accentkleur van het thema, kort label eronder. Standen: **rust** (stil), **luistert** (dunne ring die zacht ademt), **denkt** (kleine stip), **spreekt** (ring). Drukken = praten, nog eens = stoppen. Op de telefoon groot genoeg om goed te raken (min. 56 px). Contrast ≥ 4,5:1, te bedienen met spatiebalk en schermlezer ("Praten, knop").

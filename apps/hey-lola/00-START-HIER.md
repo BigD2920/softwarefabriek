@@ -19,12 +19,13 @@ Alles is gratis, behalve de twee managers die jij al betaalt.
 | `01-PLAN.md` | Visie, architectuur, technische keuzes, mappenstructuur, datamodel. |
 | `02-STAPPEN.md` | **Alle bouwstappen** als taken met een test erbij (fase 0 t/m 4). Hier begint het echte werk. |
 | `02b-STAPPEN-FASE-5-7.md` | Het tweede deel van de bouwstappen: vermogens, proeven, later (fase 5, 6 en 7). |
+| `02c-STAPPEN-AGENTS-EN-CITREP.md` | Aanvulling: de Agents-pagina (tandwiel → Agents → Citrep), eerlijke Citrep en de mic-knop (ontwerp 3). |
 | `03-MANAGERS-EN-SCOREBORD.md` | De twee stoelen, de invaller, de Citrep en de tegoedwacht. |
 | `04-STEM-EN-HEY-LOLA.md` | Spraak, het codewoord en automatisch opstarten. |
 | `05-IDEEEN.md` | Ideeën en keuzes om over te praten. Nog niets verplicht. |
 | `06-OPDRACHT-VOOR-BOUWER.md` | Plakprompt voor een bouwer-AI. Zo pak je een taak op. |
 | `07-VERMOGENS-EN-TOOLS.md` | Wat Lola kan: pc en browser overnemen, code laten maken, media, skills/plugins, elke AI toevoegen, gratis periodes, nooit zonder AI vallen. |
-| `08-SCHERM-EN-THEMAS.md` | Het strakke scherm, de activiteitenbalk met kleurtjes, en de thema's (incl. Dennenbos). |
+| `08-SCHERM-EN-THEMAS.md` | Het strakke scherm, de activiteitenbalk met kleurtjes, de Agents-pagina en de thema's (incl. Dennenbos). |
 | `09-TESTEN-EN-BEWIJS.md` | De bewijsregel, de 13 stressproeven, de meetdoelen en de eindchecklist. |
 | `voorbeelden/` | Voorbeeldconfigs (`litellm`, `providers`, `policy`, `managers`). |
 
@@ -74,5 +75,5 @@ Praten · de pc overnemen · in jouw browser werken · web opzoeken en samenvatt
 ## Volgende stap
 
 1. Deze map staat in de repo onder `apps/hey-lola/`.
-2. Geef `06-OPDRACHT-VOOR-BOUWER.md` aan een bouwer-AI. Die werkt `02-STAPPEN.md` en `02b-STAPPEN-FASE-5-7.md` af, taak per taak, met test en bewijs.
+2. Geef `06-OPDRACHT-VOOR-BOUWER.md` aan een bouwer-AI. Die werkt `02-STAPPEN.md`, `02b-STAPPEN-FASE-5-7.md` en `02c-STAPPEN-AGENTS-EN-CITREP.md` af, taak per taak, met test en bewijs.
 3. Een nieuwe beslissing van Diego? Zet ze in `BESLISSINGEN.md` en maak er een stap van in `02-STAPPEN.md`.
