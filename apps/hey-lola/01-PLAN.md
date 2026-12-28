@@ -1,5 +1,7 @@
 # Hey Lola — plan en architectuur
 
+> **Let op (28-12-2026):** de app is gebouwd in Node en TypeScript, in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola). De Python-techniek hieronder is achterhaald; bouw geen tweede versie. Stand en vrije taken: [README.md](README.md).
+
 Datum: 28-12-2026. Bron: Diego's woorden (28-12), het Gemini-rapport "The Council: Technische Architectuur…" (27-12-2026) en de eerdere plannen in `voice-werkplek-bouwplan.md`.
 Labels: **zeker** = officiële bron of Diego's eigen woorden. **volgens rapport** = uit het Gemini-rapport, niet zelf nagekeken. **onzeker** = niet getest. **onbekend** = weet ik niet.
 

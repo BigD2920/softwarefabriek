@@ -1,5 +1,7 @@
 # Hey Lola — bouwstappen (aanvulling: Agents-pagina, eerlijke Citrep, mic-knop)
 
+> **Let op (28-12-2026):** de app is gebouwd in Node en TypeScript, in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola). De Python-techniek hieronder is achterhaald; bouw geen tweede versie. Stand en vrije taken: [README.md](README.md).
+
 Dit is een aanvulling op `02-STAPPEN.md` en `02b-STAPPEN-FASE-5-7.md`. Zelfde afspraken en werkwijze.
 Datum: 28-12-2026. Beslissing Diego: zie `BESLISSINGEN.md` nrs. 14–16.
 

@@ -1,5 +1,7 @@
 # Hey Lola — alle bouwstappen
 
+> **Let op (28-12-2026):** de app is gebouwd in Node en TypeScript, in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola). De Python-techniek hieronder is achterhaald; bouw geen tweede versie. Stand en vrije taken: [README.md](README.md).
+
 Datum: 28-12-2026. Elke taak heeft een **klaar-als** (een test of controle). Een taak is pas af als die controle slaagt.
 Nieuwe beslissing van Diego? Zet ze eerst in `BESLISSINGEN.md` en maak er dan hier een taak of stap van.
 

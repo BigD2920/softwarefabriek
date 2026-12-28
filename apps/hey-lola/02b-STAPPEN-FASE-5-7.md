@@ -1,5 +1,7 @@
 # Hey Lola — alle bouwstappen (vervolg: fase 5, 6 en 7)
 
+> **Let op (28-12-2026):** de app is gebouwd in Node en TypeScript, in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola). De Python-techniek hieronder is achterhaald; bouw geen tweede versie. Stand en vrije taken: [README.md](README.md).
+
 Dit is het tweede deel van `02-STAPPEN.md`. De afspraken en de volgorde staan daar.
 
 ## FASE 5 — Vermogens, tools en geheugen

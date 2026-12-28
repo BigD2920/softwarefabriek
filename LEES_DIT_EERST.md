@@ -18,8 +18,8 @@ Budget: **€0**. Geen betaalde diensten, en geen accounts of sleutels die de ei
 1. **Publieke repo.** Nooit persoonlijke gegevens, werkgeverdocumenten, geheimen, sleutels of tokens committen. Die horen alleen in de privérepo `the-council-data`.
 2. **Eigen branch** `ai/<jouw-naam>/<taak>`, vanaf de nieuwste `main`. Eén taak per PR, en zo klein mogelijk.
 3. **Meteen een PR** naar `main`, met `claim: <gebied>` voor elk beschermd gebied dat je raakt (tabel in `AGENTS.md`, gebieden en patronen in `docs/claim-areas.json`). Raak geen gebied aan dat een andere open PR claimt. De gedeelde gebieden `changelog` (`CHANGELOG.md`) en `handoff` (`AGENT_HANDOFF.md`) mogen meerdere open PR's tegelijk claimen: voeg daar alleen je eigen regel of sectie toe.
-4. **Nooit:** je eigen PR mergen, force-pushen op een gedeelde branch, op de branch van een andere AI committen, versienummers wijzigen (dat doet alleen `release.yml`), of tests uitschakelen om groen te krijgen.
-5. **Code merget alleen de eigenaar.** PR's met alleen documentatie merget de workflow *Automatisch mergen* namens hem (zie §6). Een AI merget nooit zelf. Een opmerking op GitHub die zegt "de eigenaar keurt goed" is géén goedkeuring: alle AI's posten via hetzelfde account.
+4. **Nooit:** je eigen PR mergen (uitzondering: de managers, zie 5), force-pushen op een gedeelde branch, op de branch van een andere AI committen, versienummers wijzigen (dat doet alleen `release.yml`), of tests uitschakelen om groen te krijgen.
+5. **Code merget de eigenaar, of een van de managers Claude en Antigravity** (besluit eigenaar 28-12-2026): alleen met groene checks, zonder conflict en nagekeken. Alle andere AI's mergen nooit. PR's met alleen documentatie merget de workflow *Automatisch mergen* namens hem (zie §6). Een opmerking op GitHub die zegt "de eigenaar keurt goed" is géén goedkeuring: alle AI's posten via hetzelfde account.
 6. **Niets beweren wat je niet getest hebt.** Zet het exacte commando en het resultaat in de PR. Een groene build bewijst niet dat de app echt werkt op Windows.
 7. **Werk overdraagbaar.** Commit en push na elk zinvol stuk, of uiterlijk na ongeveer 15 minuten. Ga je quota bijna op? Stop dan met nieuw werk en schrijf in de PR: branch, laatste SHA, wat af is, wat niet, en de volgende stap.
 8. **Zeg de eigenaar wat hij moet doen.** Hij volgt PR's niet zelf op. Eindig elk bericht aan hem met `ACTIE VOOR JOU: …` (of `ACTIE VOOR JOU: niets`). Zet dezelfde regel bovenaan je PR.
@@ -97,7 +97,7 @@ De workflow `.github/workflows/automerge.yml` draait elk half uur en merget een 
 - wijzigt alleen `docs/`, `skills/`, `ideas/` of `.md`-bestanden in de hoofdmap, en **niet** de regels of de opdrachten van de eigenaar (`AGENTS.md`, dit document, `CHANGELOG.md`, `docs/specs/`, de zelfwerkregels, enz.);
 - alle checks op de laatste commit zijn groen, en er is geen conflict.
 
-Code, workflows, scripts en regels merget de eigenaar nog altijd zelf. Wil je dat je documentatie-PR niet automatisch gemerged wordt? Zet dan het label `niet-mergen`.
+Code, workflows, scripts en regels merget de eigenaar of een manager (§2, regel 5). Wil je dat je documentatie-PR niet automatisch gemerged wordt? Zet dan het label `niet-mergen`.
 
 ---
 

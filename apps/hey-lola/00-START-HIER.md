@@ -1,6 +1,8 @@
 # Hey Lola — start hier
 
-Datum: 28-12-2026. Status: **bouwpakket klaar, nog niets gebouwd.**
+> **Let op (28-12-2026):** de app is gebouwd in Node en TypeScript, in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola). De Python-techniek hieronder is achterhaald; bouw geen tweede versie. Stand en vrije taken: [README.md](README.md).
+
+Datum: 28-12-2026. Status: **eerste versie gebouwd**, zie [README.md](README.md).
 Lola is een **aparte app** met eigen code en eigen database. Ze staat los van The Council en van Job Hunter. Ze deelt er geen code mee; we nemen alleen goede ideeën over (limietteller, goedkeuringskaart, ranglijst, lokale spraak).
 De plannen en de app staan in de **publieke repo van The Council**, onder `apps/hey-lola/`. Zo komen AI's er makkelijk bij. Later verhuist alles naar de nieuwe repo **De Softwarefabriek**. Zie `BESLISSINGEN.md`.
 
