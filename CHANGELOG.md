@@ -2,6 +2,9 @@
 - `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
 - Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).
 
+## Unreleased - Model downloaden met voortgang, annuleren en opnieuw proberen in het observatorium (#403, deel 2)
+- `app/src/observatory.js`: de lokale downloads in het AI-observatorium (de Europese modelbibliotheek en de knop *Lokaal downloaden* per familie) gebruiken nu `pullModelWithProgress` en `cancelModelPull` uit `app/src/ollama-pull.js`: een voortgangsbalk met percentage en gedownloade/totale grootte via de `ollama-pull-progress`-events, een knop *Annuleren* tijdens de download en een knop *Opnieuw proberen* na een fout of annulering. De status blijft in `runtime.pullStates` staan zodat een hertekende pagina de voortgang blijft tonen (het Europese bibliotheekpaneel blijft daarbij open), en *Geinstalleerd* verschijnt pas na bevestiging in `ollama_list_models`.
+- Nieuwe tests: 7 JS-tests in `app/tests/observatory-pull.test.js` (bezig, klaar, geannuleerd, mislukt, opnieuw proberen, nooit installed zonder bevestiging, en de weergave in beide panelen). (opencode-v2)
 ## Unreleased - Eigen launcher voor De Softwarefabriek (#469)
 - Nieuw `launcher/`: tegels uit `apps/overzicht.json`, zoeken, laatst gebruikt eerst, eigen adressen op het toestel, bewaren en inlezen. Los van The Council.
 

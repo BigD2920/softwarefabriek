@@ -8,6 +8,7 @@
 import { CLOUD_PROVIDERS, isUsefulModel, refreshConnections, classifyModel } from "./connections.js";
 import { ensureCouncilPrefs, addMember, benchMember, unbenchMember, memberKey, MAX_MEMBERS, MAX_BENCH, PER_ROUND_OPTIONS } from "./council-round.js";
 import { SPECIALIST_ROLES, ensureSpecialistTeams, assignToRole, autoFillSpecialistTeams, entryId, SPECIALIST_TEAM_SIZE, TEAM_SIZES } from "./specialist-teams.js";
+import { pullModelWithProgress, cancelModelPull, createPullState, formatBytes } from "./ollama-pull.js";
 
 export const OBS_UPDATED = "2026-12-14";
 export const REGION_TARGET = 5;
@@ -616,13 +617,50 @@ export function getRoutes(familyId, familyName) {
   return r;
 }
 
+/** Knoptekst voor een lokale download (#403, deel 2): bezig, controleren, opnieuw proberen of gewoon downloaden. */
+export function pullButtonLabel(state, standaard = "") {
+  if (!state) return standaard;
+  if (state.phase === "downloading") {
+    const heeftPct = state.percent !== null && state.percent !== undefined && Number.isFinite(Number(state.percent));
+    return heeftPct ? `⏳ Downloaden… ${Math.round(Number(state.percent))}%` : "⏳ Downloaden…";
+  }
+  if (state.phase === "verifying") return "⏳ Controleren of het model lokaal staat…";
+  if (state.phase === "error" || state.phase === "cancelled") return "↻ Opnieuw proberen";
+  return standaard;
+}
+
+/** Voortgangsblok met percentage, balk, gedownloade/totale grootte en Annuleren (#403, deel 2). */
+export function pullProgressHtml(state, kind, id, esc = s => String(s ?? "")) {
+  if (!state) return "";
+  const attr = suffix => `${kind === "eu" ? "data-eu-" : "data-obs-"}${suffix}="${esc(id)}"`;
+  if (state.phase === "downloading") {
+    const heeftPct = state.percent !== null && state.percent !== undefined && Number.isFinite(Number(state.percent));
+    const pct = heeftPct ? Math.max(0, Math.min(100, Math.round(Number(state.percent)))) : null;
+    const grootte = state.total > 0
+      ? `${formatBytes(state.completed)} / ${formatBytes(state.total)}`
+      : state.completed > 0 ? formatBytes(state.completed) : "";
+    const tekst = [pct !== null ? `${pct}%` : "", grootte, state.status || ""].filter(Boolean).join(" · ");
+    return `<div class="obs-pull-progress" style="display:grid;gap:4px;margin-top:4px"><progress max="100" value="${pct ?? 0}" style="width:100%;height:8px" aria-label="Downloadvoortgang van ${esc(state.model || "het model")}"></progress><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><small class="obs-muted">Bezig: ${esc(tekst || "starten")}</small><button type="button" ${attr("cancel")}>Annuleren</button></div></div>`;
+  }
+  if (state.phase === "verifying") return `<small class="obs-muted">Controleren of het model echt lokaal aanwezig is.</small>`;
+  if (state.phase === "error") return `<small class="obs-err" role="alert">${esc(state.error ? `Mislukt: ${state.error}` : "Mislukt. Probeer opnieuw.")}</small>`;
+  if (state.phase === "cancelled") return `<small class="obs-muted">Geannuleerd. Klik op Opnieuw proberen om verder te gaan.</small>`;
+  return "";
+}
+
 function localPull(f, list, runtime, esc) {
   const tag = LOCAL_PICKS[f.id];
   if (!tag) return "";
   const have = list.some(a => a.provider === "ollama");
-  const busy = runtime.busy?.["pull-" + f.id];
-  const res = runtime.results?.["pull-" + f.id];
-  return `<div class="obs-pull">${have ? `<small class="obs-ok">✓ Lokaal gedownload</small>` : `<button data-obs-pull="${esc(f.id)}" ${busy ? "disabled" : ""}>${busy ? "⏳ Downloaden… (kan lang duren)" : "⬇ Lokaal downloaden (gratis, privé)"}</button><small class="obs-muted">${esc(tag)} via Ollama${runtime.ollamaRunning === false ? ' · Ollama niet gevonden: <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">installeer Ollama ↗</a>' : ""}</small>`}${res ? `<small class="${res.ok ? "obs-ok" : "obs-err"}">${esc(res.text)}</small>` : ""}</div>`;
+  const key = "pull-" + f.id;
+  const state = runtime?.pullStates?.[key];
+  const busy = !!runtime?.busy?.[key];
+  const installed = state?.phase === "installed";
+  const res = runtime?.results?.[key];
+  const knop = have || installed
+    ? `<small class="obs-ok">✓ Lokaal gedownload</small>`
+    : `<button data-obs-pull="${esc(f.id)}" ${busy ? "disabled" : ""}>${esc(pullButtonLabel(state, "⬇ Lokaal downloaden (gratis, privé)"))}</button><small class="obs-muted">${esc(tag)} via Ollama${runtime?.ollamaRunning === false ? ' · Ollama niet gevonden: <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">installeer Ollama →</a>' : ""}</small>`;
+  return `<div class="obs-pull">${knop}${pullProgressHtml(state, "obs", f.id, esc)}${res ? `<small class="${res.ok ? "obs-ok" : "obs-err"}">${esc(res.text)}</small>` : ""}</div>`;
 }
 
 function howToGet(f, esc) {
@@ -676,19 +714,22 @@ export function europeanCatalogPanel(data, runtime, esc) {
   const rows = entries.map(e => {
     const have = isLocalModelInstalled(e, installed);
     const fit = assessHardwareFit(e);
-    const busy = runtime?.busy?.["eu-pull-" + e.id];
-    const res = runtime?.results?.["eu-pull-" + e.id];
+    const key = "eu-pull-" + e.id;
+    const state = runtime?.pullStates?.[key];
+    const busy = !!(runtime?.busy?.[key] || state?.phase === "downloading" || state?.phase === "verifying");
+    const res = runtime?.results?.[key];
     const action = have
       ? `<span class="pill conn-ok">✓ Geïnstalleerd in Ollama</span>`
       : e.downloadable
-        ? `<button class="primary" data-eu-pull="${esc(e.id)}" ${busy ? "disabled" : ""}>${busy ? "⏳ Downloaden via Ollama…" : `⬇ Download (${e.diskGb} GB, €0)`}</button>`
+        ? `<button class="primary" data-eu-pull="${esc(e.id)}" ${busy ? "disabled" : ""}>${esc(pullButtonLabel(state, `⬇ Download (${e.diskGb} GB, €0)`))}</button>`
         : `<span class="pill">Niet direct via Ollama</span>`;
     return `<article class="obs-card" style="padding:12px">
       <div class="obs-head">${flagHtml(e.country)}<div><b>${esc(e.name)}</b><small>${esc(e.developer)} · ${esc(e.country)} · ${e.paramsB}B · ${esc(e.license)}</small></div></div>
       <small class="obs-muted" style="display:block;margin:6px 0 4px"><b>Herkomst:</b> ${esc(e.originType)} · <b>Talen:</b> ${esc(e.languages)}</small>
       <small class="obs-muted" style="display:block;margin-bottom:6px"><b>Hardware:</b> ${esc(fit.label)} · <b>Quant:</b> ${esc(e.quantization)} · gecontroleerd ${esc(e.checkedAt)}</small>
       ${e.unavailableReason ? `<small class="obs-err" style="display:block;margin-bottom:6px">${esc(e.unavailableReason)}</small>` : ""}
-      <div class="backup-actions" style="margin-top:6px">${action}<a class="obs-get-link" href="${esc(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">Bron &amp; licentie ↗</a></div>
+      <div class="backup-actions" style="margin-top:6px">${action}<a class="obs-get-link" href="${esc(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">Bron &amp; licentie →</a></div>
+      ${pullProgressHtml(state, "eu", e.id, esc)}
       ${res ? `<small class="${res.ok ? "obs-ok" : "obs-err"}" style="display:block;margin-top:6px">${esc(res.text)}</small>` : ""}
     </article>`;
   }).join("");
@@ -748,7 +789,53 @@ export function observatoryView(data, runtime, esc) {
 </div>`;
 }
 
-export function bindObservatory({ getData, runtime, invoke, save, addLog, rerender }) {
+/**
+ * Start een lokale modeldownload met voortgang, annuleren en opnieuw proberen (issue #403, deel 2).
+ * `key` is de sleutel in `runtime.busy`, `runtime.pullStates` en `runtime.results` ("pull-<id>" of "eu-pull-<id>").
+ * De status blijft in `runtime.pullStates[key]` staan, zodat een hertekende pagina de voortgang blijft tonen.
+ */
+export async function startObservatoryPull({
+  key, model, runtime, invoke, listen = null, onChange = () => {}, onInstalled = null, throttleMs = 150, now = Date.now,
+}) {
+  const doel = String(model || "").trim();
+  if (!key || !doel || !runtime) return null;
+  runtime.busy ??= {};
+  const kaart = (runtime.pullStates ??= {});
+  const vorige = kaart[key];
+  if (runtime.busy[key] || vorige?.phase === "downloading" || vorige?.phase === "verifying") return vorige ?? null;
+  runtime.busy[key] = true;
+  if (runtime.results) runtime.results[key] = null;
+  let laatste = { ...createPullState(doel), phase: "downloading", status: "starten" };
+  let laatsteMelding = 0;
+  const meld = (force = false) => {
+    kaart[key] = laatste;
+    const tijd = typeof now === "function" ? Number(now()) || 0 : Date.now();
+    if (force || tijd - laatsteMelding >= throttleMs) {
+      laatsteMelding = tijd;
+      onChange(laatste);
+    }
+  };
+  meld(true);
+  try {
+    laatste = await pullModelWithProgress({
+      model: doel,
+      invoke,
+      listen,
+      onUpdate: state => { laatste = state; meld(false); },
+    });
+  } catch (e) {
+    laatste = { ...laatste, phase: "error", error: String(e?.message ?? e), canRetry: true };
+  }
+  runtime.busy[key] = false;
+  kaart[key] = laatste;
+  if (laatste.phase === "installed" && typeof onInstalled === "function") {
+    try { await onInstalled(laatste); } catch { /* de download zelf is gelukt; de rest is bijzaak */ }
+  }
+  onChange(laatste);
+  return laatste;
+}
+
+export function bindObservatory({ getData, runtime, invoke, save, addLog, rerender, listen = null }) {
   const $ = s => document.querySelector(s);
   const o = () => ensureObservatory(getData());
   if (runtime && !runtime.loaded && !runtime.loadingForObs) {
@@ -770,45 +857,58 @@ export function bindObservatory({ getData, runtime, invoke, save, addLog, rerend
   const euSize = $("#eu-lib-size"); if (euSize) euSize.onchange = () => setEuFilter("maxDiskGb", Number(euSize.value) || 0);
   const euDl = $("#eu-lib-dl"); if (euDl) euDl.onchange = () => setEuFilter("onlyDownloadable", euDl.checked);
 
-  document.querySelectorAll("[data-eu-pull]").forEach(b => b.onclick = async () => {
-    const entry = EUROPEAN_LOCAL_CATALOG.find(e => e.id === b.dataset.euPull);
-    if (!entry || !entry.downloadable || !entry.pullTag || runtime.busy["eu-pull-" + entry.id]) return;
-    runtime.busy["eu-pull-" + entry.id] = true;
-    runtime.results["eu-pull-" + entry.id] = null;
-    rerender();
-    try {
-      await invoke("ollama_pull", { model: entry.pullTag });
-      runtime.loaded = false;
-      await refreshConnections(runtime, invoke);
-      const confirmed = isLocalModelInstalled(entry, runtime.models?.ollama || []);
-      if (confirmed) {
-        runtime.results["eu-pull-" + entry.id] = { ok: true, text: `✓ ${entry.name} geverifieerd in Ollama. Je kunt hem nu toevoegen aan je raad.` };
-        addLog(`Europees lokaal model gedownload & bevestigd: ${entry.name} (${entry.pullTag})`);
-        o().needsRescan = true; runtime.autoScanTried = false; save();
-      } else {
-        runtime.results["eu-pull-" + entry.id] = { ok: false, text: "Ollama meldde klaar, maar het model verscheen nog niet in de lokale modellijst. Klik op 'Scan naar AI's' of probeer opnieuw." };
-      }
-    } catch (e) {
-      runtime.results["eu-pull-" + entry.id] = { ok: false, text: "Download mislukt: " + String(e?.message ?? e) };
+  // Lokale modeldownloads (#403, deel 2): streaming voortgang, annuleren en opnieuw proberen.
+  const pullSleutel = (kind, id) => (kind === "eu" ? "eu-pull-" : "pull-") + id;
+  const pullModelVoor = (kind, id) => {
+    if (kind === "eu") {
+      const entry = EUROPEAN_LOCAL_CATALOG.find(e => e.id === id);
+      return entry && entry.downloadable ? entry.pullTag || "" : "";
     }
-    runtime.busy["eu-pull-" + entry.id] = false;
+    return LOCAL_PICKS[id] || "";
+  };
+  const herrender = () => {
+    const open = document.querySelector("#eu-library-panel")?.open;
     rerender();
-    const panel = document.querySelector("#eu-library-panel"); if (panel) panel.open = true;
-  });
-
-  document.querySelectorAll("[data-obs-pull]").forEach(b => b.onclick = async () => {
-    const id = b.dataset.obsPull, tag = LOCAL_PICKS[id];
-    if (!tag || runtime.busy["pull-" + id]) return;
-    runtime.busy["pull-" + id] = true; runtime.results["pull-" + id] = null; rerender();
+    if (open) { const panel = document.querySelector("#eu-library-panel"); if (panel) panel.open = true; }
+  };
+  const tauriListen = async () => {
+    if (typeof listen === "function") return listen;
     try {
-      await invoke("ollama_pull", { model: tag });
-      runtime.results["pull-" + id] = { ok: true, text: "Gedownload. Het model staat nu bij je beschikbare AI's." };
-      addLog(`Lokaal model gedownload: ${tag}`);
-      runtime.loaded = false; await refreshConnections(runtime, invoke);
-      o().needsRescan = true; runtime.autoScanTried = false; save();
-    } catch (e) { runtime.results["pull-" + id] = { ok: false, text: String(e?.message ?? e) }; }
-    runtime.busy["pull-" + id] = false; rerender();
-  });
+      const eventApi = await import("@tauri-apps/api/event");
+      return typeof eventApi.listen === "function" ? eventApi.listen : null;
+    } catch { return null; }
+  };
+  const beginPull = async (kind, id) => {
+    const model = pullModelVoor(kind, id);
+    const key = pullSleutel(kind, id);
+    if (!model || runtime.busy?.[key]) return;
+    const entry = kind === "eu" ? EUROPEAN_LOCAL_CATALOG.find(e => e.id === id) : null;
+    startObservatoryPull({
+      key, model, runtime, invoke, listen: await tauriListen(),
+      onChange: herrender,
+      onInstalled: async () => {
+        runtime.loaded = false;
+        await refreshConnections(runtime, invoke);
+        o().needsRescan = true;
+        runtime.autoScanTried = false;
+        save();
+        addLog(entry ? `Europees lokaal model gedownload & bevestigd: ${entry.name} (${model})` : `Lokaal model gedownload: ${model}`);
+      },
+    }).catch(e => {
+      runtime.results[key] = { ok: false, text: String(e?.message ?? e) };
+      herrender();
+    });
+  };
+  const annuleerPull = async (kind, id) => {
+    const key = pullSleutel(kind, id);
+    const model = runtime.pullStates?.[key]?.model || pullModelVoor(kind, id);
+    if (!model) return;
+    try { await cancelModelPull({ model, invoke }); } catch { /* de download is misschien al klaar */ }
+  };
+  document.querySelectorAll("[data-eu-pull]").forEach(b => b.onclick = () => beginPull("eu", b.dataset.euPull));
+  document.querySelectorAll("[data-eu-cancel]").forEach(b => b.onclick = () => { annuleerPull("eu", b.dataset.euCancel); });
+  document.querySelectorAll("[data-obs-pull]").forEach(b => b.onclick = () => beginPull("obs", b.dataset.obsPull));
+  document.querySelectorAll("[data-obs-cancel]").forEach(b => b.onclick = () => { annuleerPull("obs", b.dataset.obsCancel); });
   const ts = $("#obs-teamsize");
   if (ts) ts.onchange = () => { getData().specialistTeamSize = Number(ts.value); ensureSpecialistTeams(getData()); addLog(`Teamgrootte per rol: Top ${ts.value}`); save(); rerender(); };
   const scan = $("#obs-scan");
