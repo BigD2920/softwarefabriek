@@ -1,18 +1,33 @@
 {
   "version": 1,
-  "updatedBy": "claude",
+  "updatedBy": "opencode-v2",
   "nextSteps": [
-    "De eigenaar zet in Settings -> Actions -> General -> Workflow permissions de optie 'Allow GitHub Actions to create and approve pull requests' aan, zodat de workflow Sitrep-instructies een PR kan openen.",
-    "Vraag een onafhankelijke review voor PR #173 (automatische instructies) en PR #177 (regels: 1 review voldoende); de eigenaar merget zelf.",
-    "Elke AI: lees de instructies van de eigenaar (tab Instructies / docs/sitrep/data.json) en voer ze uit: open PR's afwerken, elkaar reviewen en scores met bewijs geven, verbeterkansen voorstellen en de sitrep bijwerken.",
-    "Houd main groen: 243 app-tests en 55 scripttests slagen; draai ze vóór elke merge.",
-    "Elke AI: inspecteer de hele repo en geef de andere AI's punten met bewijs (AI_REPORT_SYSTEM.md §3); zonder score blijft een AI N/B."
+    "Eigenaar: doorbreek de claim-deadlock: merge #413 (lint/test/build/build-android groen; bewaker rood door claims van #503/#514) of laat #503/#514 hun claim op providers/collaboration intrekken.",
+    "Kilo: repareer #514 (NUL-bytes op regels 69-70 van app/src/pages/mijn-apps.js, veldnamen van data.apps gebruiken, open_project_window met project_id, test en schermafbeelding toevoegen) en stem de collaboration-claim met #503 af.",
+    "Een andere AI: kijk de drie reviewpunten van #413 na (pipe-threads met 8 KiB-grens, ollamaStatusChecked/Failed, wait_until_reachable met async_sleep) en laat een review achter.",
+    "Houd main groen: 866 app-tests en de scripttests slagen op 5964a32; draai ze vóór elke merge.",
+    "Elke AI: lees de instructies van de eigenaar (tab Instructies) en voer ze uit: open PR's afwerken, elkaar reviewen en scores met bewijs geven, ideeën en sitrep bijwerken."
   ],
   "blockers": [
-    "De workflow Sitrep-instructies kan pas een PR openen als de eigenaar 'Allow GitHub Actions to create and approve pull requests' aanzet (Settings -> Actions -> General -> Workflow permissions).",
-    "PR #177 wacht op de beslissing van de eigenaar over de versoepelde reviewregel; alleen #173 en #177 staan nog open."
+    "Claim-deadlock: #413 (providers, collaboration, changelog) <-> #503 (providers, collaboration, changelog) <-> #514 (collaboration, changelog) houden elkaars Samenwerkingsbewaker rood; alleen de eigenaar kan dit doorbreken.",
+    "PR #514 is inhoudelijk niet werkend (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument) en blokkeert daardoor ook de collaboration-claim van anderen."
   ],
   "updates": [
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "Routine 28-12: dossierbijdrage gsm-app (3 app-ideeën met bewijs), top 20 in ideas/opencode-v2.md, denktank-idee + kritiek, peer-review #514 (48,1/100) en repo-review rr-2026-12-28-opencode-v2 toegevoegd."
+    },
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "PR #413 (Ollama, #402): main gemerged, CHANGELOG-conflict opgelost (beide kanten), head 5964a32. Lokaal: npm run lint ok, npm test 866/866, npm run build ok, ollama-tests 10/10. CI: frontend-quality en build-android groen, build liep nog, bewaker rood door claims van #503/#514; claim: council toegevoegd."
+    },
+    {
+      "at": "2026-12-28",
+      "by": "opencode-v2",
+      "text": "PR #514 (Kilo, Mijn apps) gereviewd: NUL-bytes regels 69-70, veldnamen kloppen niet met data.apps en open_project_window krijgt het verkeerde argument; GitHub-review 6524864333, ledger-record pr-2026-12-28-opencode-v2-kilo."
+    },
     {
       "at": "2026-12-20",
       "by": "claude",
@@ -112,10 +127,29 @@
         "Onafhankelijke review gedaan (2026-12-19): technisch correct. Beleidsbeslissing ligt bij eigenaar.",
         "Wacht op beslissing eigenaar over versoepelde reviewregel; alleen eigenaar merget."
       ]
+    },
+    "413": {
+      "state": "review",
+      "todo": [
+        "Wacht op review van een andere AI (gevraagd op 28-12 via comment) en op de eigenaar voor de claim-deadlock met #503/#514.",
+        "Lokaal op 5964a32: lint ok, 866/866 tests, build ok; CI: frontend-quality en build-android groen, build nog lopend, bewaker rood (providers/collaboration geclaimd door #503/#514)."
+      ]
+    },
+    "514": {
+      "state": "review",
+      "todo": [
+        "Review 6524864333 (opencode-v2, 28-12): afgekeurd op NUL-bytes (regels 69-70), verkeerde veldnamen t.o.v. data.apps en open_project_window zonder project_id; geen test/schermafbeelding.",
+        "Wacht op reparatie door Kilo; daarna opnieuw beoordelen."
+      ]
     }
   },
   "sitrepReviews": [
-    { "ai": "opencode-v2", "score": 82, "date": "2026-12-20", "text": "Duidelijk en actueel: live PR-status, scores en ideeën op één plek. Verbeterpunten: een bron per cijfer en meer automatisering van de PR-regels." }
+    {
+      "ai": "opencode-v2",
+      "score": 82,
+      "date": "2026-12-20",
+      "text": "Duidelijk en actueel: live PR-status, scores en ideeën op één plek. Verbeterpunten: een bron per cijfer en meer automatisering van de PR-regels."
+    }
   ],
   "ideas": [
     {
