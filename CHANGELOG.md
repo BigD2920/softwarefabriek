@@ -1,3 +1,6 @@
+## Unreleased - scripttests op main hersteld
+- `scripts/apps-lijst.mjs` slaat `apps/hey-lola` over zolang die map alleen een plan is (nog geen `app.json`). Daardoor faalden de scripttests op `main` sinds #515.
+
 ## Unreleased - Model downloaden met streaming voortgang en annuleren (#403, deel 1)
 - Nieuw `app/src-tauri/src/ollama_pull.rs` (vervangt inline `ollama_pull` in `lib.rs`): `ollama_pull` streamt voortgang met `stream: true` via `ollama-pull-progress`-events (bytes, totaal, percentage), behoudt de strenge modelnaamvalidatie, en `ollama_pull_cancel` stopt een lopende download.
 - Nieuw `app/src/ollama-pull.js` (pure helper, los van `observatory.js` i.v.m. `claim: council` op #415): formatteert voortgang in NL, ondersteunt annuleren en opnieuw proberen, en zet de status pas op *Geïnstalleerd* zodra `ollama_list_models` het model echt toont.
