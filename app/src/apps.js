@@ -36,18 +36,19 @@ export const DEV_ROLES = [
 
 // Startlijst uit de studio-registry (14-12-2026). Werkinformatie staat niet in deze code.
 export const STUDIO_REPO = "https://github.com/BigD2920/ai-software-studio";
-// Alle apps van de eigenaar staan samen in die privé-repo (één map per app). Deze publieke code bevat
-// alleen de mapnaam; de inhoud wordt pas in de app gelezen met de GitHub-aanmelding van de eigenaar.
+// Apps die openbaar mogen staan in deze repo onder apps/ (besluit eigenaar 27-12-2026), zodat elke AI eraan kan
+// werken. De andere staan in de privé-repo; daarvan bevat deze publieke code alleen de mapnaam.
+export const COUNCIL_REPO = "https://github.com/BigD2920/the-council";
 export const DEFAULT_APPS = [
-  { id: "studybuddy", name: "StudyBuddy", status: "Ontwikkeling", url: "https://claude.ai/artifact/CULoaf1MQCbCFkGRZft9Bq", repo: STUDIO_REPO, folder: "apps/studybuddy",
+  { id: "studybuddy", name: "StudyBuddy", status: "Ontwikkeling", url: "https://claude.ai/artifact/CULoaf1MQCbCFkGRZft9Bq", repo: COUNCIL_REPO, folder: "apps/studybuddy",
     description: "Studie-app voor Graduaat programmeren (C# en Webtech), met podcasts en slides." },
   { id: "teampulse", name: "TeamPulse", status: "Actief", url: "", repo: STUDIO_REPO, folder: "apps/teampulse", confidential: true,
     description: "Werk-app (vertrouwelijk). Werkdocumenten alleen in je eigen privé-repo's; met integriteit behandelen." },
-  { id: "projectplanner", name: "Webshop Projectplanner", status: "Actief", url: "https://claude.ai/artifact/Y38hmSbUB8eC1CA4iyoB7o", repo: STUDIO_REPO, folder: "apps/webshop-projectplanner",
+  { id: "projectplanner", name: "Webshop Projectplanner", status: "Actief", url: "https://claude.ai/artifact/Y38hmSbUB8eC1CA4iyoB7o", repo: COUNCIL_REPO, folder: "apps/webshop-projectplanner",
     description: "Planner voor het webshopproject." },
-  { id: "sneakpeak", name: "SneakPeak", status: "Testfase", url: "https://claude.ai/artifact/Gtc1JjZ6at4BtxrG5uUeJa", repo: STUDIO_REPO, folder: "apps/sneakpeak",
+  { id: "sneakpeak", name: "SneakPeak", status: "Testfase", url: "https://claude.ai/artifact/Gtc1JjZ6at4BtxrG5uUeJa", repo: COUNCIL_REPO, folder: "apps/sneakpeak",
     description: "Lessen opnemen met de gsm als camera (vroeger LesRecorder)." },
-  { id: "jobhunter", name: "JobHunter", status: "Actief", url: "https://claude.ai/artifact/LVNi9MxebFh3FJvPqWKxfj", repo: STUDIO_REPO, folder: "apps/jobhunter",
+  { id: "jobhunter", name: "JobHunter", status: "Actief", url: "https://claude.ai/artifact/LVNi9MxebFh3FJvPqWKxfj", repo: COUNCIL_REPO, folder: "apps/jobhunter",
     description: "Sollicitatietool: vacatures scannen, cv's en brieven." },
   { id: "launcher", name: "Studio-launcher", status: "Actief", url: "https://claude.ai/artifact/3PMWrs3N8aLKxn8ZVPj7Un", repo: STUDIO_REPO, folder: "launcher",
     description: "Centrale startknop voor al je apps." },
@@ -102,6 +103,12 @@ export function ensureApps(data) {
       else { if (!cur.repo) cur.repo = def.repo; if (!cur.folder) cur.folder = def.folder; }
     }
     data.appsCatalogVersion = 2;
+  }
+  // Verhuisde standaard-app: wijst de link nog naar de oude plek in de privé-repo, dan volgt hij mee.
+  for (const def of DEFAULT_APPS) {
+    if (def.repo === STUDIO_REPO) continue;
+    const cur = data.apps.find(a => a && a.id === def.id);
+    if (cur && cur.repo === STUDIO_REPO && cur.folder === def.folder) cur.repo = def.repo;
   }
   data.apps = data.apps.filter(a => a && typeof a === "object" && a.id && a.name).map(a => ({
     id: String(a.id), name: String(a.name).slice(0, 80), description: String(a.description || "").slice(0, 500),

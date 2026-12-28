@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ensureApps, openAppProject, addApp, autoFillDevTeam, devTeamFor, DEV_ROLES, appInstructions } from "../src/apps.js";
+import { COUNCIL_REPO, STUDIO_REPO, ensureApps, openAppProject, addApp, autoFillDevTeam, devTeamFor, DEV_ROLES, appInstructions } from "../src/apps.js";
 
 test("standaard-apps, vertrouwelijke werk-app, veilige links", () => {
   const data = {};
@@ -66,4 +66,19 @@ test("app-project krijgt repo en map mee voor de context van de raad", () => {
   const p = openAppProject(data, "projectplanner");
   assert.equal(p.repoFolder, "apps/webshop-projectplanner");
   assert.match(appInstructions(ensureApps(data).find(a => a.id === "projectplanner")), /AGENTS\.md/);
+});
+
+test("verhuisde apps volgen naar deze repo; eigen links en privé-apps blijven staan", () => {
+  const data = { appsCatalogVersion: 2, apps: [
+    { id: "jobhunter", name: "JobHunter", repo: STUDIO_REPO, folder: "apps/jobhunter", status: "Gepauzeerd" },
+    { id: "sneakpeak", name: "SneakPeak", repo: "https://github.com/iemand/eigen-kopie", folder: "apps/sneakpeak" },
+    { id: "teampulse", name: "TeamPulse", repo: STUDIO_REPO, folder: "apps/teampulse", confidential: true },
+  ] };
+  const apps = ensureApps(data);
+  const van = id => apps.find(a => a.id === id);
+  assert.equal(van("jobhunter").repo, COUNCIL_REPO);
+  assert.equal(van("jobhunter").status, "Gepauzeerd");
+  assert.equal(van("sneakpeak").repo, "https://github.com/iemand/eigen-kopie");
+  assert.equal(van("teampulse").repo, STUDIO_REPO);
+  assert.equal(apps.length, 3);
 });

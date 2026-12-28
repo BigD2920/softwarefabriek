@@ -4,7 +4,7 @@
 
 A Windows-first personal AI workspace with a geographically balanced 20-seat AI council. This repository is the single source of truth for product requirements, architecture, decisions, code, tests and progress.
 
-**The Council is de hoofdrepo van de eigenaar.** De andere apps staan in een aparte privé-repo (zie `LEES_DIT_EERST.md` §7); wat alle apps delen, staat in [`studio-kit/`](studio-kit/README.md).
+**The Council is de hoofdrepo van de eigenaar.** StudyBuddy, SneakPeak, JobHunter en Webshop Projectplanner staan in [`apps/`](apps/README.md); de andere apps staan in een aparte privé-repo (zie `LEES_DIT_EERST.md` §7); wat alle apps delen, staat in [`studio-kit/`](studio-kit/README.md).
 
 ## Alleen de repo-link gekregen? Dit is je vaste werk
 

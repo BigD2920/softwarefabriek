@@ -11,6 +11,30 @@
 ## Unreleased - streaming antwoorden in duo-sessies (#407)
 - Werker en Controleur antwoorden verschijnen live terwijl ze gegenereerd worden (Ollama `/api/chat` met `stream: true`); stop breek de aanroep af, fallback naar volledig antwoord als streaming niet beschikbaar is. `app/src-tauri/src/lib.rs` (`ollama_chat_stream`, `ollama_chat_stop`, `STREAM_HANDLES`), `app/src/council-chat.js` (`makeAskStream`), `app/src/pages/duo.js` (`duo-live-text`), `app/src/style.css` (`.duo-live`, `#duo-live-text`), `app/src-tauri/Cargo.toml` (`reqwest` stream feature, `futures-util`). (kilo)
 
+## Unreleased - van top 20 naar kant-en-klaar voorstel
+## Unreleased - improvement cycle: niet-onafhankelijke kritiek markeren (#484, punt 1)
+- `app/src/improvement.js`: `runImprovementCycle` returned nu `criticIsIndependent` — `false` als de gekozen criticus een van de voorstel-auteurs is (niet onafhankelijk), `true` als het een derde partij is. Zo kan de UI tonen wanneer kritiek niet onafhankelijk is.
+- `app/tests/improvement.test.js`: 2 nieuwe tests (criticIsIndependent=false met 1 lid, =true met 7 leden uit 3 regio's). (kilo)
+- Elke AI geeft bij elk bezoek een nieuwe top 20 (minstens 5 over geld verdienen) en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
+- Wekelijks AI-nieuws in `docs/research/ai-nieuws/`.
+
+## Unreleased - JobHunter J2: verbinding en synchronisatie (#463)
+- Nieuw `apps/jobhunter/mobiel/sync/bron.js`: de enige laag voor de schermen met `lees()`, `beslis(id, keuze)` en `opVerandering(functie)`. POST-JSON naar het web-app-adres, sleutel alleen uit `krijgSleutel()` en nooit bewaard of gelogd, bewaarde offline wachtrij die in volgorde met hetzelfde `verzoek_id` verstuurt, `VERANDERD` toont de nieuwe stand zonder te overschrijven, en verversen bij openen, bij een tik, na elke beslissing en elke 60 seconden alleen zolang de app zichtbaar is. Toestand altijd `gelijk`, `bezig`, `wachtrij` (met aantal) of `fout`.
+- Nieuw `apps/jobhunter/mobiel/sync/nep-bron.js`: dezelfde methoden met drie verzonnen items, plus `zetOffline()`, `zetOnline(true)` en `zetNoodstop(true)` voor schermbouwers.
+- Nieuw `apps/jobhunter/mobiel/sync/bron.test.js`: 14 Node-tests met verzonnen gegevens, o.a. internet dat wegvalt tijdens versturen (zelfde `verzoek_id`, geen dubbele werking), app die sluit met volle wachtrij, twee toestellen die anders over dezelfde vacature beslissen (`VERANDERD`), verversen alleen zichtbaar, en geen sleutel in opslag, fouten of toestand.
+- Nieuw `apps/jobhunter/mobiel/sync/README.md`: korte leeswijzer voor de schermbouwers.
+
+## Unreleased - JobHunter J1: script bij de spreadsheet (#462)
+- Nieuw `apps/jobhunter/server/logica.js`: zuivere logica voor `lijst` en `beslis` met het vaste API-contract: kolommen en bladen uit scripteigenschappen, koppencontrole, noodstop alleen bij exact `uit`, rij zoeken op `Nr` + bedrijf + soort, versie-vingerafdruk tegen intussen gewijzigde rijen, idempotente `verzoek_id`'s, foutenteller voor een verkeerde sleutel (10 pogingen, daarna 10 minuten blok) en formulebeveiliging.
+- Nieuw `apps/jobhunter/server/Code.gs`: dunne Apps Script-schil (`doPost` met JSON, `doGet` geeft nooit gegevens) met LockService, SpreadsheetApp, eigenschappen en cache. Geen mailfuncties, geen verwijderen, geen extra rechten; de kolom "AI mag versturen" wordt nooit aangeraakt.
+- Nieuw `apps/jobhunter/server/logica.test.js`: 39 Node-tests met uitsluitend verzonnen gegevens voor elke foutcode (`SLEUTEL`, `VERANDERD`, `NOODSTOP`, `NIET_GEVONDEN`, `DUBBEL`, `FOUT`), twee rijen met hetzelfde id, gewijzigde rij, noodstop aan/leeg/onleesbaar, lege en onleesbare bladen, dubbel verzoek, `antwoord`, `verstuurd` en snelheidslimiet.
+- Nieuw `apps/jobhunter/server/INSTALLEREN.md`: stap voor stap installeren en publiceren, met verzonnen voorbeeldkoppen, voorbeeld-JSON en een tabel met wat elke keuze schrijft. Nog niet met echte spreadsheetgegevens getest.
+
+## Unreleased - launcher: app-beschrijving en apps-lijst (#471, plan #469)
+- Nieuw `apps/<naam>/app.json` voor JobHunter, StudyBuddy, SneakPeak en Webshop Projectplanner: `id`, `naam`, `pictogram`, `start`, `versie`, `toestellen`, `netwerk` en `klaar`. Alle vier staan op `klaar: false`, omdat ze nog functies van Claude gebruiken (`claude.use(...)`). Drie nieuwe pictogrammen (`pictogram.svg` in StudyBuddy, SneakPeak en Webshop Projectplanner); JobHunter gebruikt zijn bestaande `app/icon.svg`.
+- Nieuw `scripts/apps-lijst.mjs`: controleert elke app-beschrijving en schrijft `apps/apps-lijst.json` (puur lokaal, zonder netwerk). Weigert dubbele id's, ontbrekende startbestanden of pictogrammen, adressen zonder https, paden buiten de appmap en onbekende of verkeerd getypeerde velden. StudyBuddy's start (`dist/index.html`, want `dist/` staat in `.gitignore`) wordt lokaal gebouwd met `bouw.mjs` als hij nog ontbreekt. `node scripts/apps-lijst.mjs --controleer` in de scripttests bewaakt dat de lijst actueel blijft.
+- Nieuw `scripts/apps-lijst.test.mjs`: 44 tests (o.a. elke geweigerde fout, lokaal bouwscript, CLI en de vier echte apps).
+
 ## Unreleased - gedeeld voortgangspaneel in Chat en Duo (#408)
 
 ## Unreleased - meerdere Duo-sessies met lokale wachtrij, AI-wissel en verwijderen (#406)

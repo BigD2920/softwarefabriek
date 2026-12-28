@@ -1,0 +1,1 @@
+'Dit is voorbeeldinhoud. De echte lessen staan niet in deze repo.'
