@@ -35,7 +35,7 @@ function ronde() {
   }
   // Een AI die niets doet houdt toch zo'n 1 GB vast. Slapen bewaart gesprek en werkmap, de porstok maakt ze weer wakker.
   // Is het geheugen krap, dan sneller. Een AI die een half uur geen stap zette hangt, en gaat ook slapen.
-  const vrij = js(`${hier}\\warmte.json`, {}).vrijMB ?? 9999, wacht = (knop.lokaal === "enkel" || vrij < 5000 ? 4 : 20) * 60_000;
+  const vrij = js(`${hier}\\warmte.json`, {}).vrijMB ?? 9999, wacht = (knop.lokaal === "enkel" || vrij < 5000 || /geheugen/.test(l.zin ?? "") ? 4 : 20) * 60_000;
   if (ao && nu - slaapOp > 60_000) { slaapOp = nu; const x = rijen.find((r) => ((r.a === "idle" && nu - ts(r.t) > wacht) || (r.a === "active" && r.m === "chat" && nu - Math.max(ts(r.t), ts(r.s)) > 1800_000)) && !["claude-code", "codex"].includes(r.h)); if (x) spawnSync(ao, ["session", "exit-agent", x.id], { windowsHide: true, timeout: 45_000 }); }
   const actief = rijen.filter((r) => r.a === "active"), m = js(`${thuis}\\ao\\managers.json`, null);
   const managers = m && nu - Date.parse(m.t) < 90 * 60_000 ? m.managers.slice(0, 2).map((x) => ({ naam: String(x.naam).replace(/ - .*$/, ""), deed: rijen.find((r) => r.id === x.id)?.a === "active" ? "is bezig" : "" })) : [];
