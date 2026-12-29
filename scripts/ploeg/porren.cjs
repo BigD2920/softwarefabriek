@@ -3,6 +3,8 @@
 //   node porren.cjs --managers                 de knop: eerst twee managers, dan de rest
 //   node porren.cjs --managers --zonder-ploeg  elk uur vanzelf: Claude krijgt dan nooit een bericht, Kilo en OpenCode alleen als manager
 // Per pc instelbaar in <thuis>/ao/porren.json, bijvoorbeeld {"managers":["opencode","kilocode"],"geheugenMB":600}. Zonder bestand: Claude en Antigravity.
+//   "kiloChat": true     Kilo is hier aangemeld, dus zijn gesprekken in chatweergave werken wel
+//   "omBeurt": true      weinig geheugen: wie het langst wachtte eerst, en stilstaande AI's gaan slapen om plaats te maken
 //   node porren.cjs                            een manager vraagt het: alleen de bouwers, de managers blijven met rust
 const { spawnSync } = require("node:child_process"), os = require("node:os"), fs = require("node:fs"), path = require("node:path");
 const SF = "https://github.com/BigD2920/softwarefabriek", HL = "https://github.com/BigD2920/HeyLola", WACHT = 120000;
@@ -99,12 +101,24 @@ async function main() {
     return regels.some((r) => r.payload?.type === "task_complete") ? ["WERKT NIET", "antwoordde maar begon niet", true] : null;
   }
   const kijk = (s, sinds) => { try { return s.m === "chat" ? chat(s, sinds) : PLOEG.includes(s.h) ? tui(s, sinds) : s.h === "codex" ? codex(s, sinds) : null; } catch { return null; } };
+  // Laat stilstaande AI's slapen. Hun gesprek en werkmap blijven, de knop maakt ze later weer wakker. Wie werkt of op een antwoord wacht blijft wakker.
+  function maakPlaats(voor, krap) {
+    for (const x of alle) {
+      if (!krap()) return;
+      if (x === voor || x.sinds || x.h === "claude-code" || managers.some((m) => m.id === x.id)) continue;
+      const nu = d.prepare("select activity_state a from sessions where id=?").get(x.id)?.a;
+      if (nu !== "idle" || kijk(x, Date.now() - 180000)?.[0] === "WERKT") continue;
+      if (spawnSync(ao, ["session", "exit-agent", x.id], { windowsHide: true, timeout: 45000 }).status === 0) { x.a = "exited"; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500); }
+    }
+  }
   function stuur(s, tekst) { // geeft de reden terug als het niet lukte
     if (!["idle", "exited", "active"].includes(s.a)) return "wacht op jouw antwoord, kijk in Orchestrator";
     const krap = () => os.freemem() < (inst.geheugenMB ?? 900) * 2 ** 20, slaap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+    if (inst.omBeurt && krap()) maakPlaats(s, krap);
     for (let i = 0; i < 12 && krap(); i++) slaap(5000);
     if (krap()) return "niet aangesproken, te weinig vrij geheugen: sluit iets en klik opnieuw";
     console.log(`${titel(s)} aanspreken...`);
+    if (s.a === "exited") { spawnSync(ao, ["session", "resume-agent", s.id], { windowsHide: true, timeout: 45000 }); slaap(6000); }
     s.sinds = Date.now() - 1000;
     let r; for (let i = 0; i < 4; i++) { // een herstarte AI is soms pas na een halve minuut klaar
       r = spawnSync(ao, ["send", "--session", s.id, "--message", tekst], { encoding: "utf8", windowsHide: true, timeout: 45000 });
@@ -126,7 +140,8 @@ async function main() {
   }
 
   const alle = d.prepare("select id, project_id p, harness h, session_mode m, activity_state a, display_name n, agent_session_id g from sessions where is_terminated=0 order by project_id='softwarefabriek' desc, id").all();
-  const oudeChat = (s) => s.m === "chat" && PLOEG.includes(s.h), klaar = new Set(), managers = [];
+  if (inst.omBeurt) { const beurt = new Map(d.prepare("select id, coalesce(latest_user_prompt_at, '') t from sessions").all().map((x) => [x.id, ts(x.t) || 0])); alle.sort((a, b) => beurt.get(a.id) - beurt.get(b.id)); }
+  const oudeChat = (s) => s.m === "chat" && PLOEG.includes(s.h) && !(inst.kiloChat && s.h === "kilocode"), klaar = new Set(), managers = [];
   if (heeft("--managers") && !proef) {
     const c = d.prepare("select c.updated_at u, c.rate_limit_primary_percent p, c.rate_limit_secondary_percent w, c.rate_limit_primary_resets_in pr, c.rate_limit_secondary_resets_in wr from conversations c join sessions s on s.id=c.current_session_id where s.harness='claude-code' and (c.rate_limit_primary_percent is not null or c.rate_limit_secondary_percent is not null) order by c.updated_at desc limit 1").get();
     const lim = d.prepare("select max(t.usage_limit_resets_at) x from conversation_turns t join sessions s on s.id=t.handled_by_session_id where s.harness='claude-code'").get()?.x;
