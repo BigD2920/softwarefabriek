@@ -16,7 +16,9 @@ node bouw.mjs                                  # maakt dist/index.html met de vo
 cd dist && python3 -m http.server 8765         # http://localhost:8765
 node bouw.mjs --inhoud <map> --uit <bestand>   # met andere inhoud (Claude doet dit voor de echte app)
 ```
-Opslaan, AI-feedback en het nakijken van de quiz werken alleen binnen Claude (`window.claude`).
+Zonder Claude (standalone, bv. vanuit de launcher) werkt alles behalve de AI-functies die een model nodig hebben (code laten simuleren/nakijken, examen laten opstellen, een extra oefening laten bedenken, vragen in de gsm-quiz). Die knoppen tonen dan eerlijk dat ze alleen in de Claude-versie werken; de rest van de app blijft gewoon bruikbaar. Opslaan gebeurt op het toestel zelf, en de voortgang is te exporteren en weer in te lezen (Bronnen → Jouw gegevens), zodat gegevens uit een oude versie over te zetten zijn.
+
+Vanuit Mijn apps openen: bouw met `node bouw.mjs`, serveer de map `apps/studybuddy/dist` op de pc (bv. `python -m http.server 8765` in die map) en vul dat adres één keer in op de StudyBuddy-tegel in de launcher (⚙ op de tegel). Daarna opent de tegel de app rechtstreeks. `klaar` in `app.json` blijft `false` tot dit ook op een echt toestel is uitgeprobeerd.
 
 ## Testen
 ```
