@@ -124,6 +124,10 @@ function testenAdres(app) {
     teken();
     return;
   }
+  vraagTestAdres(app);
+}
+
+function vraagTestAdres(app) {
   testModus = true;
   gekozen = app;
   $("titel").textContent = app.naam;
@@ -195,6 +199,10 @@ function werkAan(app) {
   $("wachttekst").value = "";
   $("wachtfout").textContent = "";
   $("kopieer").onclick = async () => kopieerOpdracht(app);
+  $("testwijzig").onclick = () => {
+    $("werk").close();
+    vraagTestAdres(app);
+  };
   $("wachtvoeg").onclick = () => {
     const tekst = $("wachttekst").value.trim();
     if (!tekst) {

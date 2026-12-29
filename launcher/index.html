@@ -45,7 +45,6 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
     <button class="knop" id="in" type="button">Adressen inlezen</button>
     <input id="bestand" type="file" accept="application/json" hidden>
     <span id="melding" role="status"></span>
-    <span id="wacht" role="status"></span>
   </footer>
 </main>
 <dialog id="venster" aria-labelledby="titel">
@@ -69,15 +68,8 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
     </div>
     <p class="fout" id="wachtfout" role="alert"></p>
     <button class="knop" id="kopieer" type="button">Opdracht kopiëren</button>
+    <button class="knop" id="testwijzig" type="button">Test-adres wijzigen</button>
     <button class="knop" value="sluit" formnovalidate>Sluiten</button>
-  </form>
-</dialog>
-<dialog id="werk" aria-labelledby="werktitel">
-  <form method="dialog">
-    <h2 id="werktitel"></h2>
-    <p id="werkstand"></p>
-    <p id="werklinks"></p>
-    <div class="rij"><button class="knop hoofd" id="kopieer" type="button">Opdracht kopiëren</button><button class="knop" value="sluit" formnovalidate>Sluiten</button></div>
   </form>
 </dialog>
 <script type="module" src="scherm.mjs"></script>
