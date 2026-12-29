@@ -18,6 +18,11 @@ do {
   $ok = [bool]($r -and $r[0] -gt 5 -and $r[0] -lt 130 -and $r[1] -gt 5 -and $r[1] -lt 150); if (-not $ok) { $r = 0, 0, 0, 0, 0 }
   $u = @{ tijd = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); ok = $ok; kaart = $r[0]; heetst = $r[1]; ventilator = $r[2]; belasting = $r[3]; watt = $r[4]; vrijMB = [GEH]::Vrij() } | ConvertTo-Json -Compress
   if ($Eenmaal) { $u; break }
+  # Tweede slot, los van de lokale AI zelf: is het toch te heet, dan stopt dit script onze eigen Ollama. Blijft uit tot een mens Lokaal weer aanzet.
+  if ($ok -and ($r[0] -ge 74 -or $r[1] -ge 92) -and -not (Test-Path "$PSScriptRoot\lokaal.pauze")) {
+    [IO.File]::WriteAllText("$PSScriptRoot\lokaal.pauze", "noodstop: te heet ($($r[0]) graden, heetste punt $($r[1]))")
+    try { $o = ([IO.File]::ReadAllText("$PSScriptRoot\ollama-pid.json") | ConvertFrom-Json).pid; if ((Get-Process -Id $o -ErrorAction Stop).ProcessName -eq 'ollama') { taskkill /PID $o /T /F | Out-Null } } catch { }
+  }
   try { [IO.File]::WriteAllText("$PSScriptRoot\warmte.json", $u) } catch { }
   Start-Sleep 5
 } while (-not (Test-Path "$PSScriptRoot\stop"))

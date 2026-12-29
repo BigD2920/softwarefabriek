@@ -12,6 +12,9 @@ const uit = [
     ["$d.Kop.Text = 'Hey Lola'; $d.Leven.Text = 'Wacht op de ploeg'", "$d.Kop.Text = 'Huis-pc'; $d.Leven.Text = 'Start op'"],
     ["Regel 'Stappen' $grijs $true", "Regel 'Klaar in 24 uur' $grijs $true"],
     ["if ($af.Count) { Regel \"Klaar: $($af -join ', ')\" '#4CC38A' }", "foreach ($r in $s.stappen) { Regel \"$($r.naam): $($r.zin)\" $wit }; if (-not $af.Count) { Regel 'Nog niets' $wit }"],
+    // noodstop: het pauzebestand wint altijd van de knop, en de reden staat rood in beeld
+    ["  KleurKnop 'PorKnop' ($script:kn.por -gt 0);", "  $stopte = ''; try { $stopte = [IO.File]::ReadAllText(\"$hier\\lokaal.pauze\") } catch { }; if ($stopte) { $script:kn.lokaal = 'uit'; $lUit = $true }\n  KleurKnop 'PorKnop' ($script:kn.por -gt 0);"],
+    ["  $alarm = @(); $k = '#4CC38A'\n", "  $alarm = @(); $k = '#4CC38A'; if ($stopte -match '^noodstop: (.*)') { $alarm += \"Lokale AI gestopt: $($Matches[1]). Kijk de ventilatoren na voor je Lokaal weer aanzet.\" }\n"],
     ["    Regel \"Foutenjacht: $($s.fouten)\" $wit\n", ""],
     ["@('enkel', 'Enkel lokaal') }", "@('enkel', 'Enkel lokaal'), @('rust', 'Programma''s sluiten...'), @('heropen', 'Weer openen') }"],
     ["  switch -Regex ($wat) {\n", "  if ($wat -in 'enkel', 'rust', 'heropen') { Start-Process powershell -ArgumentList \"-NoProfile -STA -ExecutionPolicy Bypass -File `\"$hier\\rust.ps1`\" $(if ($wat -eq 'heropen') { '-Heropen' })\" -WindowStyle Hidden }\n  switch -Regex ($wat) {\n"]),

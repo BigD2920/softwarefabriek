@@ -15,8 +15,18 @@ Gemaakt voor een Windows-pc met 8 GB geheugen en een AMD Radeon RX 6700 XT (12 G
 | `bijwerken.cmd [tak]` | Haalt de laatste scripts op (standaard `main`). Daarna `herstart.ps1`. |
 | `herstart.ps1` | Stopt alleen de eigen onderdelen en zet ze weer aan. |
 
-## Hitte
-AMD noemt 110 graden op het heetste punt het maximum. Standaard: rust tussen opdrachten vanaf 70 (kaart) of 85 (heetste punt), stopt meteen vanaf 78 of 95, verder onder 58 en 68. Andere grenzen, ook om te testen: `koeling.json`, bijvoorbeeld `{"stop":54,"hervat":50}`. Geen verse meting betekent pauze. De processor is zonder beheerdersrechten niet betrouwbaar te meten.
+## Hitte en veiligheid
+AMD noemt 110 graden op het heetste punt het maximum. Deze pc is oud en niet alle ventilatoren zijn te controleren, dus de grenzen liggen veel lager.
+
+| | Kaart | Heetste punt |
+|---|---|---|
+| Afkoelen tussen twee opdrachten | 60 | 74 |
+| Meteen stoppen, vanzelf verder na afkoelen | 66 | 82 |
+| **Noodstop** | 72 | 90 |
+
+Ook een noodstop: 15 graden stijging binnen 30 seconden, een ventilator die stilstaat terwijl de kaart 60 graden of warmer is, of een minuut geen meting. Na een noodstop staat de reden in `lokaal.pauze` en rood in het schermpje. De lokale AI blijft dan uit, ook na een herstart, tot een mens Lokaal weer aanzet. **Een AI of script mag `lokaal.pauze` nooit zelf wissen.** `warmte.ps1` heeft een eigen slot dat Ollama stopt als `lokaal.mjs` zelf vastzit.
+
+Andere grenzen, om te testen: `koeling.json`, bijvoorbeeld `{"stop":54,"hervat":50}`. Processor, kastventilatoren en voeding zijn zonder extra stuurprogramma niet te meten.
 
 ## Geheugen
 Het model neemt ongeveer 8 GB van wat Windows kan uitdelen (geheugen en wisselbestand samen). Het laadt pas als er 9 GB vrij is en laat los onder 0,7 GB. Daarom werken er hoogstens 2 andere AI's tegelijk (`ao/porren.json`: `"maxBezig":2,"tegelijk":2`).
