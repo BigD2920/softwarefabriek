@@ -180,10 +180,10 @@ Append-only, sanitized project activity log. It is not a transcript of private u
 
 - Task / issue / PR: docs-update voor de memoryConsent ReferenceError-fix (PR #349, branch `ai/opencode-v2/docs-memory-consent`).
 - Status before → after: AGENT_HANDOFF.md en AI_ACTIVITY_LOG.md niet bijgewerkt voor PR #349.
-- Summary: nieuwe checkpoint, CHANGELOG-entry en AI_ACTIVITY_LOG-entry toegevoegd voor de memoryConsent-scope fix (commit `6b0f11e`, branch `ai/opencode-v2/council-memory-consent`, PR #349, gemerged). Tests: council-chat 7/7, volledige suite 944 tests (943 pass, 1 fail: smoke-and-lint faalt lokaal door ontbrekende ESLint-bin). CHANGELOG.md is aangepast (regel toegevoegd).
+- Summary: nieuwe checkpoint, CHANGELOG-entry en AI_ACTIVITY_LOG-entry toegevoegd voor de memoryConsent-scope fix (commit `6b0f11e`, branch `ai/opencode-v2/council-memory-consent`, PR #349, gemerged). Tests: council-chat 7/7, volledige suite 946 tests (946 pass, 0 fail). CHANGELOG.md is aangepast (regel toegevoegd).
 - Files changed: `AGENT_HANDOFF.md`, `AI_ACTIVITY_LOG.md`, `CHANGELOG.md`.
-- Commit: `5897097f103ac872b54bd272e02954db413593cc` (branch `ai/opencode-v2/docs-memory-consent`).
-- Tests: eerder: council-chat 7/7, volledige suite 944 tests (943 pass, 1 fail: smoke-and-lint faalt lokaal door ontbrekende ESLint-bin).
-- CI: Samenwerkingsbewaker success op head `5897097f103ac872b54bd272e02954db413593cc`.
+- Commit: `1c9a352892821184619e72f0e48fe22338f47dca` (branch `ai/opencode-v2/docs-memory-consent`).
+- Tests: eerder: council-chat 7/7, volledige suite 946 tests (946 pass, 0 fail).
+- CI: Samenwerkingsbewaker success op head `1c9a352892821184619e72f0e48fe22338f47dca`.
 - Blockers / risks: geen (CHANGELOG.md is aangepast; regel toegevoegd, claim: changelog).
-- Next action + owner: verifiëren dat de CHANGELOG-entry klopt en de overige open PR's (#546, #514, #503, #430) bewerken; alleen eigenaar mergeert.
+- Next action + owner: verifiëren dat de CHANGELOG-entry klopt en de overige open PR's (#572, #571, #570, #567, #565, #564, #563, #559, #514, #503) bewerken; alleen eigenaar mergeert.

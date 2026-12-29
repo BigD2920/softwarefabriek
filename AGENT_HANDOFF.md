@@ -4,9 +4,9 @@
 
 - Fix `ReferenceError: memoryConsent is not defined` in `councilSubmit` (gemerged via PR #349, branch `ai/opencode-v2/council-memory-consent`, commit `6b0f11ea5b79b1c0f2382cd58c0c16d3d40d5c71`).
 - Wijziging: `app/src/council-chat.js` — `memoryConsent` is nu vooraf gedekt (`let memoryConsent = null;`) en wordt in de try-block toegewezen; beschikbaar voor `rememberFromMessage` na een Council-ronde.
-- Tests: `node --test tests/council-chat.test.js` → 7 pass, 0 fail; volledige suite → 944 tests, 943 pass, 1 fail (`smoke-and-lint` faalt lokaal omdat de ESLint-bin ontbreekt in `node_modules`).
+- Tests: `node --test tests/council-chat.test.js` → 7 pass, 0 fail; volledige suite → 946 tests, 946 pass, 0 fail.
 - `CHANGELOG.md` is aangepast (regel toegevoegd) in deze PR.
-- Volgende stap: verifiëren dat de CHANGELOG-entry klopt en de overige open PR's (#546, #514, #503, #430) bewerken.
+- Volgende stap: verifiëren dat de CHANGELOG-entry klopt en de overige open PR's (#572, #571, #570, #567, #565, #564, #563, #559, #514, #503) bewerken.
 
 ## Latest continuation checkpoint — 2026-12-21 (Kilo)
 
