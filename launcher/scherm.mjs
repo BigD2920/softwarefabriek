@@ -1,4 +1,4 @@
-import { SLEUTEL, adresVan, testAdresVan, gebruikt, leesStand, legeStand, sorteer, tellerVan, verhoogTeller, verplaatsVolgorde, wachtpuntenVan, voegWachtPunt, veiligAdres } from "./kern.mjs";
+import { SLEUTEL, adresVan, testAdresVan, gebruikt, leesStand, legeStand, sorteer, tellerVan, verhoogTeller, verplaatsVolgorde, wachtpuntenVan, voegWachtPunt, veiligAdres, schoonAlgemeen, zetAlgemeen, brugAdres, maakAlgemeenBestand, leesAlgemeenBestand } from "./kern.mjs";
 
 const $ = (id) => document.getElementById(id);
 let stand = legeStand();
@@ -19,6 +19,33 @@ function bewaar(nieuw) {
   } catch {
     $("melding").textContent = "Dit toestel kan niets onthouden.";
   }
+}
+
+/** Laat de launcher zelf zien wat de algemene instellingen zijn: thema, tekstgrootte en minder beweging.
+ *  Taal, meldingen en stem bewaren we alleen en geven we aan de apps mee; de launchertekst blijft Nederlands. */
+function pasAlgemeenToe() {
+  const g = schoonAlgemeen(stand.algemeen);
+  const html = document.documentElement;
+  if (g.thema === "systeem") html.removeAttribute("data-theme");
+  else html.setAttribute("data-theme", g.thema);
+  for (const maat of [90, 100, 112, 125]) html.classList.toggle(`alg-tekst-${maat}`, g.tekstgrootte === maat);
+  html.classList.toggle("minder-beweging", g.minderBeweging);
+}
+
+/** Het adres waarmee een app opent: met de onschuldige algemene instellingen erin, als de app dat kan lezen. */
+function openAdres(app) {
+  const adres = adresVan(app, stand);
+  return adres ? brugAdres(adres, stand.algemeen) : null;
+}
+
+function vulInstellingen() {
+  const g = schoonAlgemeen(stand.algemeen);
+  $("algThema").value = g.thema;
+  $("algTaal").value = g.taal;
+  $("algTekst").value = String(g.tekstgrootte);
+  $("algBeweging").checked = g.minderBeweging;
+  $("algMeldingen").checked = g.meldingen;
+  $("algStem").checked = g.stem;
 }
 
 function maak(soort, klas, tekst) {
@@ -78,7 +105,7 @@ function tegel(app) {
   open.onclick = () => {
     if (!adres) return vraagAdres(app);
     bewaar(verhoogTeller(gebruikt(stand, app.id), app.id));
-    window.open(adres, "_blank", "noopener,noreferrer");
+    window.open(openAdres(app), "_blank", "noopener,noreferrer");
     teken();
   };
   const keuzes = maak("div", "keuzes");
@@ -120,7 +147,7 @@ function testenAdres(app) {
   const adres = testAdresVan(app, stand);
   if (adres) {
     bewaar(verhoogTeller(gebruikt(stand, app.id), app.id));
-    window.open(adres, "_blank", "noopener,noreferrer");
+    window.open(brugAdres(adres, stand.algemeen), "_blank", "noopener,noreferrer");
     teken();
     return;
   }
@@ -233,6 +260,50 @@ function verplaats(app, richting) {
   teken();
 }
 
+$("instelKnop").onclick = () => {
+  vulInstellingen();
+  $("algMelding").textContent = "";
+  $("instellingen").showModal();
+};
+
+function kiesAlgemeen(wijziging) {
+  bewaar(zetAlgemeen(stand, wijziging));
+  pasAlgemeenToe();
+  vulInstellingen();
+}
+
+$("algThema").onchange = (e) => kiesAlgemeen({ thema: e.target.value });
+$("algTaal").onchange = (e) => kiesAlgemeen({ taal: e.target.value });
+$("algTekst").onchange = (e) => kiesAlgemeen({ tekstgrootte: Number(e.target.value) });
+$("algBeweging").onchange = (e) => kiesAlgemeen({ minderBeweging: e.target.checked });
+$("algMeldingen").onchange = (e) => kiesAlgemeen({ meldingen: e.target.checked });
+$("algStem").onchange = (e) => kiesAlgemeen({ stem: e.target.checked });
+
+$("algUit").onclick = () => {
+  const linkEl = maak("a");
+  linkEl.href = URL.createObjectURL(new Blob([maakAlgemeenBestand(stand.algemeen)], { type: "application/json" }));
+  linkEl.download = "softwarefabriek-instellingen.json";
+  linkEl.click();
+  URL.revokeObjectURL(linkEl.href);
+  $("algMelding").textContent = "Bewaard. Deel dit bestand met niemand.";
+};
+$("algIn").onclick = () => $("algBestand").click();
+$("algBestand").onchange = async () => {
+  const bestand = $("algBestand").files[0];
+  if (!bestand) return;
+  const nieuw = leesAlgemeenBestand(await bestand.text(), stand.algemeen);
+  $("algBestand").value = "";
+  if (!nieuw) {
+    $("algMelding").textContent = "Dit bestand klopt niet. Er is niets veranderd.";
+    return;
+  }
+  bewaar({ ...stand, algemeen: nieuw });
+  pasAlgemeenToe();
+  vulInstellingen();
+  $("algMelding").textContent = "Instellingen gelezen.";
+};
+
+pasAlgemeenToe();
 try {
   const res = await fetch("../apps/overzicht.json", { cache: "no-cache" });
   if (res.ok) apps = (await res.json()).filter((a) => a.id !== "launcher");

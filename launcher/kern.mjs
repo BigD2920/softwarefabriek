@@ -3,6 +3,71 @@ export const SLEUTEL = "softwarefabriek-launcher-v1";
 
 const ID = /^[a-z0-9-]+$/;
 
+/** Algemene instellingen van De Softwarefabriek: wat voor alle apps geldt. */
+export const ALGEMEEN = Object.freeze({ thema: "systeem", taal: "nl", tekstgrootte: 100, minderBeweging: false, meldingen: true, stem: false });
+const THEMAS = ["systeem", "licht", "donker"];
+const TALEN = ["nl", "en"];
+const GROOTTES = [90, 100, 112, 125];
+const BESTAND = "softwarefabriek-instellingen";
+
+/** Algemene instellingen opschonen. Onbekende of kapotte waarden laten de waarde uit `basis` staan. */
+export function schoonAlgemeen(ruw, basis = ALGEMEEN) {
+  const o = { ...basis };
+  if (!ruw || typeof ruw !== "object" || Array.isArray(ruw)) return o;
+  if (THEMAS.includes(ruw.thema)) o.thema = ruw.thema;
+  if (TALEN.includes(ruw.taal)) o.taal = ruw.taal;
+  if (GROOTTES.includes(ruw.tekstgrootte)) o.tekstgrootte = ruw.tekstgrootte;
+  if (typeof ruw.minderBeweging === "boolean") o.minderBeweging = ruw.minderBeweging;
+  if (typeof ruw.meldingen === "boolean") o.meldingen = ruw.meldingen;
+  if (typeof ruw.stem === "boolean") o.stem = ruw.stem;
+  return o;
+}
+
+/** Pas de algemene instellingen aan. Een ongeldige waarde verandert niets. */
+export function zetAlgemeen(stand, wijziging) {
+  const nu = schoonAlgemeen(stand.algemeen);
+  return { ...stand, algemeen: schoonAlgemeen({ ...nu, ...(wijziging && typeof wijziging === "object" ? wijziging : {}) }, nu) };
+}
+
+/** Adres waarmee de app opent, met de onschuldige algemene instellingen in het hash-fragment.
+ *  Alleen thema, taal, tekstgrootte, minder beweging, meldingen en stem gaan mee: nooit sleutels,
+ *  wachtwoorden of noodstoppen. Heeft het adres al een eigen fragment, dan blijft dat staan. */
+export function brugAdres(adres, algemeen) {
+  const veilig = veiligAdres(adres);
+  if (!veilig) return null;
+  const url = new URL(veilig);
+  if (url.hash) return url.href;
+  const g = schoonAlgemeen(algemeen);
+  const q = new URLSearchParams();
+  q.set("sf-versie", "1");
+  q.set("sf-thema", g.thema);
+  q.set("sf-taal", g.taal);
+  q.set("sf-tekst", String(g.tekstgrootte));
+  q.set("sf-beweging", g.minderBeweging ? "1" : "0");
+  q.set("sf-meldingen", g.meldingen ? "1" : "0");
+  q.set("sf-stem", g.stem ? "1" : "0");
+  url.hash = q.toString();
+  return url.href;
+}
+
+/** Bewust bestand met alleen de algemene instellingen, voor een back-up. */
+export function maakAlgemeenBestand(algemeen) {
+  return JSON.stringify({ soort: BESTAND, algemeen: schoonAlgemeen(algemeen) }, null, 2);
+}
+
+/** Leest een back-upbestand. Onbekend of kapot geeft null; losse kapotte waarden laten `huidig` staan. */
+export function leesAlgemeenBestand(tekst, huidig = ALGEMEEN) {
+  let ruw;
+  try {
+    ruw = JSON.parse(tekst);
+  } catch {
+    return null;
+  }
+  if (!ruw || typeof ruw !== "object" || ruw.soort !== BESTAND) return null;
+  if (!ruw.algemeen || typeof ruw.algemeen !== "object" || Array.isArray(ruw.algemeen)) return null;
+  return schoonAlgemeen(ruw.algemeen, schoonAlgemeen(huidig));
+}
+
 /** Geeft een veilig adres terug, of null. */
 export function veiligAdres(tekst) {
   let url;
@@ -43,10 +108,11 @@ export function leesStand(tekst) {
   const wacht = Array.isArray(ruw.wacht) ? ruw.wacht.filter((punt) => punt && typeof punt.app === "string" && ID.test(punt.app) && typeof punt.tekst === "string" && punt.tekst.trim()) : [];
   const volgorde = Array.isArray(ruw.volgorde) ? ruw.volgorde.filter((id) => ID.test(String(id))) : [];
   const laatst = Array.isArray(ruw.laatst) ? ruw.laatst.filter((id) => ID.test(String(id))).slice(0, 20) : [];
-  return { soort: SLEUTEL, adressen, testadressen, tellers, wacht, volgorde, laatst };
+  const algemeen = schoonAlgemeen(ruw.algemeen);
+  return { soort: SLEUTEL, adressen, testadressen, tellers, wacht, volgorde, laatst, algemeen };
 }
 
-export const legeStand = () => ({ soort: SLEUTEL, adressen: {}, testadressen: {}, tellers: {}, wacht: [], volgorde: [], laatst: [] });
+export const legeStand = () => ({ soort: SLEUTEL, adressen: {}, testadressen: {}, tellers: {}, wacht: [], volgorde: [], laatst: [], algemeen: { ...ALGEMEEN } });
 
 /** Eigen adres van de gebruiker gaat voor op het vaste adres van de app. */
 export const adresVan = (app, stand) => stand.adressen[app.id] ?? veiligAdres(app.start) ?? null;
