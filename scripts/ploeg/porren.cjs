@@ -122,7 +122,11 @@ async function main() {
   }
   function stuur(s, tekst, manager) { // geeft de reden terug als het niet lukte
     if (!["idle", "exited", "active"].includes(s.a)) return "wacht op jouw antwoord, kijk in Orchestrator";
-    const bezig = () => d.prepare("select count(*) n from sessions where is_terminated=0 and (activity_state='active' or (activity_state='idle' and id in (select value from json_each(?))))").get(JSON.stringify(alle.filter((x) => x.sinds > Date.now() - 45000).map((x) => x.id))).n;
+    // Wie al tien minuten geen stap meer zette hangt, en houdt geen plaats bezet.
+    const bezig = () => alle.filter((x) => {
+      const nu = d.prepare("select activity_state a from sessions where id=?").get(x.id)?.a, net = x.sinds > Date.now() - 45000;
+      return net || (nu === "active" && !(x.m === "chat" && !x.sinds && !kijk(x, Date.now() - 600000)));
+    }).length;
     if (inst.maxBezig && !manager && s.a !== "active" && bezig() >= inst.maxBezig) return BEURT;
     const krap = () => os.freemem() < (inst.geheugenMB ?? 900) * 2 ** 20, slaap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
     if (inst.omBeurt && krap()) maakPlaats(s, krap);
