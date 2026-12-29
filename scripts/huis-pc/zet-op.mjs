@@ -22,6 +22,8 @@ const uit = [
     ["NAAM = \"qwen-lokaal\"", "NAAM = \"qwen-huis\""],
     ["freemem() < 7e8", "krap"], // het model neemt 8 GB van wat Windows kan uitdelen. Bijna op: model loslaten. Pas terug als het weer past.
     ["const k = meetKoeling();", "const k = meetKoeling(); if (k.vrijMB >= 0) krap = k.vrijMB < 700 || (krap && k.vrijMB < 9000);"],
+    // het model schrijft vaak een verkeerd pad naar het bestand dat het test: dat zetten we zelf goed
+    ["const t = stuk(a); let klacht", "const t = stuk(a)?.replace(new RegExp(`from\\s+(['\"])(?:\\.{1,2}/)*(?:src/)?${f.naam}(?:\\.[tj]s)?\\1`, \"g\"), `from '../${f.pad}'`); let klacht"],
     ["bron.sort((a, b) => mis(a) - mis(b));", "bron.reverse().sort((a, b) => mis(a) - mis(b));"], // andere kant dan de laptop, zo doen ze niet hetzelfde
     ["if (reden !== \"te lang\") await startOllama(reden === \"stil\" ? \"geen antwoord meer\" : e.message.slice(0, 120)); return null;", "if (reden !== \"te lang\") { laadfout = !reden; await startOllama(reden === \"stil\" ? \"geen antwoord meer\" : e.message.slice(0, 120)); if (laadfout) { zin = \"kon het model niet laden, probeert zo opnieuw\"; await slaap(120_000); } } return null;"],
     ["const eerder = js(", "let laadfout = false, krap = true;\nconst eerder = js("],
