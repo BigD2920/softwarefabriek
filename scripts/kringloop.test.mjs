@@ -40,3 +40,16 @@ test('rode tests, bewaakte bestanden en sleutels komen er niet in', () => {
   assert.throws(probeer('4', 'z.mjs', `const s = "ghp_${'a1B2'.repeat(9)}";\n`), /sleutel/);
   assert.equal(k.isSamen('2') || k.isSamen('3') || k.isSamen('4'), false);
 });
+
+test('geblokkeerd geeft de taak vrij, te groot telt niet, en stille claims vervallen', () => {
+  k.zetRef('refs/claims/91', 'kilo neemt 91');
+  assert.throws(() => k.meldGeblokkeerd('kilo', '91', 'Te groot voor een sessie, beter als aparte kleinere taak.'), /geen blokkade/);
+  assert.ok(k.refs('refs/claims/91').size);
+  k.meldGeblokkeerd('kilo', '91', 'npm ci faalt: het pakket sherpa ontbreekt op Windows, ook na opnieuw proberen.');
+  assert.equal(k.refs('refs/claims/91').size, 0);
+  assert.ok(k.overslaan('kilolaptop').has('91')); assert.ok(!k.overslaan('kiro').has('91'));
+  assert.ok(k.overslaan('kiro', ['refs/geblokkeerd/91/kilo', 'refs/geblokkeerd/91/opencode']).has('91'));
+  k.zetRef('refs/claims/92', 'kiro neemt 92');
+  assert.deepEqual(k.ruimOud(), []);
+  assert.deepEqual(k.ruimOud(Date.now() + 13 * 3600e3).filter(x => x.startsWith('92')), ['92 (kiro)']);
+});
