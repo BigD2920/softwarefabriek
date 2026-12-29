@@ -11,3 +11,6 @@ Thumbs.db
 
 # Local updater signing key material (never commit)
 app/.secrets/
+
+# Eigen kopie van Hey Lola in de werkmap van een AI (scripts/ploeg)
+hey-lola-werk/
