@@ -5,9 +5,10 @@
 // Per pc instelbaar in <thuis>/ao/porren.json, bijvoorbeeld {"managers":["opencode","kilocode"],"geheugenMB":600}. Zonder bestand: Claude en Antigravity.
 //   "kiloChat": true     Kilo is hier aangemeld, dus zijn gesprekken in chatweergave werken wel
 //   "omBeurt": true      weinig geheugen: wie het langst wachtte eerst, en stilstaande AI's gaan slapen om plaats te maken
+//   "maxBezig": 4        nooit meer AI's tegelijk aan het werk, de rest komt bij de volgende klik
 //   node porren.cjs                            een manager vraagt het: alleen de bouwers, de managers blijven met rust
 const { spawnSync } = require("node:child_process"), os = require("node:os"), fs = require("node:fs"), path = require("node:path");
-const SF = "https://github.com/BigD2920/softwarefabriek", HL = "https://github.com/BigD2920/HeyLola", WACHT = 120000;
+const SF = "https://github.com/BigD2920/softwarefabriek", HL = "https://github.com/BigD2920/HeyLola", WACHT = 120000, BEURT = "komt bij een volgende klik aan de beurt, er werken er genoeg voor deze pc";
 const LIMIET = /limit|quota|Sign up for free|come back later|upgrade your plan|add credits/i, AANMELD = /not (logged|signed) in|please (log|sign) ?in|unauthorized|authentication|invalid (api )?key/i;
 const klok = (ms) => new Date(ms).toLocaleString("nl-BE", { ...(ms - Date.now() > 72e6 && { day: "numeric", month: "long", year: "numeric" }), hour: "2-digit", minute: "2-digit" });
 const ts = (s) => Date.parse(String(s).replace(/^(\S+) (\d\d:\d\d:\d\d)(\.\d{1,3})?\d* \+0000 UTC$/, "$1T$2$3Z"));
@@ -61,6 +62,10 @@ async function main() {
   if (!ao) throw new Error("Orchestrator staat niet op deze pc.");
   const heeft = (v) => process.argv.includes(v), proef = heeft("--proef"), stil = heeft("--zonder-ploeg"), PLOEG = ["kilocode", "opencode"];
   const d = new DatabaseSync(thuis + "\\.ao\\data\\ao.db", { readOnly: true }), start = Date.now(), bewaard = path.join(map, "managers.json");
+  // Twee keer klikken mag geen twee rondes tegelijk starten: dat kan een kleine pc niet aan.
+  const slot = path.join(map, "porren.slot");
+  try { const pid = +fs.readFileSync(slot, "utf8"); if (pid !== process.pid && Date.now() - fs.statSync(slot).mtimeMs < 18e5) { process.kill(pid, 0); console.log("Er loopt al een ronde. Wacht tot die klaar is."); return; } } catch {}
+  fs.writeFileSync(slot, String(process.pid)); process.on("exit", () => { try { fs.unlinkSync(slot); } catch {} });
   const groepen = { "MANAGERS": [], "WERKT": [], "WERKT NIET": [], "OVERGESLAGEN": [] }, zet = (g, naam, t) => groepen[g].push(`${naam}: ${t}`), titel = (s) => `${(s.n || s.id).slice(0, 45)} (${s.h})`;
   let inst = {}; try { inst = JSON.parse(fs.readFileSync(path.join(map, "porren.json"), "utf8")); } catch {}
   let vorige = []; try { vorige = JSON.parse(fs.readFileSync(bewaard, "utf8")).managers.map((m) => m.id); } catch {}
@@ -113,6 +118,8 @@ async function main() {
   }
   function stuur(s, tekst) { // geeft de reden terug als het niet lukte
     if (!["idle", "exited", "active"].includes(s.a)) return "wacht op jouw antwoord, kijk in Orchestrator";
+    const bezig = () => d.prepare("select count(*) n from sessions where is_terminated=0 and (activity_state='active' or (activity_state='idle' and id in (select value from json_each(?))))").get(JSON.stringify(alle.filter((x) => x.sinds > Date.now() - 45000).map((x) => x.id))).n;
+    if (inst.maxBezig && s.a !== "active" && bezig() >= inst.maxBezig) return BEURT;
     const krap = () => os.freemem() < (inst.geheugenMB ?? 900) * 2 ** 20, slaap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
     if (inst.omBeurt && krap()) maakPlaats(s, krap);
     for (let i = 0; i < 12 && krap(); i++) slaap(5000);
@@ -177,7 +184,7 @@ async function main() {
     }
     if (proef) { zet("OVERGESLAGEN", naam, `proef, zou krijgen: ${werkPrompt(s)}`); continue; }
     const mis = stuur(s, werkPrompt(s));
-    if (mis) zet("WERKT NIET", naam, mis); else wacht.push(s);
+    if (mis) zet(mis === BEURT ? "OVERGESLAGEN" : "WERKT NIET", naam, mis); else wacht.push(s);
   }
   if (wacht.length) console.log("\nNu kijken of ze echt beginnen (hoogstens 2 minuten)...");
   for (const [s, r] of await volg(wacht)) zet(r[0], titel(s), r[1]);
