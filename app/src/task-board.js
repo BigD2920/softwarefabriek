@@ -1,16 +1,72 @@
 // Takenbord met kolommen (verbeterplan 3): groepeert taken per status in
 // kanban-achtige kolommen en berekent een samenvatting per kolom. Puur
 // (geen DOM), zodat UI en tests hetzelfde gebruiken.
+// Fleet board UI — taakbord (roadmap stap 8, Buffy-deel): bepaalt per taak
+// de kolom en telt/groepeert.
 
 const COLUMN_ORDER = ["nieuw", "goedgekeurd", "bezig", "plannen", "wacht", "klaar", "fout", "gestopt", "overdracht"];
+
+export const BOARD_COLUMNS = Object.freeze({
+  QUEUE: "queue",
+  DOING: "doing",
+  WAITING: "waiting",
+  REVIEW: "review",
+  DONE: "done",
+});
+
+const COLUMN_LABELS = {
+  [BOARD_COLUMNS.QUEUE]: "Wachtrij",
+  [BOARD_COLUMNS.DOING]: "Bezig",
+  [BOARD_COLUMNS.WAITING]: "Wacht op jou",
+  [BOARD_COLUMNS.REVIEW]: "Review",
+  [BOARD_COLUMNS.DONE]: "Klaar",
+};
+
+export const COLUMN_LABEL = COLUMN_LABELS;
 
 function stateOf(task) {
   return String(task?.state || task?.status || "nieuw").trim();
 }
 
 /**
+ * Bepaalt per taak de bord-kolom op basis van status.
+ */
+export function boardColumn(task) {
+  const t = task || {};
+  const status = String(t.status || t.state || t.column || "").toLowerCase().trim();
+  if (["done", "completed", "klaar", "finished", "merged"].includes(status)) return BOARD_COLUMNS.DONE;
+  if (["review", "in_review"].includes(status)) return BOARD_COLUMNS.REVIEW;
+  if (["waiting", "blocked", "blocked_owner", "awaiting_owner", "waiting_for_input", "wacht", "fout", "overdracht"].includes(status)) return BOARD_COLUMNS.WAITING;
+  if (["doing", "in_progress", "running", "live", "active", "started", "bezig", "plannen"].includes(status)) return BOARD_COLUMNS.DOING;
+  return BOARD_COLUMNS.QUEUE;
+}
+
+export function boardCounts(tasks) {
+  const counts = {};
+  for (const c of Object.values(BOARD_COLUMNS)) counts[c] = 0;
+  for (const t of (Array.isArray(tasks) ? tasks : [])) {
+    const col = boardColumn(t);
+    counts[col] = (counts[col] || 0) + 1;
+  }
+  return counts;
+}
+
+export function groupByColumn(tasks) {
+  const groups = {};
+  for (const c of Object.values(BOARD_COLUMNS)) groups[c] = [];
+  for (const t of (Array.isArray(tasks) ? tasks : [])) {
+    groups[boardColumn(t)].push(t);
+  }
+  return groups;
+}
+
+export function columnLabel(col) {
+  return COLUMN_LABELS[col] || col || "Onbekend";
+}
+
+/**
  * Groepeert taken per status in bord-kolommen.
- * Retourneert { columns: [{ label, count, key, tasks[] }] }.
+ * Retourneert { columns: [{ key, label, count, tasks[] }], total }.
  */
 export function boardSummary(tasks) {
   const list = Array.isArray(tasks) ? tasks : [];
@@ -32,7 +88,7 @@ export function boardSummary(tasks) {
       columns.push({ key, label: key.charAt(0).toUpperCase() + key.slice(1), count: 0, tasks: [] });
     }
   }
-  return { columns };
+  return { columns, total: list.length };
 }
 
 /**
