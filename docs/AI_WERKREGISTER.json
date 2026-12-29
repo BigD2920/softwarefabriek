@@ -1,6 +1,6 @@
 {
   "_doc": "AI-werkregister: bron van waarheid voor wie waaraan werkt. Beheer met node scripts/ai-work.mjs (start|ping|klaar). Zie docs/AI_WERKAFSPRAKEN.md. Alleen publieke repo-informatie; nooit persoonlijke gegevens of geheimen.",
-  "bijgewerkt": "2026-12-29T01:57:48.462Z",
+  "bijgewerkt": "2026-12-29T02:02:23.600Z",
   "werk": [
     {
       "agent": "opencode-v2",
@@ -292,11 +292,11 @@
       "taak": "JobHunter J8 (#479): eerste start en uitleg",
       "claim": "changelog",
       "branch": "ai/opencode-v2/jobhunter-j8",
-      "pr": null,
-      "status": "bezig",
+      "pr": 573,
+      "status": "klaar",
       "gestart": "2026-12-29T01:57:48.462Z",
-      "laatsteSignaal": "2026-12-29T01:57:48.462Z",
-      "volgendeStap": "Drie korte schermen (uitleg, verbinden, testen), instellingen en voorbeeldmodus bouwen in apps/jobhunter/mobiel/start/"
+      "laatsteSignaal": "2026-12-29T02:02:23.600Z",
+      "volgendeStap": "Lokaal 17/17 Node-tests groen (samen met sync 14 en server 39: 70/70); browserproef met lokaal servertje ok (voorbeeld, ongeldig adres, offline-uitslag, instellingen, wissen, herladen); nog niet tegen echte https-koppeling of in de app getest; wacht op CI en review."
     }
   ]
 }
