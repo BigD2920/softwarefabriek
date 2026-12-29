@@ -61,3 +61,59 @@ export function whoIsBusy(tasks) {
   if (agents.length) return agents.join(", ");
   return `${active.length} taak bezig`;
 }
+
+/**
+ * Overzicht van één raadslid: welke taken het lid heeft, hoe druk is het,
+ * en wat de huidige status is.
+ * @param {string} memberId - rol-id (bijv. "bouwer", "tester")
+ * @param {Array} tasks - lijst van taken, elk met optioneel `agent` of `owner`
+ * @returns {object} { id, label, icon, total, active, done, waiting, tasks[], status }
+ */
+export function memberOverview(memberId, tasks) {
+  const role = TEAM_ROLES.find(r => r.id === memberId);
+  const list = Array.isArray(tasks) ? tasks : [];
+  const memberTasks = list.filter(t => {
+    const a = String(t?.agent || t?.owner || "").toLowerCase().trim();
+    return a === memberId || a === role?.label.toLowerCase();
+  });
+  const states = {};
+  for (const t of memberTasks) {
+    const s = String(t?.state || t?.status || "nieuw").toLowerCase().trim();
+    states[s] = (states[s] || 0) + 1;
+  }
+  const active = ["bezig", "plannen", "overdracht"].some(s => states[s]);
+  const status = active ? "Bezig"
+    : states.klaar > 0 ? "Klaar"
+    : states.fout > 0 ? "Mislukt"
+    : memberTasks.length > 0 ? "Wacht"
+    : "Inactief";
+  return {
+    id: memberId,
+    label: role ? role.label : memberId,
+    icon: role ? role.icon : "?",
+    total: memberTasks.length,
+    active: states.bezig || 0,
+    done: states.klaar || 0,
+    waiting: states.wacht || 0,
+    tasks: memberTasks,
+    status,
+  };
+}
+
+/**
+ * Overzicht van alle raadsleden: per rol het aantal taken, status en
+ * of het lid beschikbaar is voor nieuwe taken.
+ * @param {Array} tasks - lijst van taken
+ * @returns {Array} overzicht per rol, gesorteerd op beschikbaarheid (inactief eerst)
+ */
+export function teamMembersOverview(tasks) {
+  const list = Array.isArray(tasks) ? tasks : [];
+  const overview = TEAM_ROLES.map(r => memberOverview(r.id, list));
+  // Inactieve leden eerst (beschikbaar voor nieuwe taken), dan actieve
+  overview.sort((a, b) => {
+    if (a.status === b.status) return b.total - a.total;
+    const rank = s => s === "Inactief" ? 0 : s === "Wacht" ? 1 : s === "Klaar" ? 2 : 3;
+    return rank(a.status) - rank(b.status);
+  });
+  return overview;
+}
