@@ -12,6 +12,7 @@ Gemaakt voor een Windows-pc met 8 GB geheugen en een AMD Radeon RX 6700 XT (12 G
 | `koeling.mjs` | De hitterem. Leest `warmte.json`. |
 | `wakker.ps1` | Houdt de pc wakker zolang Por of Lokaal aan staat. |
 | `rust.ps1` | Toont welke programma's dicht zouden gaan, sluit ze netjes na bevestiging, en opent ze weer met `-Heropen`. Forceert nooit. |
+| `bijwerken.cmd [tak]` | Haalt de laatste scripts op (standaard `main`). Daarna `herstart.ps1`. |
 | `herstart.ps1` | Stopt alleen de eigen onderdelen en zet ze weer aan. |
 
 ## Hitte
