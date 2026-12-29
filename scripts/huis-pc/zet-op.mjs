@@ -4,7 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const [, , kloon, doel] = process.argv, hier = import.meta.dirname; if (!kloon || !doel) throw new Error("Geef de kloon van HeyLola en de doelmap.");
-const haal = (f) => { const r = spawnSync("git", ["-C", kloon, "show", `origin/ploeg/samen:.ploeg/baas/${f}`], { encoding: "utf8", windowsHide: true }); if (r.status) throw new Error(r.stderr); return r.stdout.replace(/\r\n/g, "\n"); };
+const haal = (f) => { const r = spawnSync("git", ["-C", kloon, "show", `origin/ploeg/samen:.ploeg/baas/${f}`], { encoding: "utf8", windowsHide: true }); if (r.status) throw new Error(r.stderr); return r.stdout.replace(/^\ufeff/, "").replace(/\r\n/g, "\n"); };
 const pas = (f, ...ruil) => { let t = haal(f); for (const [a, b] of ruil) { if (t.split(a).length !== 2) throw new Error(`${f}: niet precies één keer gevonden: ${a.slice(0, 70)}`); t = t.replace(a, () => b); } return [f, t]; };
 const uit = [
   pas("schermpje.ps1",

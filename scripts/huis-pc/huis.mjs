@@ -29,7 +29,7 @@ function ronde() {
   if (existsSync(`${thuis}\\.ao\\data\\ao.db`)) {
     const d = new DatabaseSync(`${thuis}\\.ao\\data\\ao.db`, { readOnly: true });
     try {
-      rijen = d.prepare("select id, coalesce(display_name,id) n, kind k, harness h, session_mode m, activity_state a, activity_last_at t, (select max(c.created_at) from conversation_activities c join conversation_turns b on b.id=c.turn_id where b.handled_by_session_id=sessions.id) s from sessions where is_terminated=0").all();
+      rijen = d.prepare("select id, coalesce(display_name,id) n, kind k, harness h, session_mode m, activity_state a, activity_last_at t, latest_assistant_update_at u, (select max(c.created_at) from conversation_activities c join conversation_turns b on b.id=c.turn_id where b.handled_by_session_id=sessions.id) s from sessions where is_terminated=0").all();
       stap = ts(d.prepare("select max(created_at) m from conversation_activities").get().m);
     } finally { d.close(); }
   }
@@ -37,12 +37,16 @@ function ronde() {
   // Is het geheugen krap, dan sneller. Een AI die een half uur geen stap zette hangt, en gaat ook slapen.
   const vrij = js(`${hier}\\warmte.json`, {}).vrijMB ?? 9999, wacht = (knop.lokaal === "enkel" || vrij < 5000 || /geheugen/.test(l.zin ?? "") ? 4 : 20) * 60_000;
   if (ao && nu - slaapOp > 60_000) { slaapOp = nu; const x = rijen.find((r) => ((r.a === "idle" && nu - ts(r.t) > wacht) || (r.a === "active" && r.m === "chat" && nu - Math.max(ts(r.t), ts(r.s)) > 1800_000)) && !["claude-code", "codex"].includes(r.h)); if (x) spawnSync(ao, ["session", "exit-agent", x.id], { windowsHide: true, timeout: 45_000 }); }
+  // Voor het organigram: tijd = laatste echte antwoord of stap. "active" alleen blijft soms hangen, dus dat telt niet als teken van leven.
+  const naamVan = (n) => String(n).replace(/ - .*$/, ""), leeft = (r) => Math.max(ts(r.u), ts(r.s));
   const actief = rijen.filter((r) => r.a === "active"), m = js(`${thuis}\\ao\\managers.json`, null);
-  const managers = m && nu - Date.parse(m.t) < 90 * 60_000 ? m.managers.slice(0, 2).map((x) => ({ naam: String(x.naam).replace(/ - .*$/, ""), deed: rijen.find((r) => r.id === x.id)?.a === "active" ? "is bezig" : "" })) : [];
+  const mans = m && nu - Date.parse(m.t) < 90 * 60_000 ? m.managers.slice(0, 2) : [];
+  const managers = mans.map((x) => { const r = rijen.find((q) => q.id === x.id), t = r ? leeft(r) : 0; return { naam: naamVan(x.naam), t, bezig: false, deed: r?.a === "active" && nu - t < 300_000 ? "is bezig" : "" }; });
+  const team = rijen.filter((r) => nu - leeft(r) < 300_000 && !mans.some((x) => x.id === r.id)).map((r) => ({ naam: naamVan(r.n), t: leeft(r), bezig: false }));
   const tests = (js(`${hier}\\lokaal-goed.json`, [])).filter((x) => x.t > nu - DAG).map((x) => ({ t: x.t, naam: "Lokale AI", zin: `test voor ${x.wat}` }));
   const alles = [...klaar, ...tests].sort((a, b) => b.t - a.t), laatste = Math.max(stap, ...rijen.map((r) => ts(r.t)), lokaalWerkt ? l.laatsteToken ?? 0 : 0, alles[0]?.t ?? 0);
   const bezig = actief.length + (lokaalWerkt ? 1 : 0);
-  const uit = { tijd: nu, laatste, bezig, managers, accu: -1, pct: 100, klaar: alles.length, totaal: alles.length, ais: rijen.length, rust: rijen.filter((r) => r.a === "exited").length,
+  const uit = { tijd: nu, laatste, bezig, actief: team, managers, accu: -1, pct: 100, klaar: alles.length, totaal: alles.length, ais: rijen.length, rust: rijen.filter((r) => r.a === "exited").length,
     wacht: bezig ? "" : knop.por > 0 && knop.lokaal !== "enkel" ? "de volgende por komt vanzelf" : "Por en Lokaal staan uit",
     stappen: alles.slice(0, 8).map((x) => ({ naam: `${uur(x.t)} ${x.naam}`, zin: x.zin, p: 100, wie: "" })) };
   writeFileSync(`${hier}\\status.tmp`, JSON.stringify(uit)); renameSync(`${hier}\\status.tmp`, `${hier}\\status.json`);
