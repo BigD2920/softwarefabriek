@@ -23,13 +23,13 @@ const uit = [
     // Hitte: AMD noemt 110 graden op het heetste punt het maximum van deze reeks. We blijven daar ruim onder: eerst rustiger, dan pauze, pas verder als ze afgekoeld is.
     // Geen verse meting = niet werken. Andere grenzen (ook om te testen): warmte-grens.json.
     ["  execFile(\"nvidia-smi\", [\"--query-gpu=temperature.gpu\", \"--format=csv,noheader\"], { windowsHide: true, timeout: 8000 }, (e, uit) => { if (!e) temp = Number(uit) || temp; });\n  wacht = temp >= HEET || (wacht && temp > KOEL);",
-      "  const m = js(\"warmte.json\", {}), g = { rustig: 70, pauze: 78, verder: 58, heetRustig: 85, heetPauze: 95, heetVerder: 68, ...js(\"warmte-grens.json\", {}) }, vers = m.ok && Date.now() - m.tijd < 30_000;\n  if (vers) { krap = m.vrijMB >= 0 && (m.vrijMB < 700 || (krap && m.vrijMB < 9500)); temp = m.kaart; wacht = m.kaart >= g.pauze || m.heetst >= g.heetPauze || (wacht && (m.kaart > g.verder || m.heetst > g.heetVerder)); rustig = m.kaart >= g.rustig || m.heetst >= g.heetRustig; }"],
+      "  const m = js(\"warmte.json\", {}), g = { rustig: 70, pauze: 78, verder: 58, heetRustig: 85, heetPauze: 95, heetVerder: 68, ...js(\"warmte-grens.json\", {}) }, vers = m.ok && Date.now() - m.tijd < 30_000;\n  if (vers) { krap = m.vrijMB >= 0 && (m.vrijMB < 700 || (krap && m.vrijMB < 9000)); temp = m.kaart; wacht = m.kaart >= g.pauze || m.heetst >= g.heetPauze || (wacht && (m.kaart > g.verder || m.heetst > g.heetVerder)); rustig = m.kaart >= g.rustig || m.heetst >= g.heetRustig; }"],
     ["!stroom ? \"op batterij\"", "!vers ? \"temperatuur niet leesbaar\" : !stroom ? \"op batterij\""],
     ["STIL_MS = 90_000, TAAK_MS = 15 * 60_000, HEET = 84, KOEL = 70;", "STIL_MS = 90_000, TAAK_MS = 15 * 60_000;"],
     ["async function vraag(berichten, max = 3600) {\n", "async function vraag(berichten, max = 3600) {\n  for (let i = 0; rustig && !pauze && i < 9; i++) await slaap(5000); // warm: tussen twee vragen eerst uitblazen\n  if (pauze) return null;\n"],
     ["bron.sort((a, b) => mis(a) - mis(b));", "bron.reverse().sort((a, b) => mis(a) - mis(b));"], // andere kant dan de laptop, zo doen ze niet hetzelfde
     ["if (reden !== \"te lang\") await startOllama(reden === \"stil\" ? \"geen antwoord meer\" : e.message.slice(0, 120)); return null;", "if (reden !== \"te lang\") { laadfout = !reden; await startOllama(reden === \"stil\" ? \"geen antwoord meer\" : e.message.slice(0, 120)); if (laadfout) { zin = \"kon het model niet laden, probeert zo opnieuw\"; await slaap(120_000); } } return null;"],
-    ["const eerder = js(", "let laadfout = false, rustig = false, krap = false;\nconst eerder = js("],
+    ["const eerder = js(", "let laadfout = false, rustig = false, krap = true;\nconst eerder = js("],
     ["if (u === \"pauze\") continue;", "if (u === \"pauze\" || laadfout) { laadfout = false; continue; }"],
     ["return \"goed\"; }", "const g = js(\"lokaal-goed.json\", []); g.push({ t: Date.now(), wat: f.naam }); writeFileSync(`${hier}\\\\lokaal-goed.json`, JSON.stringify(g.slice(-200))); return \"goed\"; }"],
     ["    lever(); verversWerk();", "    leverHuis(); verversWerk();"],
@@ -52,7 +52,7 @@ const ander = js("lokaal-pid.json"`],
 mkdirSync(doel, { recursive: true });
 for (const [f, t] of uit) writeFileSync(`${doel}\\${f}`, f.endsWith(".ps1") ? `\ufeff${t}` : t);
 for (const f of ["aanzetten.mjs", "huis.mjs"]) copyFileSync(`${hier}\\${f}`, `${doel}\\${f}`);
-for (const f of ["wakker.ps1", "rust.ps1", "warmte.ps1"]) writeFileSync(`${doel}\\${f}`, `\ufeff${readFileSync(`${hier}\\${f}`, "utf8")}`);
+for (const f of ["wakker.ps1", "rust.ps1", "warmte.ps1", "herstart.ps1"]) writeFileSync(`${doel}\\${f}`, `\ufeff${readFileSync(`${hier}\\${f}`, "utf8")}`);
 if (!existsSync(`${doel}\\lokaal-model.txt`)) writeFileSync(`${doel}\\lokaal-model.txt`, "qwen3.5:9b\n");
 if (!existsSync(`${doel}\\prive-woorden.txt`)) console.log("LET OP: maak zelf prive-woorden.txt in de doelmap: woorden die nooit in een test mogen, gescheiden door |.");
 console.log("Klaar gezet.");
