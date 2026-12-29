@@ -1,10 +1,11 @@
-import { SLEUTEL, adresVan, testAdresVan, gebruikt, leesStand, legeStand, sorteer, tellerVan, verhoogTeller, wachtpuntenVan, voegWachtPunt, veiligAdres } from "./kern.mjs";
+import { SLEUTEL, adresVan, testAdresVan, gebruikt, leesStand, legeStand, sorteer, tellerVan, verhoogTeller, verplaatsVolgorde, wachtpuntenVan, voegWachtPunt, veiligAdres } from "./kern.mjs";
 
 const $ = (id) => document.getElementById(id);
 let stand = legeStand();
 try {
   stand = leesStand(localStorage.getItem(SLEUTEL)) ?? stand;
 } catch {
+  // Geen opslag beschikbaar: de launcher werkt, maar onthoudt niets.
   stand = legeStand();
 }
 let apps = [];
@@ -84,7 +85,7 @@ function tegel(app) {
   const testen = maak("button", "knop", "Testen");
   testen.type = "button";
   testen.onclick = () => testenAdres(app);
-  const werken = maak("button", "knop", "Eran werken");
+  const werken = maak("button", "knop", "Eraan werken");
   werken.type = "button";
   werken.onclick = () => werkAan(app);
   const omhoog = maak("button", "knop", "▲");
@@ -116,6 +117,13 @@ function vraagAdres(app) {
 }
 
 function testenAdres(app) {
+  const adres = testAdresVan(app, stand);
+  if (adres) {
+    bewaar(verhoogTeller(gebruikt(stand, app.id), app.id));
+    window.open(adres, "_blank", "noopener,noreferrer");
+    teken();
+    return;
+  }
   testModus = true;
   gekozen = app;
   $("titel").textContent = app.naam;
@@ -171,6 +179,7 @@ $("bestand").onchange = async () => {
     $("melding").textContent = "Dit bestand klopt niet. Er is niets veranderd.";
     return;
   }
+  // Aanvullen: wat al op dit toestel staat, blijft staan.
   bewaar({ ...stand, adressen: { ...nieuw.adressen, ...stand.adressen }, testadressen: { ...nieuw.testadressen, ...stand.testadressen } });
   $("melding").textContent = `${Object.keys(nieuw.adressen).length + Object.keys(nieuw.testadressen).length} adressen gelezen.`;
   teken();
@@ -183,7 +192,20 @@ function werkAan(app) {
   links.replaceChildren();
   toonLink(links, "Code: ", app.code);
   toonLink(links, " Taken: ", app.taken);
+  $("wachttekst").value = "";
+  $("wachtfout").textContent = "";
   $("kopieer").onclick = async () => kopieerOpdracht(app);
+  $("wachtvoeg").onclick = () => {
+    const tekst = $("wachttekst").value.trim();
+    if (!tekst) {
+      $("wachtfout").textContent = "Geef een idee of fout op.";
+      return;
+    }
+    bewaar(voegWachtPunt(stand, app.id, tekst));
+    $("wachttekst").value = "";
+    $("wachtfout").textContent = "";
+    teken();
+  };
   $("werk").showModal();
 }
 
@@ -198,15 +220,9 @@ async function kopieerOpdracht(app) {
 }
 
 function verplaats(app, richting) {
-  const volg = Array.isArray(stand.volgorde) ? [...stand.volgorde] : sorteer(apps, stand).map((a) => a.id);
-  const i = volg.indexOf(app.id);
-  if (i < 0) return;
-  const j = i + richting;
-  if (j < 0 || j >= volg.length) return;
-  const h = volg[i];
-  volg[i] = volg[j];
-  volg[j] = h;
+  const volg = verplaatsVolgorde(apps, stand, app.id, richting);
   bewaar({ ...stand, volgorde: volg });
+  teken();
 }
 
 try {

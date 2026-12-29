@@ -45,6 +45,7 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
     <button class="knop" id="in" type="button">Adressen inlezen</button>
     <input id="bestand" type="file" accept="application/json" hidden>
     <span id="melding" role="status"></span>
+    <span id="wacht" role="status"></span>
   </footer>
 </main>
 <dialog id="venster" aria-labelledby="titel">
@@ -54,6 +55,21 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
     <input id="adres" type="url" aria-label="Adres van de app" placeholder="https://… of http://localhost:3000" autocomplete="off">
     <p class="fout" id="fout" role="alert"></p>
     <div class="rij"><button class="knop hoofd" id="bewaar" value="bewaar">Bewaren</button><button class="knop" value="sluit" formnovalidate>Annuleren</button></div>
+  </form>
+</dialog>
+<dialog id="werk" aria-labelledby="werktitel">
+  <form method="dialog">
+    <h2 id="werktitel"></h2>
+    <p id="werkstand"></p>
+    <div id="werklinks"></div>
+    <div class="rij" style="margin-top:16px">
+      <label for="wachttekst">Wacht op jou:</label>
+      <input id="wachttekst" type="text" placeholder="een idee of fout">
+      <button class="knop hoofd" id="wachtvoeg" type="button">Toevoegen</button>
+    </div>
+    <p class="fout" id="wachtfout" role="alert"></p>
+    <button class="knop" id="kopieer" type="button">Opdracht kopiëren</button>
+    <button class="knop" value="sluit" formnovalidate>Sluiten</button>
   </form>
 </dialog>
 <dialog id="werk" aria-labelledby="werktitel">

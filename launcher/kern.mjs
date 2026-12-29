@@ -104,3 +104,20 @@ export function voegWachtPunt(stand, app, tekst) {
 export function wisWachtpuntenVan(stand, app) {
   return { ...stand, wacht: wachtpuntenVan(stand).filter((punt) => punt.app !== app) };
 }
+
+/** Verplaats een app één plek omhoog (richting -1) of omlaag (richting 1) in de bewaarde volgorde.
+ *  Staat de app nog niet in de volgorde, dan start de lijst bij de volledige, gesorteerde lijst van apps.
+ *  Geeft een nieuwe volgorde-array terug; onveranderd als de app niet kan verplaatsen. */
+export function verplaatsVolgorde(apps, stand, appId, richting) {
+  let volg = Array.isArray(stand.volgorde) && stand.volgorde.includes(appId)
+    ? [...stand.volgorde]
+    : sorteer(apps, stand).map((a) => a.id);
+  if (!volg.includes(appId)) volg.push(appId);
+  const i = volg.indexOf(appId);
+  const j = i + richting;
+  if (j < 0 || j >= volg.length) return volg;
+  const h = volg[i];
+  volg[i] = volg[j];
+  volg[j] = h;
+  return volg;
+}

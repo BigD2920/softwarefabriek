@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { SLEUTEL, adresVan, leesStand, legeStand, sorteer, testAdresVan, tellerVan, verhoogTeller, wachtpuntenVan, voegWachtPunt, wisWachtpuntenVan } from "../kern.mjs";
+import { SLEUTEL, adresVan, leesStand, legeStand, sorteer, testAdresVan, tellerVan, verhoogTeller, verplaatsVolgorde, wachtpuntenVan, voegWachtPunt, wisWachtpuntenVan } from "../kern.mjs";
 
 const apps = JSON.parse(fs.readFileSync(new URL("../../apps/overzicht.json", import.meta.url), "utf8"));
 
@@ -88,7 +88,31 @@ test("sorteer houdt vast aan de bewaarde volgorde en voegt de rest toe", () => {
   const ids = sorteer(apps, stand).map((a) => a.id);
   assert.equal(ids[0], "tradebot");
   assert.equal(ids[1], "studybuddy");
-  assert.equal(ids.indexOf("launcher"), 2);
+  // hey-lola (voorrang 1) sorteert vóór launcher (voorrang 2), dus launcher staat op index 3
+  assert.equal(ids.indexOf("launcher"), 3);
   const onbekend = leesStand(JSON.stringify({ soort: SLEUTEL, volgorde: ["niet-bestaande", "tradebot"] }));
   assert.deepEqual(sorteer(apps, onbekend).map((a) => a.id)[0], "tradebot");
+});
+
+test("verplaatsVolgorde schuift een app omhoog en omlaag", () => {
+  const basis = sorteer(apps, legeStand()).map((a) => a.id);
+  const i = basis.indexOf("tradebot");
+  const omlaag = verplaatsVolgorde(apps, legeStand(), "tradebot", 1);
+  assert.equal(omlaag[i + 1], "tradebot");
+  assert.equal(omlaag[i], basis[i + 1]);
+  const omhoog = verplaatsVolgorde(apps, legeStand(), "tradebot", -1);
+  assert.equal(omhoog[i - 1], "tradebot");
+});
+
+test("verplaatsVolgorde verandert niets aan de rand van de lijst", () => {
+  const basis = sorteer(apps, legeStand()).map((a) => a.id);
+  assert.deepEqual(verplaatsVolgorde(apps, legeStand(), basis[0], -1), basis);
+  assert.deepEqual(verplaatsVolgorde(apps, legeStand(), basis[basis.length - 1], 1), basis);
+});
+
+test("verplaatsVolgorde start bij de volledige lijst als de app nog niet in de volgorde staat", () => {
+  const stand = leesStand(JSON.stringify({ soort: SLEUTEL, volgorde: ["tradebot", "studybuddy"] }));
+  const volg = verplaatsVolgorde(apps, stand, "launcher", -1);
+  assert.ok(volg.includes("launcher"));
+  assert.equal(volg.indexOf("launcher"), 2);
 });
