@@ -8,6 +8,7 @@
 //   node scripts/ploeg/neem-taak.mjs lijst                      wie heeft wat (wijzigt niets)
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { existsSync, writeFileSync } from 'node:fs';
 const REPO = 'BigD2920/softwarefabriek', LOLA = 'BigD2920/HeyLola';
 const SF_URL = `https://github.com/${REPO}.git`, LOLA_URL = `https://github.com/${LOLA}.git`;
 const START = 357; // Het issue met de vaste volgorde van BigD. Wijzig de volgorde daar, niet hier.
@@ -53,6 +54,16 @@ function eigenaar(taak) {
   return git('log', '-1', '--format=%s', 'FETCH_HEAD').split(' neemt ')[0];
 }
 function wis(taak) { git('push', SF_URL, `:refs/claims/${taak}`); }
+// Eigen kopie van Hey Lola, met een hook die de gedeelde takken weigert.
+function zetLolaKlaar(naam, t) {
+  const m = 'hey-lola-werk', tak = `ai/${naam}/${t}`;
+  if (!existsSync(m)) git('clone', '-q', '-b', 'ploeg/samen', LOLA_URL, m);
+  writeFileSync(`${m}/.git/hooks/pre-push`, '#!/bin/sh\nwhile read a b ref c; do case "$ref" in refs/heads/main|refs/heads/ploeg/samen|refs/heads/ploeg/klaar) echo "Niet naar deze tak pushen."; exit 1;; esac; done\nexit 0\n', { mode: 0o755 });
+  if (git('-C', m, 'status', '--porcelain', '--untracked-files=no')) throw new Error('In hey-lola-werk ligt nog werk dat niet gecommit is. Maak dat eerst af en push het.');
+  git('-C', m, 'fetch', '-q', 'origin');
+  git('-C', m, 'checkout', '-q', '-b', tak, '--no-track', 'origin/ploeg/samen');
+  git('-C', m, 'push', '-q', '-u', 'origin', tak);
+}
 async function lolaTaken() {
   const tekst = Buffer.from((await api(`repos/${LOLA}/contents/.ploeg/MEEDOEN.md?ref=ploeg/samen`)).content, 'base64').toString();
   const klaar = new Set();
@@ -91,10 +102,10 @@ if (actie) {
 const bezet = refs(SF_URL, 'refs/claims/*');
 const isVrij = t => !bezet.has(`refs/claims/${t}`);
 for (const { t, wat } of (await lolaTaken()).filter(x => isVrij(x.t))) if (claim(t, naam)) {
+  try { zetLolaKlaar(naam, t); } catch (e) { wis(t); throw e; }
   console.log(`TAAK ${t} (Hey Lola): ${wat}
-1. git clone -b ploeg/samen ${LOLA_URL} hey-lola-werk   (staat die map er al: git fetch, en vertrek van origin/ploeg/samen)
-2. Tak: ai/${naam}/${t}. Push die eerst leeg, zodat de ploeg op de laptop het ziet.
-3. Lees .ploeg/BOUWPLAN.md en .ploeg/taken/${t}.md, of de rij in .ploeg/MEEDOEN.md. Geen pull request.`);
+Je werkmap staat klaar: hey-lola-werk, op tak ai/${naam}/${t}, al gepusht als claim.
+Lees .ploeg/BOUWPLAN.md en .ploeg/taken/${t}.md, of de rij in .ploeg/MEEDOEN.md. Geen pull request.`);
   process.exit(0);
 }
 const { bouw, denk } = leesVolgorde((await api(`repos/${REPO}/issues/${START}`)).body);
