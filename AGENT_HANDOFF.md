@@ -1,15 +1,15 @@
-# Latest handoff — continuity protocol work — 2026-12-15
+﻿# Latest handoff â€” continuity protocol work â€” 2026-12-15
 
-## Latest continuation checkpoint — 2026-12-21 (Kilo)
+## Latest continuation checkpoint â€” 2026-12-21 (Kilo)
 
 - Issue #259 [PRIORITEIT 1] zelfverbetering: R1 staat al op main (`ai/council`-branches + verboden paden + Rust-tests, PR #302, gemerged).
-- Eén echte zelfwerk-PR geopend: #348 (branch `ai/kilo/selfwork-eerste-pr`), claim: selfwork + claim: changelog.
-- Wijziging: `app/src/selfwork-ui.js` — instructietekst `council/*` → `ai/council/*` (R1: nieuwe zelfwerk-branches zijn `ai/council/<taak>`; `council/*` alleen nog voor hervatting). `CHANGELOG.md` entry toegevoegd. `docs/COUNCIL_ACTIVITY_LOG.md` entry toegevoegd (R4, PR #348).
+- EÃ©n echte zelfwerk-PR geopend: #348 (branch `ai/kilo/selfwork-eerste-pr`), claim: selfwork + claim: changelog.
+- Wijziging: `app/src/selfwork-ui.js` â€” instructietekst `council/*` â†’ `ai/council/*` (R1: nieuwe zelfwerk-branches zijn `ai/council/<taak>`; `council/*` alleen nog voor hervatting). `CHANGELOG.md` entry toegevoegd. `docs/COUNCIL_ACTIVITY_LOG.md` entry toegevoegd (R4, PR #348).
 - Syntax check: `node --check` OK. Rust/cargo niet lokaal beschikbaar; Rust-tests en Windows-build via CI.
 - PR #348 wacht op eigenaar-review/merge. Geen Rust-wijzigingen; geen verboden paden geraakt; geen versienummers of geheimen.
 - Volgende stap: eigenaar mergeert PR #348; daarna `docs/COUNCIL_ACTIVITY_LOG.md` bevestigen en issue #259 afronden.
 
-## Latest continuation checkpoint — 2026-12-15 17:45 UTC
+## Latest continuation checkpoint â€” 2026-12-15 17:45 UTC
 
 - Active owner: ChatGPT; Antigravity is concurrently active on its own branches. No Antigravity branch or file was modified.
 - Current ChatGPT branch: `ai/chatgpt/standard-merge-ready-pr-summary`; PR #79; base `claude/project-thread-sbk5lf` (stacked on PR #73).
@@ -31,7 +31,7 @@
 
 
 ## Current task
-- PR: #79 — https://github.com/BigD2920/the-council/pull/79
+- PR: #79 â€” https://github.com/BigD2920/the-council/pull/79
 - Branch: `ai/chatgpt/standard-merge-ready-pr-summary`
 - Base: `claude/project-thread-sbk5lf` (stacked on PR #73 because PR #73 owns `claim: rules`).
 - Scope: documentation-only interruption-resilience protocol for AI contributors.
@@ -41,7 +41,7 @@
 
 ## Continuity requirements being added
 - Before coding: plan, acceptance criteria, files, risks, dependencies, tests and rollback recorded in PR/issue.
-- During coding: coherent commits and remote pushes at meaningful checkpoints, no later than ~15 active minutes or 3–5 changed files; avoid trivial micro-commits.
+- During coding: coherent commits and remote pushes at meaningful checkpoints, no later than ~15 active minutes or 3â€“5 changed files; avoid trivial micro-commits.
 - On quota/context/timeout risk: stop scope, save and push safe state, update PR/issue + this file + activity log.
 - Handoff must identify exact remote commit SHA, branch/base, changed files, unfinished work, tests/CI, blockers and one next action.
 - Next AI verifies the remote state before resuming; local-only handoffs must be labelled unshared.
@@ -54,7 +54,7 @@
 
 ---
 
-# Latest verified handoff — 2026-12-15
+# Latest verified handoff â€” 2026-12-15
 
 The sections below this heading contain older historical handoff notes and may be stale. Use current GitHub PRs and workflow runs as the source of truth.
 
@@ -81,10 +81,10 @@ The sections below this heading contain older historical handoff notes and may b
 
 ---
 
-# AI contributor handoff — start here
+# AI contributor handoff â€” start here
 Last updated: 2026-12-15 | Project: The Council | Repository: BigD2920/the-council
 
-## Current active implementation — Issue #20
+## Current active implementation â€” Issue #20
 - The owner selected PR #21's atomic registry in the private data repo as the single source of truth. PR #21 has merged to `main`; its Windows build and guard checks passed.
 - Product direction reaffirmed: continuous improvement of The Council itself is the top priority, using Council specialists plus the separate App Builder team. Current repo executor is Claude Code; Copilot is not integrated as an in-app model or code agent.
 - Current UI PR #25 branch: `ai/copilot/collaboration-board-ui`, rebased onto `main` after PR #21 merged. Native stack #26 retains its full history (merged #21, open #25). PR #24's superseded Issues/workflow approach is closed.
@@ -123,11 +123,11 @@ You are joining an existing project. Do not treat it as a blank-slate idea. Foll
 - Do not treat the starter candidate list as verified membership.
 - No paid service or API key is required by the local Ollama chat path. Ollama can itself be configured for cloud models; use a genuinely local model for offline/private inference.
 
-## Antigravity complete MVP milestone 2026-12-14 (v0.14.0 → v0.14.2, PR #10, branch `feature/complete-council-mvp` → base `feature/001-windows-desktop-mvp`)
+## Antigravity complete MVP milestone 2026-12-14 (v0.14.0 â†’ v0.14.2, PR #10, branch `feature/complete-council-mvp` â†’ base `feature/001-windows-desktop-mvp`)
 - Builds on PR #8 (`ai/antigravity/consolidate-baseline`, Windows CI green run `49389904933`) and implements the full Council MVP + owner's latest UX & collaboration requirements:
-  - **Non-Interrupting Queued Messages & Draft Preservation (`app/src/chat-queue.js`, `main.js`, `companion.js`, `style.css`)**: users can keep typing while The Council works (draft text, focus, and cursor position survive live re-renders) and queue follow-up messages (including screenshots) into a collapsible **Berichten in wachtrij** panel with prioritize (`→`), edit (`✎`), and delete (`🗑`) controls. Queued messages automatically send in FIFO order once the active run finishes without interrupting it.
-  - **Top-3 Collaborating Specialist Teams & Clickable Recruitment (`app/src/specialist-teams.js`, `governance-ui.js`, `observatory.js`, `main.js`)**: dedicated Top-3 teams for **Voicechat**, **Scherm delen / Vision**, **Programmeren**, **Strategie & moeilijke vragen**, **Onderzoek & bronkritiek**, and **Documenten & analyse**. Every team executes a 3-stage pipeline: independent specialist analyses → peer error-checking & critique → improved verified synthesis. Fully clickable recruitment (`＋ Aan raad`, `＋ Geef rol`, `＋ Rekruteer`, `↑`, `✕`, `✨ Vul alle Top-3 teams automatisch`) across *Council-leden* (including direct same-bloc dropdown + button on empty 5/5/5/5 seats) and *Kandidaten* (AI Observatory + confirmation banners with `Ga naar Verbeteringen →`).
-  - **Chat Screenshots & Enter-to-Send (`main.js`, `council-chat.js`, `companion.js`, `voice.js`, `screen.js`)**: `Enter` submits (`Shift+Enter` inserts newline, IME-safe); Chat supports `📎 Screenshot`, `Ctrl+V` clipboard paste, and drag-and-drop screenshots (downscaled JPEG ≤1400px, routed to Top-3 Vision specialists under prompt-injection defense, never stored on disk by default) plus `#chat-team` role switcher.
+  - **Non-Interrupting Queued Messages & Draft Preservation (`app/src/chat-queue.js`, `main.js`, `companion.js`, `style.css`)**: users can keep typing while The Council works (draft text, focus, and cursor position survive live re-renders) and queue follow-up messages (including screenshots) into a collapsible **Berichten in wachtrij** panel with prioritize (`â†’`), edit (`âœŽ`), and delete (`ðŸ—‘`) controls. Queued messages automatically send in FIFO order once the active run finishes without interrupting it.
+  - **Top-3 Collaborating Specialist Teams & Clickable Recruitment (`app/src/specialist-teams.js`, `governance-ui.js`, `observatory.js`, `main.js`)**: dedicated Top-3 teams for **Voicechat**, **Scherm delen / Vision**, **Programmeren**, **Strategie & moeilijke vragen**, **Onderzoek & bronkritiek**, and **Documenten & analyse**. Every team executes a 3-stage pipeline: independent specialist analyses â†’ peer error-checking & critique â†’ improved verified synthesis. Fully clickable recruitment (`ï¼‹ Aan raad`, `ï¼‹ Geef rol`, `ï¼‹ Rekruteer`, `â†‘`, `âœ•`, `âœ¨ Vul alle Top-3 teams automatisch`) across *Council-leden* (including direct same-bloc dropdown + button on empty 5/5/5/5 seats) and *Kandidaten* (AI Observatory + confirmation banners with `Ga naar Verbeteringen â†’`).
+  - **Chat Screenshots & Enter-to-Send (`main.js`, `council-chat.js`, `companion.js`, `voice.js`, `screen.js`)**: `Enter` submits (`Shift+Enter` inserts newline, IME-safe); Chat supports `ðŸ“Ž Screenshot`, `Ctrl+V` clipboard paste, and drag-and-drop screenshots (downscaled JPEG â‰¤1400px, routed to Top-3 Vision specialists under prompt-injection defense, never stored on disk by default) plus `#chat-team` role switcher.
   - **Council Companion**: always-on-top `companion` window (`index.html?mode=companion`), native Tauri 2 system tray, global shortcut `Ctrl+Alt+C` (`tauri-plugin-global-shortcut`).
   - **Council Vision / Live Screen Sharing**: validated multimodal `image_data_url` in `providers.rs`, OS display/window picker (`getDisplayMedia`), persistent capture banner, pause/stop, best-effort redaction, pixel-diff change detection, prompt-injection defense, Top-3 peer-checking Vision analysis, zero default raw-media retention.
   - **Council Voice**: Dutch default (`nl-BE`/`nl-NL`), Top-3 Voicechat specialists checking each other for errors before the single active speaking voice speaks, barge-in/interrupt, mute, microphone device listing, Markdown-to-speech cleaning, graceful fallback.
@@ -136,13 +136,13 @@ You are joining an existing project. Do not treat it as a blank-slate idea. Foll
   - **All-20 Improvement Board & Metrics**: anonymized telemetry summary, multi-member improvement cycle + critic/minority dissent, Approve/Defer/Reject + PR brief export, dashboard cost/latency/error panel, Settings privacy cleanup.
 - Verified locally on Linux: `npm --prefix app test` (`node --test`: 79/79 pass, 0 fail), `npm --prefix app run build` (`vite build`, 24 modules transformed, 935 ms). v0.14.1 Windows CI passed (`49396291974`, 9m4s, 76 JS + 18 Rust tests + MSI/NSIS uploaded); v0.14.2 Windows CI triggers on push to PR #10.
 
-## Antigravity consolidation milestone 2026-12-14 (PR #8, branch `ai/antigravity/consolidate-baseline` → base `feature/001-windows-desktop-mvp`)
+## Antigravity consolidation milestone 2026-12-14 (PR #8, branch `ai/antigravity/consolidate-baseline` â†’ base `feature/001-windows-desktop-mvp`)
 - Consolidates Claude's PR #4 (v0.13.0) with ChatGPT's PR #5 (AI tracking ledger), PR #6 (safe Markdown/tables, strict project chat isolation, honest dashboard occupancy) and PR #7 (default candidate catalog migration).
 - Fixes discovered during cross-PR review: inline-code/snake_case corruption in `chat-render.js`; post-SQLite/backup workspace migration & `candidateCatalogVersion` persistence in `workspace-migration.js`; seat pinning ID type bug; unreachable duplicate `Activiteit` view; candidate `#search` handler rebinding; honest Chat privacy hint reflecting `data.profile.sharing`; strict same-bloc-only 404 bench substitution in `council-round.js`.
 - Verified locally on Linux: `node --test` (63/63 pass), `node scripts/generate-icon.mjs` (pass), `npm run build` (Vite build pass). Windows Rust tests and MSI/NSIS packaging run on Windows CI for this PR.
-- Merge order (owner-approved only): review and merge the consolidated PR into `feature/001-windows-desktop-mvp` (retiring superseded PRs #4–#7 if desired), then review/merge PR #3 into `main`.
+- Merge order (owner-approved only): review and merge the consolidated PR into `feature/001-windows-desktop-mvp` (retiring superseded PRs #4â€“#7 if desired), then review/merge PR #3 into `main`.
 
-## Claude milestone 2026-12-14 (PR #4 → base `feature/001-windows-desktop-mvp`)
+## Claude milestone 2026-12-14 (PR #4 â†’ base `feature/001-windows-desktop-mvp`)
 - Branch `claude/project-thread-f0ed3d`, PR https://github.com/BigD2920/the-council/pull/4. Merge order: PR #4 into the feature branch, then PR #3 into `main`. Only the owner merges.
 - Added: Cargo `[lib]` build fix; `providers.rs` (free cloud tiers + Claude Code/Gemini CLI, keys in Windows Credential Manager); `library.rs` (Bibliotheek + `claude_task` plan/run); JS modules `connections.js`, `council-round.js`, `council-chat.js`, `library.js`, `recommendations.js`, `observatory.js` with node tests in `app/tests/`.
 - UI pages: AI-verbindingen (keys, models, recommendations, "Jouw raad" 5/5/5/5, Claude role), Chat mode "Council-ronde" with live activity panel, Bibliotheek, Kandidaten (AI-observatorium with scores, filters, bench/rotation/self-management).
@@ -198,8 +198,9 @@ Make the desktop shell reproducibly build and run on Windows. Then implement the
 
 ---
 
-## 2026-12-24 — Kilo — #356 via PR #386 (antigravity); kilo #389 gesloten als duplicate
+## 2026-12-24 â€” Kilo â€” #356 via PR #386 (antigravity); kilo #389 gesloten als duplicate
 
-- Issue #356 (stabiel/test update kanaal) is geïmplementeerd en GROEN in PR #386 (antigravity, branch ai/antigravity/stabiel-en-testkanaal, head 204f88e): guard, build en build-android groen, MERGEABLE/CLEAN, 6 bestanden (release.yml, updater.rs, updates-ui.js, promote-stable-release.mjs, release-channel.test.js, CHANGELOG.md). Aanbevolen te mergen voor #356 (eigenaar-approval nog nodig).
+- Issue #356 (stabiel/test update kanaal) is geÃ¯mplementeerd en GROEN in PR #386 (antigravity, branch ai/antigravity/stabiel-en-testkanaal, head 204f88e): guard, build en build-android groen, MERGEABLE/CLEAN, 6 bestanden (release.yml, updater.rs, updates-ui.js, promote-stable-release.mjs, release-channel.test.js, CHANGELOG.md). Aanbevolen te mergen voor #356 (eigenaar-approval nog nodig).
 - Kilo PR #389 (zelfde #356, eigen implementatie: pick_update/Channel, kanaal-selector, release-gate, 4 kanaal_* Rust-tests, is_newer-opschoning) is als REDUNDANT DUPLICATE gesloten (de guard blokkeerde het claim updater omdat #386 het gebied al claimt). Branch/commits bewaard voor referentie/porteer bij voorkeur voor #386.
-- Vervolg bij schrijven (2026-12-24 ~13:00 UTC): #386 onafhankelijk doorgeleegd (reviewcomment gepost, CI groen, alleen dry-run-first kanttekening). #373 (council, head 3ded96a) onafhankelijk doorleegd en review gepost: code schoon en getest, maar `build` + `build-android` FAILURE op head — los die vóór merge. Geen vrije taak: #330/#359 rules (#370/#375), #333/#332 council (#373), #341 selfwork+collaboration (#376/#377 + #383).
+- Vervolg bij schrijven (2026-12-24 ~13:00 UTC): #386 onafhankelijk doorgeleegd (reviewcomment gepost, CI groen, alleen dry-run-first kanttekening). #373 (council, head 3ded96a) onafhankelijk doorleegd en review gepost: code schoon en getest, maar `build` + `build-android` FAILURE op head â€” los die vÃ³Ã³r merge. Geen vrije taak: #330/#359 rules (#370/#375), #333/#332 council (#373), #341 selfwork+collaboration (#376/#377 + #383).
+

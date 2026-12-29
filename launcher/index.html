@@ -1,11 +1,12 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B1220">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:'>
 <title>De Softwarefabriek</title>
+<link rel="stylesheet" href="../studio-kit/studio-kit.css">
 <style>
 :root{color-scheme:dark;--bg:#0B1220;--kaart:#16213A;--rand:#22304D;--tekst:#E8EDF7;--zacht:#93A4C3;--teal:#2DD4BF;--violet:#8B7CF6;--wacht:#FBBF24}
 @media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#F4F7FB;--kaart:#fff;--rand:#D5DEEA;--tekst:#122033;--zacht:#52637D;--teal:#0B7F72;--violet:#6250D8;--wacht:#8A5A00}}
@@ -30,6 +31,15 @@ footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--zacht
 dialog{width:min(92vw,460px);border:1px solid var(--rand);border-radius:18px;background:var(--kaart);color:var(--tekst);padding:22px}dialog::backdrop{background:#0009}
 dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4px;padding:0 14px;border-radius:12px;border:1px solid var(--rand);background:var(--bg);color:inherit;font:inherit}
 .rij{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.fout{color:var(--wacht);min-height:24px;margin:0}
+.werkstroom-stap h3{margin:0 0 6px;font-size:20px}
+.werkstroom-stap span.doet{display:block;color:var(--zacht);font-size:14px;margin-bottom:8px}
+.werkstroom-stap p{margin:0 0 10px;font-size:14px;line-height:1.4}
+.werkstroom-stap .status{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px}
+.status-klaar{background:#2DD4BF;color:#0B1220}
+.status-begon{background:#8B7CF6;color:#fff}
+.status-wacht-op-jou{background:#FBBF24;color:#0B1220}
+.status-wachtend{background:#93A4C3;color:#0B1220}
+.weergave-toggle{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--rand);background:var(--kaart);color:inherit;font:inherit;cursor:pointer;margin-left:auto}
 </style>
 </head>
 <body>
@@ -37,6 +47,7 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
   <header>
     <div><h1>De Softwarefabriek</h1><p>Al je apps op één plek</p></div>
     <input id="zoek" type="search" placeholder="Zoek een app" aria-label="Zoek een app">
+    <button id="wisselweergave" type="button" class="weergave-toggle" aria-label="Wissel weergave">Apps</button>
   </header>
   <p id="wacht" class="wacht" hidden></p>
   <ul id="tegels"></ul>
@@ -72,6 +83,7 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
     <button class="knop" value="sluit" formnovalidate>Sluiten</button>
   </form>
 </dialog>
+<script src="../studio-kit/studio-kit.js"></script>
 <script type="module" src="scherm.mjs"></script>
 </body>
 </html>

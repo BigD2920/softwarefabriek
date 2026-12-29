@@ -1,4 +1,4 @@
-// Zuivere logica van de launcher: geen scherm, geen netwerk. Zo is alles los te testen.
+﻿// Zuivere logica van de launcher: geen scherm, geen netwerk. Zo is alles los te testen.
 export const SLEUTEL = "softwarefabriek-launcher-v1";
 
 const ID = /^[a-z0-9-]+$/;
