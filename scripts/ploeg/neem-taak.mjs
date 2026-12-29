@@ -42,6 +42,16 @@ async function api(pad) {
   if (!r.ok) throw new Error(`GitHub antwoordt ${r.status} op ${pad}`);
   return r.json();
 }
+// Alle pagina's van een lijst, met een grens tegen eindeloos doorlopen.
+async function alles(pad) {
+  const uit = [];
+  for (let p = 1; p <= 20; p++) {
+    const deel = await api(`${pad}${pad.includes('?') ? '&' : '?'}per_page=100&page=${p}`);
+    uit.push(...deel);
+    if (deel.length < 100) break;
+  }
+  return uit;
+}
 const refs = (url, patroon) => new Map(git('ls-remote', url, patroon).split('\n').filter(Boolean).map(r => r.split('\t').reverse()));
 function claim(taak, naam) {
   const leeg = git('hash-object', '-t', 'tree', '-w', '--stdin');
@@ -67,7 +77,7 @@ function zetLolaKlaar(naam, t) {
 async function lolaTaken() {
   const tekst = Buffer.from((await api(`repos/${LOLA}/contents/.ploeg/MEEDOEN.md?ref=ploeg/samen`)).content, 'base64').toString();
   const klaar = new Set();
-  for (const p of [1, 2, 3]) for (const c of await api(`repos/${LOLA}/commits?sha=ploeg/samen&per_page=100&page=${p}`)) {
+  for (const c of await alles(`repos/${LOLA}/commits?sha=ploeg/samen`)) {
     const m = c.commit.message.match(/^samenvoegen: (\S+)/); if (m) klaar.add(m[1]);
   }
   const takken = [...refs(LOLA_URL, 'refs/heads/*').keys()];
@@ -78,7 +88,7 @@ async function vrijIssue(n, prs) {
   if (i.state !== 'open') return null;
   if (prs.some(p => new RegExp(`#${n}\\b`).test(`${p.title} ${p.body || ''}`))) return null;
   const sinds = new Date(Date.now() - 48 * 3600e3).toISOString();
-  const recent = await api(`repos/${REPO}/issues/${n}/comments?per_page=100&since=${sinds}`);
+  const recent = await alles(`repos/${REPO}/issues/${n}/comments?since=${sinds}`);
   return recent.some(c => /^\W*bezig:/im.test(c.body)) ? null : i;
 }
 async function main() {
@@ -109,7 +119,7 @@ Lees .ploeg/BOUWPLAN.md en .ploeg/taken/${t}.md, of de rij in .ploeg/MEEDOEN.md.
   process.exit(0);
 }
 const { bouw, denk } = leesVolgorde((await api(`repos/${REPO}/issues/${START}`)).body);
-const prs = await api(`repos/${REPO}/pulls?state=open&per_page=100`);
+const prs = await alles(`repos/${REPO}/pulls?state=open`);
 for (const n of bouw) if (isVrij(n)) {
   const i = await vrijIssue(n, prs);
   if (i && claim(n, naam)) {
