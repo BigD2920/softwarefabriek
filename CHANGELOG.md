@@ -1,3 +1,8 @@
+## Unreleased - Rem op vol geheugen (#586)
+- Nieuw `scripts/ploeg/geheugen.cjs`: leest vrij RAM (`FreePhysicalMemory`) en vrij uitdeelbaar geheugen (`FreeVirtualMemory`) van `Win32_OperatingSystem`, met twee grenzen per soort (stoppen en hoger hervatten) instelbaar in `ao/porren.json` en veilig dicht bij een leesfout.
+- `scripts/ploeg/porren.cjs`: gebruikt `geheugen.cjs` voor `krap()` en `maakPlaats()` (lokale AI eerst, stilstaande AI-gesprekken één voor één slapen, bezige AI's nooit onderbreken; lost ook de `managers`-volgordefout in `maakPlaats` op).
+- Nieuwe tests in `scripts/geheugen.test.mjs` (genoeg, krap, tussen stop/hervat, weer genoeg, niet leesbaar, BOM in `porren.json`, lokale AI eerst, bezige AI blijft ongemoeid). (antigravity-laptop)
+
 ## Unreleased - De Softwarefabriek wordt een werkkamer
 - `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
 - Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).
