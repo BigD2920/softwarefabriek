@@ -182,8 +182,8 @@ Append-only, sanitized project activity log. It is not a transcript of private u
 - Status before → after: AGENT_HANDOFF.md en AI_ACTIVITY_LOG.md niet bijgewerkt voor PR #349.
 - Summary: nieuwe checkpoint, CHANGELOG-entry en AI_ACTIVITY_LOG-entry toegevoegd voor de memoryConsent-scope fix (commit `6b0f11e`, branch `ai/opencode-v2/council-memory-consent`, PR #349, gemerged). Tests: council-chat 7/7, volledige suite 946 tests (946 pass, 0 fail). CHANGELOG.md is aangepast (regel toegevoegd).
 - Files changed: `AGENT_HANDOFF.md`, `AI_ACTIVITY_LOG.md`, `CHANGELOG.md`.
-- Commit: `1c9a352892821184619e72f0e48fe22338f47dca` (branch `ai/opencode-v2/docs-memory-consent`).
+- Commit: `c52b00e46b86f106eadeca32daa1478ed66dc03a` (branch `ai/opencode-v2/docs-memory-consent`).
 - Tests: eerder: council-chat 7/7, volledige suite 946 tests (946 pass, 0 fail).
-- CI: Samenwerkingsbewaker success op head `1c9a352892821184619e72f0e48fe22338f47dca`.
+- CI: Samenwerkingsbewaker success op head `c52b00e46b86f106eadeca32daa1478ed66dc03a`.
 - Blockers / risks: geen (CHANGELOG.md is aangepast; regel toegevoegd, claim: changelog).
 - Next action + owner: verifiëren dat de CHANGELOG-entry klopt en de overige open PR's (#572, #571, #570, #567, #565, #564, #563, #559, #514, #503) bewerken; alleen eigenaar mergeert.
