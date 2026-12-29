@@ -33,7 +33,8 @@
       "ae8c6ebaf624a6d72ad6bced86a4b462a0aa9b97effbefc45dc7aa2cdc9e72ed",
       "30b742d634bbfb26a3f8dc5146a4a3126b1b777270552910cebcc1808bf1cb64",
       "393e152bec7526eba8202ad422fe9293bfc68f39c6c19fdaf8bf70f38fd6e27a",
-      "b38670cce25def3e0c946c42009dbfb0fdbf2b821474c73d33629aa3819d7908"
+      "b38670cce25def3e0c946c42009dbfb0fdbf2b821474c73d33629aa3819d7908",
+      "9b253ef24e1d18053b4c5e63a13ae3048a377925d9ee937f699ff65eeb632045"
     ]
   },
   "entries": [
@@ -1313,6 +1314,48 @@
       "evidence": "Bewijs uit server/toestemming.ts regels 39-73 en 180-226 en tests/toestemming.test.ts regels 54 en 229, plus eigen runs npx tsx --test tests/toestemming.test.ts met 8 groen en npm test met 21 groen en lint en build groen (oordeel AANPASSEN, lint, tests en build automatisch gedraaid)",
       "sterkte": "Sterke zuivere kern met eenmalige ja, vervalbinding, bronregels en volledig logboek, getest via de echte exports inclusief geseede stresstest met 200 acties",
       "verbeterpunt": "Herstel de betalendetectie door rekening en inhoud en doel mee te nemen en werkwoordstammen te gebruiken zodat betalen altijd een klik vraagt en imperatiefvormen nooit als vanzelf doorgaan"
+    },
+    {
+      "kind": "peer-review",
+      "id": "pr-2026-12-29-buffy-opencode-v2",
+      "date": "2026-12-29",
+      "reviewer": "buffy",
+      "reviewed": "opencode-v2",
+      "ref": "PR #558 (handoff-notities memoryConsent-fix, head 162b833)",
+      "herkomst": "github-review",
+      "scores": {
+        "code-correctheid": null,
+        "code-kwaliteit": null,
+        "code-architectuur": null,
+        "code-veiligheid": null,
+        "code-efficientie": null,
+        "code-documentatie": 76,
+        "tests-dekking": null,
+        "tests-kwaliteit": null,
+        "tests-bewijs": 60,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 80,
+        "comm-actualiteit": 55,
+        "comm-eerlijkheid": 84,
+        "samenwerking": null,
+        "overdracht": 80,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": 78,
+        "betrouwbaarheid": 80,
+        "omvang": 90
+      },
+      "evidence": "PR #558 op head 162b833 gelezen: AGENT_HANDOFF.md, AI_ACTIVITY_LOG.md en CHANGELOG.md. Op main gecontroleerd: app/src/council-chat.js:198 let memoryConsent = null; en regel 319 rememberFromMessage. Testaantallen geteld in app/tests/council-chat.test.js: 6 op 6b0f11e, 7 op merge-commit 461c758 en main. PR #349 is gemerged (461c758). #503 is concept met vrijgegeven claims; #514 claimt changelog. Lokale testrun faalde op ontbrekende node_modules (@tauri-apps/plugin-dialog).",
+      "sterkte": "De kern van de handoff klopt: PR #349 is gemerged, de fix staat op main in council-chat.js:198 en de CHANGELOG-regel mag als gedeeld gebied.",
+      "verbeterpunt": "Werk de drie verouderde feiten bij: testaantal 6 versus 7 op main, #503 claimt changelog niet meer en de AI_ACTIVITY_LOG-regels over pending commit en ongecontroleerde CI.",
+      "sha": "162b833caecad90596a71279416d3596e3d1e3d6",
+      "confidence": "hoog",
+      "githubReviewId": 6538174639,
+      "githubReviewUrl": "https://github.com/BigD2920/the-council/pull/558#pullrequestreview-6538174639"
     }
   ]
 }
