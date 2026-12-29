@@ -70,7 +70,8 @@ function haalOp(sha, bouwer, taak) {
 }
 export function verschil(taak) {
   const { bouwer, sha } = leesKlaar(taak), basis = haalOp(sha, bouwer, taak);
-  return { bouwer, sha, bestanden: git('diff', '--name-only', basis, sha).split('\n').filter(Boolean), tekst: git('diff', basis, sha) };
+  const anders = new Set(git('diff', '--name-only', 'FETCH_HEAD', sha).split('\n')); // gelijk aan main is geen wijziging, zoals bijgewerkte scripts
+  return { bouwer, sha, bestanden: git('diff', '--name-only', basis, sha).split('\n').filter(f => f && anders.has(f)), tekst: git('diff', basis, sha) };
 }
 export function samenvoegen(taak) {
   const s = fase(taak);
