@@ -28,6 +28,8 @@ Ook een noodstop: 15 graden stijging binnen 30 seconden, een ventilator die stil
 
 Andere grenzen, om te testen: `koeling.json`, bijvoorbeeld `{"stop":54,"hervat":50}`. Processor, kastventilatoren en voeding zijn zonder extra stuurprogramma niet te meten.
 
+**Na een crash** (Windows noteert gebeurtenis 41) zet `aanzetten.mjs` Por en Lokaal uit, met een rode regel in het schermpje. Ze blijven uit tot een mens ze aanzet. Het slot zit in `crash.json`.
+
 ## Geheugen
 Het model neemt ongeveer 8 GB van wat Windows kan uitdelen (geheugen en wisselbestand samen). Het laadt pas als er 9 GB vrij is en laat los onder 0,7 GB. Daarom werken er hoogstens 2 andere AI's tegelijk (`ao/porren.json`: `"maxBezig":2,"tegelijk":2`).
 

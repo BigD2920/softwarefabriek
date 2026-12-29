@@ -8,6 +8,14 @@ const hier = import.meta.dirname, heeft = (v) => process.argv.includes(v), nu = 
 const js = (f, x) => { try { return JSON.parse(readFileSync(`${hier}\\${f}`, "utf8")); } catch { return x; } };
 const log = (s) => appendFileSync(`${hier}\\bewaker.log`, `${new Date().toISOString()} ${s}\n`);
 if (existsSync(`${hier}\\stop`)) process.exit(0); // alles stoppen: maak een bestand "stop" in deze map
+// Crashslot: viel de pc onverwacht uit (Windows noteert dan gebeurtenis 41), dan gaan Por en Lokaal uit en blijven ze uit tot een mens ze aanzet.
+// Dit staat voor alles wat iets start. Kan het logboek niet gelezen worden, dan start er deze ronde ook niets zwaars.
+const ev = spawnSync("powershell.exe", ["-NoProfile", "-Command", "$e = Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-Kernel-Power';Id=41} -MaxEvents 1 -ErrorAction SilentlyContinue; if ($e) { \"$($e.RecordId) $([DateTimeOffset]::new($e.TimeCreated).ToUnixTimeMilliseconds())\" } else { 'geen' }"], { encoding: "utf8", windowsHide: true, timeout: 40_000 });
+const [crashNr, crashTijd] = (ev.stdout ?? "").trim().split(" "), logboekOk = ev.status === 0 && Boolean(crashNr);
+if (logboekOk && crashNr !== "geen" && String(js("crash.json", {}).nr) !== crashNr) {
+  writeFileSync(`${hier}\\lokaal.pauze`, "uit na een crash"); writeFileSync(`${hier}\\knoppen.json`, JSON.stringify({ por: 0, lokaal: "uit" }));
+  writeFileSync(`${hier}\\crash.json`, JSON.stringify({ nr: crashNr, t: Number(crashTijd), open: true })); log("pc viel onverwacht uit: Por en Lokaal uitgezet");
+}
 const lijst = spawnSync("powershell.exe", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process -Filter \"name='node.exe' or name='powershell.exe' or name='ollama.exe'\" | ? {$_.ProcessId -ne $PID} | % {\"$($_.ProcessId) $($_.Name) $($_.CommandLine)\"}"], { encoding: "utf8", windowsHide: true, timeout: 60_000 });
 if (lijst.status !== 0 || !lijst.stdout.trim()) { log("processen lezen lukte niet, volgende keer opnieuw"); process.exit(0); } // nooit gokken dat iets niet draait
 const vind = (r) => lijst.stdout.split(/\r?\n/).filter((x) => r.test(x)).map((x) => x.split(" ")[0]);
@@ -23,7 +31,7 @@ if ((heeft("--alles") || !js("schermpje.json", {}).dicht) && !vind(/powershell\.
 
 // Lokale AI: het script herstart Ollama zelf. Hier vangen we op dat het script weg is of vastzit.
 const knop = js("knoppen.json", { por: 15, lokaal: "beide" }), l = js("lokaal.json", {}), pids = vind(/node\.exe.*\blokaal\.mjs"?\s*$/);
-if (existsSync(`${hier}\\repo\\node_modules`) && (knop.lokaal !== "uit" || pids.length)) {
+if (logboekOk && existsSync(`${hier}\\repo\\node_modules`) && (knop.lokaal !== "uit" || pids.length)) {
   const reden = !pids.length ? "draaide niet" : pids.length > 1 ? "draaide dubbel" : nu - (l.tijd ?? 0) > 120_000 ? "script zat vast" : l.vraagLoopt && nu - l.laatsteToken > 420_000 ? "model antwoordde niet" : "";
   if (reden) {
     log(`lokale AI herstart: ${reden}`); pids.forEach(weg);
@@ -32,4 +40,4 @@ if (existsSync(`${hier}\\repo\\node_modules`) && (knop.lokaal !== "uit" || pids.
     los(process.execPath, "lokaal.mjs");
   }
 }
-if (heeft("--taak") && knop.por > 0 && knop.lokaal !== "enkel" && nu - js("por.json", { t: 0 }).t > (knop.por - 1) * 60_000) { log("porstok gestart"); los(process.execPath, "por-nu.mjs"); }
+if (logboekOk && heeft("--taak") && knop.por > 0 && knop.lokaal !== "enkel" && nu - js("por.json", { t: 0 }).t > (knop.por - 1) * 60_000) { log("porstok gestart"); los(process.execPath, "por-nu.mjs"); }

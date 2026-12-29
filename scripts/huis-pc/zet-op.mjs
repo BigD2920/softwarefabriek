@@ -15,11 +15,12 @@ const uit = [
     ["Regel 'Stappen' $grijs $true", "Regel 'Hey Lola, op de laptop' $grijs $true"],
     ["if ($af.Count) { Regel \"Klaar: $($af -join ', ')\" '#4CC38A' }", "if ($af.Count) { Regel \"Klaar: $($af -join ', ')\" '#4CC38A' }\n    Regel \"Deze pc: $($s.huisAantal) klaar in 24 uur\" $grijs $true\n    foreach ($r in $s.huis) { Regel $r $wit }"],
     // noodstop: het pauzebestand wint altijd van de knop, en de reden staat rood in beeld
-    ["  KleurKnop 'PorKnop' ($script:kn.por -gt 0);", "  $stopte = ''; try { $stopte = [IO.File]::ReadAllText(\"$hier\\lokaal.pauze\") } catch { }; if ($stopte) { $script:kn.lokaal = 'uit'; $lUit = $true }\n  KleurKnop 'PorKnop' ($script:kn.por -gt 0);"],
-    ["  $alarm = @(); $k = '#4CC38A'\n", "  $alarm = @(); $k = '#4CC38A'; if ($stopte -match '^noodstop: (.*)') { $alarm += \"Lokale AI gestopt: $($Matches[1]). Kijk de ventilatoren na voor je Lokaal weer aanzet.\" }\n"],
+    ["  KleurKnop 'PorKnop' ($script:kn.por -gt 0);", "  $stopte = ''; try { $stopte = [IO.File]::ReadAllText(\"$hier\\lokaal.pauze\") } catch { }; if ($stopte) { $script:kn.lokaal = 'uit'; $lUit = $true }; $kb = Lees 'knoppen.json'; if ($null -ne $kb.por) { $script:kn.por = [int]$kb.por }\n  KleurKnop 'PorKnop' ($script:kn.por -gt 0);"],
+    ["  $alarm = @(); $k = '#4CC38A'\n", "  $alarm = @(); $k = '#4CC38A'; if ($stopte -match '^noodstop: (.*)') { $alarm += \"Lokale AI gestopt: $($Matches[1]). Kijk de ventilatoren na voor je Lokaal weer aanzet.\" }\n  $c = Lees 'crash.json'; if ($c.open) { $alarm += \"De pc viel onverwacht uit (herstart om $([DateTimeOffset]::FromUnixTimeMilliseconds($c.t).LocalDateTime.ToString('d/M HH:mm'))). Por en Lokaal staan uit tot jij ze aanzet.\" }\n"],
+    // de knoppen volgen het bestand: zet de bewaker iets uit, dan mag het schermpje dat niet terugzetten. Wie zelf iets aanzet, heeft de crashmelding gezien.
     ["    Regel \"Foutenjacht: $($s.fouten)\" $wit\n", ""],
     ["@('enkel', 'Enkel lokaal') }", "@('enkel', 'Enkel lokaal'), @('rust', 'Programma''s sluiten...'), @('heropen', 'Weer openen') }"],
-    ["  switch -Regex ($wat) {\n", "  if ($wat -in 'enkel', 'rust', 'heropen') { Start-Process powershell -ArgumentList \"-NoProfile -STA -ExecutionPolicy Bypass -File `\"$hier\\rust.ps1`\" $(if ($wat -eq 'heropen') { '-Heropen' })\" -WindowStyle Hidden }\n  switch -Regex ($wat) {\n"]),
+    ["  switch -Regex ($wat) {\n", "  if ($wat -in 'enkel', 'rust', 'heropen') { Start-Process powershell -ArgumentList \"-NoProfile -STA -ExecutionPolicy Bypass -File `\"$hier\\rust.ps1`\" $(if ($wat -eq 'heropen') { '-Heropen' })\" -WindowStyle Hidden }\n  if ($wat -match '^(nu|por[1-9]\\d*|beide|enkel)$') { $c = Lees 'crash.json'; if ($c.open) { $c.open = $false; [IO.File]::WriteAllText(\"$hier\\crash.json\", ($c | ConvertTo-Json -Compress)) } }\n  switch -Regex ($wat) {\n"]),
   pas("schermpje.vbs"),
   pas("bewaker.vbs", ["node bewaker.mjs", "node --no-warnings aanzetten.mjs --taak"]),
   pas("por-nu.mjs", ["\"--managers\", ...(process.argv.includes(\"--auto\") ? [\"--zonder-ploeg\"] : [])", "\"--managers\""]),
