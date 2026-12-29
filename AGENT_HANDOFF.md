@@ -1,4 +1,15 @@
-# Latest handoff — continuity protocol work — 2026-12-15
+# Latest handoff - continuity protocol work - 2026-12-15
+
+## Checkpoint 2026-12-29 - deepseek - issue #537 algemene instellingen (launcher)
+
+- Branch `ai/deepseek/537` vanaf `main`; PR volgt na de eerste push. Geraakte gebieden: `changelog` en `handoff` (gedeeld); `launcher/`, `studio-kit/onderdelen/softwarefabriek-volg/` en `apps/webshop-projectplanner/` zijn geen claimgebied.
+- Launcher: `launcher/kern.mjs` (algemene instellingen opschonen, brugadres in het hash-fragment, back-upbestand), `launcher/scherm.mjs` + `launcher/index.html` (scherm Instellingen, thema/tekstgrootte/minder beweging toegepast, waarden mee bij openen), `launcher/INSTELLINGEN.md`, `launcher/README.md`.
+- Studio-kit: nieuw `studio-kit/onderdelen/softwarefabriek-volg/` (v1.0.0, pure Node-test `node test.js`).
+- Proefapp: Webshop Projectplanner (`apps/webshop-projectplanner/app/index.html`) met tandwiel-item **Volg De Softwarefabriek**; test `tests/v140-volg.js` (Playwright) bijgewerkt in `tests/v130.js`.
+- Lokaal groen: `node --test launcher/tests/*.test.mjs` (16), `node studio-kit/onderdelen/softwarefabriek-volg/test.js` (10).
+- Niet lokaal getest: Playwright ontbreekt hier, dus `v130.js` en `v140-volg.js` niet gedraaid. Geen echte gsm/Windows-test.
+- Open: andere apps nog niet aangesloten; JobHunter gebruikt het hash-fragment al voor eigen routes en wacht op #473; voorrang is een voorstel tot de eigenaar beslist.
+
 
 ## Latest continuation checkpoint — 2026-12-21 (Kilo)
 
