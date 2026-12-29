@@ -8,10 +8,12 @@ const haal = (f) => { const r = spawnSync("git", ["-C", kloon, "show", `origin/p
 const pas = (f, ...ruil) => { let t = haal(f); for (const [a, b] of ruil) { if (t.split(a).length !== 2) throw new Error(`${f}: niet precies één keer gevonden: ${a.slice(0, 70)}`); t = t.replace(a, () => b); } return [f, t]; };
 const uit = [
   pas("schermpje.ps1",
-    ["$d.Kop.Text = \"Hey Lola   $($s.klaar) van $($s.totaal) klaar\"; $d.Pct.Text = \"$(([double]$s.pct).ToString('0.0', [Globalization.CultureInfo]::InvariantCulture).Replace('.', ','))%\"", "$d.Kop.Text = \"Huis-pc   $($s.klaar) klaar in 24 uur\"; $d.Balk.Parent.Parent.Visibility = 'Collapsed'"], // hier is geen eindtotaal, dus geen balk
-    ["$d.Kop.Text = 'Hey Lola'; $d.Leven.Text = 'Wacht op de ploeg'", "$d.Kop.Text = 'Huis-pc'; $d.Leven.Text = 'Start op'"],
-    ["Regel 'Stappen' $grijs $true", "Regel 'Klaar in 24 uur' $grijs $true"],
-    ["if ($af.Count) { Regel \"Klaar: $($af -join ', ')\" '#4CC38A' }", "foreach ($r in $s.stappen) { Regel \"$($r.naam): $($r.zin)\" $wit }; if (-not $af.Count) { Regel 'Nog niets' $wit }"],
+    // balk en stappen komen van de laptop (tak ploeg/stand), wat deze pc zelf afwerkte staat eronder. "stand" is het moment van de laatste verandering daar, geen teken van leven.
+    ["elseif ($s.wacht) { 'Wacht tot er weer een AI vrij is' } elseif ($bezig) {", "elseif (-not $s.totaal) { 'Stand van Hey Lola nog niet opgehaald' } elseif ($bezig) {"],
+    ["  $g = if ($lOud -or -not $l.temp) { 0 } else { [int]$l.temp }\n", "  if ($s.stand -and $ms - $s.stand -gt 3600000) { $nu += \" (stand van $([DateTimeOffset]::FromUnixTimeMilliseconds($s.stand).LocalDateTime.ToString('HH:mm')))\" }\n  $h = Lees 'warmte.json'; $g = if ($h.ok -and $ms - $h.tijd -lt 30000) { [int]$h.kaart } else { 0 }\n"],
+    ["|$($s.stappen | ConvertTo-Json -Compress)|", "|$($s.stappen | ConvertTo-Json -Compress)|$($s.huis -join ';')|"],
+    ["Regel 'Stappen' $grijs $true", "Regel 'Hey Lola, op de laptop' $grijs $true"],
+    ["if ($af.Count) { Regel \"Klaar: $($af -join ', ')\" '#4CC38A' }", "if ($af.Count) { Regel \"Klaar: $($af -join ', ')\" '#4CC38A' }\n    Regel \"Deze pc: $($s.huisAantal) klaar in 24 uur\" $grijs $true\n    foreach ($r in $s.huis) { Regel $r $wit }"],
     // noodstop: het pauzebestand wint altijd van de knop, en de reden staat rood in beeld
     ["  KleurKnop 'PorKnop' ($script:kn.por -gt 0);", "  $stopte = ''; try { $stopte = [IO.File]::ReadAllText(\"$hier\\lokaal.pauze\") } catch { }; if ($stopte) { $script:kn.lokaal = 'uit'; $lUit = $true }\n  KleurKnop 'PorKnop' ($script:kn.por -gt 0);"],
     ["  $alarm = @(); $k = '#4CC38A'\n", "  $alarm = @(); $k = '#4CC38A'; if ($stopte -match '^noodstop: (.*)') { $alarm += \"Lokale AI gestopt: $($Matches[1]). Kijk de ventilatoren na voor je Lokaal weer aanzet.\" }\n"],

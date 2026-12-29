@@ -32,6 +32,13 @@ function leesTakken() {
     });
   }
 }
+// De balk van Hey Lola: de laptop zet haar stand op GitHub. Hoogstens elke 5 minuten ophalen, lukt dat niet dan blijft de vorige staan.
+let lola = {};
+function leesLola() {
+  const map = `${thuis}\\ao\\projects\\HeyLola`, o = { windowsHide: true, timeout: 60_000, encoding: "utf8" };
+  execFile("git", ["-C", map, "fetch", "-q", "origin", "+ploeg/stand:refs/remotes/origin/ploeg/stand"], o, () =>
+    execFile("git", ["-C", map, "show", "origin/ploeg/stand:stand.json"], o, (e, uit) => { try { if (!e) lola = JSON.parse(uit); } catch { /* vorige blijft */ } }));
+}
 function ronde() {
   const nu = Date.now(), knop = js(`${hier}\\knoppen.json`, { por: 15, lokaal: "beide" }), l = js(`${hier}\\lokaal.json`, {});
   const lokaalWerkt = knop.lokaal !== "uit" && nu - (l.tijd ?? 0) < 60_000 && !l.pauze;
@@ -56,10 +63,10 @@ function ronde() {
   const tests = (js(`${hier}\\lokaal-goed.json`, [])).filter((x) => x.t > nu - DAG).map((x) => ({ t: x.t, naam: "Lokale AI", zin: `test voor ${x.wat}` }));
   const alles = [...klaar, ...tests].sort((a, b) => b.t - a.t), laatste = Math.max(stap, ...rijen.map((r) => ts(r.t)), lokaalWerkt ? l.laatsteToken ?? 0 : 0, alles[0]?.t ?? 0);
   const bezig = actief.length + (lokaalWerkt ? 1 : 0);
-  const uit = { tijd: nu, laatste, bezig, actief: team, managers, accu: -1, pct: 100, klaar: alles.length, totaal: alles.length, ais: rijen.length, rust: rijen.filter((r) => r.a === "exited").length,
+  const uit = { tijd: nu, laatste, bezig, actief: team, managers, accu: -1, pct: lola.pct ?? 0, klaar: lola.klaar ?? 0, totaal: lola.totaal ?? 0, stand: lola.tijd ?? 0, stappen: lola.stappen ?? [], huisAantal: alles.length, ais: rijen.length, rust: rijen.filter((r) => r.a === "exited").length,
     wacht: bezig ? "" : knop.por > 0 && knop.lokaal !== "enkel" ? "de volgende por komt vanzelf" : "Por en Lokaal staan uit",
-    stappen: alles.slice(0, 8).map((x) => ({ naam: `${uur(x.t)} ${x.naam}`, zin: x.zin, p: 100, wie: "" })) };
+    huis: alles.slice(0, 6).map((x) => `${uur(x.t)} ${x.naam}: ${x.zin}`) };
   writeFileSync(`${hier}\\status.tmp`, JSON.stringify(uit)); renameSync(`${hier}\\status.tmp`, `${hier}\\status.json`);
 }
 const veilig = () => { try { ronde(); } catch (e) { writeFileSync(`${hier}\\huis.fout`, `${new Date().toISOString()} ${e.stack}`); } };
-leesTakken(); veilig(); setInterval(veilig, 10_000); setInterval(leesTakken, 120_000);
+leesTakken(); leesLola(); setInterval(leesLola, 300_000); veilig(); setInterval(veilig, 10_000); setInterval(leesTakken, 120_000);
