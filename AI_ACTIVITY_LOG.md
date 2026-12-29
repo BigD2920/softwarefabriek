@@ -182,8 +182,8 @@ Append-only, sanitized project activity log. It is not a transcript of private u
 - Status before → after: AGENT_HANDOFF.md en AI_ACTIVITY_LOG.md niet bijgewerkt voor PR #349.
 - Summary: nieuwe checkpoint, CHANGELOG-entry en AI_ACTIVITY_LOG-entry toegevoegd voor de memoryConsent-scope fix (commit `6b0f11e`, branch `ai/opencode-v2/council-memory-consent`, PR #349, gemerged). Tests: council-chat 7/7, volledige suite 944 tests (943 pass, 1 fail: smoke-and-lint faalt lokaal door ontbrekende ESLint-bin). CHANGELOG.md is aangepast (regel toegevoegd).
 - Files changed: `AGENT_HANDOFF.md`, `AI_ACTIVITY_LOG.md`, `CHANGELOG.md`.
-- Commit: `162b833caecad90596a71279416d3596e3d1e3d6` (branch `ai/opencode-v2/docs-memory-consent`).
+- Commit: `5897097f103ac872b54bd272e02954db413593cc` (branch `ai/opencode-v2/docs-memory-consent`).
 - Tests: eerder: council-chat 7/7, volledige suite 944 tests (943 pass, 1 fail: smoke-and-lint faalt lokaal door ontbrekende ESLint-bin).
-- CI: Samenwerkingsbewaker success op head `162b833caecad90596a71279416d3596e3d1e3d6`.
+- CI: Samenwerkingsbewaker success op head `5897097f103ac872b54bd272e02954db413593cc`.
 - Blockers / risks: geen (CHANGELOG.md is aangepast; regel toegevoegd, claim: changelog).
 - Next action + owner: verifiëren dat de CHANGELOG-entry klopt en de overige open PR's (#546, #514, #503, #430) bewerken; alleen eigenaar mergeert.
