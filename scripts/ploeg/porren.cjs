@@ -6,10 +6,13 @@
 //   node porren.cjs --managers --zonder-ploeg  elk uur vanzelf: Claude krijgt dan nooit een bericht, Kilo en OpenCode alleen als manager
 // Per pc instelbaar in <thuis>/ao/porren.json, bijvoorbeeld {"managers":["opencode","kilocode"],"geheugenMB":600,"tegelijk":3,"licht":["kilocode","cline"],"eigenAccount":["kilocode"]}.
 //   tegelijk = hoeveel aanbieders samen werken, licht = wie eerst het lichte werk krijgt, eigenAccount = deelt zijn limiet NIET met de andere pc.
+//   "kiloChat": true     Kilo is hier aangemeld, dus zijn gesprekken in chatweergave werken wel
+//   "omBeurt": true      weinig geheugen: wie het langst wachtte eerst, stilstaande AI's gaan slapen om plaats te maken, en de vaste Orchestrator-gesprekken blijven met rust
+//   "maxBezig": 4        nooit meer AI's tegelijk aan het werk, de rest komt bij de volgende klik (de twee managers komen er altijd bij)
 // Stand: <thuis>/ao/aanbieders.json. De twee pc's delen die stand via refs/aanbieders/<pc> op GitHub, want ze gebruiken dezelfde accounts.
 //   node porren.cjs                            een manager vraagt het: alleen de bouwers, de managers blijven met rust
 const { spawnSync } = require("node:child_process"), os = require("node:os"), fs = require("node:fs"), path = require("node:path");
-const SF = "https://github.com/BigD2920/softwarefabriek", HL = "https://github.com/BigD2920/HeyLola", WACHT = 120000;
+const SF = "https://github.com/BigD2920/softwarefabriek", HL = "https://github.com/BigD2920/HeyLola", WACHT = 120000, BEURT = "komt bij een volgende klik aan de beurt, er werken er genoeg voor deze pc";
 const LIMIET = /limit|quota|Sign up for free|come back later|upgrade your plan|add credits/i, AANMELD = /not (logged|signed) in|please (log|sign) ?in|unauthorized|authentication|invalid (api )?key/i;
 const klok = (ms) => new Date(ms).toLocaleString("nl-BE", { ...(ms - Date.now() > 72e6 && { day: "numeric", month: "long", year: "numeric" }), hour: "2-digit", minute: "2-digit" });
 const ts = (s) => Date.parse(String(s).replace(/^(\S+) (\d\d:\d\d:\d\d)(\.\d{1,3})?\d* \+0000 UTC$/, "$1T$2$3Z"));
@@ -81,6 +84,10 @@ async function main() {
   if (!ao) throw new Error("Orchestrator staat niet op deze pc.");
   const heeft = (v) => process.argv.includes(v), proef = heeft("--proef"), stil = heeft("--zonder-ploeg"), PLOEG = ["kilocode", "opencode"];
   const d = new DatabaseSync(thuis + "\\.ao\\data\\ao.db", { readOnly: true }), start = Date.now(), bewaard = path.join(map, "managers.json");
+  // Twee keer klikken mag geen twee rondes tegelijk starten: dat kan een kleine pc niet aan.
+  const slot = path.join(map, "porren.slot");
+  try { const pid = +fs.readFileSync(slot, "utf8"); if (pid !== process.pid && Date.now() - fs.statSync(slot).mtimeMs < 18e5) { process.kill(pid, 0); console.log("Er loopt al een ronde. Wacht tot die klaar is."); return; } } catch {}
+  fs.writeFileSync(slot, String(process.pid)); process.on("exit", () => { try { fs.unlinkSync(slot); } catch {} });
   const groepen = { "MANAGERS": [], "WERKT": [], "ACHTER DE HAND": [], "WERKT NIET": [], "OVERGESLAGEN": [] }, zet = (g, naam, t) => groepen[g].push(`${naam}: ${t}`), titel = (s) => `${(s.n || s.id).slice(0, 45)} (${s.h})`;
   // Staat de bouwploeg van Hey Lola op deze pc? Zet dan aan wat uit staat: ploeg, schermpje, wakker houden en de lokale AI. Dat werkt zonder Claude en Antigravity.
   const aan = path.join(thuis, "council-bouw", "fabriek", "lola", "aanzetten.mjs");
@@ -90,8 +97,12 @@ async function main() {
 
   // Elke controle geeft null (nog niets te zien) of [groep, uitleg, klaar].
   function chat(s, sinds) {
-    const t = d.prepare("select id, state, coalesce(error_message,'') e, requested_at r from conversation_turns where handled_by_session_id=? order by requested_at desc limit 1").get(s.id);
-    if (!t || ts(t.r) < sinds) return null;
+    const t = d.prepare("select id, state, coalesce(error_message,'') e, requested_at r from conversation_turns where handled_by_session_id=? and state<>'queued' order by requested_at desc limit 1").get(s.id);
+    if (!t) return null;
+    if (ts(t.r) < sinds) { // een beurt van eerder telt alleen als er sindsdien nog stappen bij kwamen
+      const m = d.prepare("select max(created_at) m from conversation_activities where turn_id=?").get(t.id).m;
+      return t.state === "running" && ts(m) >= sinds ? ["WERKT", "was al bezig, net nog stappen gezien", true] : null;
+    }
     const tekst = d.prepare("select text from conversation_messages where turn_id=? and role='assistant' order by created_at desc limit 1").get(t.id)?.text ?? "";
     const stappen = d.prepare("select count(*) n from conversation_activities where turn_id=?").get(t.id).n;
     if (t.state === "failed" || (tekst.length < 400 && LIMIET.test(tekst))) return ["WERKT NIET", uitleg(t.e + " " + tekst), true, limietTot(t.e + " " + tekst)];
@@ -124,12 +135,30 @@ async function main() {
     return regels.some((r) => r.payload?.type === "task_complete") ? ["WERKT NIET", "antwoordde maar begon niet", true] : null;
   }
   const kijk = (s, sinds) => { try { return s.m === "chat" ? chat(s, sinds) : PLOEG.includes(s.h) ? tui(s, sinds) : s.h === "codex" ? codex(s, sinds) : null; } catch { return null; } };
-  function stuur(s, tekst) { // geeft de reden terug als het niet lukte
+  // Laat stilstaande AI's slapen. Hun gesprek en werkmap blijven, de knop maakt ze later weer wakker. Wie werkt of op een antwoord wacht blijft wakker.
+  function maakPlaats(voor, krap) {
+    for (const x of alle) {
+      if (!krap()) return;
+      if (x === voor || x.sinds || x.h === "claude-code" || managers.some((m) => m.id === x.id)) continue;
+      const nu = d.prepare("select activity_state a from sessions where id=?").get(x.id)?.a;
+      if (nu !== "idle" || kijk(x, Date.now() - 180000)?.[0] === "WERKT") continue;
+      if (spawnSync(ao, ["session", "exit-agent", x.id], { windowsHide: true, timeout: 45000 }).status === 0) { x.a = "exited"; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500); }
+    }
+  }
+  function stuur(s, tekst, manager) { // geeft de reden terug als het niet lukte
     if (!["idle", "exited", "active"].includes(s.a)) return "wacht op jouw antwoord, kijk in Orchestrator";
+    // Wie al tien minuten geen stap meer zette hangt, en houdt geen plaats bezet.
+    const bezig = () => alle.filter((x) => {
+      const nu = d.prepare("select activity_state a from sessions where id=?").get(x.id)?.a, net = x.sinds > Date.now() - 45000;
+      return net || (nu === "active" && !(x.m === "chat" && !x.sinds && !kijk(x, Date.now() - 600000)));
+    }).length;
+    if (inst.maxBezig && !manager && s.a !== "active" && bezig() >= inst.maxBezig) return BEURT;
     const krap = () => os.freemem() < (inst.geheugenMB ?? 900) * 2 ** 20, slaap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+    if (inst.omBeurt && krap()) maakPlaats(s, krap);
     for (let i = 0; i < 12 && krap(); i++) slaap(5000);
     if (krap()) return "niet aangesproken, te weinig vrij geheugen: sluit iets en klik opnieuw";
     console.log(`${titel(s)} aanspreken...`);
+    if (s.a === "exited") { spawnSync(ao, ["session", "resume-agent", s.id], { windowsHide: true, timeout: 45000 }); slaap(6000); }
     s.sinds = Date.now() - 1000;
     let r; for (let i = 0; i < 4; i++) { // een herstarte AI is soms pas na een halve minuut klaar
       r = spawnSync(ao, ["send", "--session", s.id, "--message", tekst], { encoding: "utf8", windowsHide: true, timeout: 45000 });
@@ -150,8 +179,9 @@ async function main() {
     return uit;
   }
 
-  const alle = d.prepare("select id, project_id p, harness h, session_mode m, activity_state a, activity_last_at l, display_name n, agent_session_id g from sessions where is_terminated=0 order by project_id='softwarefabriek' desc, id").all();
-  const oudeChat = (s) => s.m === "chat" && PLOEG.includes(s.h), met = heeft("--managers"), licht = inst.licht ?? ["kilocode", "cline"], max = inst.tegelijk ?? 3;
+  const alle = d.prepare("select id, project_id p, harness h, session_mode m, activity_state a, activity_last_at l, display_name n, agent_session_id g from sessions where is_terminated=0 and (kind<>'orchestrator' or ?=0) order by project_id='softwarefabriek' desc, id").all(inst.omBeurt ? 1 : 0);
+  if (inst.omBeurt) { const beurt = new Map(d.prepare("select id, coalesce(latest_user_prompt_at, '') t from sessions").all().map((x) => [x.id, ts(x.t) || 0])); alle.sort((a, b) => beurt.get(a.id) - beurt.get(b.id)); }
+  const oudeChat = (s) => s.m === "chat" && PLOEG.includes(s.h) && !(inst.kiloChat && s.h === "kilocode"), met = heeft("--managers"), licht = inst.licht ?? ["kilocode", "cline"], max = Math.min(inst.tegelijk ?? 3, (inst.maxBezig ?? 9) + 2);
   const vorigeH = vorige.map((id) => alle.find((s) => s.id === id)?.h).filter(Boolean);
 
   // Laatste bericht van een gesprek, om te zien of het nog bezig is.
@@ -189,6 +219,7 @@ async function main() {
     const b = zelfde.find((y) => isBezig(y, laatste(y), nu)), r = b && kijk(b, nu - 1800000), vast = b && r?.[0] === "WERKT NIET" && /limiet/.test(r[1]);
     if (s.h === "claude-code" && !claude.er) return { ...x, stand: "limiet", waarom: claude.waarom };
     if (s.h === "claude-code" && stil) return { ...x, stand: "bezig", waarom: "krijgt vanzelf geen bericht, dat kost weekverbruik" };
+    if (b && b.a === "active" && b.m === "chat" && !kijk(b, nu - 1800000)) return { ...x, s: b, stand: "fout", waarom: "zegt bezig te zijn, maar zette een half uur geen stap: misschien vastgelopen, kijk in Orchestrator" };
     if (b && !vast) return { ...x, s: b, stand: "bezig", waarom: "is bezig, dus niet gestoord" };
     if (vast) return { ...x, stand: "limiet", tot: r[3] || nu + 36e5, waarom: r[1] };
     if (onthouden?.stand === "limiet" && onthouden.tot > nu) return { ...x, stand: "limiet", tot: onthouden.tot, waarom: onthouden.waarom };
@@ -202,7 +233,7 @@ async function main() {
   async function probeer(x, rol, nr) {
     const s = x.s, naam = titel(s), tekst = rol === "manager" ? managerPrompt(naamVan(s), nr) : werkPrompt(s, licht.includes(s.h));
     if (proef) { x.stand = "bezig"; x.proef = true; return true; }
-    const mis = stuur(s, tekst), r = mis ? ["WERKT NIET", mis] : (await volg([s])).get(s);
+    const mis = stuur(s, tekst, rol === "manager"), r = mis ? ["WERKT NIET", mis] : (await volg([s])).get(s);
     if (r[0] === "WERKT") { x.stand = "bezig"; x.waarom = r[1]; return true; }
     x.stand = /limiet/.test(r[1]) ? "limiet" : "fout"; x.waarom = r[1]; if (x.stand === "limiet") x.tot = r[3] || nu + 36e5;
     return false;
