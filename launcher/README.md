@@ -11,11 +11,12 @@ node launcher/start.mjs      # http://localhost:4173
 
 ## Hoe het werkt
 - De tegels komen uit `apps/overzicht.json`. Pas je dat aan, dan verandert de launcher mee.
+- De hoofdstijl (`Lola`) en de 10 thema's van het themabord zijn bovenaan met één klik te kiezen en geven meteen een live voorbeeld bij aanwijzen of toetsenbordfocus. De namen en kleuren zijn gelijk aan Hey Lola (`src/themes/themes.ts`), met schermafbeeldingen per thema in `launcher/schermafbeeldingen/`.
 - Apps met een vast adres openen meteen. Voor de andere vult de eigenaar één keer het adres in (⚙ op de tegel). Dat adres blijft op zijn toestel en komt nooit in GitHub.
 - "Overzetten" maakt één bestand met die adressen, om ze op een ander toestel in te lezen.
 
 ## Nooit breken
-- Opslagsleutel `softwarefabriek-launcher-v1`.
+- Opslagsleutels `softwarefabriek-launcher-v1` en `softwarefabriek-thema-v1`.
 - Geen privé-adressen, namen of sleutels in deze map.
 - Alleen `https://`, `http://localhost` en `http://127.0.0.1` mogen openen.
 

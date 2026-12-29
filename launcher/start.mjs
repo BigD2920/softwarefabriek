@@ -3,10 +3,24 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { THEMAS } from "./themas.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8" };
-const TOEGELATEN = new Set(["launcher/index.html", "launcher/scherm.mjs", "launcher/kern.mjs", "apps/overzicht.json"]);
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".webp": "image/webp",
+};
+const TOEGELATEN = new Set([
+  "launcher/index.html",
+  "launcher/scherm.mjs",
+  "launcher/kern.mjs",
+  "launcher/themas.mjs",
+  "launcher/thema-scherm.mjs",
+  "apps/overzicht.json",
+  ...THEMAS.map((t) => `launcher/schermafbeeldingen/${t.id}.webp`),
+]);
 const poort = Number(process.env.PORT ?? 4173);
 
 const server = http.createServer((req, res) => {
