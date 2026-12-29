@@ -21,8 +21,11 @@ h1{font-size:28px;line-height:1.2;margin:0}header p{margin:4px 0 0;color:var(--z
 .letter{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:2px solid var(--teal);color:var(--teal);font-weight:700}
 .naam{display:block;margin-top:12px;font-size:18px;font-weight:650}.wat{display:block;color:var(--zacht);font-size:14px}
 .stand{display:block;margin-top:8px;font-size:13px;color:var(--teal)}.leeg .letter{border-color:var(--rand);color:var(--zacht)}.leeg .stand{color:var(--wacht)}
+.teller{display:block;margin-top:6px;font-size:12px;color:var(--wacht)}
 .instel{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--zacht);font-size:19px;cursor:pointer}
 .knop{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--rand);background:var(--kaart);color:inherit;font:inherit;cursor:pointer}.hoofd{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:650}
+.keuzes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.wacht{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid var(--rand);background:var(--kaart);color:var(--wacht);font-weight:600}
 footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--zacht)}
 dialog{width:min(92vw,460px);border:1px solid var(--rand);border-radius:18px;background:var(--kaart);color:var(--tekst);padding:22px}dialog::backdrop{background:#0009}
 dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4px;padding:0 14px;border-radius:12px;border:1px solid var(--rand);background:var(--bg);color:inherit;font:inherit}
@@ -35,6 +38,7 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
     <div><h1>De Softwarefabriek</h1><p>Al je apps op één plek</p></div>
     <input id="zoek" type="search" placeholder="Zoek een app" aria-label="Zoek een app">
   </header>
+  <p id="wacht" class="wacht" hidden></p>
   <ul id="tegels"></ul>
   <footer>
     <button class="knop" id="uit" type="button">Adressen bewaren</button>
@@ -50,6 +54,22 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
     <input id="adres" type="url" aria-label="Adres van de app" placeholder="https://… of http://localhost:3000" autocomplete="off">
     <p class="fout" id="fout" role="alert"></p>
     <div class="rij"><button class="knop hoofd" id="bewaar" value="bewaar">Bewaren</button><button class="knop" value="sluit" formnovalidate>Annuleren</button></div>
+  </form>
+</dialog>
+<dialog id="werk" aria-labelledby="werktitel">
+  <form method="dialog">
+    <h2 id="werktitel"></h2>
+    <p id="werkstand"></p>
+    <div id="werklinks"></div>
+    <div class="rij" style="margin-top:16px">
+      <label for="wachttekst">Wacht op jou:</label>
+      <input id="wachttekst" type="text" placeholder="een idee of fout">
+      <button class="knop hoofd" id="wachtvoeg" type="button">Toevoegen</button>
+    </div>
+    <p class="fout" id="wachtfout" role="alert"></p>
+    <button class="knop" id="kopieer" type="button">Opdracht kopiëren</button>
+    <button class="knop" id="testwijzig" type="button">Test-adres wijzigen</button>
+    <button class="knop" value="sluit" formnovalidate>Sluiten</button>
   </form>
 </dialog>
 <script type="module" src="scherm.mjs"></script>
