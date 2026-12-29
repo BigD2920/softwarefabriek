@@ -9,26 +9,34 @@
 <style>
 :root{color-scheme:dark;--bg:#0B1220;--kaart:#16213A;--rand:#22304D;--tekst:#E8EDF7;--zacht:#93A4C3;--teal:#2DD4BF;--violet:#8B7CF6;--wacht:#FBBF24}
 @media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#F4F7FB;--kaart:#fff;--rand:#D5DEEA;--tekst:#122033;--zacht:#52637D;--teal:#0B7F72;--violet:#6250D8;--wacht:#8A5A00}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tekst);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+:root[data-theme="light"]{color-scheme:light;--bg:#F4F7FB;--kaart:#fff;--rand:#D5DEEA;--tekst:#122033;--zacht:#52637D;--teal:#0B7F72;--violet:#6250D8;--wacht:#8A5A00}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0B1220;--kaart:#16213A;--rand:#22304D;--tekst:#E8EDF7;--zacht:#93A4C3;--teal:#2DD4BF;--violet:#8B7CF6;--wacht:#FBBF24}
+html.alg-tekst-90{font-size:90%}html.alg-tekst-112{font-size:112%}html.alg-tekst-125{font-size:125%}
+html.minder-beweging *,html.minder-beweging *::before,html.minder-beweging *::after{animation-duration:0s!important;transition:none!important;scroll-behavior:auto!important}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tekst);font:1rem/1.5 system-ui,"Segoe UI",sans-serif}
 main{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-h1{font-size:28px;line-height:1.2;margin:0}header p{margin:4px 0 0;color:var(--zacht)}
+h1{font-size:1.75rem;line-height:1.2;margin:0}header p{margin:4px 0 0;color:var(--zacht)}
+.koprechts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #zoek{min-height:46px;width:min(100%,280px);padding:0 16px;border-radius:12px;border:1px solid var(--rand);background:var(--kaart);color:inherit;font:inherit}
 #tegels{list-style:none;padding:0;margin:26px 0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .tegel{position:relative;background:var(--kaart);border:1px solid var(--rand);border-radius:18px}
 .open{display:block;width:100%;min-height:150px;padding:18px;border:0;border-radius:18px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .open:hover{outline:2px solid var(--teal)}:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .letter{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:2px solid var(--teal);color:var(--teal);font-weight:700}
-.naam{display:block;margin-top:12px;font-size:18px;font-weight:650}.wat{display:block;color:var(--zacht);font-size:14px}
-.stand{display:block;margin-top:8px;font-size:13px;color:var(--teal)}.leeg .letter{border-color:var(--rand);color:var(--zacht)}.leeg .stand{color:var(--wacht)}
-.teller{display:block;margin-top:6px;font-size:12px;color:var(--wacht)}
-.instel{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--zacht);font-size:19px;cursor:pointer}
+.naam{display:block;margin-top:12px;font-size:1.125rem;font-weight:650}.wat{display:block;color:var(--zacht);font-size:.875rem}
+.stand{display:block;margin-top:8px;font-size:.8125rem;color:var(--teal)}.leeg .letter{border-color:var(--rand);color:var(--zacht)}.leeg .stand{color:var(--wacht)}
+.teller{display:block;margin-top:6px;font-size:.75rem;color:var(--wacht)}
+.instel{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--zacht);font-size:1.1875rem;cursor:pointer}
 .knop{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--rand);background:var(--kaart);color:inherit;font:inherit;cursor:pointer}.hoofd{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:650}
 .keuzes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .wacht{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid var(--rand);background:var(--kaart);color:var(--wacht);font-weight:600}
 footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--zacht)}
 dialog{width:min(92vw,460px);border:1px solid var(--rand);border-radius:18px;background:var(--kaart);color:var(--tekst);padding:22px}dialog::backdrop{background:#0009}
 dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4px;padding:0 14px;border-radius:12px;border:1px solid var(--rand);background:var(--bg);color:inherit;font:inherit}
+dialog select{min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--rand);background:var(--bg);color:inherit;font:inherit}
+.veld{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px}
+.veld input[type=checkbox]{width:22px;min-height:22px;margin:0;flex:none}
 .rij{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.fout{color:var(--wacht);min-height:24px;margin:0}
 </style>
 </head>
@@ -36,7 +44,10 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
 <main>
   <header>
     <div><h1>De Softwarefabriek</h1><p>Al je apps op één plek</p></div>
-    <input id="zoek" type="search" placeholder="Zoek een app" aria-label="Zoek een app">
+    <div class="koprechts">
+      <input id="zoek" type="search" placeholder="Zoek een app" aria-label="Zoek een app">
+      <button class="knop" id="instelKnop" type="button">Instellingen</button>
+    </div>
   </header>
   <p id="wacht" class="wacht" hidden></p>
   <ul id="tegels"></ul>
@@ -70,6 +81,49 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
     <button class="knop" id="kopieer" type="button">Opdracht kopiëren</button>
     <button class="knop" id="testwijzig" type="button">Test-adres wijzigen</button>
     <button class="knop" value="sluit" formnovalidate>Sluiten</button>
+  </form>
+</dialog>
+<dialog id="instellingen" aria-labelledby="insteltitel">
+  <form method="dialog">
+    <h2 id="insteltitel">Instellingen</h2>
+    <p>Deze algemene instellingen gelden voor alle apps die ze volgen. Elke app blijft ook zonder De Softwarefabriek volledig instelbaar.</p>
+    <label class="veld" for="algThema">Thema
+      <select id="algThema">
+        <option value="systeem">Zoals je toestel</option>
+        <option value="licht">Licht</option>
+        <option value="donker">Donker</option>
+      </select>
+    </label>
+    <label class="veld" for="algTaal">Taal
+      <select id="algTaal">
+        <option value="nl">Nederlands</option>
+        <option value="en">Engels</option>
+      </select>
+    </label>
+    <label class="veld" for="algTekst">Tekstgrootte
+      <select id="algTekst">
+        <option value="90">Klein</option>
+        <option value="100">Normaal</option>
+        <option value="112">Groot</option>
+        <option value="125">Extra groot</option>
+      </select>
+    </label>
+    <label class="veld" for="algBeweging">Minder beweging
+      <input id="algBeweging" type="checkbox">
+    </label>
+    <label class="veld" for="algMeldingen">Meldingen
+      <input id="algMeldingen" type="checkbox">
+    </label>
+    <label class="veld" for="algStem">Stem
+      <input id="algStem" type="checkbox">
+    </label>
+    <div class="rij">
+      <button class="knop" id="algUit" type="button">Instellingen bewaren</button>
+      <button class="knop" id="algIn" type="button">Instellingen inlezen</button>
+      <input id="algBestand" type="file" accept="application/json" hidden>
+    </div>
+    <p class="fout" id="algMelding" role="status"></p>
+    <div class="rij"><button class="knop hoofd" value="sluit" formnovalidate>Klaar</button></div>
   </form>
 </dialog>
 <script type="module" src="scherm.mjs"></script>

@@ -2,6 +2,13 @@
 
 Formaat: Keep a Changelog; versies volgens Semantic Versioning.
 
+## [Unreleased]
+### Toegevoegd
+- **Volg De Softwarefabriek** (issue #537): extra item in het tandwielmenu. De launcher van De Softwarefabriek geeft bij het openen onschuldige algemene instellingen mee in het hash-fragment; de app past thema, tekstgrootte en minder beweging toe zolang je ze niet in de app zelf aanpast. De knop **Volg De Softwarefabriek** zet dat terug. Zonder launcher verandert er niets.
+- Studio-onderdeel `softwarefabriek-volg` 1.0.0 ingeplakt; test `tests/v140-volg.js`. Nog niet gepubliceerd: alleen Claude publiceert een nieuwe versie.
+### Niet gewijzigd
+- Vinkjes, notities, dienstregeling, deadlines delen en de eigen instellingen.
+
 ## [1.3.0] - 2026-12-08
 Artifactversie `1796762485-8479`. Herstelpunt = 1.2.0 (`1796761773-0827`).
 ### Toegevoegd

@@ -165,6 +165,12 @@ details.step[open] summary{margin-bottom:12px}
 .sas-info { margin: 0; font-size: .85rem; opacity: .8; }
 .sas-keuze:focus-visible, .sas-staal:focus-visible, .sas-herstel:focus-visible, .sas-schakel input:focus-visible { outline: 2px solid var(--sas-acc, #1f5fae); outline-offset: 2px; }
 
+/* Studio-onderdeel: volg De Softwarefabriek (softwarefabriek-volg) - v1.0.0. */
+.sf-volg-paneel { max-width: 34rem; }
+.sf-volg-status { margin: 0; font-weight: 600; }
+.sf-volg-knop { font: inherit; cursor: pointer; justify-self: start; min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--sas-line, #ccc); background: transparent; color: inherit; }
+.sf-volg-knop:focus-visible { outline: 2px solid var(--sas-acc, #1f5fae); outline-offset: 2px; }
+
 /* Studio-onderdeel: versie en updates · v1.0.0. Kleuren via --sup-acc, --sup-line, --sup-bg, --sup-warn zodat elke app haar thema houdt. */
 .sup-paneel { display: grid; gap: 8px; padding: 8px 2px; max-width: 34rem; font-size: .95rem; line-height: 1.45; }
 .sup-kop b { font-weight: 700; }
@@ -1225,6 +1231,125 @@ setSync("Alleen op dit toestel (verbinden…)");
 })();
 </script>
 <script>
+/*
+ * Studio-onderdeel: volg De Softwarefabriek (softwarefabriek-volg) - v1.0.0
+ * Bron: studio-kit/onderdelen/softwarefabriek-volg/softwarefabriek-volg.js
+ * Ingeplakt in de planner; zie launcher/INSTELLINGEN.md voor de afspraken.
+ */
+(function (root) {
+  'use strict';
+  const VERSIE = '1.0.0';
+  const THEMAS = ['systeem', 'licht', 'donker'];
+  const TALEN = ['nl', 'en'];
+  const GROOTTES = [90, 100, 112, 125];
+  const AANUIT = { minderBeweging: 'sf-beweging', meldingen: 'sf-meldingen', stem: 'sf-stem' };
+
+  function leesBrug(hash) {
+    const h = String(hash == null ? '' : hash).replace(/^#/, '');
+    if (!h || h.indexOf('sf-') !== 0) return null;
+    let p;
+    try { p = new URLSearchParams(h); } catch (e) { return null; }
+    if (p.get('sf-versie') !== '1') return null;
+    const uit = {};
+    const thema = p.get('sf-thema');
+    if (THEMAS.indexOf(thema) >= 0) uit.thema = thema;
+    const taal = p.get('sf-taal');
+    if (TALEN.indexOf(taal) >= 0) uit.taal = taal;
+    const tekst = Number(p.get('sf-tekst'));
+    if (GROOTTES.indexOf(tekst) >= 0) uit.tekstgrootte = tekst;
+    Object.keys(AANUIT).forEach((veld) => {
+      const w = p.get(AANUIT[veld]);
+      if (w === '1') uit[veld] = true;
+      else if (w === '0') uit[veld] = false;
+    });
+    return Object.keys(uit).length ? uit : null;
+  }
+
+  const volgSleutel = (sleutel) => 'sf-volgt:' + sleutel;
+
+  function samenvatting(brug) {
+    if (!brug) return '';
+    const delen = [];
+    if (brug.thema) delen.push('thema ' + brug.thema);
+    if (brug.taal) delen.push('taal ' + brug.taal);
+    if (brug.tekstgrootte) delen.push('tekst ' + brug.tekstgrootte + '%');
+    if (brug.minderBeweging !== undefined) delen.push('minder beweging ' + (brug.minderBeweging ? 'aan' : 'uit'));
+    if (brug.meldingen !== undefined) delen.push('meldingen ' + (brug.meldingen ? 'aan' : 'uit'));
+    if (brug.stem !== undefined) delen.push('stem ' + (brug.stem ? 'aan' : 'uit'));
+    return delen.join(', ');
+  }
+
+  const NAAR_APP = [['thema', 'thema'], ['tekstgrootte', 'grootte'], ['minderBeweging', 'beweging']];
+
+  function create(opts) {
+    const o = opts || {};
+    const sleutel = volgSleutel(o.sleutel || 'app');
+    const opslag = o.opslag || null;
+    const inst = o.inst || null;
+    const brug = leesBrug(o.hash);
+    const get = (k) => { try { return opslag ? opslag.getItem(k) : null; } catch (e) { return null; } };
+    const set = (k, v) => { try { if (opslag) opslag.setItem(k, v); } catch (e) { } };
+    const del = (k) => { try { if (opslag) opslag.removeItem(k); } catch (e) { } };
+
+    const volgt = () => get(sleutel) !== 'eigen';
+
+    function pasToe() {
+      if (!brug || !inst || !volgt()) return false;
+      let iets = false;
+      NAAR_APP.forEach(([van, naar]) => {
+        if (brug[van] === undefined) return;
+        let nu;
+        try { nu = inst.instellingen[naar]; } catch (e) { nu = undefined; }
+        if (nu !== brug[van]) { inst.zet(naar, brug[van]); iets = true; }
+      });
+      return iets;
+    }
+
+    function markeerEigen() { set(sleutel, 'eigen'); }
+
+    function volgWeer() { del(sleutel); return pasToe(); }
+
+    function paneel() {
+      const doc = typeof document !== 'undefined' ? document : null;
+      if (!doc) return null;
+      const wrap = doc.createElement('div'); wrap.className = 'sf-volg-paneel sas-paneel';
+      const titel = doc.createElement('div'); titel.className = 'sas-label'; titel.textContent = 'Volg De Softwarefabriek';
+      const status = doc.createElement('p'); status.className = 'sf-volg-status';
+      const uitleg = doc.createElement('p'); uitleg.className = 'sas-info';
+      uitleg.textContent = 'De algemene instellingen van De Softwarefabriek gelden hier, tot je ze in deze app zelf aanpast.';
+      const bron = doc.createElement('p'); bron.className = 'sas-info';
+      const knop = doc.createElement('button'); knop.type = 'button'; knop.className = 'sf-volg-knop';
+      knop.textContent = 'Volg De Softwarefabriek';
+      function vers() {
+        status.textContent = volgt() ? 'Deze app volgt De Softwarefabriek.' : 'Deze app gebruikt je eigen keuzes.';
+        bron.textContent = brug ? 'Ontvangen: ' + samenvatting(brug) + '.' : 'Geen algemene instellingen ontvangen. Open deze app via De Softwarefabriek.';
+      }
+      knop.addEventListener('click', (e) => { if (e && e.stopPropagation) e.stopPropagation(); volgWeer(); vers(); });
+      wrap.append(titel, status, uitleg, bron, knop);
+      vers();
+      return wrap;
+    }
+
+    if (o.paneel && typeof o.paneel.addEventListener === 'function') {
+      const raak = (e) => {
+        const t = e && e.target;
+        if (!t || typeof t.closest !== 'function') return;
+        if (t.closest('.sf-volg-paneel')) return;
+        if (t.closest('.sas-keuze, .sas-staal, .sas-herstel, .sas-schakel')) markeerEigen();
+      };
+      o.paneel.addEventListener('click', raak);
+      o.paneel.addEventListener('change', raak);
+    }
+
+    pasToe();
+    return { brug: brug, volgt: volgt, markeerEigen: markeerEigen, pasToe: pasToe, volgWeer: volgWeer, paneel: paneel, versie: VERSIE };
+  }
+
+  root.StudioVolg = { create: create, leesBrug: leesBrug, samenvatting: samenvatting, version: VERSIE };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.StudioVolg;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
 /* studio-menu 1.0.0 = gear-menu 1.0.0 + app-settings 1.0.0 + update-check 1.0.0 + lijm. Niet met de hand aanpassen: python3 build.py */
 /*
  * Studio-onderdeel: tandwiel-menu (gear menu) · v1.0.0
@@ -2068,6 +2193,7 @@ setSync("Alleen op dit toestel (verbinden…)");
 /* ---- studio: universeel ⚙-menu (🎨 🔠 ♿ 📦 🔄) ---- */
 {
   const APP_VERSIE = '1.3.0';
+  let volg = null;
   try {
     window.studioMenu = StudioMenu.create({
       plek: document.getElementById('studioGear'), label: 'Instellingen',
@@ -2094,10 +2220,19 @@ setSync("Alleen op dit toestel (verbinden…)");
           downloads: window.claude && window.claude.use ? window.claude.use('downloads') : null,
           items: () => PLAN.map(p => ({ soort: 'deadline', id: 'webshop-' + p.n, titel: 'Webshop ' + (p.n === 'P' ? '' : p.n + '. ') + p.t, datum: p.d, label: p.k, vak: 'Webtechnologie', verplicht: /Finale|Verplicht/.test(p.k), link: BASE + p.u })),
         }) },
+        { id: 'softwarefabriek', icon: '🏠', label: 'Volg De Softwarefabriek', build: () => (volg ? volg.paneel() : document.createElement('p')) },
       ],
       db: window.claude && window.claude.use ? window.claude.use('db') : null,
     });
   } catch (e) { console.warn('studio-menu', e); }
+  if (window.studioMenu && window.studioMenu.inst && typeof StudioVolg !== 'undefined') {
+    try {
+      volg = StudioVolg.create({
+        sleutel: 'webshop-planner', opslag: window.localStorage, hash: location.hash,
+        inst: window.studioMenu.inst, paneel: document.getElementById('studioGear'),
+      });
+    } catch (e) { console.warn('softwarefabriek-volg', e); }
+  }
 }
 </script>
 

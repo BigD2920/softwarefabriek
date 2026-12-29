@@ -14,6 +14,9 @@ node launcher/start.mjs      # http://localhost:4173
 - Apps met een vast adres openen meteen. Voor de andere vult de eigenaar één keer het adres in (⚙ op de tegel). Dat adres blijft op zijn toestel en komt nooit in GitHub.
 - "Overzetten" maakt één bestand met die adressen, om ze op een ander toestel in te lezen.
 
+## Algemene instellingen
+De knop **Instellingen** stelt thema, taal, tekstgrootte, minder beweging, meldingen, stem en een back-up in voor alle apps samen. Een app krijgt die onschuldige waarden mee in het hash-fragment als hij opent; sleutels, wachtwoorden en noodstoppen gaan nooit mee. De afspraken en de voorrang staan in [INSTELLINGEN.md](INSTELLINGEN.md).
+
 ## Nooit breken
 - Opslagsleutel `softwarefabriek-launcher-v1`.
 - Geen privé-adressen, namen of sleutels in deze map.

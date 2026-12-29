@@ -1,3 +1,9 @@
+## Unreleased - Algemene instellingen in de launcher, en de planner volgt ze (#537)
+- `launcher/`: knop **Instellingen** met thema, taal, tekstgrootte, minder beweging, meldingen, stem en een back-upbestand (alleen de algemene instellingen). De launcher past thema, tekstgrootte en minder beweging zelf toe. Bij het openen van een app gaan alleen de onschuldige algemene waarden mee in het hash-fragment (`#sf-versie=1&sf-thema=...`); sleutels, wachtwoorden en noodstoppen nooit. Onbekende of kapotte waarden veranderen niets; een oude stand van het toestel blijft werken.
+- Nieuw `launcher/INSTELLINGEN.md`: de afspraken, het voorstel voor de voorrang (de app volgt de algemene instelling tot je in de app zelf iets aanpast; de knop **Volg De Softwarefabriek** zet dat terug) en de koppeling met de brug van #473.
+- Nieuw studio-onderdeel `studio-kit/onderdelen/softwarefabriek-volg/` (v1.0.0) met pure Node-test: leest het fragment, past thema, tekstgrootte en minder beweging toe via `StudioSettings`, onthoudt een eigen keuze (`sf-volgt:<sleutel>`) en levert het paneel met de knop.
+- Proefapp Webshop Projectplanner: extra tandwiel-item **Volg De Softwarefabriek**, ingeplakt onderdeel en nieuwe browsertest `apps/webshop-projectplanner/tests/v140-volg.js`; zonder launcher ongewijzigd. (deepseek)
+
 ## Unreleased - De Softwarefabriek wordt een werkkamer
 - `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
 - Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).
