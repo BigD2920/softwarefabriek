@@ -1,0 +1,107 @@
+// De kringloop van een taak, volledig via GitHub, zodat ook een online AI (zoals Freebuff) kan meedoen:
+// claim -> klaar -> oordeel van een andere AI -> samengevoegd in de werkversie ploeg/samen.
+// Alles staat in verwijzingen op GitHub: refs/claims, refs/klaar, refs/oordelen en refs/opdrachten.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+export const URL_SF = process.env.PLOEG_URL || 'https://github.com/BigD2920/softwarefabriek.git';
+export const WERKTAK = 'ploeg/samen';
+export const NAAM = /^[a-z0-9-]{2,30}$/, TAAK = /^[a-z0-9-]{1,60}$/;
+const STIL = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6 };
+export const git = (...a) => execFileSync('git', a, STIL).trim();
+export const refs = (patroon, url = URL_SF) => new Map(git('ls-remote', url, patroon).split('\n').filter(Boolean).map(r => r.split('\t').reverse()));
+
+// "kiro-laptop" en "kiro" zijn dezelfde AI: die mag haar eigen werk niet goedkeuren.
+export const familie = naam => naam.replace(/-?(laptop|huispc|pc|online)$/, '');
+
+export function zetRef(ref, tekst) {
+  const leeg = git('hash-object', '-t', 'tree', '-w', '--stdin');
+  const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', tekst);
+  git('push', '-q', '--force', URL_SF, `${c}:${ref}`);
+}
+export function leesRef(ref) { git('fetch', '-q', URL_SF, ref); return git('log', '-1', '--format=%B', 'FETCH_HEAD'); }
+export const wisRef = ref => git('push', '-q', URL_SF, `:${ref}`);
+export const eigenaar = taak => leesRef(`refs/claims/${taak}`).split(' neemt ')[0];
+
+// De bouwer zegt dat zijn tak af is. Geeft de vingerafdruk (sha) terug die nagekeken moet worden.
+export function meldKlaar(naam, taak) {
+  const tak = `refs/heads/ai/${naam}/${taak}`, sha = refs(tak).get(tak);
+  if (!sha) throw new Error(`Je tak ai/${naam}/${taak} staat niet op GitHub. Push eerst je werk.`);
+  zetRef(`refs/klaar/${taak}`, `${naam} ${sha}`);
+  return sha;
+}
+export function leesKlaar(taak) { const [bouwer, sha] = leesRef(`refs/klaar/${taak}`).split(/\s+/); return { bouwer, sha }; }
+
+// Oordelen over precies deze versie. Een nieuwe push vraagt dus altijd een nieuw oordeel.
+export function oordelen(taak, sha) {
+  return [...refs(`refs/oordelen/${taak}/${sha.slice(0, 12)}/*`).keys()].map(ref => {
+    const [kop, ...rest] = leesRef(ref).split('\n');
+    return { wie: ref.split('/').at(-1), goed: kop.trim() === 'GOED', tekst: rest.join('\n').trim() };
+  });
+}
+export function mening(bouwer, lijst) { // AANPASSEN weegt altijd zwaarder dan GOED, eigen oordelen tellen niet
+  const vreemd = lijst.filter(o => familie(o.wie) !== familie(bouwer));
+  if (vreemd.some(o => !o.goed)) return 'aanpassen';
+  return vreemd.length ? 'goed' : 'nakijken';
+}
+export function isSamen(taak) {
+  if (!refs(`refs/heads/${WERKTAK}`).size) return false;
+  git('fetch', '-q', URL_SF, `refs/heads/${WERKTAK}`);
+  return git('log', '--format=%s', 'FETCH_HEAD').split('\n').includes(`samenvoegen: ${taak}`);
+}
+export function fase(taak) {
+  if (isSamen(taak)) return { fase: 'samengevoegd' };
+  if (!refs(`refs/klaar/${taak}`).size) return { fase: 'bezig' };
+  const { bouwer, sha } = leesKlaar(taak), lijst = oordelen(taak, sha);
+  return { fase: mening(bouwer, lijst), bouwer, sha, lijst };
+}
+
+// Wat een gewone AI nooit zelf mag wijzigen: daarmee zou ze haar eigen controle kunnen afzetten.
+const BEWAAKT = /^(\.github\/|scripts\/ploeg\/|skills\/|AGENTS\.md|CLAUDE\.md|LEES_DIT_EERST\.md|\.githooks\/)/;
+const SLEUTEL = /gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{60}|sk-[A-Za-z0-9_-]{32}|AIza[A-Za-z0-9_-]{35}|BEGIN [A-Z ]*PRIVATE KEY/;
+const testbestanden = map => ['scripts', 'launcher/tests'].flatMap(d => existsSync(join(map, d)) ? readdirSync(join(map, d)).filter(f => /\.test\.mjs$/.test(f)).map(f => `${d}/${f}`) : []);
+
+function haalOp(sha, bouwer, taak) {
+  git('fetch', '-q', URL_SF, 'refs/heads/main', `refs/heads/ai/${bouwer}/${taak}`);
+  git('fetch', '-q', URL_SF, 'refs/heads/main');
+  return git('merge-base', 'FETCH_HEAD', sha);
+}
+export function verschil(taak) {
+  const { bouwer, sha } = leesKlaar(taak), basis = haalOp(sha, bouwer, taak);
+  return { bouwer, sha, bestanden: git('diff', '--name-only', basis, sha).split('\n').filter(Boolean), tekst: git('diff', basis, sha) };
+}
+export function samenvoegen(taak) {
+  const s = fase(taak);
+  if (s.fase === 'samengevoegd') return `${taak} stond al in de werkversie.`;
+  if (s.fase !== 'goed') throw new Error(`${taak} mag nog niet samen: ${s.fase === 'nakijken' ? 'geen andere AI keurde deze versie goed' : s.fase}.`);
+  const v = verschil(taak);
+  const fout = v.bestanden.filter(f => BEWAAKT.test(f));
+  if (fout.length) throw new Error(`Raakt bewaakte bestanden (${fout.join(', ')}). Dat keurt alleen een vaste manager goed.`);
+  if (SLEUTEL.test(v.tekst)) throw new Error('Er lijkt een sleutel in te staan. Niet samenvoegen, meld het aan BigD.');
+  const map = mkdtempSync(join(tmpdir(), 'ploeg-')), g = (...a) => git('-C', map, ...a);
+  const basis = refs(`refs/heads/${WERKTAK}`).size ? WERKTAK : 'main';
+  git('fetch', '-q', URL_SF, `refs/heads/${basis}`);
+  git('worktree', 'add', '-q', '--detach', map, 'FETCH_HEAD');
+  try {
+    const wie = s.lijst.filter(o => o.goed && familie(o.wie) !== familie(s.bouwer)).map(o => o.wie).join(', ');
+    try { g('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'merge', '--no-ff', '-m', `samenvoegen: ${taak}`, '-m', `Gebouwd door ${s.bouwer}, nagekeken door ${wie}.`, s.sha); }
+    catch { throw new Error(`${taak} botst met ander werk. De bouwer moet ${basis} in zijn tak mergen en opnieuw klaar melden.`); }
+    const { NODE_TEST_CONTEXT, ...omgeving } = process.env;
+    const t = spawnSync(process.execPath, ['--test', ...testbestanden(map)], { cwd: map, encoding: 'utf8', timeout: 240e3, env: omgeving });
+    if (testbestanden(map).length && t.status !== 0) throw new Error(`Samen met het andere werk falen de tests:\n${(t.stdout || '').split('\n').filter(r => /not ok|✖|Error/.test(r)).slice(0, 12).join('\n')}`);
+    execFileSync('git', ['-C', map, 'push', '-q', URL_SF, `HEAD:refs/heads/${WERKTAK}`], { ...STIL, env: { ...process.env, PLOEG_SAMEN: '1' } });
+    return `${taak} staat in de werkversie ${WERKTAK} (gebouwd door ${s.bouwer}, nagekeken door ${wie}).`;
+  } finally {
+    try { git('worktree', 'remove', '--force', map); } catch { rmSync(map, { recursive: true, force: true }); git('worktree', 'prune'); }
+  }
+}
+export function geefOordeel(naam, taak, woord, reden) {
+  const { bouwer, sha } = leesKlaar(taak);
+  if (familie(naam) === familie(bouwer)) throw new Error('Je eigen werk mag je niet nakijken. Laat het aan een andere AI.');
+  if (!['GOED', 'AANPASSEN'].includes(woord)) throw new Error('Het oordeel is precies GOED of AANPASSEN.');
+  if ((reden || '').trim().length < 40) throw new Error('Geef bewijs: wat keek je na, in welk bestand, en wat vond je? (minstens 40 tekens)');
+  zetRef(`refs/oordelen/${taak}/${sha.slice(0, 12)}/${naam}`, `${woord}\n\n${reden}`);
+  return woord === 'GOED' ? samenvoegen(taak) : `${taak} gaat terug naar ${bouwer}, met jouw punten.`;
+}

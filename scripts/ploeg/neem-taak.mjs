@@ -2,18 +2,20 @@
 // Een claim is een verwijzing refs/claims/<taak> op GitHub: alleen de eerste kan ze maken.
 // Gebruik (in je eigen werkmap van softwarefabriek):
 //   node scripts/ploeg/neem-taak.mjs <naam>                     volgende taak
-//   node scripts/ploeg/neem-taak.mjs <naam> klaar <taak>        werk is gepusht
+//   node scripts/ploeg/neem-taak.mjs <naam> klaar <taak>        werk is gepusht, een andere AI kijkt het na
+//   node scripts/ploeg/neem-taak.mjs <naam> oordeel <taak> GOED|AANPASSEN "<bewijs>"
 //   node scripts/ploeg/neem-taak.mjs <naam> vrij <taak>         teruggeven
 //   node scripts/ploeg/neem-taak.mjs <naam> geblokkeerd <taak> <reden>
 //   node scripts/ploeg/neem-taak.mjs lijst                      wie heeft wat (wijzigt niets)
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { existsSync, writeFileSync } from 'node:fs';
+import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel } from './kringloop.mjs';
 const REPO = 'BigD2920/softwarefabriek', LOLA = 'BigD2920/HeyLola';
-const SF_URL = `https://github.com/${REPO}.git`, LOLA_URL = `https://github.com/${LOLA}.git`;
+const LOLA_URL = `https://github.com/${LOLA}.git`;
 const START = 357; // Het issue met de vaste volgorde van BigD. Wijzig de volgorde daar, niet hier.
 const STIL = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] };
-const git = (...a) => execFileSync('git', a, STIL).trim();
+const refs = (url, patroon) => refsVan(patroon, url);
 // Haalt bouwtaken en denkwerk in volgorde uit issue 357. Hey Lola loopt via .ploeg/MEEDOEN.md.
 export function leesVolgorde(tekst) {
   const bouw = [], denk = [];
@@ -52,18 +54,13 @@ async function alles(pad) {
   }
   return uit;
 }
-const refs = (url, patroon) => new Map(git('ls-remote', url, patroon).split('\n').filter(Boolean).map(r => r.split('\t').reverse()));
 function claim(taak, naam) {
   const leeg = git('hash-object', '-t', 'tree', '-w', '--stdin');
   const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', `${naam} neemt ${taak}`);
   try { git('push', `--force-with-lease=refs/claims/${taak}:`, SF_URL, `${c}:refs/claims/${taak}`); return true; }
   catch (e) { if (/stale info|rejected|already exists/i.test(String(e.stderr))) return false; throw new Error(String(e.stderr).trim()); }
 }
-function eigenaar(taak) {
-  git('fetch', '-q', SF_URL, `refs/claims/${taak}`);
-  return git('log', '-1', '--format=%s', 'FETCH_HEAD').split(' neemt ')[0];
-}
-function wis(taak) { git('push', SF_URL, `:refs/claims/${taak}`); }
+const wis = taak => wisRef(`refs/claims/${taak}`);
 // Eigen kopie van Hey Lola, met een hook die de gedeelde takken weigert.
 function zetLolaKlaar(naam, t) {
   const m = 'hey-lola-werk', tak = `ai/${naam}/${t}`;
@@ -74,14 +71,41 @@ function zetLolaKlaar(naam, t) {
   git('-C', m, 'checkout', '-q', '-b', tak, '--no-track', 'origin/ploeg/samen');
   git('-C', m, 'push', '-q', '-u', 'origin', tak);
 }
-async function lolaTaken() {
+async function lolaGegevens() {
   const tekst = Buffer.from((await api(`repos/${LOLA}/contents/.ploeg/MEEDOEN.md?ref=ploeg/samen`)).content, 'base64').toString();
   const klaar = new Set();
   for (const c of await alles(`repos/${LOLA}/commits?sha=ploeg/samen`)) {
     const m = c.commit.message.match(/^samenvoegen: (\S+)/); if (m) klaar.add(m[1]);
   }
   const takken = [...refs(LOLA_URL, 'refs/heads/*').keys()];
-  return leesLola(tekst, klaar, takken);
+  return { tekst, klaar, takken };
+}
+const lolaTaken = async () => { const { tekst, klaar, takken } = await lolaGegevens(); return leesLola(tekst, klaar, takken); };
+// De echte bouwstappen, zonder de foutenjachten (x-).
+export async function lolaStand() {
+  const { tekst, klaar, takken } = await lolaGegevens();
+  const stappen = [...tekst.matchAll(/^\| (\d[\w-]*) \|/gm)].map(m => m[1]), uit = { klaar: [], bezig: [], open: [] };
+  for (const s of stappen) uit[klaar.has(s) ? 'klaar' : takken.some(k => k.endsWith('/' + s)) ? 'bezig' : 'open'].push(s);
+  return uit;
+}
+// Wat voorgaat op nieuw bouwen: een opdracht van de manager, eigen werk dat terugkwam, en werk van een ander nakijken.
+function voorrang(naam, claims) {
+  const o = [...refs(SF_URL, `refs/opdrachten/${naam}/*`).keys()].sort()[0];
+  if (o) { const tekst = leesRef(o); wisRef(o); return `OPDRACHT van de manager: ${tekst}\nGebruik een eigen tak ai/${naam}/<korte-naam>. De gewone regels blijven gelden.`; }
+  const klaar = [...refs(SF_URL, 'refs/klaar/*').keys()].map(r => r.slice(11)).filter(t => claims.has(`refs/claims/${t}`));
+  let nakijk = '';
+  for (const t of klaar) {
+    const s = fase(t);
+    if (s.fase === 'aanpassen' && s.bouwer === naam) return `VERBETER ${t}: een andere AI vroeg aanpassingen op je tak ai/${naam}/${t}.\n${s.lijst.filter(x => !x.goed).map(x => `${x.wie}: ${x.tekst}`).join('\n')}\nWerk elk punt af, push, en meld opnieuw klaar.`;
+    if (!nakijk && s.fase === 'nakijken' && familie(s.bouwer) !== familie(naam)) nakijk = t;
+  }
+  if (!nakijk) return '';
+  const v = verschil(nakijk);
+  return `NAKIJKEN ${nakijk}: gebouwd door ${v.bouwer}. Taak: https://github.com/${REPO}/issues/${nakijk}
+Bouw niets. Lees de taak en de wijziging hieronder. Raakt de test de echte code? Wat ontbreekt? Wat gaat stuk? Is het veilig? Zeg nooit GOED als je iets niet kon nagaan.
+Geef daarna je oordeel: node scripts/ploeg/neem-taak.mjs ${naam} oordeel ${nakijk} GOED "wat je nakeek, met bestand en bewijs"  (of AANPASSEN met een genummerde lijst)
+Bij GOED voegt het script zelf samen in de werkversie, als de tests slagen.
+${v.tekst.slice(0, 60000)}${v.tekst.length > 60000 ? '\n[INGEKORT: haal de tak op om de rest te lezen]' : ''}`;
 }
 async function vrijIssue(n, prs) {
   const i = await api(`repos/${REPO}/issues/${n}`);
@@ -101,15 +125,19 @@ if (naam === 'lijst') {
 }
 if (!/^[a-z0-9-]{2,30}$/.test(naam || '')) { console.error('Geef je naam in kleine letters, bijvoorbeeld: kilo'); process.exit(2); }
 if (actie) {
-  if (!/^[a-z0-9-]+$/.test(taak || '') || !['klaar', 'vrij', 'geblokkeerd'].includes(actie)) { console.error('Gebruik: <naam> klaar|vrij|geblokkeerd <taak>'); process.exit(2); }
+  if (!TAAK.test(taak || '') || !['klaar', 'vrij', 'geblokkeerd', 'oordeel'].includes(actie)) { console.error('Gebruik: <naam> klaar|vrij|geblokkeerd|oordeel <taak>'); process.exit(2); }
+  if (actie === 'oordeel') { console.log(geefOordeel(naam, taak, rest[0], rest.slice(1).join(' '))); process.exit(0); }
   if (!refs(SF_URL, `refs/claims/${taak}`).size) { console.log('Die taak heeft geen claim.'); process.exit(1); }
   if (eigenaar(taak) !== naam) { console.log('Die taak is van een andere AI. Laat ze met rust.'); process.exit(1); }
   if (actie === 'vrij') { wis(taak); console.log(`${taak} is weer vrij.`); }
-  // Klaar en geblokkeerd blijven bezet: de manager kijkt na en geeft pas daarna vrij.
+  else if (actie === 'klaar' && /^\d+$/.test(taak)) { meldKlaar(naam, taak); console.log(`${taak} wacht op een andere AI die het nakijkt. Neem nu de volgende taak.`); }
+  // Geblokkeerd blijft bezet tot de manager ze vrijgeeft. Hey Lola wordt nagekeken door de ploeg op de laptop.
   else console.log(`${taak} blijft op jouw naam tot de manager ze nakijkt. ${actie === 'geblokkeerd' ? 'Reden: ' + rest.join(' ') + '. Zet die reden ook als reactie op het issue.' : ''} Neem nu de volgende taak.`);
   process.exit(0);
 }
 const bezet = refs(SF_URL, 'refs/claims/*');
+const eerst = voorrang(naam, bezet);
+if (eerst) { console.log(eerst); process.exit(0); }
 const isVrij = t => !bezet.has(`refs/claims/${t}`);
 for (const { t, wat } of (await lolaTaken()).filter(x => isVrij(x.t))) if (claim(t, naam)) {
   try { zetLolaKlaar(naam, t); } catch (e) { wis(t); throw e; }
@@ -123,7 +151,7 @@ const prs = await alles(`repos/${REPO}/pulls?state=open`);
 for (const n of bouw) if (isVrij(n)) {
   const i = await vrijIssue(n, prs);
   if (i && claim(n, naam)) {
-    console.log(`TAAK ${n}: ${i.title}\n${i.html_url}\nTak: ai/${naam}/${n} vanaf origin/main. Lees het issue en de reacties. Push, en maak een pull request als concept.`);
+    console.log(`TAAK ${n}: ${i.title}\n${i.html_url}\nTak: ai/${naam}/${n} vanaf origin/main. Lees het issue en de reacties. Push je tak en meld klaar. Een pull request is niet nodig.`);
     process.exit(0);
   }
 }
