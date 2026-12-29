@@ -29,13 +29,14 @@ function ronde() {
   if (existsSync(`${thuis}\\.ao\\data\\ao.db`)) {
     const d = new DatabaseSync(`${thuis}\\.ao\\data\\ao.db`, { readOnly: true });
     try {
-      rijen = d.prepare("select id, coalesce(display_name,id) n, kind k, harness h, activity_state a, activity_last_at t from sessions where is_terminated=0").all();
+      rijen = d.prepare("select id, coalesce(display_name,id) n, kind k, harness h, session_mode m, activity_state a, activity_last_at t, (select max(c.created_at) from conversation_activities c join conversation_turns b on b.id=c.turn_id where b.handled_by_session_id=sessions.id) s from sessions where is_terminated=0").all();
       stap = ts(d.prepare("select max(created_at) m from conversation_activities").get().m);
     } finally { d.close(); }
   }
   // Een AI die niets doet houdt toch zo'n 1 GB vast. Slapen bewaart gesprek en werkmap, de porstok maakt ze weer wakker.
-  const wacht = (knop.lokaal === "enkel" ? 5 : 20) * 60_000;
-  if (ao && nu - slaapOp > 120_000) { slaapOp = nu; const x = rijen.find((r) => r.a === "idle" && nu - ts(r.t) > wacht && !["claude-code", "codex"].includes(r.h)); if (x) spawnSync(ao, ["session", "exit-agent", x.id], { windowsHide: true, timeout: 45_000 }); }
+  // Is het geheugen krap, dan sneller. Een AI die een half uur geen stap zette hangt, en gaat ook slapen.
+  const vrij = js(`${hier}\\warmte.json`, {}).vrijMB ?? 9999, wacht = (knop.lokaal === "enkel" || vrij < 5000 ? 4 : 20) * 60_000;
+  if (ao && nu - slaapOp > 60_000) { slaapOp = nu; const x = rijen.find((r) => ((r.a === "idle" && nu - ts(r.t) > wacht) || (r.a === "active" && r.m === "chat" && nu - Math.max(ts(r.t), ts(r.s)) > 1800_000)) && !["claude-code", "codex"].includes(r.h)); if (x) spawnSync(ao, ["session", "exit-agent", x.id], { windowsHide: true, timeout: 45_000 }); }
   const actief = rijen.filter((r) => r.a === "active"), m = js(`${thuis}\\ao\\managers.json`, null);
   const managers = m && nu - Date.parse(m.t) < 90 * 60_000 ? m.managers.slice(0, 2).map((x) => ({ naam: String(x.naam).replace(/ - .*$/, ""), deed: rijen.find((r) => r.id === x.id)?.a === "active" ? "is bezig" : "" })) : [];
   const tests = (js(`${hier}\\lokaal-goed.json`, [])).filter((x) => x.t > nu - DAG).map((x) => ({ t: x.t, naam: "Lokale AI", zin: `test voor ${x.wat}` }));

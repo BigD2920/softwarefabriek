@@ -1,9 +1,11 @@
-# Leest elke 5 seconden de warmte van de AMD-videokaart (via de driver van AMD, zonder beheerdersrechten) en schrijft warmte.json.
+# Leest elke 5 seconden de warmte van de AMD-videokaart (via de driver van AMD, zonder beheerdersrechten) en het vrije geheugen, en schrijft warmte.json.
 # -Eenmaal: toon een meting en stop. Kan de kaart niet gelezen worden, dan staat er ok=false en mag de lokale AI niet werken.
 # De processor is zonder beheerdersrechten niet betrouwbaar te meten (Windows geeft altijd dezelfde waarde), dus die staat er niet bij.
 param([switch]$Eenmaal)
 Add-Type -TypeDefinition @'
 using System;using System.Runtime.InteropServices;
+public class GEH{[StructLayout(LayoutKind.Sequential)]struct S{public uint l,b;public ulong a,c,d,e,f,g,h;}[DllImport("kernel32.dll")]static extern bool GlobalMemoryStatusEx(ref S s);
+public static int Vrij(){var s=new S();s.l=64;return GlobalMemoryStatusEx(ref s)?(int)(s.e>>20):-1;}} // wat Windows nog kan uitdelen, RAM en wisselbestand samen
 public class ADL{ public delegate IntPtr M(int n);static M m=n=>Marshal.AllocCoTaskMem(n);static IntPtr c;static int kaart=-1;
 [DllImport("atiadlxx.dll")]static extern int ADL2_Main_Control_Create(M cb,int e,out IntPtr c);[DllImport("atiadlxx.dll")]static extern int ADL2_Adapter_NumberOfAdapters_Get(IntPtr c,out int n);
 [DllImport("atiadlxx.dll")]static extern int ADL2_New_QueryPMLogData_Get(IntPtr c,int i,IntPtr d);
@@ -14,7 +16,7 @@ public static int[] Meet(){if(c==IntPtr.Zero&&ADL2_Main_Control_Create(m,1,out c
 do {
   $r = $null; try { $r = [ADL]::Meet() } catch { $_ | Out-File "$PSScriptRoot\warmte.fout" }
   $ok = [bool]($r -and $r[0] -gt 5 -and $r[0] -lt 130 -and $r[1] -gt 5 -and $r[1] -lt 150); if (-not $ok) { $r = 0, 0, 0, 0, 0 }
-  $u = @{ tijd = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); ok = $ok; kaart = $r[0]; heetst = $r[1]; ventilator = $r[2]; belasting = $r[3]; watt = $r[4] } | ConvertTo-Json -Compress
+  $u = @{ tijd = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); ok = $ok; kaart = $r[0]; heetst = $r[1]; ventilator = $r[2]; belasting = $r[3]; watt = $r[4]; vrijMB = [GEH]::Vrij() } | ConvertTo-Json -Compress
   if ($Eenmaal) { $u; break }
   try { [IO.File]::WriteAllText("$PSScriptRoot\warmte.json", $u) } catch { }
   Start-Sleep 5
