@@ -65,6 +65,31 @@ test("ollamaSetupState en connectionsView onderscheiden alle drie toestanden", (
   assert.match(htmlRunning, /llama3\.2:3b/);
 });
 
+test("advies op AI-verbindingen gebruikt de pc-gegevens en zegt onbekend als ze ontbreken", () => {
+  const data = { preferences: {} };
+
+  const metPc = runtimeOllama({ state: "running", installed: true, running: true, pc: { ramGB: 32, vramGB: 12, freeDiskGB: 100 } });
+  const html = connectionsView(data, metPc, esc);
+  assert.match(html, /Welk model past op deze pc\?/);
+  assert.match(html, /werkgeheugen 32 GB/);
+  assert.match(html, /past goed/);
+  assert.match(html, /licentie Apache-2\.0/);
+  assert.match(html, /gecontroleerd 2026-12-29/);
+  assert.match(html, /Voorgesteld duo: Werker qwen3\.5:9b en Controleur gemma4:12b/);
+  assert.match(html, /blijven op deze pc/);
+
+  const zonderPc = runtimeOllama({ state: "running", installed: true, running: true });
+  const htmlZonder = connectionsView(data, zonderPc, esc);
+  assert.match(htmlZonder, /Pc-gegevens zijn op dit apparaat niet beschikbaar/);
+  assert.match(htmlZonder, /onbekend/);
+
+  const leeg = runtimeOllama({ state: "running", installed: true, running: true, pc: {} });
+  const htmlLeeg = connectionsView(data, leeg, esc);
+  assert.match(htmlLeeg, /werkgeheugen onbekend/);
+  assert.match(htmlLeeg, /videogeheugen onbekend/);
+  assert.match(htmlLeeg, /Geen duo van twee verschillende makers/);
+});
+
 test("zonder bevestiging start installOllamaAction niets en roept invoke niet aan", async () => {
   const calls = [];
   const invoke = async cmd => { calls.push(cmd); return { state: "running" }; };

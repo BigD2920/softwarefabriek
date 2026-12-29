@@ -36,3 +36,14 @@ test("de pagina toont het formulier als er nog geen sessie is en anders de sessi
   addDuo(data, createDuo({ task: "Mijn taak", worker: A, reviewer: B }));
   assert.match(duoView(data, { loaded: true }, state), /Mijn taak/);
 });
+
+test("de Duo-pagina toont het pc-advies als de gegevens gelezen zijn, anders niets of onbekend", () => {
+  const data = { preferences: {} };
+  const metPc = duoView(data, { loaded: true, ollamaStatus: { state: "running", pc: { ramGB: 32, vramGB: 12, freeDiskGB: 100 } } }, state);
+  assert.match(metPc, /id="duo-advies"/);
+  assert.match(metPc, /Advies voor deze pc: Werker qwen3\.5:9b, Controleur gemma4:12b/);
+  const onbekend = duoView(data, { loaded: true, ollamaStatus: { state: "running", pc: {} } }, state);
+  assert.match(onbekend, /Pc-gegevens onbekend/);
+  assert.doesNotMatch(onbekend, /Advies voor deze pc/);
+  assert.doesNotMatch(duoView(data, { loaded: true }, state), /duo-advies/);
+});

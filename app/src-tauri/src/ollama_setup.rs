@@ -51,6 +51,225 @@ pub struct OllamaStatus {
     pub winget_id: String,
     pub download_url: String,
     pub size_note: String,
+    /// Pc-gegevens voor het lokale-modeladvies (issue #404). Blijven op deze pc.
+    pub pc: PcGegevens,
+}
+
+/// Werkgeheugen, videogeheugen en vrije schijfruimte van deze pc, in GB (1024^3).
+/// Onbekend blijft `None`, zodat het advies "onbekend" zegt en nooit gokt.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct PcGegevens {
+    #[serde(rename = "ramGB")]
+    pub ram_gb: Option<f64>,
+    #[serde(rename = "vramGB")]
+    pub vram_gb: Option<f64>,
+    #[serde(rename = "freeDiskGB")]
+    pub free_disk_gb: Option<f64>,
+}
+
+impl PcGegevens {
+    pub fn onbekend() -> Self {
+        Self { ram_gb: None, vram_gb: None, free_disk_gb: None }
+    }
+}
+
+const GIB: f64 = 1024.0 * 1024.0 * 1024.0;
+
+/// Bytes naar GB (1024^3), afgerond op 0,1 GB. Nul geeft `None` (onbekend).
+pub fn bytes_naar_gb(bytes: u64) -> Option<f64> {
+    if bytes == 0 {
+        return None;
+    }
+    Some(((bytes as f64 / GIB) * 10.0).round() / 10.0)
+}
+
+/// Vrije schijfruimte naar GB, naar beneden afgerond op 0,1 GB: belooft nooit meer ruimte dan er is.
+pub fn bytes_naar_gb_naar_beneden(bytes: u64) -> Option<f64> {
+    if bytes == 0 {
+        return None;
+    }
+    Some(((bytes as f64 / GIB) * 10.0).floor() / 10.0)
+}
+
+/// Maakt pc-gegevens van ruwe bytewaarden. Onbekend (`None` of 0) blijft onbekend.
+pub fn pc_gegevens_van_bytes(
+    ram_bytes: Option<u64>,
+    vram_bytes: Option<u64>,
+    vrije_schijf_bytes: Option<u64>,
+) -> PcGegevens {
+    PcGegevens {
+        ram_gb: ram_bytes.and_then(bytes_naar_gb),
+        vram_gb: vram_bytes.and_then(bytes_naar_gb),
+        free_disk_gb: vrije_schijf_bytes.and_then(bytes_naar_gb_naar_beneden),
+    }
+}
+
+#[cfg(windows)]
+mod pc_raw {
+    use std::ptr;
+
+    #[repr(C)]
+    struct MemoryStatusEx {
+        dw_length: u32,
+        dw_memory_load: u32,
+        ull_total_phys: u64,
+        ull_avail_phys: u64,
+        ull_total_page_file: u64,
+        ull_avail_page_file: u64,
+        ull_total_virtual: u64,
+        ull_avail_virtual: u64,
+        ull_avail_extended_virtual: u64,
+    }
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GlobalMemoryStatusEx(lp_buffer: *mut MemoryStatusEx) -> i32;
+        fn GetDiskFreeSpaceExW(
+            lp_directory_name: *const u16,
+            lp_free_bytes_available_to_caller: *mut u64,
+            lp_total_number_of_bytes: *mut u64,
+            lp_total_number_of_free_bytes: *mut u64,
+        ) -> i32;
+    }
+
+    #[link(name = "advapi32")]
+    extern "system" {
+        fn RegOpenKeyExW(
+            hkey: isize,
+            lp_sub_key: *const u16,
+            ul_options: u32,
+            sam_desired: u32,
+            phk_result: *mut isize,
+        ) -> i32;
+        fn RegQueryValueExW(
+            hkey: isize,
+            lp_value_name: *const u16,
+            lp_reserved: *mut u32,
+            lp_type: *mut u32,
+            lp_data: *mut u8,
+            lpcb_data: *mut u32,
+        ) -> i32;
+        fn RegCloseKey(hkey: isize) -> i32;
+    }
+
+    const HKEY_LOCAL_MACHINE: isize = 0x8000_0002u32 as isize;
+    const KEY_READ: u32 = 0x2_0019;
+    const REG_QWORD: u32 = 11;
+    const REG_BINARY: u32 = 3;
+    const REG_DWORD: u32 = 4;
+    const VIDEO_CLASS: &str = "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}";
+
+    fn breed(s: &str) -> Vec<u16> {
+        s.encode_utf16().chain(std::iter::once(0)).collect()
+    }
+
+    /// Totaal fysiek werkgeheugen in bytes.
+    pub(super) fn ram_bytes() -> Option<u64> {
+        let mut ms = MemoryStatusEx {
+            dw_length: std::mem::size_of::<MemoryStatusEx>() as u32,
+            dw_memory_load: 0,
+            ull_total_phys: 0,
+            ull_avail_phys: 0,
+            ull_total_page_file: 0,
+            ull_avail_page_file: 0,
+            ull_total_virtual: 0,
+            ull_avail_virtual: 0,
+            ull_avail_extended_virtual: 0,
+        };
+        let ok = unsafe { GlobalMemoryStatusEx(&mut ms) };
+        if ok == 0 || ms.ull_total_phys == 0 {
+            None
+        } else {
+            Some(ms.ull_total_phys)
+        }
+    }
+
+    /// `HardwareInformation.qwMemorySize` van één videokaart-sleutel in het register.
+    fn qw_memory_size(sleutel: &str) -> Option<u64> {
+        let pad = breed(sleutel);
+        let mut hkey: isize = 0;
+        let open = unsafe { RegOpenKeyExW(HKEY_LOCAL_MACHINE, pad.as_ptr(), 0, KEY_READ, &mut hkey) };
+        if open != 0 || hkey == 0 {
+            return None;
+        }
+        let naam = breed("HardwareInformation.qwMemorySize");
+        let mut soort: u32 = 0;
+        let mut waarde: u64 = 0;
+        let mut lengte: u32 = std::mem::size_of::<u64>() as u32;
+        let query = unsafe {
+            RegQueryValueExW(
+                hkey,
+                naam.as_ptr(),
+                ptr::null_mut(),
+                &mut soort,
+                &mut waarde as *mut u64 as *mut u8,
+                &mut lengte,
+            )
+        };
+        unsafe { RegCloseKey(hkey) };
+        if query != 0 {
+            return None;
+        }
+        match (soort, lengte) {
+            (REG_QWORD, 8) => Some(waarde),
+            (REG_BINARY, 8) => Some(waarde),
+            (REG_DWORD, 4) => Some(waarde & 0xffff_ffff),
+            _ => None,
+        }
+    }
+
+    /// Grootste hoeveelheid toegewezen videogeheugen over de eerste 8 videokaarten.
+    /// Lukt het lezen niet (bijv. andere driver), dan `None` (onbekend).
+    pub(super) fn vram_bytes() -> Option<u64> {
+        let mut grootste: u64 = 0;
+        for index in 0..8u32 {
+            let sleutel = format!("{VIDEO_CLASS}\\{index:04}");
+            if let Some(bytes) = qw_memory_size(&sleutel) {
+                if bytes > grootste {
+                    grootste = bytes;
+                }
+            }
+        }
+        if grootste == 0 {
+            None
+        } else {
+            Some(grootste)
+        }
+    }
+
+    /// Vrije ruimte op de schijf van het gebruikersprofiel (waar Ollama modellen bewaart).
+    pub(super) fn vrije_schijf_bytes() -> Option<u64> {
+        let map = std::env::var_os("USERPROFILE")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(std::env::temp_dir);
+        let pad = breed(&map.to_string_lossy());
+        let mut vrij: u64 = 0;
+        let mut totaal: u64 = 0;
+        let mut totaal_vrij: u64 = 0;
+        let ok = unsafe { GetDiskFreeSpaceExW(pad.as_ptr(), &mut vrij, &mut totaal, &mut totaal_vrij) };
+        if ok == 0 || vrij == 0 {
+            None
+        } else {
+            Some(vrij)
+        }
+    }
+}
+
+/// Leest werkgeheugen, videogeheugen en vrije schijfruimte van deze pc.
+/// Wat niet gelezen kan worden (of buiten Windows) blijft `None` (onbekend).
+pub fn lees_pc_gegevens() -> PcGegevens {
+    #[cfg(windows)]
+    {
+        pc_gegevens_van_bytes(
+            pc_raw::ram_bytes(),
+            pc_raw::vram_bytes(),
+            pc_raw::vrije_schijf_bytes(),
+        )
+    }
+    #[cfg(not(windows))]
+    {
+        PcGegevens::onbekend()
+    }
 }
 
 pub fn classify_ollama_state(binary_found: bool, server_reachable: bool) -> OllamaState {
@@ -79,6 +298,7 @@ pub fn build_ollama_status(
         winget_id: OLLAMA_WINGET_ID.to_string(),
         download_url: OLLAMA_DOWNLOAD_URL.to_string(),
         size_note: OLLAMA_INSTALL_SIZE_NOTE.to_string(),
+        pc: PcGegevens::onbekend(),
     }
 }
 
@@ -297,7 +517,9 @@ pub async fn ollama_status() -> OllamaStatus {
     let server_reachable = is_ollama_reachable().await;
     let can_auto_install = cfg!(windows);
     let winget_available = has_winget();
-    build_ollama_status(binary_found, server_reachable, can_auto_install, winget_available)
+    let mut status = build_ollama_status(binary_found, server_reachable, can_auto_install, winget_available);
+    status.pc = lees_pc_gegevens();
+    status
 }
 
 /// Start een reeds geïnstalleerde Ollama-server met vaste argumenten (`serve`).
@@ -458,5 +680,105 @@ mod tests {
         assert!(err.len() <= PIPE_TAIL_MAX_BYTES, "stderr-staart moet begrensd zijn");
         assert_eq!(last_output_detail(&out, "", status.code()), "laatste-stdout-regel");
         assert_eq!(last_output_detail(&out, &err, status.code()), "laatste-stderr-regel");
+    }
+
+    #[test]
+    fn bytes_naar_gb_ronde_af_op_0_1_en_nul_is_onbekend() {
+        assert_eq!(bytes_naar_gb(0), None);
+        assert_eq!(bytes_naar_gb(1024 * 1024 * 1024), Some(1.0));
+        assert_eq!(bytes_naar_gb(16 * 1024 * 1024 * 1024), Some(16.0));
+        // 16 GiB min 64 MiB = 15,9375 GB -> 15,9
+        assert_eq!(bytes_naar_gb(16 * 1024 * 1024 * 1024 - 64 * 1024 * 1024), Some(15.9));
+        assert_eq!(bytes_naar_gb(500 * 1024 * 1024), Some(0.5));
+    }
+
+    #[test]
+    fn vrije_schijf_naar_beneden_beloof_nooit_meer_ruimte_dan_er_is() {
+        assert_eq!(bytes_naar_gb_naar_beneden(0), None);
+        assert_eq!(bytes_naar_gb_naar_beneden(1024 * 1024 * 1024), Some(1.0));
+        assert_eq!(bytes_naar_gb_naar_beneden(1024 * 1024 * 1024 + 500 * 1024 * 1024), Some(1.4));
+        assert_eq!(bytes_naar_gb_naar_beneden(1024 * 1024 * 1024 - 1), Some(0.9));
+        // 100 GiB min een paar bytes blijft 99,9 en wordt nooit 100.
+        assert_eq!(
+            bytes_naar_gb_naar_beneden(100 * 1024 * 1024 * 1024 - 16),
+            Some(99.9)
+        );
+    }
+
+    #[test]
+    fn pc_gegevens_van_bytes_maakt_onbekend_nooit_een_gok() {
+        let leeg = pc_gegevens_van_bytes(None, None, None);
+        assert_eq!(leeg, PcGegevens::onbekend());
+        assert_eq!(leeg, PcGegevens { ram_gb: None, vram_gb: None, free_disk_gb: None });
+
+        let nul = pc_gegevens_van_bytes(Some(0), Some(0), Some(0));
+        assert_eq!(nul, PcGegevens::onbekend());
+
+        let bekend = pc_gegevens_van_bytes(
+            Some(16 * 1024 * 1024 * 1024),
+            Some(8 * 1024 * 1024 * 1024),
+            Some(120 * 1024 * 1024 * 1024),
+        );
+        assert_eq!(
+            bekend,
+            PcGegevens { ram_gb: Some(16.0), vram_gb: Some(8.0), free_disk_gb: Some(120.0) }
+        );
+
+        // Alleen werkgeheugen bekend: videogeheugen en schijf blijven onbekend.
+        let deel = pc_gegevens_van_bytes(Some(32 * 1024 * 1024 * 1024), None, None);
+        assert_eq!(
+            deel,
+            PcGegevens { ram_gb: Some(32.0), vram_gb: None, free_disk_gb: None }
+        );
+    }
+
+    #[test]
+    fn pc_gegevens_serialiseren_naar_camelcase_json() {
+        let bekend = PcGegevens {
+            ram_gb: Some(16.0),
+            vram_gb: Some(8.0),
+            free_disk_gb: Some(120.5),
+        };
+        let json = serde_json::to_value(&bekend).expect("serialiseren");
+        assert_eq!(json["ramGB"].as_f64(), Some(16.0));
+        assert_eq!(json["vramGB"].as_f64(), Some(8.0));
+        assert_eq!(json["freeDiskGB"].as_f64(), Some(120.5));
+        assert!(json.get("ram_gb").is_none());
+
+        let onbekend = serde_json::to_value(PcGegevens::onbekend()).expect("serialiseren");
+        assert!(onbekend["ramGB"].is_null());
+        assert!(onbekend["vramGB"].is_null());
+        assert!(onbekend["freeDiskGB"].is_null());
+
+        // De bestaande status blijft dezelfde vorm houden, met pc erbij.
+        let status = build_ollama_status(true, true, true, true);
+        let status_json = serde_json::to_value(&status).expect("serialiseren");
+        assert_eq!(status_json["state"].as_str(), Some("running"));
+        assert!(status_json["pc"].is_object());
+        assert!(status_json["pc"]["ramGB"].is_null());
+    }
+
+    #[test]
+    fn lees_pc_gegevens_geeft_redelijke_waarden_of_onbekend() {
+        let pc = lees_pc_gegevens();
+        if let Some(ram) = pc.ram_gb {
+            assert!(ram > 0.5 && ram < 100_000.0, "onwaarschijnlijk werkgeheugen: {ram}");
+        }
+        if let Some(vram) = pc.vram_gb {
+            assert!(vram > 0.0 && vram < 100_000.0, "onwaarschijnlijk videogeheugen: {vram}");
+        }
+        if let Some(schijf) = pc.free_disk_gb {
+            assert!(schijf > 0.0 && schijf < 10_000_000.0, "onwaarschijnlijke schijfruimte: {schijf}");
+        }
+        #[cfg(windows)]
+        {
+            // Op Windows moet minstens werkgeheugen en vrije schijf leesbaar zijn via de eigen API's.
+            assert!(pc.ram_gb.is_some(), "werkgeheugen lezen mislukt op Windows");
+            assert!(pc.free_disk_gb.is_some(), "vrije schijfruimte lezen mislukt op Windows");
+        }
+        #[cfg(not(windows))]
+        {
+            assert_eq!(pc, PcGegevens::onbekend());
+        }
     }
 }
