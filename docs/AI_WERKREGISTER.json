@@ -1,6 +1,6 @@
 {
   "_doc": "AI-werkregister: bron van waarheid voor wie waaraan werkt. Beheer met node scripts/ai-work.mjs (start|ping|klaar). Zie docs/AI_WERKAFSPRAKEN.md. Alleen publieke repo-informatie; nooit persoonlijke gegevens of geheimen.",
-  "bijgewerkt": "2026-12-27T23:41:50.759Z",
+  "bijgewerkt": "2026-12-29T01:54:29.349Z",
   "werk": [
     {
       "agent": "opencode-v2",
@@ -292,11 +292,11 @@
       "taak": "JobHunter J4 (#464): scherm voor de desktop",
       "claim": "changelog",
       "branch": "ai/opencode-v2/jobhunter-j4",
-      "pr": null,
-      "status": "bezig",
+      "pr": 499,
+      "status": "klaar",
       "gestart": "2026-12-27T23:41:50.759Z",
-      "laatsteSignaal": "2026-12-27T23:41:50.759Z",
-      "volgendeStap": "Desktonscherm in apps/jobhunter/mobiel/desktop/ bouwen met lijst, detail, tellers, filters, sorteren, zoeken, ongedaan maken en weekoverzicht"
+      "laatsteSignaal": "2026-12-29T01:54:29.349Z",
+      "volgendeStap": "Lokaal 21/21 Node-tests groen (samen met sync/server 74/74); handmatige browserproef met nep-bron (1280x720, 200 vacatures) ok; nog niet in echte desktop-app of tegen echte bron getest; wacht op CI en review."
     }
   ]
 }
