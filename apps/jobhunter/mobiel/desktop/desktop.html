@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>JobHunter - Desktop</title>
+  <link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+  <header class="d-header">
+    <div class="d-title">
+      <h1>JobHunter</h1>
+      <small>Desktop - vacatures bekijken en beslissen</small>
+    </div>
+    <div class="d-status" id="d-status" role="status" aria-live="polite" data-toestand="bezig">Bezig...</div>
+    <button type="button" class="d-btn" id="btn-ververs" title="Verversen (R)">Verversen</button>
+  </header>
+
+  <section class="d-tellers" aria-label="Overzicht">
+    <div class="d-teller">
+      <span class="d-teller-num" id="t-tebeslissen">0</span>
+      <span class="d-teller-lbl">Te beslissen</span>
+    </div>
+    <div class="d-teller">
+      <span class="d-teller-num" id="t-zelf">0</span>
+      <span class="d-teller-lbl">Zelf nog te doen</span>
+    </div>
+    <div class="d-teller">
+      <span class="d-teller-num" id="t-wacht">0</span>
+      <span class="d-teller-lbl">Wacht op antwoord</span>
+    </div>
+    <div class="d-week" id="d-week">Deze week: 0 beslist, 0 verstuurd, 0 antwoorden</div>
+  </section>
+
+  <div class="d-banner d-banner-warn hidden" id="d-noodstop">Noodstop staat aan: alleen lezen. Er kan niets beslist worden.</div>
+  <div class="d-banner hidden" id="d-melding" role="status" aria-live="polite"></div>
+  <div class="d-banner d-banner-zacht hidden" id="d-leesmelding"></div>
+
+  <main class="d-main">
+    <section class="d-links" aria-label="Vacatures">
+      <div class="d-filters">
+        <div class="d-filter-rij">
+          <label class="d-veld"><span>Zoeken</span>
+            <input type="search" id="f-zoek" placeholder="titel, bedrijf, tekst..." autocomplete="off">
+          </label>
+          <label class="d-veld"><span>Sorteren</span>
+            <select id="f-sorteer"></select>
+          </label>
+        </div>
+        <div class="d-filter-rij">
+          <label class="d-veld"><span>Max reistijd (min)</span>
+            <input type="number" id="f-reistijd" min="0" placeholder="alle" inputmode="numeric">
+          </label>
+          <label class="d-veld"><span>Min loon</span>
+            <input type="number" id="f-loon" min="0" placeholder="alle" inputmode="numeric">
+          </label>
+        </div>
+        <div class="d-filter-rij">
+          <label class="d-veld"><span>Kanaal</span>
+            <select id="f-kanaal"><option value="alle">Alle</option></select>
+          </label>
+          <label class="d-veld"><span>Status</span>
+            <select id="f-status"><option value="alle">Alle</option></select>
+          </label>
+        </div>
+        <div class="d-filter-rij d-filter-rij-onder">
+          <label class="d-check"><input type="checkbox" id="f-afgewezen"> Afgewezen tonen</label>
+          <button type="button" class="d-btn d-btn-klein" id="btn-reset">Filters wissen</button>
+        </div>
+      </div>
+      <div class="d-telling" id="d-telling">0 vacatures</div>
+      <div class="d-lijst" id="d-lijst" role="list" aria-label="Vacatures"></div>
+    </section>
+
+    <section class="d-rechts" id="d-detail" aria-label="Detail" aria-live="polite"></section>
+  </main>
+
+  <div class="d-undo hidden" id="d-undo" role="status" aria-live="assertive">
+    <span id="d-undo-tekst"></span>
+    <button type="button" id="d-undo-btn" class="d-btn d-btn-undo">Ongedaan maken (U)</button>
+  </div>
+
+  <script src="../sync/nep-bron.js"></script>
+  <script src="desktop.js"></script>
+  <script src="scherm.js"></script>
+</body>
+</html>
