@@ -16,6 +16,11 @@
   ],
   "updates": [
     {
+      "at": "2026-12-29",
+      "by": "ploeg",
+      "text": "Wie doet wat aan Hey Lola: 1-programma: klaar (iceman); 4-toestemming: klaar (kilo-open); 5a-taken: klaar (nemotron-vl); 6a-stemmen: klaar (flint); 8a-rondes: klaar (particle); x-1-programma: klaargezet (flint); 5b-uitdelen: klaargezet (particle); 6b-praten: nakijken (flint); x-4-toestemming: klaargezet (kiro); x-5a-taken: klaargezet (kiro); x-6a-stemmen: klaar (kiro); x-8a-rondes: wacht op start met de hand (test-een). Aangemeld en geslaagd: kilo-auto 10/10, nemotron-vl 10/10, particle 8/10. Niet geslaagd: solar (zakt voor de kleine codeproef: wel ideeën, geen code), flint (geen geldig antwoord:  you from using this specific tool cal), kilo-open (geen geldig antwoord: > code · openrouter/free → Read vraag.), intellect (geen geldig antwoord: e is temporarily rate-limited upstream), hy4 (geen geldig antwoord: gratis limiet van OpenCode is op voor ), deepseek (geen geldig antwoord: gratis limiet van OpenCode is op voor ), big-pickle (geen geldig antwoord: > build · big-pickle gratis limiet van), iceman (geen geldig antwoord: gratis limiet van OpenCode is op voor ), muse-ember (geen geldig antwoord: gratis limiet van OpenCode is op voor ), mimo (geen geldig antwoord: gratis limiet van OpenCode is op voor )."
+    },
+    {
       "at": "2026-12-28",
       "by": "ploeg",
       "text": "Wie doet wat aan Hey Lola: 1-programma: nakijken (iceman); 4-toestemming: nakijken (kilo-app); 5a-taken: bezig (flint); 6a-stemmen: klaargezet (iceman); 8a-rondes: wacht op start met de hand (freebuff). Aangemeld en geslaagd: kilo-auto 10/10, solar 8/10, flint 10/10, kilo-open 10/10, nemotron-vl 8/10, particle 10/10, hy4 10/10, deepseek 10/10, big-pickle 10/10, iceman 10/10, muse-ember 10/10, mimo 10/10. Niet geslaagd: intellect (geen geldig antwoord: e is temporarily rate-limited upstream)."

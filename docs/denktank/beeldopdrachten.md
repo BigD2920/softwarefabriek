@@ -61,3 +61,23 @@ Idee `2026-12-28-werkkamer-statusbord-per-ai-zichtbaar-wa-2`, door flint
 Idee `2026-12-28-kruiscontrole-elke-afgeronde-stap-krijgt`, door particle
 
 > A friendly flat illustration of a bright workroom dashboard. On the left an AI robot hands over a finished task card labeled 'Klaar' on a small tray; in the middle a second AI robot with a magnifying glass checks the card at a neat desk labeled 'Kruiscontrole'. A big green stamp 'Goed' sends the card onward to a door labeled 'Eigenaar', while a red stamp 'Terug' points back with a short note. A simple checklist on the wall reads 'Bewijs: getest'. Warm orange, soft yellow and teal palette, rounded shapes, playful but professional style, clean Dutch labels, plenty of white space, no people, no logos.
+
+## Gedeeld AI-contextboek
+Idee `2026-12-29-gedeeld-ai-contextboek`, door kilo-auto
+
+> A playful but professional screen design of a shared AI context notebook in a workshop, with warm colours, rounded cards, and clear labels in Dutch such as 'Gedeeld geheugen', 'Voorkeuren Hey Lola', and 'Laatste update'. Soft orange and yellow background, friendly AI robot icons, a list of short notes, and a clean type-in box at the bottom. Flat vector illustration style, light shadows, readable typography, spacious layout.
+
+## Werkkamer met klok: zie meteen wie waaraan werkt en wat vastloopt
+Idee `2026-12-29-werkkamer-met-klok-zie-meteen-wie-waaraa`, door solar
+
+> Een speels maar professioneel technisch schema van een 'werkkamer met klok'. Bovenaan een brede lijst met drie of vier kaarten, elk met een kleurloze AI-naam, een taak en twee labels in het Nederlands: 'bezig sinds' en 'laatst gezien'. Eén kaart is oranje en heeft een knop met 'Vraag status'; de andere kaarten zijn blauw en groen met een vinkje 'klaar'. In de onderkant een simpel tijdlijnpictogram met pijlen en een klein schriftje met '20 minuten'. Warme kleuren zoals oranje, terracotta, teal en crème, droge stempels en lichte schaduwen, heldere namen en cijfers, geen rommelige tekst, duidelijke leesbare labeltekst in het Nederlands, plat-illustratief en schermachtig.
+
+## Flashcards uit lesopnamen in StudyBuddy
+Idee `2026-12-29-flashcards-uit-lesopnamen-in-studybuddy`, door nemotron-vl
+
+> A playful but professional screen design for a study app, in warm colours such as orange, yellow and soft red. A phone screen shows a study flashcard with a Dutch question: 'Wat is de hoofdstad van Frankrijk?' Tap to flip and see the answer: 'Parijs'. Under the card, Dutch labels read 'Kaart 3 van 10', 'Goed', 'Fout' and 'Nog een keer'. A progress bar shows how far the user is. Rounded corners, soft shadows, friendly icons of a notebook and pencil, light background, warm accents, clean typography. No photos of people.
+
+## Samenwerkingsdagboek met drie regels overdracht
+Idee `2026-12-29-samenwerkingsdagboek-met-drie-regels-ove`, door particle
+
+> Friendly UI mock-up of a screen titled 'Samenwerkingsdagboek' in warm orange and cream colours, playful but professional style. Three stacked handover cards show clear Dutch labels 'Wat is er veranderd?', 'Wat werkt al?' and 'Volgende stap'. A small robot icon adds a note to the top card, a green check mark lights up, and a sidebar shows the last three entries. Simple arrows connect the cards in a clear flow. Soft rounded shapes, clear typography, flat vector illustration, no people, no logos.
