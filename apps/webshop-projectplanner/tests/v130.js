@@ -22,7 +22,7 @@ const stub = (hoogste) => `(() => { const store = {}; if (${JSON.stringify(hoogs
     chk(`${w}px: geen horizontale overloop (${n.sw})`, n.sw <= w);
     chk(`${w}px: ⚙ zichtbaar`, await p.locator('#studioGear .sgm-gear').isVisible());
     await p.click('#studioGear .sgm-gear');
-    chk(`${w}px: ⚙ toont 🎨 🔠 ♿ 📦 🔄`, (await p.locator('#studioGear .sgm-item').allTextContents()).join('') === '🎨🔠♿📦🔄');
+    chk(`${w}px: ⚙ toont 🎨 🔠 ♿ 📦 🏠 🔄`, (await p.locator('#studioGear .sgm-item').allTextContents()).join('') === '🎨🔠♿📦🏠🔄');
     await p.click('[aria-label="Versie en updates"]');
     chk(`${w}px: paneel toont versie 1.3.0`, (await p.locator('.sup-paneel').textContent()).includes('Webshop Projectplanner versie 1.3.0'));
     chk(`${w}px: overloop na openen paneel`, (await p.evaluate(() => document.documentElement.scrollWidth)) <= w);
