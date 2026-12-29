@@ -4,6 +4,7 @@ import { recommend, recommendedSet, UPDATED } from "./recommendations.js";
 import { BENCHMARK_TASKS, benchmarkTargets, modelKey, scoreAnswer, summarizeModel, rankModels, bestModelFor } from "./benchmark-run.js";
 import { ensureCouncilPrefs, addMember, removeMember, MAX_MEMBERS } from "./council-round.js";
 import { formatProviderQuota, quotaSnapshot } from "./quota-ledger.js";
+import { adviseModels, suggestDuo, normaliseerPcGegevens } from "./local-advice.js";
 // AI-verbindingen (stap 1): gratis cloud-AI's met eigen sleutel en programma's op de pc.
 // Sleutels gaan rechtstreeks naar Windows Referentiebeheer via Rust en komen nooit in `data`.
 
@@ -404,6 +405,37 @@ ${hasKey ? `<div class="ai-step"><b>2 · Model kiezen en testen</b><div class="c
 ${resultBlock(esc, runtime.results[p.id])}`;
 }
 
+const ADVIES_KLEUR = { "past goed": "#8be3b0", "kan traag zijn": "#e5c07b", "past niet": "#e5a5aa" };
+
+// Advies welke lokale modellen op deze pc passen (issue #404). Alleen de gegevens van deze pc
+// verlaten de Rust-laag niet; hier wordt niets verstuurd of opgeslagen.
+function lokaalAdvies(runtime, esc) {
+  const ruw = runtime.ollamaStatus?.pc;
+  if (!ruw || typeof ruw !== "object") {
+    const lezen = runtime.ollamaStatusChecking && !runtime.ollamaStatusChecked;
+    return `<div class="ai-step"><b>Welk model past op deze pc?</b><small>${lezen ? "Pc-gegevens lezen…" : "Pc-gegevens zijn op dit apparaat niet beschikbaar; het advies blijft dan onbekend."}</small></div>`;
+  }
+  const pc = normaliseerPcGegevens(ruw);
+  const toon = (waarde) => Number.isFinite(waarde) ? `${String(waarde).replace(".", ",")} GB` : "onbekend";
+  const regels = adviseModels(pc);
+  const duo = suggestDuo(pc);
+  const lijst = regels.map(m => {
+    const kleur = ADVIES_KLEUR[m.status] || "var(--muted)";
+    return `<li style="margin:0 0 4px;font-size:11px;line-height:1.5">`
+      + `<b>${esc(m.tag)}</b> <span style="color:${kleur}">${esc(m.status)}</span>`
+      + ` — ${esc(m.taak)} · download ${toon(m.downloadGB)} · minstens ${toon(m.geheugenGB)} geheugen · licentie ${esc(m.licentie)}`
+      + ` · <a href="${esc(m.bron)}" target="_blank" rel="noopener noreferrer">bron</a> · gecontroleerd ${esc(m.gecontroleerd)}</li>`;
+  }).join("");
+  const duoRegel = duo
+    ? `Voorgesteld duo: Werker ${esc(duo.werker)} en Controleur ${esc(duo.controleur)} (verschillende makers).`
+    : "Geen duo van twee verschillende makers past goed op deze pc.";
+  return `<div class="ai-step"><b>Welk model past op deze pc?</b>
+<p style="margin:0;font-size:11px">Deze pc: werkgeheugen ${toon(pc.ramGB)} · videogeheugen ${toon(pc.vramGB)} · vrije schijfruimte ${toon(pc.freeDiskGB)}</p>
+<ul style="list-style:none;padding:0;margin:0">${lijst}</ul>
+<p style="margin:0;font-size:11px"><b>${duoRegel}</b></p>
+<small>Advies op basis van de gegevens van deze pc; die blijven op deze pc. Een klein lokaal model is zwakker dan een groot cloudmodel.</small></div>`;
+}
+
 function localDetail(p, data, runtime, esc) {
   const models = runtime.models.ollama || [];
   const prefs = ensureCouncilPrefs(data);
@@ -433,6 +465,7 @@ function localDetail(p, data, runtime, esc) {
   return `<div class="ai-detail-head"><span class="ai-badge tone-${tone}">${esc(mono)}</span><div><h3>${esc(p.label)}</h3><small>${esc(subtitle)}</small></div>${pill}</div>
 <p class="ai-detail-hint">${esc(p.hint)}</p>
 ${actionBlock}
+${lokaalAdvies(runtime, esc)}
 ${resultBlock(esc, runtime.results.ollama)}`;
 }
 

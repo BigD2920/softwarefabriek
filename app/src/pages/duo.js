@@ -1,7 +1,8 @@
 // Duo-pagina: twee sessies naast elkaar. Links de Werker, rechts de Controleur, met voortgang erbij.
 import { esc, button, pill, emptyState } from "../ui/components.js";
 import { makeAsk, makeAskStream } from "../council-chat.js";
-import { refreshConnections } from "../connections.js";
+import { refreshConnections, refreshOllamaStatus } from "../connections.js";
+import { duoAdvies } from "../local-advice.js";
 import { createLocalQueue } from "../duo-queue.js";
 import {
   duoMembers, ensureDuos, createDuo, addDuo, removeDuo, swapDuoMember, steerDuo, runDuo, duoSteps,
@@ -102,7 +103,11 @@ export function duoView(data, runtime = {}, state = draft) {
   const duo = activeDuo(data);
   const showForm = !duo || state.open;
   const members = runtime.loaded ? duoMembers(data, runtime) : [];
+  const advies = runtime.loaded && runtime.ollamaStatus && typeof runtime.ollamaStatus === "object"
+    ? `<p class="muted-text" id="duo-advies">${esc(duoAdvies(runtime.ollamaStatus.pc))}</p>`
+    : "";
   return `<div id="duo-root" class="duo-root"><div class="intro"><div><h2>Duo</h2><p>Laat één AI werken en een andere controleren. Jij kiest wie wat doet en stuurt bij.</p></div>${duo ? button({ label: showForm ? "Annuleren" : "Nieuwe sessie", variant: showForm ? "default" : "primary", attrs: `id="duo-new"` }) : ""}</div>
+${advies}
 ${duos.length ? `<nav class="duo-tabs" aria-label="Duo-sessies">${duos.map(d => `<button type="button" data-duo="${esc(d.id)}" class="${d.id === duo.id && !showForm ? "sel" : ""}"><b>${esc(d.task.slice(0, 40))}</b><small>${esc(DUO_STATES[d.state] || d.state)}</small></button>`).join("")}</nav>` : ""}
 ${showForm ? (runtime.loaded ? duoForm(members, state) : `<p class="muted-text">AI's zoeken…</p>`) : duoDetail(duo, state, members)}</div>`;
 }
@@ -166,6 +171,8 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
   };
   if (!runtime.loaded && !runtime.duoLoading) {
     runtime.duoLoading = true;
+    // Pc-gegevens (ram, videogeheugen, schijf) voor het adviesregel; mislukt stil.
+    refreshOllamaStatus(runtime, invoke).catch(() => {});
     refreshConnections(runtime, invoke).catch(() => {}).finally(() => { runtime.duoLoading = false; runtime.loaded = true; redraw(); });
   }
   root.querySelectorAll("[data-page]").forEach(b => b.onclick = () => navigate(b.dataset.page));

@@ -1,3 +1,9 @@
+## Unreleased - Lokaal modeladvies per pc: licentie en koppeling in de app (#404, deel 2)
+- `app/src/local-advice.js`: licentie (`Apache-2.0`, gecontroleerd op 2026-12-29 via de modelpagina van Ollama) en controledatum per model, plus de pure functies `normaliseerPcGegevens` (accepteert `ramGB`/`ram_gb`, ongeldig of ontbrekend blijft onbekend) en `duoAdvies` voor het Duo-scherm.
+- `app/src-tauri/src/ollama_setup.rs`: `OllamaStatus.pc` leest werkgeheugen (`GlobalMemoryStatusEx`), videogeheugen (register `HardwareInformation.qwMemorySize`) en vrije schijfruimte (`GetDiskFreeSpaceExW`) van deze pc, in GB. Wat niet leesbaar is blijft `null` (onbekend); de gegevens blijven op de pc en worden niet verstuurd of opgeslagen. Bewust via de bestaande `ollama_status`-opdracht en niet als aparte Rust-opdracht, omdat `lib.rs` in de geclaimde area `collaboration` valt.
+- `app/src/connections.js`: bij Ollama een adviesblok *Welk model past op deze pc?* met de pc-gegevens, per model het advies (past goed / kan traag zijn / past niet / onbekend), taak, download, geheugen, licentie, bron en datum, plus het voorgestelde duo van twee verschillende makers. `app/src/pages/duo.js`: korte adviesregel op het Duo-scherm.
+- Nieuwe tests: 5 JS-tests in `app/tests/local-advice.test.js`, adviestests in `app/tests/ollama-setup.test.js` en `app/tests/duo-page.test.js`, en 6 Rust-tests in `ollama_setup::tests`. (deepseek)
+
 ## Unreleased - De Softwarefabriek wordt een werkkamer
 - `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
 - Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).

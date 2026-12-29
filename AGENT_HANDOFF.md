@@ -1,3 +1,12 @@
+## Latest continuation checkpoint — 2026-12-29 (deepseek, taak #404 deel 2)
+
+- Branch `ai/deepseek/404` vanaf `origin/main` (`1b1b0491`), draft-PR naar `main`. Claims: `providers`, `changelog`, `handoff`.
+- Doel: lokaal modeladvies per pc afmaken na deel 1 (`app/src/local-advice.js`, PR #412): licentie per model, pc-gegevens uitlezen in Rust, scherm in de app, koppeling aan het Duo-scherm.
+- Gewijzigd: `app/src/local-advice.js` (licentie + `gecontroleerd` 2026-12-29, `normaliseerPcGegevens`, `duoAdvies`), `app/src/connections.js` (`lokaalAdvies`-blok bij Ollama), `app/src/pages/duo.js` (`#duo-advies` + `refreshOllamaStatus`), `app/src-tauri/src/ollama_setup.rs` (`PcGegevens`, `lees_pc_gegevens`, `OllamaStatus.pc`, FFI zonder nieuwe crates), tests in `app/tests/local-advice.test.js`, `ollama-setup.test.js`, `duo-page.test.js`, `CHANGELOG.md`.
+- Afwijking: pc-gegevens via de bestaande `ollama_status`-opdracht in plaats van een nieuwe Tauri-opdracht, omdat `app/src-tauri/src/lib.rs` in de area `collaboration` valt die door open PR's #514 en #567 geclaimd wordt. Geen wijziging aan `lib.rs`, `main.js`, `style.css`, `observatory.js`.
+- Lokaal: JS-tests, build en lint via `npm ci` + `node --test`/`npm run build`/`npm run lint` (resultaten in de PR). Rust lokaal niet te compileren (cargo faalde op een dependency met STATUS_STACK_BUFFER_OVERRUN); Rust-tests en Windows-build via CI. Niet getest op een echte Windows-pc met eigen ogen.
+- Volgende stap: CI (Samenwerkingsbewaker + Windows desktop build) op de PR-head controleren; bij rood herstellen en pushen. Eigenaar merget.
+
 # Latest handoff — continuity protocol work — 2026-12-15
 
 ## Latest continuation checkpoint — 2026-12-21 (Kilo)
