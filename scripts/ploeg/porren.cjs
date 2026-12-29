@@ -66,7 +66,7 @@ function volgorde(sessies, vorige = [], vast = ["claude-code", "agy"]) {
   const gezien = new Set();
   return [...sessies].sort((a, b) => plaats(a) - plaats(b) || /^manager/i.test(b.n || "") - /^manager/i.test(a.n || "") || (a.id < b.id ? 1 : -1)).filter((s) => !gezien.has(s.h) && gezien.add(s.h));
 }
-const managerPrompt = (naam, rol) => `Jij bent ${naam} en nu manager ${rol} van 2 van De Softwarefabriek: ${SF}. Rond eerst je lopende bouwtaak af: push je werk en meld het klaar, of geef de taak vrij met node scripts/ploeg/neem-taak.mjs ${naam} vrij <taak>. Haal dan de laatste versie op met git fetch origin main en lees git show origin/main:skills/manager/STARTEN.md. ${rol === 1
+const managerPrompt = (naam, rol) => `Jij bent ${naam} en nu manager ${rol} van 2 van De Softwarefabriek: ${SF}. Rond eerst je lopende bouwtaak af: push je werk en meld het klaar, of geef de taak vrij met node scripts/ploeg/neem-taak.mjs ${naam} vrij <taak>. Haal dan de laatste versie op met git fetch origin main en lees git show origin/main:skills/manager/STARTEN.md en git show origin/main:apps/hey-lola/OVERNEMEN.md (startpunt nu Claude weg is: wat draait waar, volgorde, veiligheidsregels, eerste opdracht). ${rol === 1
   ? "Jij verdeelt het werk. Doe nu een ronde: stand bekijken, opdrachten geven, wat goedgekeurd is samenvoegen, daarna por."
   : `Jij kijkt werk na met node scripts/ploeg/neem-taak.mjs ${naam} en neemt over als manager 1 stilvalt. Geeft dat script je een bouwtaak omdat er niets na te kijken is, bouw die dan gewoon.`} Je eigen werk keur je nooit goed. Hey Lola (${HL}) gaat voor. Zet niets op main.`;
 function werkPrompt(s, licht) {
