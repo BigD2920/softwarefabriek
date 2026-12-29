@@ -103,3 +103,72 @@ export function enabledWidgets(params = {}) {
   const all = ["sneltoegang", "recente", "deadlines"];
   return Array.isArray(enabledWidgets) ? enabledWidgets.filter(w => all.includes(w)) : all;
 }
+
+/**
+ * Standaard widget-voorkeuren voor een nieuw profiel.
+ */
+export const DEFAULT_WIDGET_PREFERENCES = ["sneltoegang", "recente", "deadlines"];
+
+/**
+ * Normaliseert widget-voorkeuren: alleen bekende ids, in de gegeven volgorde,
+ * met standaardvulling als de lijst leeg is.
+ * @param {Array|undefined|null} prefs - lijst van widget-ids
+ * @returns {Array} geldige widget-ids in volgorde
+ */
+export function widgetPreferences(prefs = null) {
+  const all = new Set(["sneltoegang", "recente", "deadlines"]);
+  const list = Array.isArray(prefs) ? prefs : [];
+  const seen = new Set();
+  const result = [];
+  for (const id of list) {
+    if (all.has(id) && !seen.has(id)) {
+      seen.add(id);
+      result.push(id);
+    }
+  }
+  return result.length ? result : DEFAULT_WIDGET_PREFERENCES.slice();
+}
+
+/**
+ * Rendert de ingeschakelde widgets in de gekozen volgorde met echte data.
+ * @param {Array} widgetIds - lijst van widget-ids (volgorde bepalend)
+ * @param {object} data - app-data (bevat taken enz.)
+ * @param {Function} [esc] - escape-functie
+ * @returns {string} HTML met alle widgets
+ */
+export function renderWidgets(widgetIds = DEFAULT_WIDGET_PREFERENCES, data = {}, esc = PLAIN_ESC) {
+  const ids = widgetPreferences(widgetIds);
+  const tasks = Array.isArray(data?.tasks) ? data.tasks : [];
+  const html = [];
+  for (const id of ids) {
+    switch (id) {
+      case "sneltoegang":
+        html.push(sneltoegangWidget({
+          actions: [
+            { id: "chat", label: "Chat", icon: "💬", title: "Open de chat" },
+            { id: "raads", label: "Raadsleden", icon: "👥", title: "Bekijk de raad" },
+            { id: "verbeteren", label: "Zelf verbeteren", icon: "⟳", title: "Start een verbetercyclus" },
+            { id: "overzicht", label: "Overzicht", icon: "📊", title: "Bekijk het overzicht" },
+          ],
+        }, esc));
+        break;
+      case "recente":
+        html.push(recenteTakenWidget({ tasks, limit: 5 }, esc));
+        break;
+      case "deadlines":
+        html.push(deadlinesWidget({ tasks, limit: 5 }, esc));
+        break;
+    }
+  }
+  return html.join("");
+}
+
+/**
+ * Bepaalt welke widgets getoond moeten worden op basis van de app-data
+ * (preferences.widgetPreferences of standaard).
+ * @param {object} data - app-data
+ * @returns {Array} widget-ids in volgorde
+ */
+export function activeWidgetIds(data = {}) {
+  return widgetPreferences(data?.preferences?.widgetPreferences);
+}

@@ -5,6 +5,10 @@ import {
   recenteTakenWidget,
   deadlinesWidget,
   enabledWidgets,
+  widgetPreferences,
+  renderWidgets,
+  activeWidgetIds,
+  DEFAULT_WIDGET_PREFERENCES,
 } from "../src/widgets.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -92,4 +96,55 @@ test("widgets escapen onveilige teksten", () => {
   }, esc);
   assert.ok(!html.includes("<script>"), "escaped HTML");
   assert.ok(html.includes("&lt;script&gt;"), "geëscapte script-tag");
+});
+
+test("DEFAULT_WIDGET_PREFERENCES heeft de drie standaard widgets", () => {
+  assert.deepEqual(DEFAULT_WIDGET_PREFERENCES, ["sneltoegang", "recente", "deadlines"]);
+});
+
+test("widgetPreferences retourneert standaard als null/undefined", () => {
+  assert.deepEqual(widgetPreferences(null), DEFAULT_WIDGET_PREFERENCES);
+  assert.deepEqual(widgetPreferences(undefined), DEFAULT_WIDGET_PREFERENCES);
+});
+
+test("widgetPreferences filtert onbekende ids en dubbele waarden", () => {
+  assert.deepEqual(widgetPreferences(["sneltoegang", "niet-bestaand", "sneltoegang", "recente"]), ["sneltoegang", "recente"]);
+});
+
+test("widgetPreferences behoudt de gegeven volgorde", () => {
+  assert.deepEqual(widgetPreferences(["deadlines", "sneltoegang", "recente"]), ["deadlines", "sneltoegang", "recente"]);
+});
+
+test("widgetPreferences leke lijst -> standaard", () => {
+  assert.deepEqual(widgetPreferences([]), DEFAULT_WIDGET_PREFERENCES);
+  assert.deepEqual(widgetPreferences(["niet-bestaand"]), DEFAULT_WIDGET_PREFERENCES);
+});
+
+test("renderWidgets rendert alle standaard widgets", () => {
+  const html = renderWidgets(["sneltoegang", "recente", "deadlines"], { tasks: [] }, esc);
+  assert.ok(html.includes("Sneltoegang"), "toont sneltoegang widget");
+  assert.ok(html.includes("Recente taken"), "toont recente taken widget");
+  assert.ok(html.includes("Aanstaande deadlines"), "toont deadlines widget");
+});
+
+test("renderWidgets rendert alleen de geselecteerde widgets in volgorde", () => {
+  const html = renderWidgets(["deadlines", "sneltoegang"], { tasks: [] }, esc);
+  const idxDeadlines = html.indexOf("Aanstaande deadlines");
+  const idxSneltoegang = html.indexOf("Sneltoegang");
+  assert.ok(idxDeadlines < idxSneltoegang, "deadlines voor sneltoegang");
+  assert.ok(!html.includes("Recente taken"), "recente taken niet getoond");
+});
+
+test("renderWidgets negeert onbekende widget-ids", () => {
+  const html = renderWidgets(["sneltoegang", "bestaat-niet"], { tasks: [] }, esc);
+  assert.ok(html.includes("Sneltoegang"));
+  assert.ok(!html.includes("bestaat-niet"));
+});
+
+test("activeWidgetIds retourneert standaard als er geen voorkeuren zijn", () => {
+  assert.deepEqual(activeWidgetIds({}), DEFAULT_WIDGET_PREFERENCES);
+});
+
+test("activeWidgetIds gebruikt data.preferences.widgetPreferences", () => {
+  assert.deepEqual(activeWidgetIds({ preferences: { widgetPreferences: ["deadlines", "recente"] } }), ["deadlines", "recente"]);
 });
