@@ -1,3 +1,9 @@
+## Unreleased - JobHunter J8: eerste start en uitleg (#479)
+- Nieuw `apps/jobhunter/mobiel/start/start.html`, `start.css`, `start.js`, `scherm.js`: drie korte schermen (wat doet de app, verbinden, testen), instellingen om de verbinding later te wijzigen of te wissen, en een voorbeeldmodus met grote **VOORBEELD**-band om zonder verbinding rond te kijken met verzonnen vacatures.
+- De test toont in gewone taal wat lukt en wat niet: verbinding, sleutel, noodstop (aan = alleen lezen) en aantal vacatures; wat nog niet gecontroleerd kon worden staat als "onbekend" met de reden.
+- De sleutel blijft na het plakken alleen in het geheugen van de sessie: nooit in de opslag, nooit in de instellingen of een uitslag, en meteen uit het invoerveld gewist. Alleen het https-adres wordt bewaard, zodat na opnieuw openen alleen de sleutel opnieuw geplakt hoeft te worden.
+- Nieuw `apps/jobhunter/mobiel/start/start.test.js`: 17 Node-tests met verzonnen gegevens (adres- en invoercontrole, uitslag in gewone taal, en de verbinding via de echte `../sync/bron.js`). Nieuw `apps/jobhunter/mobiel/start/README.md`.
+
 ## Unreleased - De Softwarefabriek wordt een werkkamer
 - `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
 - Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).
