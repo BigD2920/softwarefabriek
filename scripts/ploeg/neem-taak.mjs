@@ -7,7 +7,7 @@
 //   node scripts/ploeg/neem-taak.mjs <naam> vrij <taak>         teruggeven
 //   node scripts/ploeg/neem-taak.mjs <naam> geblokkeerd <taak> <reden>
 //   node scripts/ploeg/neem-taak.mjs lijst                      wie heeft wat (wijzigt niets)
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { existsSync, writeFileSync } from 'node:fs';
 import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel } from './kringloop.mjs';
@@ -115,7 +115,15 @@ async function vrijIssue(n, prs) {
   const recent = await alles(`repos/${REPO}/issues/${n}/comments?since=${sinds}`);
   return recent.some(c => /^\W*bezig:/im.test(c.body)) ? null : i;
 }
+// Een werkmap kan oud zijn: haal eerst de nieuwste scripts van main en start daarmee opnieuw.
+function vernieuw() {
+  if (process.env.PLOEG_NIEUW || process.env.PLOEG_URL) return;
+  try { git('fetch', '-q', SF_URL, 'refs/heads/main'); if (!git('diff', '--name-only', 'FETCH_HEAD', '--', 'scripts/ploeg')) return; git('restore', '--source=FETCH_HEAD', '--', 'scripts/ploeg'); } catch { return; }
+  const r = spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, PLOEG_NIEUW: '1' } });
+  process.exit(r.status ?? 1);
+}
 async function main() {
+vernieuw();
 const [naam, actie, taak, ...rest] = process.argv.slice(2);
 if (naam === 'lijst') {
   const c = [...refs(SF_URL, 'refs/claims/*').keys()].map(k => k.slice(12));
