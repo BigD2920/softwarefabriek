@@ -5394,6 +5394,7 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
       else S.saved[d.id] = v;
     });
     if (remoteProg) S.remoteProg = remoteProg;
+    podState();
     if (podRem !== undefined || !S.podLoaded) { S.podRemote = podRem; try { podLoaded(S.podRemote); } catch (e) { S.podLoaded = true; } }
   }
   if (!inClaudeHost() && !(window.studioOpslag && window.studioOpslag.db)) {
