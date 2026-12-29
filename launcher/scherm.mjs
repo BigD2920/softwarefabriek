@@ -1,4 +1,5 @@
 import { SLEUTEL, adresVan, testAdresVan, gebruikt, leesStand, legeStand, sorteer, tellerVan, verhoogTeller, verplaatsVolgorde, wachtpuntenVan, voegWachtPunt, veiligAdres } from "./kern.mjs";
+import { STAPPEN, STATUSEN, leesWerkstroom, bewaarWerkstroom, zetStatus } from "./werkstroom.mjs";
 
 const $ = (id) => document.getElementById(id);
 let stand = legeStand();
@@ -11,6 +12,8 @@ try {
 let apps = [];
 let gekozen = null;
 let testModus = false;
+let weergave = localStorage.getItem("softwarefabriek-weergave-v1") || "apps";
+let werkstroom = leesWerkstroom();
 
 function bewaar(nieuw) {
   stand = nieuw;
@@ -42,7 +45,15 @@ function toonLink(where, label, url) {
   where.append(/^https?:\/\//i.test(url) ? link(url, url) : maak("span", "", url));
 }
 
+function statusKlas(status) {
+  return "status-" + status.replace(/ /g, "-");
+}
+
 function teken() {
+  if (weergave === "werkstroom") {
+    tekenWerkstroom();
+    return;
+  }
   const zoek = $("zoek").value.trim().toLowerCase();
   const lijst = sorteer(apps, stand).filter((a) => `${a.naam} ${a.wat} ${a.groep}`.toLowerCase().includes(zoek));
   const wachtEl = $("wacht");
@@ -64,6 +75,31 @@ function teken() {
     ...lijst.map((app) => tegel(app))
   );
   if (!lijst.length) $("tegels").append(maak("li", "", apps.length ? "Geen app gevonden." : "De lijst met apps kon niet laden."));
+}
+
+function tekenWerkstroom() {
+  $("tegels").replaceChildren(
+    ...STAPPEN.map((s) => {
+      const stap = werkstroom[s.id];
+      const li = maak("li", "tegel werkstroom-stap");
+      const titel = maak("h3", "", stap.naam);
+      const wie = maak("span", "doet", stap.doet);
+      const wat = maak("p", "", stap.wat);
+      const status = maak("span", "status", stap.status);
+      status.className = "status " + statusKlas(stap.status);
+      const wijzig = maak("button", "knop", "Status: " + stap.status);
+      wijzig.type = "button";
+      wijzig.onclick = () => {
+        const idx = STATUSEN.indexOf(stap.status);
+        const volgende = STATUSEN[(idx + 1) % STATUSEN.length];
+        werkstroom = zetStatus(werkstroom, s.id, volgende);
+        tekenWerkstroom();
+      };
+      li.append(titel, wie, wat, status, wijzig);
+      return li;
+    })
+  );
+  if (!STAPPEN.length) $("tegels").append(maak("li", "", "Geen werkstroom-stappen."));
 }
 
 function tegel(app) {
@@ -124,10 +160,6 @@ function testenAdres(app) {
     teken();
     return;
   }
-  vraagTestAdres(app);
-}
-
-function vraagTestAdres(app) {
   testModus = true;
   gekozen = app;
   $("titel").textContent = app.naam;
@@ -199,10 +231,6 @@ function werkAan(app) {
   $("wachttekst").value = "";
   $("wachtfout").textContent = "";
   $("kopieer").onclick = async () => kopieerOpdracht(app);
-  $("testwijzig").onclick = () => {
-    $("werk").close();
-    vraagTestAdres(app);
-  };
   $("wachtvoeg").onclick = () => {
     const tekst = $("wachttekst").value.trim();
     if (!tekst) {
@@ -233,6 +261,13 @@ function verplaats(app, richting) {
   teken();
 }
 
+function wisselWeergave(naam) {
+  weergave = naam;
+  localStorage.setItem("softwarefabriek-weergave-v1", naam);
+  if (naam === "werkstroom") werkstroom = leesWerkstroom();
+  teken();
+}
+
 try {
   const res = await fetch("../apps/overzicht.json", { cache: "no-cache" });
   if (res.ok) apps = (await res.json()).filter((a) => a.id !== "launcher");
@@ -240,3 +275,16 @@ try {
   // teken() toont de melding
 }
 teken();
+
+window.wisselWeergave = wisselWeergave;
+
+if (window.StudioKit) {
+  window.StudioKit.mount({
+    app: "Launcher",
+    version: "0.1.0",
+    extra: [{ icon: "👁", label: "Weergave", onClick: () => {
+      const nieuw = weergave === "apps" ? "werkstroom" : "apps";
+      wisselWeergave(nieuw);
+    } }]
+  });
+}

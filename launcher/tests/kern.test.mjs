@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { SLEUTEL, adresVan, gebruikt, leesStand, legeStand, sorteer, veiligAdres } from "../kern.mjs";
