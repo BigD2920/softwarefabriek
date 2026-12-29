@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobHunter — eerste start</title>
+<link rel="stylesheet" href="start.css">
+</head>
+<body>
+<header class="s-kop">
+  <h1>JobHunter</h1>
+  <nav class="s-stappen" aria-label="Stappen">
+    <span id="stap-1" class="s-stap">1 · Wat is dit?</span>
+    <span id="stap-2" class="s-stap">2 · Verbinden</span>
+    <span id="stap-3" class="s-stap">3 · Testen</span>
+  </nav>
+  <button type="button" id="btn-instellingen" class="s-knop s-knop-stil">Instellingen</button>
+</header>
+
+<main class="s-main">
+  <!-- Stap 1: uitleg -->
+  <section id="scherm-uitleg" class="s-kaart" aria-labelledby="kop-uitleg">
+    <h2 id="kop-uitleg" tabindex="-1">Wat doet JobHunter?</h2>
+    <p class="s-groot">JobHunter laat je vacatures uit je eigen spreadsheet zien. Jij beslist: goedkeuren of nee.</p>
+    <ul class="s-lijst">
+      <li><strong>Jij beslist.</strong> Goedkeuren verstuurt nooit meteen iets; de app zet alleen klaar wat jij goedkeurt.</li>
+      <li><strong>Niets zonder jou.</strong> Er wordt nooit een mail verstuurd en er wordt nooit iets verwijderd.</li>
+      <li><strong>Eerst kijken mag.</strong> Zonder verbinding kun je rondkijken met verzonnen vacatures.</li>
+    </ul>
+    <p class="s-zacht">Je hebt het web-adres en de sleutel nodig die je van de eigenaar kreeg. Die plak je in de volgende stap.</p>
+    <div class="s-knoppen">
+      <button type="button" id="btn-verder" class="s-knop s-knop-hoofd">Verder</button>
+      <button type="button" id="btn-voorbeeld" class="s-knop">Rondkijken met voorbeeldvacatures</button>
+    </div>
+  </section>
+
+  <!-- Stap 2: verbinden -->
+  <section id="scherm-verbinden" class="s-kaart" hidden aria-labelledby="kop-verbinden">
+    <h2 id="kop-verbinden" tabindex="-1">Verbinden</h2>
+    <p>Plak het web-adres en de sleutel die je van de eigenaar kreeg.</p>
+    <form id="form-verbinden" novalidate>
+      <label for="in-adres">Web-adres</label>
+      <input id="in-adres" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+      <p class="s-hulp">Dit staat in de uitnodiging van de eigenaar en begint met https://</p>
+      <label for="in-sleutel">Sleutel</label>
+      <input id="in-sleutel" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Plak hier de sleutel">
+      <p class="s-hulp">De sleutel blijft nergens bewaard en is na het plakken niet meer te zien, ook niet in de instellingen.</p>
+      <p id="m-verbinden" class="s-melding" role="alert" hidden></p>
+      <div class="s-knoppen">
+        <button type="submit" id="btn-verbind" class="s-knop s-knop-hoofd">Verbinden en testen</button>
+        <button type="button" id="btn-terug-van-verbinden" class="s-knop">Terug</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Stap 3: testen -->
+  <section id="scherm-testen" class="s-kaart" hidden aria-labelledby="kop-testen">
+    <h2 id="kop-testen" tabindex="-1">Testen</h2>
+    <p id="m-test-bezig" class="s-zacht" role="status" hidden>Bezig met testen…</p>
+    <p id="m-test-samenvatting" class="s-groot" role="status"></p>
+    <ul id="l-test-punten" class="s-punten"></ul>
+    <p id="d-klaar" class="s-klaar" role="status" hidden></p>
+    <div class="s-knoppen">
+      <button type="button" id="btn-klaar" class="s-knop s-knop-hoofd">Klaar</button>
+      <button type="button" id="btn-opnieuw-testen" class="s-knop">Opnieuw testen</button>
+      <button type="button" id="btn-naar-instellingen" class="s-knop">Adres of sleutel wijzigen</button>
+    </div>
+  </section>
+
+  <!-- Instellingen -->
+  <section id="scherm-instellingen" class="s-kaart" hidden aria-labelledby="kop-instellingen">
+    <h2 id="kop-instellingen" tabindex="-1">Instellingen</h2>
+    <dl class="s-gegevens">
+      <dt>Web-adres</dt>
+      <dd id="i-adres">Nog niet ingesteld</dd>
+      <dt>Sleutel</dt>
+      <dd id="i-sleutel">Niet ingesteld</dd>
+    </dl>
+    <p class="s-hulp">De sleutel wordt nooit bewaard en staat hier daarom nooit. Na opnieuw openen plak je hem opnieuw; het adres is dan al ingevuld.</p>
+    <p id="m-instellingen" class="s-melding s-melding-goed" role="status" hidden></p>
+    <div class="s-knoppen">
+      <button type="button" id="btn-wijzig" class="s-knop s-knop-hoofd">Verbinding wijzigen</button>
+      <button type="button" id="btn-wis" class="s-knop s-knop-gevaar">Verbinding wissen</button>
+      <button type="button" id="btn-terug-van-instellingen" class="s-knop">Terug</button>
+    </div>
+  </section>
+
+  <!-- Voorbeeldmodus -->
+  <section id="scherm-voorbeeld" class="s-voorbeeld" hidden aria-labelledby="kop-voorbeeld">
+    <div class="s-voorbeeld-band" role="note">VOORBEELD</div>
+    <h2 id="kop-voorbeeld" class="s-zacht" tabindex="-1">Verzonnen vacatures — alleen om rond te kijken</h2>
+    <p class="s-zacht">Er is geen verbinding met de eigenaar. Er wordt niets bewaard of verstuurd.</p>
+    <ul id="l-voorbeeld" class="s-vacatures"></ul>
+    <div class="s-knoppen">
+      <button type="button" id="btn-voorbeeld-terug" class="s-knop">Terug</button>
+      <button type="button" id="btn-voorbeeld-verbinden" class="s-knop s-knop-hoofd">Echt verbinden</button>
+    </div>
+  </section>
+</main>
+<script src="../sync/bron.js"></script>
+<script src="../sync/nep-bron.js"></script>
+<script src="start.js"></script>
+<script src="scherm.js"></script>
+</body>
+</html>

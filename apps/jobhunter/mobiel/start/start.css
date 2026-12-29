@@ -1,0 +1,277 @@
+/* JobHunter J8 — eerste start en uitleg (issue #479). Donker, rustig, grote tikdoelen. */
+:root {
+  --bg: #0f1420;
+  --card: #182033;
+  --rand: #2b3854;
+  --tekst: #e8edf7;
+  --zacht: #9aa7bd;
+  --acc: #ff8a3d;
+  --acc-tekst: #1a1005;
+  --goed: #3ecf8e;
+  --fout: #ff5d5d;
+  --onbekend: #9aa7bd;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--tekst);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+h1, h2 { line-height: 1.2; }
+h1 { margin: 0; font-size: 1.3rem; letter-spacing: 0.02em; }
+h2 { margin: 0 0 0.6rem; font-size: 1.6rem; }
+h2:focus { outline: none; }
+
+.s-kop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 1.1rem 1.25rem;
+}
+
+.s-stappen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex: 1 1 auto;
+}
+
+.s-stap {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--rand);
+  color: var(--zacht);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.s-stap[data-actief="ja"] {
+  border-color: var(--acc);
+  color: var(--acc);
+  font-weight: 600;
+}
+
+.s-main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem 3rem;
+}
+
+.s-kaart {
+  background: var(--card);
+  border: 1px solid var(--rand);
+  border-radius: 16px;
+  padding: 1.75rem 2rem;
+  max-width: 720px;
+}
+
+.s-groot { font-size: 1.15rem; margin: 0 0 1rem; }
+.s-zacht { color: var(--zacht); }
+.s-hulp { color: var(--zacht); font-size: 0.92rem; margin: 0.35rem 0 1rem; }
+
+.s-lijst { margin: 0 0 1.1rem; padding-left: 1.25rem; }
+.s-lijst li { margin-bottom: 0.55rem; }
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+input[type="url"],
+input[type="password"] {
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  font-size: 1rem;
+  color: var(--tekst);
+  background: #0f1626;
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.s-knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+
+.s-knop {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.75rem 1.2rem;
+  border-radius: 10px;
+  border: 1px solid var(--rand);
+  background: #24304a;
+  color: var(--tekst);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.s-knop:hover { background: #2d3b5c; }
+.s-knop:disabled { opacity: 0.55; cursor: default; }
+
+.s-knop-hoofd {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--acc-tekst);
+}
+.s-knop-hoofd:hover { background: #ffa05f; }
+
+.s-knop-gevaar {
+  border-color: #7a3030;
+  color: #ffb3b3;
+  background: #2a1a1f;
+}
+.s-knop-gevaar:hover { background: #3a2026; }
+
+.s-knop-stil { background: transparent; }
+.s-knop-stil:hover { background: #24304a; }
+
+.s-melding {
+  margin: 0.9rem 0 0;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background: #3a1c1f;
+  border: 1px solid #7a3030;
+  color: #ffd2d2;
+}
+
+.s-melding-goed {
+  background: #12311f;
+  border-color: #1f6b45;
+  color: #c9f3df;
+}
+
+.s-punten {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.s-punt {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--rand);
+  background: #121a2b;
+}
+
+.s-punt-icoon {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+  background: #24304a;
+  color: var(--tekst);
+}
+
+.s-punt[data-stand="goed"] { border-color: #1f6b45; }
+.s-punt[data-stand="goed"] .s-punt-icoon { background: var(--goed); color: #06210f; }
+.s-punt[data-stand="fout"] { border-color: #7a3030; }
+.s-punt[data-stand="fout"] .s-punt-icoon { background: var(--fout); color: #2a0707; }
+.s-punt[data-stand="onbekend"] .s-punt-icoon { background: #33405c; color: var(--zacht); }
+
+.s-punt-tekst { margin: 0; }
+.s-punt-naam { display: block; font-weight: 700; }
+
+.s-klaar {
+  margin: 1rem 0 0;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  background: #12311f;
+  border: 1px solid #1f6b45;
+  color: #c9f3df;
+  font-weight: 600;
+}
+
+.s-gegevens {
+  margin: 0 0 0.5rem;
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+}
+.s-gegevens dt { color: var(--zacht); }
+.s-gegevens dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Voorbeeldmodus: groot en onmiskenbaar. */
+.s-voorbeeld {
+  max-width: 860px;
+}
+
+.s-voorbeeld-band {
+  text-align: center;
+  font-weight: 900;
+  font-size: clamp(2.6rem, 9vw, 5.5rem);
+  letter-spacing: 0.12em;
+  line-height: 1;
+  padding: 0.7rem 1rem;
+  margin-bottom: 0.9rem;
+  border-radius: 14px;
+  background: repeating-linear-gradient(135deg, #ff8a3d 0 28px, #1a1005 28px 34px, #ffc857 34px 62px, #1a1005 62px 68px);
+  color: #1a1005;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.75), 0 0 2px #fff;
+  border: 3px solid #1a1005;
+}
+
+.s-vacatures {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.s-vacature {
+  background: var(--card);
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+}
+
+.s-vacature-titel { margin: 0 0 0.15rem; font-size: 1.15rem; }
+.s-vacature-meta { margin: 0 0 0.4rem; color: var(--zacht); font-size: 0.95rem; }
+.s-vacature-brief { margin: 0.4rem 0 0; overflow-wrap: anywhere; }
+.s-vacature-label {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: #24304a;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .s-kaart { padding: 1.25rem; }
+  .s-knoppen .s-knop { flex: 1 1 100%; }
+  .s-gegevens { grid-template-columns: 1fr; gap: 0.1rem; }
+  .s-gegevens dd { margin-bottom: 0.6rem; }
+}
