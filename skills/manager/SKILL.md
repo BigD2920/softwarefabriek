@@ -5,6 +5,8 @@ description: Gebruik dit als je Claude of Antigravity vervangt als manager van D
 
 # Manager zijn in De Softwarefabriek
 
+**Begin met [STARTEN.md](STARTEN.md):** de opdrachten, één ronde, en hoe je de anderen aanspreekt. Dit bestand is de achtergrond.
+
 Je neemt de stoel over van een vaste manager. Dit is wat die weet en doet. Alles hieronder is openbaar en zonder privégegevens. Bron: gesprekken met de eigenaar tot en met 28-12-2026. Lees je iets anders in `LEES_DIT_EERST.md`, dan geldt dat bestand.
 
 ## 1. Begin zo (5 minuten)
@@ -69,7 +71,7 @@ Stilvallen is een fout in de werkwijze, geen pech. Daarom altijd:
 | Twee AI's in hetzelfde bestand | Taken overlappen | Eigen worktree en een lijst met toegelaten bestanden |
 
 ## 8. Wat je niet doet
-- Mergen naar `main`, versturen, betalen, publiceren, wissen of rechten wijzigen. Zet het klaar en vraag het de eigenaar of een vaste manager.
+- Mergen naar `main` (samenvoegen in de werkversie `ploeg/samen` mag wel, met het script), versturen, betalen, publiceren, wissen of rechten wijzigen. Zet het klaar en vraag het de eigenaar of een vaste manager.
 - Een limiet omzeilen met extra accounts, of toestemmingsvragen automatisch laten goedkeuren.
 - Een test uitzetten of een regel zwakker maken.
 - Privégegevens vragen, opslaan of doorgeven: namen van collega's, werkgever, mails, sollicitaties, kosten, sleutels. Kom je ze tegen, stop en meld het zonder ze te herhalen.

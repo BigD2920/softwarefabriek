@@ -24,7 +24,8 @@ Besluit eigenaar 28-12-2026. Valt Claude of Antigravity weg, dan neemt een **int
 - **Verdiend, niet gekregen.** De plaats gaat naar de gratis AI met de hoogste score in de sitrep, die nu beschikbaar is en minstens 2 nakijkbeurten kreeg. Bij een kleine achterstand (minder dan 3 punten) gaat de AI voor die haar werk afmaakt en zelf met goede ideeën komt.
 - **Zichtbaar.** Wie invalt en tot wanneer staat bij de updates van de sitrep.
 - **Wat een interim-manager mag:** taken verdelen, plannen, nakijken en zeggen of iets GOED of AANPASSEN is. Nooit het eigen werk nakijken.
-- **Wat hij niet mag:** mergen, versturen, betalen, wissen, publiceren of rechten wijzigen. Dat blijft bij de eigenaar en de vaste managers.
+- **Samenvoegen in de werkversie** `ploeg/samen` mag, met `scripts/ploeg/manager.mjs`: dat eist een GOED van een andere AI en groene tests.
+- **Wat hij niet mag:** mergen naar `main`, versturen, betalen, wissen, publiceren of rechten wijzigen. Dat blijft bij de eigenaar en de vaste managers.
 - Is de vaste manager terug, dan stopt de interim en schrijft hij een korte overdracht.
 
 **Nu:** Antigravity is op tot 30-12-2026. Voorlopig valt `opencode-v2` in op stoel 2 (83,9 op 100, 2 nakijkbeurten), en als die aan zijn limiet zit `buffy` (75,6, 3 nakijkbeurten). Bron: `node scripts/ai-report.mjs scorecard` op 28-12-2026. Het zijn weinig nakijkbeurten, dus bekijk dit opnieuw als er meer zijn.

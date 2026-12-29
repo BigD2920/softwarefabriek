@@ -28,3 +28,9 @@ Lees eerst de skill [manager](../../skills/manager/SKILL.md).
 Zet de bestanden uit `.ploeg/baas/` in een map, `regels.json` een map hoger, en clone HeyLola daarnaast als `repo` op branch `ploeg/samen` (`npm ci`). Maak zelf `prive-woorden.txt` met woorden die nooit openbaar mogen, gescheiden door `|`. Die lijst komt niet in de repo. Nodig: Node 22, git, en Kilo of OpenCode. Het script `deelname.mjs`, dat nieuwe modellen test, staat nog niet in de repo: zonder dat bestand moet je `ploeg.json` en `deelname.json` zelf invullen.
 
 Na stap 9 volgen nog: gsm ([#526](https://github.com/BigD2920/softwarefabriek/issues/526)), Lola op het bureaublad ([#549](https://github.com/BigD2920/softwarefabriek/issues/549)) en Antigravity ([#521](https://github.com/BigD2920/softwarefabriek/issues/521)). Een echte test met microfoon doet de eigenaar.
+
+## Vijf dagen zonder Claude (vanaf 29-12-2026)
+- De ploeg op de laptop bouwt, laat nakijken en voegt samen in `ploeg/samen` van HeyLola, zonder manager. Ze hervat vanzelf na een limiet en na een herstart van de pc.
+- Alleen de stap van `ploeg/klaar` naar `main` wacht op Claude, Antigravity of BigD. Het bouwen wacht daar niet op.
+- Een andere AI als manager: laat haar [skills/manager/STARTEN.md](../../skills/manager/STARTEN.md) volgen.
+- PR 4 van HeyLola (stap 5b van Kilo) niet samenvoegen: die versie is niet nagekeken. De ploeg maakt stap 5b af.
