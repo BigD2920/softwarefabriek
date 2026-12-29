@@ -4,7 +4,7 @@
 //   node porren.cjs --managers --zonder-ploeg  elk uur vanzelf: Claude krijgt dan nooit een bericht, Kilo en OpenCode alleen als manager
 // Per pc instelbaar in <thuis>/ao/porren.json, bijvoorbeeld {"managers":["opencode","kilocode"],"geheugenMB":600}. Zonder bestand: Claude en Antigravity.
 //   "kiloChat": true     Kilo is hier aangemeld, dus zijn gesprekken in chatweergave werken wel
-//   "omBeurt": true      weinig geheugen: wie het langst wachtte eerst, en stilstaande AI's gaan slapen om plaats te maken
+//   "omBeurt": true      weinig geheugen: wie het langst wachtte eerst, stilstaande AI's gaan slapen om plaats te maken, en de vaste Orchestrator-gesprekken blijven met rust
 //   "maxBezig": 4        nooit meer AI's tegelijk aan het werk, de rest komt bij de volgende klik (de twee managers komen er altijd bij)
 //   node porren.cjs                            een manager vraagt het: alleen de bouwers, de managers blijven met rust
 const { spawnSync } = require("node:child_process"), os = require("node:os"), fs = require("node:fs"), path = require("node:path");
@@ -150,7 +150,7 @@ async function main() {
     return uit;
   }
 
-  const alle = d.prepare("select id, project_id p, harness h, session_mode m, activity_state a, display_name n, agent_session_id g from sessions where is_terminated=0 order by project_id='softwarefabriek' desc, id").all();
+  const alle = d.prepare("select id, project_id p, harness h, session_mode m, activity_state a, display_name n, agent_session_id g from sessions where is_terminated=0 and (kind<>'orchestrator' or ?=0) order by project_id='softwarefabriek' desc, id").all(inst.omBeurt ? 1 : 0);
   if (inst.omBeurt) { const beurt = new Map(d.prepare("select id, coalesce(latest_user_prompt_at, '') t from sessions").all().map((x) => [x.id, ts(x.t) || 0])); alle.sort((a, b) => beurt.get(a.id) - beurt.get(b.id)); }
   const oudeChat = (s) => s.m === "chat" && PLOEG.includes(s.h) && !(inst.kiloChat && s.h === "kilocode"), klaar = new Set(), managers = [];
   if (heeft("--managers") && !proef) {
