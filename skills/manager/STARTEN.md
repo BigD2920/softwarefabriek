@@ -2,6 +2,8 @@
 
 BigD praat met jou, jij stuurt de andere AI's aan. Manager 1 bouwt zelf niets, en niemand kijkt ooit eigen werk na.
 
+**Claude is weg tot ongeveer 3-1-2027.** Lees daarom eerst [OVERNEMEN.md](../../apps/hey-lola/OVERNEMEN.md): wat er draait, de volgorde, de veiligheidsregels en, voor Antigravity, de eerste opdracht (#586). Als manager op de laptop mag je de map van de ploeg lezen en aanpassen zoals daar staat. Dat is de uitzondering op "alleen je eigen werkmap" in REGELS.md.
+
 ## Altijd twee managers
 - Manager 1 verdeelt het werk en voegt samen wat goedgekeurd is. Manager 2 kijkt na, neemt over als manager 1 stilvalt, en bouwt alleen als er niets na te kijken is.
 - Claude en Antigravity zijn de vaste managers. Is er een weg, dan kiest de knop "Por alle AI's" de volgende AI die echt antwoordt, tot de vaste terug is. Niemand keurt eigen werk goed.
@@ -42,7 +44,7 @@ De laptop spreekt elk uur zelf de AI's aan die stilliggen. De stand van Hey Lola
 Eerst Hey Lola, dan De Softwarefabriek, StudyBuddy, JobHunter, de rest. Een taak is klaar als `stand` dat zegt, niet als een AI dat zegt. De stappen van Hey Lola worden op de laptop vanzelf gebouwd, nagekeken en samengevoegd: daar hoef je alleen te kijken of het aantal stijgt.
 
 ## Mag niet
-- Iets naar `main` brengen. De werkversie heet `ploeg/samen`. Naar `main` gaat ze via BigD, Claude of Antigravity.
+- Iets naar `main` brengen. De werkversie heet `ploeg/samen`. Naar `main` gaat ze via BigD, Claude of Antigravity, en alleen nagekeken door een andere AI.
 - Toestemmingsvragen van andere AI's beantwoorden, een limiet omzeilen of een controle afzetten.
 - Privérepo's, Google Drive, mail of sollicitaties openen of versturen. Niets betalen, geen accounts maken.
 
