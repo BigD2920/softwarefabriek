@@ -175,3 +175,15 @@ Append-only, sanitized project activity log. It is not a transcript of private u
 - Tests lokaal (kilo-implementatie): cargo test 70/70, node --test 533/533. #386 heeft eigen release-channel.test.js + promote-stable-release.mjs.
 - 2026-12-24 ~01:40 UTC: kilo heeft #386 onafhankelijk doorgeleegd (reviewcomment gepost): consistent met #356, CI groen; alleen non-blocking operationele kanttekening (eerste promotie eerst dry-run, asset-aanname 1 setup.exe + 1 msi). Geen vrije taak: #330/#359 rules (#370/#375), #333/#332 council (#373), #341 selfwork (#376/#377)+collaboration (#383). #388 schone catch; #390 snelle catch (SBOM, geen netwerk/geheimen).
 - 2026-12-24 ~13:00 UTC: kilo heeft #373 (council, head 3ded96a) onafhankelijk doorleegd en review gepost (PR-comment): 4 nieuwe pure modules + tests, code schoon, maar `build` + `build-android` FAILURE op head — los die vóór merge.
+
+## 2026-12-29 — Flint — AGENT_HANDOFF/AI_ACTIVITY_LOG update voor memoryConsent-fix (PR #349)
+
+- Task / issue / PR: docs-update voor de memoryConsent ReferenceError-fix (PR #349, branch `ai/opencode-v2/docs-memory-consent`).
+- Status before → after: AGENT_HANDOFF.md en AI_ACTIVITY_LOG.md niet bijgewerkt voor PR #349.
+- Summary: nieuwe checkpoint, CHANGELOG-entry en AI_ACTIVITY_LOG-entry toegevoegd voor de memoryConsent-scope fix (commit `6b0f11e`, branch `ai/opencode-v2/council-memory-consent`, PR #349, gemerged). Tests: council-chat 7/7, volledige suite 946 tests (946 pass, 0 fail). CHANGELOG.md is aangepast (regel toegevoegd).
+- Files changed: `AGENT_HANDOFF.md`, `AI_ACTIVITY_LOG.md`, `CHANGELOG.md`.
+- Commit: `4fdffa3f8f3ff8f8d4a6f695723df3854528f50e` (branch `ai/opencode-v2/docs-memory-consent`).
+- Tests: eerder: council-chat 7/7, volledige suite 946 tests (946 pass, 0 fail).
+- CI: Samenwerkingsbewaker success op head `4fdffa3f8f3ff8f8d4a6f695723df3854528f50e`.
+- Blockers / risks: geen (CHANGELOG.md is aangepast; regel toegevoegd, claim: changelog).
+- Next action + owner: verifiëren dat de CHANGELOG-entry klopt en de overige open PR's (#572, #571, #570, #567, #565, #564, #563, #559, #514, #503) bewerken; alleen eigenaar mergeert.
