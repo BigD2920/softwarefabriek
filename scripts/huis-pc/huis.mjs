@@ -1,0 +1,50 @@
+// Huis-pc: schrijft elke 10 seconden status.json voor het schermpje en laat stilstaande AI's slapen, zodat het geheugen niet volloopt.
+// Leest alleen: de databank van Orchestrator, de eigen takken en het verslag van de lokale AI. Toont geen privégegevens.
+import { DatabaseSync } from "node:sqlite";
+import { execFile, spawnSync } from "node:child_process";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+const hier = import.meta.dirname, thuis = process.env.USERPROFILE, DAG = 86_400_000;
+const js = (p, x) => { try { return JSON.parse(readFileSync(p, "utf8")); } catch { return x; } };
+const ts = (s) => Date.parse(String(s).replace(/^(\S+) (\d\d:\d\d:\d\d).*$/, "$1T$2Z")) || 0;
+const uur = (t) => new Date(t).toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" });
+const ao = ["C:\\Program Files\\agent-orchestrator", `${process.env.LOCALAPPDATA}\\Programs\\agent-orchestrator`].map((m) => `${m}\\resources\\daemon\\ao.exe`).find(existsSync);
+const PROJECTEN = { softwarefabriek: "Softwarefabriek", HeyLola: "Hey Lola" };
+let klaar = [], gitBezig = 0, slaapOp = 0;
+
+// Klaar = een eigen tak op deze pc kreeg een commit die nog niet in main zat.
+function leesTakken() {
+  if (gitBezig) return; const nieuw = [];
+  for (const [map, naam] of Object.entries(PROJECTEN)) {
+    gitBezig++;
+    execFile("git", ["-C", `${thuis}\\ao\\projects\\${map}`, "for-each-ref", "refs/heads", "--sort=-committerdate", "--count=40", "--no-merged=origin/main", "--format=%(committerdate:unix)|%(contents:subject)"], { windowsHide: true, timeout: 30_000, encoding: "utf8" }, (e, uit) => {
+      if (!e) for (const r of uit.trim().split("\n")) { const i = r.indexOf("|"), t = Number(r.slice(0, i)) * 1000; if (t > Date.now() - DAG && !nieuw.some((n) => n.zin === r.slice(i + 1))) nieuw.push({ t, naam, zin: r.slice(i + 1).trim().slice(0, 90) }); }
+      if (!--gitBezig) klaar = nieuw.sort((a, b) => b.t - a.t);
+    });
+  }
+}
+function ronde() {
+  const nu = Date.now(), knop = js(`${hier}\\knoppen.json`, { por: 15, lokaal: "beide" }), l = js(`${hier}\\lokaal.json`, {});
+  const lokaalWerkt = knop.lokaal !== "uit" && nu - (l.tijd ?? 0) < 60_000 && !l.pauze;
+  let rijen = [], stap = 0;
+  if (existsSync(`${thuis}\\.ao\\data\\ao.db`)) {
+    const d = new DatabaseSync(`${thuis}\\.ao\\data\\ao.db`, { readOnly: true });
+    try {
+      rijen = d.prepare("select id, coalesce(display_name,id) n, kind k, harness h, activity_state a, activity_last_at t from sessions where is_terminated=0").all();
+      stap = ts(d.prepare("select max(created_at) m from conversation_activities").get().m);
+    } finally { d.close(); }
+  }
+  // Een AI die niets doet houdt toch zo'n 1 GB vast. Slapen bewaart gesprek en werkmap, de porstok maakt ze weer wakker.
+  const wacht = (knop.lokaal === "enkel" ? 5 : 20) * 60_000;
+  if (ao && nu - slaapOp > 120_000) { slaapOp = nu; const x = rijen.find((r) => r.a === "idle" && nu - ts(r.t) > wacht && !["claude-code", "codex"].includes(r.h)); if (x) spawnSync(ao, ["session", "exit-agent", x.id], { windowsHide: true, timeout: 45_000 }); }
+  const actief = rijen.filter((r) => r.a === "active"), m = js(`${thuis}\\ao\\managers.json`, null);
+  const managers = m && nu - Date.parse(m.t) < 90 * 60_000 ? m.managers.slice(0, 2).map((x) => ({ naam: String(x.naam).replace(/ - .*$/, ""), deed: rijen.find((r) => r.id === x.id)?.a === "active" ? "is bezig" : "" })) : [];
+  const tests = (js(`${hier}\\lokaal-goed.json`, [])).filter((x) => x.t > nu - DAG).map((x) => ({ t: x.t, naam: "Lokale AI", zin: `test voor ${x.wat}` }));
+  const alles = [...klaar, ...tests].sort((a, b) => b.t - a.t), laatste = Math.max(stap, ...rijen.map((r) => ts(r.t)), lokaalWerkt ? l.laatsteToken ?? 0 : 0, alles[0]?.t ?? 0);
+  const bezig = actief.length + (lokaalWerkt ? 1 : 0);
+  const uit = { tijd: nu, laatste, bezig, managers, accu: -1, pct: 100, klaar: alles.length, totaal: alles.length, ais: rijen.length, rust: rijen.filter((r) => r.a === "exited").length,
+    wacht: bezig ? "" : knop.por > 0 && knop.lokaal !== "enkel" ? "de volgende por komt vanzelf" : "Por en Lokaal staan uit",
+    stappen: alles.slice(0, 8).map((x) => ({ naam: `${uur(x.t)} ${x.naam}`, zin: x.zin, p: 100, wie: "" })) };
+  writeFileSync(`${hier}\\status.tmp`, JSON.stringify(uit)); renameSync(`${hier}\\status.tmp`, `${hier}\\status.json`);
+}
+const veilig = () => { try { ronde(); } catch (e) { writeFileSync(`${hier}\\huis.fout`, `${new Date().toISOString()} ${e.stack}`); } };
+leesTakken(); veilig(); setInterval(veilig, 10_000); setInterval(leesTakken, 120_000);
