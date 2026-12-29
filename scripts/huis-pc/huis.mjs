@@ -9,6 +9,16 @@ const ts = (s) => Date.parse(String(s).replace(/^(\S+) (\d\d:\d\d:\d\d).*$/, "$1
 const uur = (t) => new Date(t).toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" });
 const ao = ["C:\\Program Files\\agent-orchestrator", `${process.env.LOCALAPPDATA}\\Programs\\agent-orchestrator`].map((m) => `${m}\\resources\\daemon\\ao.exe`).find(existsSync);
 const PROJECTEN = { softwarefabriek: "Softwarefabriek", HeyLola: "Hey Lola" };
+// Kilo en OpenCode houden hun antwoorden zelf bij; Orchestrator ziet die soms pas veel later.
+let eigen = {}, eigenOp = 0;
+function leesEigen(nu) {
+  if (nu - eigenOp < 15_000) return eigen; eigenOp = nu; const uit = {};
+  for (const n of ["kilo", "opencode"]) try {
+    const k = new DatabaseSync(`${thuis}\\.local\\share\\${n}\\${n}.db`, { readOnly: true });
+    try { for (const r of k.prepare("select json_extract(data,'$.agent') a, max(time_updated) t from message where time_updated>? and json_extract(data,'$.role')='assistant' and json_extract(data,'$.error') is null group by 1").all(nu - 6 * 3600_000)) if (r.a?.startsWith("ao-")) uit[r.a.slice(3)] = r.t; } finally { k.close(); }
+  } catch { /* programma niet aanwezig */ }
+  return (eigen = uit);
+}
 let klaar = [], gitBezig = 0, slaapOp = 0;
 
 // Klaar = een eigen tak op deze pc kreeg een commit die nog niet in main zat.
@@ -38,7 +48,7 @@ function ronde() {
   const vrij = js(`${hier}\\warmte.json`, {}).vrijMB ?? 9999, wacht = (knop.lokaal === "enkel" || vrij < 5000 || /geheugen/.test(l.zin ?? "") ? 4 : 20) * 60_000;
   if (ao && nu - slaapOp > 60_000) { slaapOp = nu; const x = rijen.find((r) => ((r.a === "idle" && nu - ts(r.t) > wacht) || (r.a === "active" && r.m === "chat" && nu - Math.max(ts(r.t), ts(r.s)) > 1800_000)) && !["claude-code", "codex"].includes(r.h)); if (x) spawnSync(ao, ["session", "exit-agent", x.id], { windowsHide: true, timeout: 45_000 }); }
   // Voor het organigram: tijd = laatste echte antwoord of stap. "active" alleen blijft soms hangen, dus dat telt niet als teken van leven.
-  const naamVan = (n) => String(n).replace(/ - .*$/, ""), leeft = (r) => Math.max(ts(r.u), ts(r.s));
+  const naamVan = (n) => String(n).replace(/ - .*$/, ""), zelf = leesEigen(nu), leeft = (r) => Math.max(ts(r.u), ts(r.s), zelf[r.id] ?? 0);
   const actief = rijen.filter((r) => r.a === "active"), m = js(`${thuis}\\ao\\managers.json`, null);
   const mans = m && nu - Date.parse(m.t) < 90 * 60_000 ? m.managers.slice(0, 2) : [];
   const managers = mans.map((x) => { const r = rijen.find((q) => q.id === x.id), t = r ? leeft(r) : 0; return { naam: naamVan(x.naam), t, bezig: false, deed: r?.a === "active" && nu - t < 300_000 ? "is bezig" : "" }; });
