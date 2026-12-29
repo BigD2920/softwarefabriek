@@ -16,6 +16,7 @@ test('vaste managers eerst, dan wie al inviel, elk programma een keer', () => {
   const s = [{ id: 's1', h: 'kiro', n: 'kiro-laptop - bouwer' }, { id: 's8', h: 'kiro', n: 'manager - praat hier' }, { id: 's4', h: 'kilocode' }, { id: 's5', h: 'opencode' }, { id: 's2', h: 'agy' }, { id: 's7', h: 'claude-code' }];
   assert.deepEqual(volgorde(s).map(x => x.id), ['s7', 's2', 's8', 's5', 's4']);
   assert.deepEqual(volgorde(s, ['s4']).map(x => x.id), ['s7', 's2', 's4', 's8', 's5']);
+  assert.deepEqual(volgorde(s, [], ['opencode', 'kilocode']).map(x => x.id).slice(0, 2), ['s5', 's4']);
 });
 test('prompts: naam ingevuld, Drive zonder repolink', () => {
   assert.equal(naamVan({ n: 'kilolaptop - bouwer', h: 'kilocode' }), 'kilolaptop');
@@ -27,5 +28,6 @@ test('prompts: naam ingevuld, Drive zonder repolink', () => {
 test('limieten in gewone taal', () => {
   assert.match(uitleg('Individual quota reached. Resets in 2h50m59s.'), /^limiet op tot \d\d:\d\d$|^limiet op tot /);
   assert.match(uitleg('The monthly usage limit has been reached'), /maandlimiet/);
+  assert.match(uitleg('Daily free limit reached. Try again in 3h'), /limiet op tot/);
   assert.match(uitleg('Please sign in'), /niet aangemeld/);
 });

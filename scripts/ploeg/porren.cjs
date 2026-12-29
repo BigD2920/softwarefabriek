@@ -2,16 +2,17 @@
 // en kijkt daarna of ze ECHT begint. Beantwoordt nooit goedkeuringsvragen.
 //   node porren.cjs --managers                 de knop: eerst twee managers, dan de rest
 //   node porren.cjs --managers --zonder-ploeg  elk uur vanzelf: Claude krijgt dan nooit een bericht, Kilo en OpenCode alleen als manager
+// Per pc instelbaar in <thuis>/ao/porren.json, bijvoorbeeld {"managers":["opencode","kilocode"],"geheugenMB":600}. Zonder bestand: Claude en Antigravity.
 //   node porren.cjs                            een manager vraagt het: alleen de bouwers, de managers blijven met rust
 const { spawnSync } = require("node:child_process"), os = require("node:os"), fs = require("node:fs"), path = require("node:path");
 const SF = "https://github.com/BigD2920/softwarefabriek", HL = "https://github.com/BigD2920/HeyLola", WACHT = 120000;
-const LIMIET = /limit|quota|Sign up for free|come back later/i, AANMELD = /not (logged|signed) in|please (log|sign) ?in|unauthorized|authentication|invalid (api )?key/i;
+const LIMIET = /limit|quota|Sign up for free|come back later|upgrade your plan|add credits/i, AANMELD = /not (logged|signed) in|please (log|sign) ?in|unauthorized|authentication|invalid (api )?key/i;
 const klok = (ms) => new Date(ms).toLocaleString("nl-BE", { ...(ms - Date.now() > 72e6 && { day: "numeric", month: "long", year: "numeric" }), hour: "2-digit", minute: "2-digit" });
 const ts = (s) => Date.parse(String(s).replace(/^(\S+) (\d\d:\d\d:\d\d)(\.\d{1,3})?\d* \+0000 UTC$/, "$1T$2$3Z"));
 
 function uitleg(t, nu = Date.now()) { // fouttekst -> gewone taal
   if (LIMIET.test(t)) {
-    const duur = /resets? in ((?:\d+[dhms]\s*)+)/i.exec(t)?.[1], dag = /try again at (\w+ \d+)\w*,? (\d{4}) (\d+:\d+ [AP]M)/i.exec(t);
+    const duur = /(?:resets?|try again) in ((?:\d+[dhms]\s*)+)/i.exec(t)?.[1], dag = /try again at (\w+ \d+)\w*,? (\d{4}) (\d+:\d+ [AP]M)/i.exec(t);
     if (duur) { let ms = 0; for (const [, n, e] of duur.matchAll(/(\d+)([dhms])/g)) ms += n * { d: 864e5, h: 36e5, m: 6e4, s: 1e3 }[e]; return `limiet op tot ${klok(nu + ms)}`; }
     if (dag) return `limiet op tot ${klok(Date.parse(`${dag[1]} ${dag[2]} ${dag[3]}`))}`;
     return /monthly/i.test(t) ? "maandlimiet is op (het programma zegt niet tot wanneer)" : "limiet op (het programma zegt niet tot wanneer)";
@@ -33,9 +34,9 @@ function claudeStand(r, nu = Date.now()) {
   return pct < 75 ? { er: true, waarom: `${pct}% van de week gebruikt` } : { er: false, waarom: `${pct}% van de week gebruikt, vanaf 75% neemt een ander over` };
 }
 // Claude, Antigravity, dan wie al inviel, dan de rest. Van elk programma hoogstens één sessie.
-function volgorde(sessies, vorige = []) {
+function volgorde(sessies, vorige = [], vast = ["claude-code", "agy"]) {
   const rang = ["claude-code", "agy", "kiro", "opencode", "opencode-v2", "kilocode", "cline", "codex"], plaats = (s) => {
-    const i = rang.indexOf(s.h); return i >= 0 && i < 2 ? i : vorige.includes(s.id) ? 2 : 3 + (i < 0 ? 99 : i);
+    const v = vast.indexOf(s.h), i = rang.indexOf(s.h); return v >= 0 ? v : vorige.includes(s.id) ? 50 : 51 + (i < 0 ? 99 : i);
   };
   const gezien = new Set();
   return [...sessies].sort((a, b) => plaats(a) - plaats(b) || /^manager/i.test(b.n || "") - /^manager/i.test(a.n || "") || (a.id < b.id ? 1 : -1)).filter((s) => !gezien.has(s.h) && gezien.add(s.h));
@@ -59,6 +60,7 @@ async function main() {
   const heeft = (v) => process.argv.includes(v), proef = heeft("--proef"), stil = heeft("--zonder-ploeg"), PLOEG = ["kilocode", "opencode"];
   const d = new DatabaseSync(thuis + "\\.ao\\data\\ao.db", { readOnly: true }), start = Date.now(), bewaard = path.join(map, "managers.json");
   const groepen = { "MANAGERS": [], "WERKT": [], "WERKT NIET": [], "OVERGESLAGEN": [] }, zet = (g, naam, t) => groepen[g].push(`${naam}: ${t}`), titel = (s) => `${(s.n || s.id).slice(0, 45)} (${s.h})`;
+  let inst = {}; try { inst = JSON.parse(fs.readFileSync(path.join(map, "porren.json"), "utf8")); } catch {}
   let vorige = []; try { vorige = JSON.parse(fs.readFileSync(bewaard, "utf8")).managers.map((m) => m.id); } catch {}
 
   // Elke controle geeft null (nog niets te zien) of [groep, uitleg, klaar].
@@ -98,10 +100,15 @@ async function main() {
   const kijk = (s, sinds) => { try { return s.m === "chat" ? chat(s, sinds) : PLOEG.includes(s.h) ? tui(s, sinds) : s.h === "codex" ? codex(s, sinds) : null; } catch { return null; } };
   function stuur(s, tekst) { // geeft de reden terug als het niet lukte
     if (!["idle", "exited", "active"].includes(s.a)) return "wacht op jouw antwoord, kijk in Orchestrator";
-    if (os.freemem() < 900 * 2 ** 20) return "niet aangesproken, te weinig vrij geheugen: sluit iets en klik opnieuw";
+    const krap = () => os.freemem() < (inst.geheugenMB ?? 900) * 2 ** 20, slaap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+    for (let i = 0; i < 12 && krap(); i++) slaap(5000);
+    if (krap()) return "niet aangesproken, te weinig vrij geheugen: sluit iets en klik opnieuw";
     console.log(`${titel(s)} aanspreken...`);
     s.sinds = Date.now() - 1000;
-    const r = spawnSync(ao, ["send", "--session", s.id, "--message", tekst], { encoding: "utf8", windowsHide: true, timeout: 45000 });
+    let r; for (let i = 0; i < 4; i++) { // een herstarte AI is soms pas na een halve minuut klaar
+      r = spawnSync(ao, ["send", "--session", s.id, "--message", tekst], { encoding: "utf8", windowsHide: true, timeout: 45000 });
+      if (r.status === 0 || !/NOT_READY|AGENT_EXITED/.test(r.stderr + r.stdout)) break; slaap(10000);
+    }
     return r.status === 0 ? "" : `bericht niet aangekomen, ${(r.stderr || "geen antwoord").trim().slice(0, 140)}`;
   }
   async function volg(lijst) { // wacht tot elke AI duidelijk werkt of niet
@@ -122,8 +129,8 @@ async function main() {
   if (heeft("--managers") && !proef) {
     const c = d.prepare("select c.updated_at u, c.rate_limit_primary_percent p, c.rate_limit_secondary_percent w, c.rate_limit_primary_resets_in pr, c.rate_limit_secondary_resets_in wr from conversations c join sessions s on s.id=c.current_session_id where s.harness='claude-code' and (c.rate_limit_primary_percent is not null or c.rate_limit_secondary_percent is not null) order by c.updated_at desc limit 1").get();
     const lim = d.prepare("select max(t.usage_limit_resets_at) x from conversation_turns t join sessions s on s.id=t.handled_by_session_id where s.harness='claude-code'").get()?.x;
-    const claude = claudeStand({ ...c, limiet: lim }), kandidaten = volgorde(alle.filter((s) => s.p === "softwarefabriek" && !oudeChat(s)), vorige);
-    if (!kandidaten.some((s) => s.h === "claude-code")) zet("WERKT NIET", "Claude", "heeft geen gesprek in het project Softwarefabriek, dus telt als afwezig");
+    const claude = claudeStand({ ...c, limiet: lim }), kandidaten = volgorde(alle.filter((s) => s.p === "softwarefabriek" && !oudeChat(s)), vorige, inst.managers);
+    if (!inst.managers && !kandidaten.some((s) => s.h === "claude-code")) zet("WERKT NIET", "Claude", "heeft geen gesprek in het project Softwarefabriek, dus telt als afwezig");
     for (const s of kandidaten) {
       if (managers.length === 2) break;
       const rol = managers.length + 1, naam = titel(s);
