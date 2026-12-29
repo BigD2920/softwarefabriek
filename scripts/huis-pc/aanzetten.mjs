@@ -17,6 +17,7 @@ const los = (exe, ...a) => spawn(exe, a, { cwd: hier, windowsHide: true, detache
 const huis = vind(/node\.exe.*\bhuis\.mjs"?\s*$/), oudeStand = nu - (js("status.json", {}).tijd ?? 0) > 180_000;
 if (huis.length !== 1 || oudeStand) { log(`stand herstart: ${huis.length ? "zat vast of draaide dubbel" : "draaide niet"}`); huis.forEach(weg); los(process.execPath, "--no-warnings", "huis.mjs"); }
 if (!vind(/powershell\.exe.*-File .*wakker\.ps1"?\s*$/).length) { log("wakker houden gestart"); los("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", `${hier}\\wakker.ps1`); }
+const warm = vind(/powershell\.exe.*-File .*warmte\.ps1"?\s*$/); if (warm.length !== 1 || nu - (js("warmte.json", {}).tijd ?? 0) > 60_000) { log("warmtemeter gestart"); warm.forEach(weg); los("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", `${hier}\\warmte.ps1`); }
 if ((heeft("--alles") || !js("schermpje.json", {}).dicht) && !vind(/powershell\.exe.*-File .*schermpje\.ps1"?\s*$/).length) { log("schermpje gestart"); spawnSync("wscript.exe", [`${hier}\\schermpje.vbs`], { windowsHide: true }); }
 
 // Lokale AI: het script herstart Ollama zelf. Hier vangen we op dat het script weg is of vastzit.
