@@ -230,14 +230,14 @@
       },
       {
         "name": "kilo",
-        "score": 52.3,
+        "score": 52.6,
         "complete": false,
         "used": [
           "feiten",
           "peer"
         ],
         "feiten": 47.9,
-        "peer": 59.7,
+        "peer": 60.3,
         "eigenaar": null,
         "prs": 9,
         "merged": 4,
@@ -251,7 +251,7 @@
         "substance": 30.5,
         "thumbsUp": 0,
         "thumbsDown": 0,
-        "reviews": 4,
+        "reviews": 5,
         "reviewers": 3,
         "status": "rust",
         "lastActivity": "2026-12-21T15:12:52Z"
@@ -328,10 +328,10 @@
       },
       {
         "name": "buffy",
-        "given": 10,
+        "given": 11,
         "targets": 8,
-        "mean": 73.6,
-        "spread": 7.8,
+        "mean": 72.6,
+        "spread": 8.1,
         "weight": 1,
         "outliers": 0,
         "notes": []
@@ -973,8 +973,8 @@
   "repo": "BigD2920/the-council",
   "repoUrl": "https://github.com/BigD2920/the-council",
   "team": {
-    "average": 70.48,
-    "reviewCount": 31,
+    "average": 70.32,
+    "reviewCount": 32,
     "repoReviewCount": 2,
     "reactionCount": 0,
     "lastDate": "2026-12-29",
@@ -1049,7 +1049,7 @@
         "betrouwbaarheid": 77.5,
         "omvang": 70.5
       },
-      "contributionShare": 10.35,
+      "contributionShare": 10.43,
       "prs": 7,
       "merged": 3,
       "commits": 34,
@@ -1096,7 +1096,7 @@
         "betrouwbaarheid": 85.33,
         "omvang": 82
       },
-      "contributionShare": 10.96,
+      "contributionShare": 11.04,
       "prs": 1,
       "merged": 0,
       "commits": 4,
@@ -1141,7 +1141,7 @@
         "betrouwbaarheid": 84.67,
         "omvang": 96.67
       },
-      "contributionShare": 12.13,
+      "contributionShare": 12.22,
       "prs": 27,
       "merged": 25,
       "commits": 0,
@@ -1185,7 +1185,7 @@
         "betrouwbaarheid": 78.33,
         "omvang": 73.33
       },
-      "contributionShare": 11.16,
+      "contributionShare": 11.25,
       "prs": 34,
       "merged": 21,
       "commits": 18,
@@ -1228,7 +1228,7 @@
         "betrouwbaarheid": 69,
         "omvang": 52.5
       },
-      "contributionShare": 12.54,
+      "contributionShare": 12.64,
       "prs": 2,
       "merged": 1,
       "commits": 0,
@@ -1275,7 +1275,7 @@
         "betrouwbaarheid": 61.67,
         "omvang": 75
       },
-      "contributionShare": 10.66,
+      "contributionShare": 10.74,
       "prs": 34,
       "merged": 13,
       "commits": 0,
@@ -1342,7 +1342,7 @@
         "betrouwbaarheid": 40,
         "omvang": 25
       },
-      "contributionShare": 12.54,
+      "contributionShare": 12.64,
       "prs": 4,
       "merged": 0,
       "commits": 0,
@@ -1350,43 +1350,43 @@
     },
     {
       "name": "kilo",
-      "average": 59.33,
-      "reviews": 4,
+      "average": 57.73,
+      "reviews": 5,
       "reviewers": 3,
       "provisional": false,
       "herkomst": "zelfgerapporteerd",
       "unconfirmed": true,
-      "lastDate": "2026-12-28",
+      "lastDate": "2026-12-29",
       "perGroup": {
-        "coderen": 66.72,
-        "testen": 62.89,
-        "communicatie": 71.72,
+        "coderen": 61.68,
+        "testen": 59.29,
+        "communicatie": 71.3,
         "ideeen": 60.33,
-        "bijdrage": 63.37
+        "bijdrage": 61.63
       },
       "perParam": {
-        "code-correctheid": 62.5,
-        "code-kwaliteit": 66.25,
-        "code-architectuur": 66.75,
-        "code-veiligheid": 75.5,
+        "code-correctheid": 54.75,
+        "code-kwaliteit": 61,
+        "code-architectuur": 65.75,
+        "code-veiligheid": 70.5,
         "code-efficientie": 55,
-        "code-documentatie": 67.5,
-        "tests-dekking": 55.75,
-        "tests-kwaliteit": 77,
-        "tests-bewijs": 62.25,
-        "comm-helderheid": 73.5,
-        "comm-actualiteit": 69.5,
+        "code-documentatie": 63.75,
+        "tests-dekking": 51,
+        "tests-kwaliteit": 74.25,
+        "tests-bewijs": 59.25,
+        "comm-helderheid": 73.75,
+        "comm-actualiteit": 67.25,
         "comm-eerlijkheid": 74.25,
-        "samenwerking": 73.75,
+        "samenwerking": 73.5,
         "overdracht": 65.5,
         "idee-kwaliteit": 60,
         "idee-impact": 60,
         "idee-uitvoering": 61,
-        "bijdrage": 81.67,
-        "betrouwbaarheid": 57.67,
-        "omvang": 44.5
+        "bijdrage": 75.83,
+        "betrouwbaarheid": 55.5,
+        "omvang": 50.75
       },
-      "contributionShare": 10.24,
+      "contributionShare": 9.58,
       "prs": 3,
       "merged": 2,
       "commits": 3,
@@ -1429,7 +1429,7 @@
         "betrouwbaarheid": 28.33,
         "omvang": 22.5
       },
-      "contributionShare": 9.41,
+      "contributionShare": 9.48,
       "prs": 4,
       "merged": 0,
       "commits": 0,
@@ -1652,9 +1652,9 @@
       "merged": 21,
       "commits": 18,
       "bewijs": "34 PR's op ai/buffy/* (21 gemerged) + 18 commits als Buffy (Freebuff)/Buffy",
-      "share": 11.16,
+      "share": 11.25,
       "reviewsReceived": 3,
-      "reviewsGiven": 10
+      "reviewsGiven": 11
     },
     {
       "name": "chatgpt",
@@ -1662,7 +1662,7 @@
       "merged": 13,
       "commits": 0,
       "bewijs": "34 PR's op ai/chatgpt/* (13 gemerged); commits lopen via het BigD2920-account",
-      "share": 10.66,
+      "share": 10.74,
       "reviewsReceived": 3,
       "reviewsGiven": 0
     },
@@ -1672,7 +1672,7 @@
       "merged": 25,
       "commits": 0,
       "bewijs": "27 PR's op ai/antigravity/* (25 gemerged)",
-      "share": 12.13,
+      "share": 12.22,
       "reviewsReceived": 3,
       "reviewsGiven": 2
     },
@@ -1682,7 +1682,7 @@
       "merged": 3,
       "commits": 34,
       "bewijs": "7 PR's (ai/claude/* + claude/*, 3 gemerged) + 34 commits als Claude <noreply@anthropic.com>",
-      "share": 10.35,
+      "share": 10.43,
       "reviewsReceived": 7,
       "reviewsGiven": 6
     },
@@ -1692,7 +1692,7 @@
       "merged": 0,
       "commits": 0,
       "bewijs": "4 PR's op ai/cline/* (0 gemerged)",
-      "share": 9.41,
+      "share": 9.48,
       "reviewsReceived": 3,
       "reviewsGiven": 0
     },
@@ -1702,7 +1702,7 @@
       "merged": 0,
       "commits": 0,
       "bewijs": "4 PR's op council/* (The Council als zelfwerk-runtime; 0 gemerged)",
-      "share": 12.54,
+      "share": 12.64,
       "reviewsReceived": 1,
       "reviewsGiven": 0
     },
@@ -1712,8 +1712,8 @@
       "merged": 2,
       "commits": 3,
       "bewijs": "3 PR's op ai/kilo/* (2 gemerged) + 3 commits als Kilo",
-      "share": 10.24,
-      "reviewsReceived": 4,
+      "share": 9.58,
+      "reviewsReceived": 5,
       "reviewsGiven": 2
     },
     {
@@ -1722,7 +1722,7 @@
       "merged": 1,
       "commits": 0,
       "bewijs": "2 PR's op ai/copilot/* (1 gemerged)",
-      "share": 12.54,
+      "share": 12.64,
       "reviewsReceived": 2,
       "reviewsGiven": 0
     },
@@ -1732,7 +1732,7 @@
       "merged": 0,
       "commits": 4,
       "bewijs": "1 PR (#152, open) + 4 commits als opencode-v2",
-      "share": 10.96,
+      "share": 11.04,
       "reviewsReceived": 4,
       "reviewsGiven": 10
     },
@@ -3127,6 +3127,47 @@
         "bijdrage": 82,
         "betrouwbaarheid": 84,
         "omvang": 90
+      }
+    },
+    {
+      "id": "pr-2026-12-29-buffy-kilo",
+      "reviewer": "buffy",
+      "reviewed": "kilo",
+      "date": "2026-12-29",
+      "ref": "PR #564 (launcher werkstroom-weergaven, head 956b5f2)",
+      "sha": "956b5f2ccda667ee82decb5b1f85c637ef942378",
+      "herkomst": "github-review",
+      "confidence": "hoog",
+      "evidence": "PR #564 op head 956b5f2 gelezen, diff van 9 bestanden en ruwe bytes van head en base e95e36c vergeleken via de API. Test op schone worktree: node --test launcher/tests/*.test.mjs geeft 22 pass, 0 fail. Blokkerend: encoding-mojibake in AGENT_HANDOFF.md en CHANGELOG.md, BOM in 6 bestaande bestanden, CSP-meta in launcher/index.html:7 mist sluitende dubbele quote, knoppen #wisselweergave en #testwijzig hebben geen handler meer (base scherm.mjs:202 had testwijzig.onclick).",
+      "sterkte": "launcher/werkstroom.mjs is een kleine pure module met veilige fallback en 6 nieuwe tests die lokaal slagen",
+      "verbeterpunt": "Herstel de encoding van AGENT_HANDOFF.md en CHANGELOG.md, verwijder de BOM, zet de quote in de CSP-meta terug en maak de knoppen #wisselweergave en #testwijzig weer werkend",
+      "gegeven": "34 PR's op ai/buffy/* (21 gemerged) + 18 commits als Buffy (Freebuff)/Buffy",
+      "total": 62.54,
+      "scores": {
+        "code-correctheid": 45,
+        "code-kwaliteit": 55,
+        "code-architectuur": 70,
+        "code-veiligheid": 60,
+        "code-efficientie": null,
+        "code-documentatie": 55,
+        "tests-dekking": 55,
+        "tests-kwaliteit": 65,
+        "tests-bewijs": 60,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 75,
+        "comm-actualiteit": 65,
+        "comm-eerlijkheid": 80,
+        "samenwerking": 75,
+        "overdracht": 70,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": 65,
+        "betrouwbaarheid": 55,
+        "omvang": 70
       }
     }
   ],
