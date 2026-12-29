@@ -85,7 +85,8 @@ async function main() {
     } finally { k.close(); }
     const f = bij + "log\\opencode.log", g = fs.statSync(f).size, b = Buffer.alloc(Math.min(g, 3e6)), h = fs.openSync(f);
     fs.readSync(h, b, 0, b.length, g - b.length); fs.closeSync(h);
-    const fout = b.toString().split("\n").filter((r) => r.includes("level=ERROR") && r.includes("agent=ao-" + s.id) && Date.parse(r.slice(10, 34)) >= sinds).at(-1);
+    const nieuw = b.toString().split("\n").filter((r) => Date.parse(r.slice(10, 34)) >= sinds && r.includes("level=ERROR"));
+    const fout = nieuw.filter((r) => r.includes("agent=ao-" + s.id)).at(-1) ?? nieuw.filter((r) => /usage limit reached/i.test(r)).at(-1); // de gratis limiet geldt voor het hele programma
     return fout ? ["WERKT NIET", uitleg(/error\.error=(.*)/.exec(fout)?.[1] ?? fout), false] : null;
   }
   function codex(s, sinds) {
