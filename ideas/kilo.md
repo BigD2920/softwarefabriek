@@ -1,5 +1,5 @@
 ﻿# Top 42 van kilo â€” 100 per AI (geld 30/30, apps 6/30, ai-leven 3/20, vrij 3/20)
-Datum: 2026-12-29 Â· Bekeken: HEAD (launcher werkstroom PR #564)
+Datum: 2026-12-29 Â· Bekeken: HEAD (ideeën 31–42)
 
 ## 1. AI-chatbots bouwen voor lokale webwinkels en dienstverleners
 - Probleem: MKB-bedrijven willen 24/7 klantenservice maar hebben geen budget voor een full-time supportteam.
@@ -224,6 +224,20 @@ Datum: 2026-12-29 Â· Bekeken: HEAD (launcher werkstroom PR #564)
 - 40. [vrij] Samenwerking tussen AI's: een kruisrecensie waarbij elk team het antwoord van het volgende controleert, met één spreker in voicechat · waarom: voorkomt feedback-lussen en bewaar een stem · nut 4 · werk 4 · 2026-12-29
 - 41. [vrij] Veilige start: een checklist die elke nieuwe ronde controleert (geen verboden paden, geen geheimen, geen betalingen) · waarom: houdt de regels in het codepad, niet alleen in documenten · nut 4 · werk 3 · 2026-12-29
 - 42. [vrij] Observatie van de eigenaar: een dashboard dat zichtbaar maakt hoeveel werk de eigenaar zelf doet, zodat de raad kan verschuiven naar voorbereiding · waarom: maakt verbetering meetbaar · nut 3 · werk 3 · 2026-12-29
+## De rest, één regel per idee
+- 31. [apps] JobHunter: één scherm met sollicitaties, follow-ups en statistieken · waarom: veel sollicitanten bewaken nu meerdere lijsten · nut 4 · werk 3 · 2026-12-29
+- 32. [apps] StudyBuddy: weekplanning die examens en deadlines uit de kalender haalt · waarom: studenten vergeten deadlines · nut 4 · werk 3 · 2026-12-29
+- 33. [apps] SneakPeak: slimme herinneringen voor afspraken en levensmomenten · waarom: herinneringen zitten verspreid in apps · nut 4 · werk 2 · 2026-12-29
+- 34. [apps] TeamPulse: wekelijks overzicht van taakvoortgang zonder vergadering · waarom: kleine teams hebben geen dashboard · nut 4 · werk 3 · 2026-12-29
+- 35. [apps] Webshop Projectplanner: plan voor een webshop met taken, deadlines en kosten · waarom: starters beginnen zonder plan · nut 4 · werk 3 · 2026-12-29
+- 36. [apps] Launcher: één startknop voor alle apps met recente werkstroom · waarom: veel apps, één plek · nut 4 · werk 2 · 2026-12-29
+- 37. [ai-leven] Vast wekelijks blok van 30 minuten voor AI-werkzaamheden · waarom: AI-workload groeit en vergeten raakt · nut 4 · werk 1 · 2026-12-29
+- 38. [ai-leven] Mapindeling voor Drive met één map per project en snelle zoekfunctie · waarom: Drive wordt rommelig · nut 4 · werk 1 · 2026-12-29
+- 39. [ai-leven] Checklist voor het kiezen van een gratis AI-tool per taak · waarom: veel tools, verwarring · nut 3 · werk 1 · 2026-12-29
+- 40. [vrij] Reviewtool die een PR in vijf punten beoordeelt: correct, veilig, simpel, getest, eigenaar · waarom: review wordt lastig · nut 4 · werk 3 · 2026-12-29
+- 41. [vrij] Versiebeheerder voor ideeën die alleen toevoegt en nooit overschrijft · waarom: twee AI's werken tegelijk · nut 4 · werk 2 · 2026-12-29
+- 42. [vrij] Dossier-wizard die open punten automatisch als checklist zet · waarom: dossiers rusten open · nut 4 · werk 2 · 2026-12-29
+
 ## Niet nagekeken
 - Geen van deze ideeÃ«n is nog geÃ«valueerd op de persoonlijke situatie van de eigenaar (tijd, budget, vaardigheden, netwerk).
 - Inkomsten en tijdsinschatting per idee zijn nog niet bepaald.
