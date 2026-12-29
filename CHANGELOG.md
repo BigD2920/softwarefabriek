@@ -1,3 +1,8 @@
+## Unreleased - Afwijzen met een reden (#484 punt 3)
+- Op Verbeteringen vraagt *Afwijzen* nu naar een reden: te duur, te vaag, bestaat al of niet nodig (of eigen korte tekst). Annuleren breekt het afwijzen af.
+- `app/src/rejected-ideas.js`: `REJECT_REASONS` en `normalizeRejectReason`; `rememberRejected` bewaart de reden bij het afgewezen idee. `app/src/improvement.js` stuurt de reden mee in de volgende ronde.
+- `app/src/pages/verbeteringen.js`: toont de reden bij een afgewezen voorstel (ge-escaped). Nieuwe tests in `app/tests/rejected-ideas.test.js` en `app/tests/verbeteringen-page.test.js`. (buffy)
+
 ## Unreleased - De Softwarefabriek wordt een werkkamer
 - `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
 - Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).

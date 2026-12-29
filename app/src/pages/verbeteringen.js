@@ -3,8 +3,9 @@
 import { esc } from "../ui/components.js";
 import { formatProposalHandoffBrief } from "../improvement.js";
 import { clearHandledProposals, rejectAllOpenProposals } from "../proposal-cleanup.js";
+import { REJECT_REASONS, normalizeRejectReason } from "../rejected-ideas.js";
 
-export function proposalList(items){return items.length?items.map(p=>`<article class="proposal"><div><small>${esc(p.source)} · ${esc(p.status)}${p.cost?" · "+esc(p.cost):""}</small><b>${esc(p.title)}</b><p style="white-space:pre-wrap">${esc(p.detail)}</p>${p.critique?`<details class="obs-more"><summary>Kritiek & minderheidsstandpunt</summary><p style="white-space:pre-wrap">${esc(p.critique)}</p></details>`:""}</div>${p.status==="Nieuw"||p.status==="Uitgesteld"?`<div class="actions"><button data-approve="${p.id}">✓ Goedkeuren</button><button data-defer="${p.id}" style="background:#292f40;color:#d6dbe7">⏸ Uitstellen</button><button class="reject" data-reject="${p.id}">✕ Afwijzen</button></div>`:`<div class="actions"><b>${esc(p.status)}</b>${p.status==="Goedgekeurd"?`<button data-copy-brief="${p.id}" style="background:#292f40;color:#d6dbe7">📋 Kopieer PR-brief</button>`:""}</div>`}</article>`).join(""):"<div class='panel muted'>Geen voorstellen.</div>"}
+export function proposalList(items){return items.length?items.map(p=>`<article class="proposal"><div><small>${esc(p.source)} · ${esc(p.status)}${p.cost?" · "+esc(p.cost):""}</small><b>${esc(p.title)}</b><p style="white-space:pre-wrap">${esc(p.detail)}</p>${p.critique?`<details class="obs-more"><summary>Kritiek & minderheidsstandpunt</summary><p style="white-space:pre-wrap">${esc(p.critique)}</p></details>`:""}</div>${p.status==="Nieuw"||p.status==="Uitgesteld"?`<div class="actions"><button data-approve="${p.id}">✓ Goedkeuren</button><button data-defer="${p.id}" style="background:#292f40;color:#d6dbe7">⏸ Uitstellen</button><button class="reject" data-reject="${p.id}">✕ Afwijzen</button></div>`:`<div class="actions"><b>${esc(p.status)}</b>${p.rejectReason?`<small class="reject-reason">Reden: ${esc(p.rejectReason)}</small>`:""}${p.status==="Goedgekeurd"?`<button data-copy-brief="${p.id}" style="background:#292f40;color:#d6dbe7">📋 Kopieer PR-brief</button>`:""}</div>`}</article>`).join(""):"<div class='panel muted'>Geen voorstellen.</div>"}
 
 export function verbeteringenView(data) {
   const openCount = data.proposals.filter(p => p.status === "Nieuw").length;
@@ -15,7 +16,17 @@ export function bindVerbeteringen({ getData, decide, save, addLog, rerender }) {
   const data = getData();
   document.querySelectorAll("[data-approve]").forEach(b => b.onclick = () => decide(b.dataset.approve, "approve"));
   document.querySelectorAll("[data-defer]").forEach(b => b.onclick = () => decide(b.dataset.defer, "defer"));
-  document.querySelectorAll("[data-reject]").forEach(b => b.onclick = () => decide(b.dataset.reject, "reject"));
+  document.querySelectorAll("[data-reject]").forEach(b => b.onclick = () => {
+    const id = b.dataset.reject;
+    const antwoord = prompt(`Waarom wijs je dit voorstel af? Kies: ${REJECT_REASONS.join(", ")}. (leeg = geen reden)`, "");
+    if (antwoord === null) return;
+    const p = data.proposals.find(x => x.id === id);
+    if (p) {
+      const reden = normalizeRejectReason(antwoord);
+      if (reden) p.rejectReason = reden; else delete p.rejectReason;
+    }
+    decide(id, "reject");
+  });
   const propCleanup = document.querySelector("#proposals-cleanup");
   if (propCleanup) propCleanup.onclick = () => {
     const r = clearHandledProposals(data);

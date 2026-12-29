@@ -18,6 +18,14 @@ test("proposalList escapet de inhoud en toont de juiste knoppen per status", () 
   assert.match(approved, /data-copy-brief="p1"/);
 });
 
+test("proposalList toont de afwijsreden ge-escaped", () => {
+  const html = proposalList([proposal({ status: "Afgewezen", rejectReason: "te <duur>" })]);
+  assert.match(html, /Reden: te &lt;duur&gt;/);
+  assert.equal(html.includes("te <duur>"), false);
+  const zonder = proposalList([proposal({ status: "Afgewezen" })]);
+  assert.doesNotMatch(zonder, /Reden:/);
+});
+
 test("proposalList toont een nette lege staat", () => {
   assert.match(proposalList([]), /Geen voorstellen/);
 });
