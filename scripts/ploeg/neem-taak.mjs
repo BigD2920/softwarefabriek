@@ -10,7 +10,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { existsSync, writeFileSync } from 'node:fs';
-import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel } from './kringloop.mjs';
+import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud } from './kringloop.mjs';
 const REPO = 'BigD2920/softwarefabriek', LOLA = 'BigD2920/HeyLola';
 const LOLA_URL = `https://github.com/${LOLA}.git`;
 const START = 357; // Het issue met de vaste volgorde van BigD. Wijzig de volgorde daar, niet hier.
@@ -138,14 +138,15 @@ if (actie) {
   if (eigenaar(taak) !== naam) { console.log('Die taak is van een andere AI. Laat ze met rust.'); process.exit(1); }
   if (actie === 'vrij') { wis(taak); console.log(`${taak} is weer vrij.`); }
   else if (actie === 'klaar' && /^\d+$/.test(taak)) { meldKlaar(naam, taak); console.log(`${taak} wacht op een andere AI die het nakijkt. Neem nu de volgende taak.`); }
-  // Geblokkeerd blijft bezet tot de manager ze vrijgeeft. Hey Lola wordt nagekeken door de ploeg op de laptop.
-  else console.log(`${taak} blijft op jouw naam tot de manager ze nakijkt. ${actie === 'geblokkeerd' ? 'Reden: ' + rest.join(' ') + '. Zet die reden ook als reactie op het issue.' : ''} Neem nu de volgende taak.`);
+  else if (actie === 'geblokkeerd') { meldGeblokkeerd(naam, taak, rest.join(' ')); console.log(`${taak} is losgelaten, een andere AI krijgt ze nu. Zet je reden ook als reactie op het issue. Neem nu de volgende taak.`); }
+  else console.log(`${taak} wordt nagekeken door de ploeg op de laptop. Neem nu de volgende taak.`);
   process.exit(0);
 }
-const bezet = refs(SF_URL, 'refs/claims/*');
+try { const weg = ruimOud(); if (weg.length) console.log(`Vrijgemaakt, 12 uur stil: ${weg.join(', ')}`); } catch { /* opruimen mag nooit een taak tegenhouden */ }
+const bezet = refs(SF_URL, 'refs/claims/*'), over = overslaan(naam);
 const eerst = voorrang(naam, bezet);
 if (eerst) { console.log(eerst); process.exit(0); }
-const isVrij = t => !bezet.has(`refs/claims/${t}`);
+const isVrij = t => !bezet.has(`refs/claims/${t}`) && !over.has(String(t));
 for (const { t, wat } of (await lolaTaken()).filter(x => isVrij(x.t))) if (claim(t, naam)) {
   try { zetLolaKlaar(naam, t); } catch (e) { wis(t); throw e; }
   console.log(`TAAK ${t} (Hey Lola): ${wat}

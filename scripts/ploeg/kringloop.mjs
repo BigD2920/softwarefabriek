@@ -25,6 +25,31 @@ export function leesRef(ref) { git('fetch', '-q', URL_SF, ref); return git('log'
 export const wisRef = ref => git('push', '-q', URL_SF, `:${ref}`);
 export const eigenaar = taak => leesRef(`refs/claims/${taak}`).split(' neemt ')[0];
 
+// Een AI die echt vastzit, laat de taak los zodat een ander ze kan nemen. "Te groot" is geen blokkade.
+export function meldGeblokkeerd(naam, taak, reden) {
+  if (reden.trim().length < 40) throw new Error('Schrijf precies wat je tegenhoudt en wat je probeerde (minstens 40 tekens).');
+  if (/te (groot|veel werk)|too (big|large)|duidelijke (spec|grens)|(aparte|kleinere) taak/i.test(reden)) throw new Error('Te groot of onduidelijk is geen blokkade. Doe de taak in stappen op je eigen tak: eerst het kleinste stuk dat werkt, met een test, commit en push, dan het volgende. Kies zelf de eenvoudigste uitleg van wat onduidelijk is en schrijf die keuze in je commit.');
+  zetRef(`refs/geblokkeerd/${taak}/${naam}`, reden.trim());
+  wisRef(`refs/claims/${taak}`);
+}
+// Taken die deze AI niet meer krijgt: zelf losgelaten, of al door twee verschillende AI's losgelaten (dan is de manager aan zet).
+export function overslaan(naam, namen = [...refs('refs/geblokkeerd/*').keys()]) {
+  const per = new Map();
+  for (const r of namen) { const [, , t, wie] = r.split('/'); per.set(t, new Set([...(per.get(t) ?? []), familie(wie)])); }
+  return new Set([...per].filter(([, w]) => w.has(familie(naam)) || w.size > 1).map(([t]) => t));
+}
+// Een claim waar 12 uur niets mee gebeurde, houdt de rest niet langer tegen. De tak van de vorige AI blijft bestaan.
+export function ruimOud(nu = Date.now(), uren = 12) {
+  const weg = [], klaar = refs('refs/klaar/*');
+  for (const r of refs('refs/claims/*').keys()) {
+    const t = r.slice(12); if (!/^\d+$/.test(t) || klaar.has(`refs/klaar/${t}`)) continue;
+    const wie = eigenaar(t), tijden = [Number(git('log', '-1', '--format=%ct', 'FETCH_HEAD'))], tak = `refs/heads/ai/${wie}/${t}`;
+    if (refs(tak).size) { leesRef(tak); tijden.push(Number(git('log', '-1', '--format=%ct', 'FETCH_HEAD'))); }
+    if (nu / 1000 - Math.max(...tijden) > uren * 3600) { wisRef(r); weg.push(`${t} (${wie})`); }
+  }
+  return weg;
+}
+
 // De bouwer zegt dat zijn tak af is. Geeft de vingerafdruk (sha) terug die nagekeken moet worden.
 export function meldKlaar(naam, taak) {
   const tak = `refs/heads/ai/${naam}/${taak}`, sha = refs(tak).get(tak);
