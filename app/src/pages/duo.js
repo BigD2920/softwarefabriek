@@ -1,18 +1,20 @@
 // Duo-pagina: twee sessies naast elkaar. Links de Werker, rechts de Controleur, met voortgang erbij.
 import { esc, button, pill, emptyState } from "../ui/components.js";
-import { makeAsk } from "../council-chat.js";
+import { makeAsk, makeAskStream } from "../council-chat.js";
 import { refreshConnections } from "../connections.js";
 import { createLocalQueue } from "../duo-queue.js";
 import {
   duoMembers, ensureDuos, createDuo, addDuo, removeDuo, swapDuoMember, steerDuo, runDuo, duoSteps,
   isLocal, isDuoBusy, memberId, DUO_STATES, DEFAULT_ROUNDS,
 } from "../duo-session.js";
+import { repoSkills, buildDuoSkills, MAX_DUO_SKILLS } from "../duo-skills.js";
 
 const TONES = { goed: "ok", wacht: "warn", wacht_op_beurt: "warn", gestopt: "warn", fout: "bad", werkt: "info", controleert: "info" };
 const VERDICTS = { goed: ["Goed", "ok"], aanpassen: ["Aanpassen", "warn"], onduidelijk: ["Geen duidelijk oordeel", "bad"] };
-const draft = { task: "", worker: "", reviewer: "", steer: "", error: "", auto: true, open: false };
+const draft = { task: "", worker: "", reviewer: "", steer: "", error: "", auto: true, open: false, skills: [] };
 const stopped = new Set();
 const deleted = new Set();
+let currentStreamId = null;
 export const defaultLocalQueue = createLocalQueue({ maxConcurrent: 1 });
 
 export const activeDuo = data => ensureDuos(data).find(d => d.id === data.activeDuoId) || data.duos[0] || null;
@@ -29,7 +31,12 @@ function memberSelect(id, label, members, value, disabledId = "") {
   return `<label class="duo-pick"><span>${esc(label)}</span><select id="${id}">${members.map(m => `<option value="${esc(m.id)}" ${m.id === value ? "selected" : ""} ${disabledId && m.id === disabledId ? "disabled" : ""}>${esc(m.label)}</option>`).join("")}</select></label>`;
 }
 
-export function duoForm(members, state = draft) {
+function skillPicker(skills, chosen = []) {
+  if (!skills.length) return "";
+  return `<details class="duo-skills" ${chosen.length ? "open" : ""}><summary>Skills voor beide AI's (hoogstens ${MAX_DUO_SKILLS})</summary>${skills.map(s => `<label class="duo-auto"><input type="checkbox" data-duo-skill="${esc(s.name)}" ${chosen.includes(s.name) ? "checked" : ""}> <span><b>${esc(s.name)}</b> ${esc(s.description)}</span></label>`).join("")}</details>`;
+}
+
+export function duoForm(members, state = draft, skills = repoSkills()) {
   if (members.length < 2) return emptyState({
     title: "Je hebt minstens twee AI's nodig",
     text: members.length ? `Nu is alleen ${members[0].label} beschikbaar. Download een tweede lokaal model of koppel een gratis AI.` : "Download een lokaal model of koppel een gratis AI.",
@@ -39,6 +46,7 @@ export function duoForm(members, state = draft) {
   const reviewer = members.some(m => m.id === state.reviewer) && state.reviewer !== worker ? state.reviewer : members.find(m => m.id !== worker).id;
   return `<form id="duo-form" class="duo-form"><textarea id="duo-task" rows="3" placeholder="Wat moet er gebeuren?" aria-label="Opdracht">${esc(state.task)}</textarea>
 <div class="duo-picks">${memberSelect("duo-worker", "Werker", members, worker)}${memberSelect("duo-reviewer", "Controleur", members, reviewer)}<label class="duo-auto"><input type="checkbox" id="duo-auto" ${state.auto ? "checked" : ""}> Automatisch verder, hoogstens ${DEFAULT_ROUNDS} rondes</label><button class="btn primary" type="submit">Start sessie</button></div>
+${skillPicker(skills, state.skills)}
 ${state.error ? `<p class="duo-error" role="alert">${esc(state.error)}</p>` : ""}</form>`;
 }
 
@@ -54,8 +62,11 @@ function pane(role, member, log, active, empty) {
 
 import { progressPanel as sharedProgressPanel } from "../ui/progress.js";
 
-export function progressPanel(duo) {
-  const used = [...new Set([duo.worker.label, duo.reviewer.label])];
+export function progressPanel(duo, skills = repoSkills()) {
+  const chosen = buildDuoSkills(skills, duo.skills).used;
+  const known = new Set(chosen.map(s => s.name));
+  const gone = (duo.skills || []).filter(n => !known.has(n)).slice(0, MAX_DUO_SKILLS);
+  const used = [...new Set([duo.worker.label, duo.reviewer.label]), ...chosen.map(s => `Skill: ${s.name}${s.short ? " (ingekort)" : ""}`), ...gone.map(n => `Skill: ${n} (niet gebruikt)`)];
   return sharedProgressPanel({ steps: duoSteps(duo), used, footer: privacyLine(duo), title: "Voortgang", usedTitle: "Gebruikt in deze sessie" });
 }
 
@@ -81,6 +92,7 @@ export function duoDetail(duo, state = draft, members = []) {
 ${duo.error ? `<p class="duo-error" role="alert">${esc(duo.error)}</p>` : ""}
 ${swapBar}
 <div class="duo-grid">${pane("Werker", duo.worker, duo.workerLog, duo.state === "werkt", "Hier komt het werk.")}${pane("Controleur", duo.reviewer, duo.reviewerLog, duo.state === "controleert", "Hier komt de controle.")}${progressPanel(duo)}</div>
+${running ? `<div class="duo-live"><div id="duo-live-text"></div></div>` : ""}
 ${waiting && duo.state !== "goed" && duo.nextPrompt ? `<label class="duo-next"><span>Vervolgprompt voor de Werker (je mag hem aanpassen)</span><textarea id="duo-next" rows="4">${esc(duo.nextPrompt)}</textarea></label>` : ""}
 <form id="duo-steer-form" class="duo-steer"><input id="duo-steer" value="${esc(state.steer)}" placeholder="Stuur bij: wat moet er anders?" aria-label="Bijsturen"><button class="btn" type="submit">Bijsturen</button>${running ? button({ label: "Stop", variant: "reject", attrs: `id="duo-stop"` }) : button({ label: duo.round ? "Ga verder" : "Start", variant: "primary", attrs: `id="duo-run"` })}</form>`;
 }
@@ -122,14 +134,33 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
     const index = duos.findIndex(d => d.id === duo.id);
     if (index >= 0) duos[index] = duo; else duos.unshift(duo);
   };
-  const start = async duo => {
+    const start = async duo => {
     if (isDuoBusy(duo)) return;
     stopped.delete(duo.id);
     deleted.delete(duo.id);
+    currentStreamId = null;
     const edited = $("duo-next")?.value.trim();
     if (edited) duo.nextPrompt = edited;
     addLog(`Duo gestart: ${duo.worker.label} werkt, ${duo.reviewer.label} controleert`);
-    await runDuo(duo, { ask: makeAsk(invoke), queue, shouldStop: () => stopped.has(duo.id) || deleted.has(duo.id), onUpdate: () => { keepInData(duo); save(); redraw(); } });
+    const askStream = makeAskStream(invoke);
+    const ask = (member, messages) => {
+      currentStreamId = `duo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      let liveText = "";
+      const el = $("duo-live-text");
+      if (el) el.textContent = "";
+      return askStream(member, messages, chunk => {
+        liveText += chunk;
+        const el2 = $("duo-live-text");
+        if (el2) el2.textContent = liveText;
+      }, currentStreamId);
+    };
+    try {
+      await runDuo(duo, { ask, queue, skills: buildDuoSkills(repoSkills(), duo.skills).text, shouldStop: () => stopped.has(duo.id) || deleted.has(duo.id), onUpdate: () => { keepInData(duo); save(); redraw(); } });
+    } finally {
+      currentStreamId = null;
+      const el = $("duo-live-text");
+      if (el) el.textContent = "";
+    }
     if (!deleted.has(duo.id)) addLog(`Duo: ${DUO_STATES[duo.state]}`);
     save(); redraw();
   };
@@ -142,14 +173,19 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
   if ($("duo-new")) $("duo-new").onclick = () => { draft.open = !draft.open; draft.error = ""; redraw(); };
   const keep = (id, key) => { const el = $(id); if (el) el.oninput = () => { draft[key] = el.type === "checkbox" ? el.checked : el.value; }; };
   keep("duo-task", "task"); keep("duo-worker", "worker"); keep("duo-reviewer", "reviewer"); keep("duo-auto", "auto"); keep("duo-steer", "steer");
+  root.querySelectorAll("[data-duo-skill]").forEach(box => box.onchange = () => {
+    const others = draft.skills.filter(n => n !== box.dataset.duoSkill);
+    if (box.checked && others.length >= MAX_DUO_SKILLS) { box.checked = false; return; }
+    draft.skills = box.checked ? [...others, box.dataset.duoSkill] : others;
+  });
   if ($("duo-form")) $("duo-form").onsubmit = event => {
     event.preventDefault();
     const members = duoMembers(getData(), runtime);
     const pick = id => members.find(m => m.id === $(id).value);
     try {
-      const duo = addDuo(getData(), createDuo({ task: $("duo-task").value, worker: pick("duo-worker"), reviewer: pick("duo-reviewer"), autoContinue: $("duo-auto").checked }));
-      Object.assign(draft, { task: "", error: "", open: false });
-      start(duo);
+      const duo = addDuo(getData(), createDuo({ task: $("duo-task").value, worker: pick("duo-worker"), reviewer: pick("duo-reviewer"), autoContinue: $("duo-auto").checked, skills: draft.skills }));
+      Object.assign(draft, { task: "", error: "", open: false, skills: [] });
+      start(duo).catch(error => { draft.error = error.message; redraw(); });
     } catch (error) { draft.error = error.message; redraw(); }
   };
   const duo = activeDuo(getData());
@@ -157,9 +193,15 @@ export function bindDuo({ getData, runtime, invoke, save, addLog, navigate, queu
     event.preventDefault();
     if (steerDuo(duo, $("duo-steer").value)) { draft.steer = ""; save(); redraw(); }
   };
-  if ($("duo-run")) $("duo-run").onclick = () => start(duo);
+  if ($("duo-run")) $("duo-run").onclick = () => start(duo).catch(error => { draft.error = error.message; redraw(); });
   if ($("duo-stop")) $("duo-stop").onclick = () => {
     stopped.add(duo.id);
+    if (currentStreamId) {
+      invoke("ollama_chat_stop", { stream_id: currentStreamId }).catch(() => {});
+      currentStreamId = null;
+      const el = $("duo-live-text");
+      if (el) el.textContent = "";
+    }
     const wasQueued = queue.cancel(duo.id);
     if (!wasQueued) {
       $("duo-stop").disabled = true;

@@ -5,6 +5,7 @@
 import { ensureCouncilPrefs, roundMembers, memberLabel, clip, memberKey } from "./council-round.js";
 import { ensureBenchmarks } from "./benchmarks.js";
 import { analyzeConcentration } from "./roster-policy.js";
+import { rememberRejected, splitRepeats } from "./rejected-ideas.js";
 
 export function buildAnonymizedTelemetry(data) {
   const prefs = ensureCouncilPrefs(data);
@@ -72,16 +73,20 @@ export async function runImprovementCycle({ data, keys = {}, claudeAvailable = f
   }
 
   const telemetryText = JSON.stringify(telemetry, null, 2);
+  const rejected = rememberRejected(data);
+  const rejectedText = rejected.length
+    ? "\n\nDeze ideeën wees de eigenaar al af. Stel ze niet opnieuw voor, ook niet in andere woorden:\n" +
+      rejected.slice(0, 20).map(r => `- ${clip(r.title, 110)}`).join("\n")
+    : "";
   const prompt =
     "Je neemt deel aan de periodieke zelf-verbetercyclus van The Council. " +
     "Je krijgt uitsluitend geanonimiseerde operationele statistieken (geen privégegevens). " +
     "Stel EÉN concrete, haalbare verbetering voor (budget €0, behoud 5/5/5/5-regioverdeling en expliciete gebruikersgoedkeuring). " +
     "Gebruik exact dit formaat:\nTitel: ...\nCategorie: (Routing / Benchmarks / UX / Privacy / Betrouwbaarheid)\nImpact: ...\nRisico: ...\nRollback: ...\n\nStatistieken:\n" +
-    telemetryText;
+    telemetryText + rejectedText;
 
   onProgress(`Verbetercyclus: ${participants.length} raadsleden stellen onafhankelijk verbeteringen voor…`);
-  const proposals = [];
-  const rawOutputs = [];
+  const parsedAll = [];
 
   for (const m of participants) {
     try {
@@ -91,22 +96,26 @@ export async function runImprovementCycle({ data, keys = {}, claudeAvailable = f
       ]);
       const parsed = parseImprovementProposal(out, memberLabel(m));
       if (parsed) {
-        proposals.push(parsed);
-        rawOutputs.push(`[${memberLabel(m)}]\n${clip(out, 900)}`);
+        parsedAll.push({ parsed, raw: `[${memberLabel(m)}]\n${clip(out, 900)}` });
       }
     } catch { /* individuele fout blokkeert cyclus niet */ }
   }
 
-  if (!proposals.length) {
+  if (!parsedAll.length) {
     throw new Error("Geen enkel raadslid kon een verbetervoorstel genereren.");
   }
+  // Een model kan de lijst hierboven negeren; daarom beslist gewone code wat er op het bord komt.
+  const { fresh: proposals, repeats } = splitRepeats(parsedAll.map(x => x.parsed), rejected);
+  const rawOutputs = parsedAll.filter(x => proposals.includes(x.parsed)).map(x => x.raw);
 
   // Kritiekronde door onafhankelijk lid (bewaart minderheidsstandpunten)
   let critique = "";
   const critKey = m => (m.kind === "cli" ? `cli|${m.tool}` : memberKey(m));
   const authorKeys = new Set(participants.map(critKey));
   const criticPool = [...members, ...(Array.isArray(benchPool) ? benchPool : []), ...(claudeChair ? [claudeChair] : [])];
-  const critic = criticPool.find(p => !authorKeys.has(critKey(p))) || participants.find(p => p.kind === "cloud") || participants[0];
+  const independentCritic = criticPool.find(p => !authorKeys.has(critKey(p)));
+  const critic = independentCritic || participants.find(p => p.kind === "cloud") || participants[0];
+  const criticIsIndependent = !!independentCritic;
   if (proposals.length >= 2 && critic) {
     onProgress("Onafhankelijke kritiek op verbetervoorstellen…");
     try {
@@ -120,7 +129,7 @@ export async function runImprovementCycle({ data, keys = {}, claudeAvailable = f
   if (critique) {
     for (const p of proposals) p.critique = clip(critique, 600);
   }
-  return { proposals, critique, telemetry, participantCount: participants.length };
+  return { proposals, critique, telemetry, participantCount: participants.length, criticIsIndependent, repeatedCount: repeats.length };
 }
 
 export function formatProposalHandoffBrief(proposal) {

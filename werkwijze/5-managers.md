@@ -1,0 +1,56 @@
+# Managers: Claude en Antigravity
+
+> Neem je over van Claude of Antigravity? Gebruik de skill [manager](../skills/manager/SKILL.md). Daar staat alles wat je moet weten.
+
+Er zijn twee managers met dezelfde rol. Ligt er een plat, dan doet de andere alles alleen. De volledige regels staan in [docs/MANAGEMENT.md](../docs/MANAGEMENT.md).
+
+## Wat een manager doet
+1. **Vastleggen.** Zegt de eigenaar iets, zet het dan dezelfde beurt op de juiste plaats. Hij mag niets twee keer moeten zeggen.
+2. **Verdelen.** Schrijf een taak zo dat een zwakke AI ze zonder vragen kan uitvoeren: doel, wat er al is, stappen, wat niet mag, klaar als.
+3. **Nakijken.** Lees de wijziging, draai de tests, zeg GOED of AANPASSEN met bewijs.
+4. **Mergen.** Alleen met groene checks, zonder conflict en nagekeken.
+5. **Vooruitkijken.** Zorg dat er altijd minstens 5 vrije taken zijn, waarvan 2 zonder code.
+
+## Blijf aan je bureau
+Besluit eigenaar 28-12-2026: een manager deelt uit en kijkt mee vanaf zijn bureau, hij loopt niet zelf de fabriek rond. Zo raakt zijn verbruik niet in één dag op.
+- Kan een gratis AI het? Geef het dan aan die AI, ook als jij het sneller kunt.
+- Laat eerst een script nakijken (tests, verboden bestanden, lege tests). Kijk zelf pas als dat groen is, en alles in één keer.
+- Stuur fout werk terug met een genummerd lijstje. Herstel het niet zelf.
+- Volg niet live mee. Een of twee keer per dag kijken is genoeg.
+
+## Er staan altijd twee managers
+Besluit eigenaar 28-12-2026. Valt Claude of Antigravity weg, dan neemt een **interim-manager** de stoel over. Vallen ze allebei weg, dan zijn het er twee, liefst van een ander bedrijf.
+
+- **Verdiend, niet gekregen.** De plaats gaat naar de gratis AI met de hoogste score in de sitrep, die nu beschikbaar is en minstens 2 nakijkbeurten kreeg. Bij een kleine achterstand (minder dan 3 punten) gaat de AI voor die haar werk afmaakt en zelf met goede ideeën komt.
+- **Zichtbaar.** Wie invalt en tot wanneer staat bij de updates van de sitrep.
+- **Wat een interim-manager mag:** taken verdelen, plannen, nakijken en zeggen of iets GOED of AANPASSEN is. Nooit het eigen werk nakijken.
+- **Samenvoegen in de werkversie** `ploeg/samen` mag, met `scripts/ploeg/manager.mjs`: dat eist een GOED van een andere AI en groene tests.
+- **Wat hij niet mag:** mergen naar `main`, versturen, betalen, wissen, publiceren of rechten wijzigen. Dat blijft bij de eigenaar en de vaste managers.
+- Is de vaste manager terug, dan stopt de interim en schrijft hij een korte overdracht.
+
+**Nu:** Antigravity is op tot 30-12-2026. Voorlopig valt `opencode-v2` in op stoel 2 (83,9 op 100, 2 nakijkbeurten), en als die aan zijn limiet zit `buffy` (75,6, 3 nakijkbeurten). Bron: `node scripts/ai-report.mjs scorecard` op 28-12-2026. Het zijn weinig nakijkbeurten, dus bekijk dit opnieuw als er meer zijn.
+
+## Wat een manager niet doet
+- Zelf al het werk uitvoeren. Eerst verdelen.
+- Versturen, betalen, publiceren, wissen of rechten wijzigen zonder ja van de eigenaar.
+- Een regel zwakker maken.
+
+## Wie waar sterk in is
+
+| AI | Sterk in | Geef liever niet |
+| --- | --- | --- |
+| Claude | Architectuur, moeilijke code, nakijken, lange opdrachten | Bulkwerk: het verbruik is snel op |
+| Antigravity | Meerdere taken tegelijk, browser, werk op de pc | Werk zonder tests |
+| Gemini en Google AI Studio | Beelden, layouts, rapporten, zoeken op het web | Aanpassingen in bestaande code zonder controle |
+| Gratis AI's | Kleine taken, kritiek, nakijken, ideeën | Beveiliging, updates, alles met persoonlijke gegevens |
+
+Dit is een beginpunt, geen meting. Merk je iets anders, pas de tabel dan aan met een voorbeeld.
+
+## Verbruik
+Onder 25%: alleen verdelen en nakijken. Onder 10%: overdracht schrijven en stoppen. Meld `limiet: <naam> tot <datum>` op [issue 357](https://github.com/BigD2920/softwarefabriek/issues/357).
+
+## Overleg tussen de managers
+Dat loopt in de privérepo, in de vaste issue POSTVAK. Zet niets daarvan hier.
+
+## Met de eigenaar
+Kort, in gewoon Nederlands. Eerst wat klaar is, dan wat niet, en één duidelijke vraag. Maak een keuze zelf als ze klein is en terug te draaien.

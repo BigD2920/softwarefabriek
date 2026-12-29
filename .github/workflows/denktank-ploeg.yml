@@ -1,0 +1,32 @@
+name: Denktank-ploeg
+# Gratis AI's schrijven vanzelf mee aan de geldideeën in ideas/dossiers/ (#359).
+# Draait alleen code van main, nooit door een reactie of PR van buitenaf. Kan niets pushen of mergen.
+# Uitzetten: sluit het issue "Denktank-ploeg: automatische bijdragen".
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: denktank-ploeg
+  cancel-in-progress: false
+jobs:
+  beurt:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hoogstens drie bijdragen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/denktank-ploeg.mjs

@@ -3,6 +3,52 @@
 - Filteren op reistijd, loon, kanaal en status, zoeken op tekst, sorteren op score, reistijd, loon, deadline, kanaal en status; afgewezen vacatures staan standaard verborgen. Onbekende waarden tonen "onbekend".
 - Goedkeuren en Nee met muis en toetsenbord (`G`/`N`), met 10 seconden ongedaan maken (`U`) en pas daarna opslaan; `L` slaat niets op. De pagina praat met de nep-bron uit `apps/jobhunter/mobiel/sync/nep-bron.js`.
 - Nieuw `apps/jobhunter/mobiel/desktop/desktop.test.js`: 21 Node-tests met verzonnen gegevens (tellers, filters, zoeken, sorteren, formatteren, weekoverzicht, ongedaan maken, 200 vacatures). Nieuw `apps/jobhunter/mobiel/desktop/README.md`.
+## Unreleased - De Softwarefabriek wordt een werkkamer
+- `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
+- Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).
+
+## Unreleased - afgewezen ideeën komen niet meer terug
+- *Opschonen* op Verbeteringen wiste afgewezen ideeën, zodat de volgende verbetercyclus ze opnieuw kon voorstellen. Nieuw `app/src/rejected-ideas.js` onthoudt de titels (hoogstens 100, 180 dagen). De raad krijgt de laatste 20 te zien, en gewone code houdt herhalingen tegen als een model ze toch voorstelt.
+- Nieuw `app/tests/rejected-ideas.test.js`. Idee uit `docs/research/2026-12-27-ai-werkwijzen-van-x.md` ("graveyard"). (claude)
+## Unreleased - Model downloaden met voortgang, annuleren en opnieuw proberen in het observatorium (#403, deel 2)
+- `app/src/observatory.js`: de lokale downloads in het AI-observatorium (de Europese modelbibliotheek en de knop *Lokaal downloaden* per familie) gebruiken nu `pullModelWithProgress` en `cancelModelPull` uit `app/src/ollama-pull.js`: een voortgangsbalk met percentage en gedownloade/totale grootte via de `ollama-pull-progress`-events, een knop *Annuleren* tijdens de download en een knop *Opnieuw proberen* na een fout of annulering. De status blijft in `runtime.pullStates` staan zodat een hertekende pagina de voortgang blijft tonen (het Europese bibliotheekpaneel blijft daarbij open), en *Geinstalleerd* verschijnt pas na bevestiging in `ollama_list_models`.
+- Nieuwe tests: 7 JS-tests in `app/tests/observatory-pull.test.js` (bezig, klaar, geannuleerd, mislukt, opnieuw proberen, nooit installed zonder bevestiging, en de weergave in beide panelen). (opencode-v2)
+## Unreleased - Eigen launcher voor De Softwarefabriek (#469)
+- Nieuw `launcher/`: tegels uit `apps/overzicht.json`, zoeken, laatst gebruikt eerst, eigen adressen op het toestel, bewaren en inlezen. Los van The Council.
+
+## Unreleased - De Softwarefabriek als startpagina
+- `README.md` toont alle apps en de vaste volgorde: Drive en sollicitaties, denktank, apps. De vroegere startpagina staat in `docs/THE_COUNCIL.md`.
+- Nieuw: `werkwijze/`, `apps/overzicht.json` en `scripts/overzicht.mjs` (maakt de tabel, controleert de links).
+- Nieuw voor de managers en voor nieuwe apps: `werkwijze/5` tot `7`. Elf oude documenten staan nu in `oud/`.
+- Hey Lola: ontwerpbord 1 vervangen door een versie zonder echte gegevens, plus drie workflows.
+
+## Unreleased - Hey Lola: plan gelijk met de echte stand
+- `apps/hey-lola/` verwijst naar de code in `BigD2920/HeyLola`, met de stand en de vrije taken #520 tot #527. De Python-aanpak is als achterhaald gemarkeerd.
+- Regels: Claude en Antigravity mogen mergen wat groen en nagekeken is (besluit eigenaar 28-12-2026).
+
+## Unreleased - scripttests op main hersteld
+- `scripts/apps-lijst.mjs` slaat `apps/hey-lola` over zolang die map alleen een plan is (nog geen `app.json`). Daardoor faalden de scripttests op `main` sinds #515.
+
+## Unreleased - Model downloaden met streaming voortgang en annuleren (#403, deel 1)
+- Nieuw `app/src-tauri/src/ollama_pull.rs` (vervangt inline `ollama_pull` in `lib.rs`): `ollama_pull` streamt voortgang met `stream: true` via `ollama-pull-progress`-events (bytes, totaal, percentage), behoudt de strenge modelnaamvalidatie, en `ollama_pull_cancel` stopt een lopende download.
+- Nieuw `app/src/ollama-pull.js` (pure helper, los van `observatory.js` i.v.m. `claim: council` op #415): formatteert voortgang in NL, ondersteunt annuleren en opnieuw proberen, en zet de status pas op *Geïnstalleerd* zodra `ollama_list_models` het model echt toont.
+- Nieuwe tests: 4 Rust-tests in `ollama_pull::tests` en 5 JS-tests in `app/tests/ollama-pull.test.js`. (antigravity)
+
+## Unreleased - Ollama installeren en starten vanuit de app (#402)
+- Nieuw `app/src-tauri/src/ollama_setup.rs` (geregistreerd in `lib.rs`): herkent *niet geïnstalleerd*, *niet actief* en *actief*, installeert op Windows via winget (`Ollama.Ollama`) met vaste argumenten en zonder vrije invoer, start `ollama serve` met vaste argumenten, en verwijst bij ontbrekend winget of fout altijd naar `https://ollama.com/download/windows`.
+- `app/src/connections.js`: toont per toestand de grootte-indicatie + knop *Installeren* (pas na expliciete bevestiging, fail-closed), knop *Starten* of de lokale modellenlijst.
+- Nieuwe tests: 3 Rust-tests in `ollama_setup::tests` en 4 JS-tests in `app/tests/ollama-setup.test.js`. (antigravity)
+
+## Unreleased - streaming antwoorden in duo-sessies (#407)
+- Werker en Controleur antwoorden verschijnen live terwijl ze gegenereerd worden (Ollama `/api/chat` met `stream: true`); stop breek de aanroep af, fallback naar volledig antwoord als streaming niet beschikbaar is. `app/src-tauri/src/lib.rs` (`ollama_chat_stream`, `ollama_chat_stop`, `STREAM_HANDLES`), `app/src/council-chat.js` (`makeAskStream`), `app/src/pages/duo.js` (`duo-live-text`), `app/src/style.css` (`.duo-live`, `#duo-live-text`), `app/src-tauri/Cargo.toml` (`reqwest` stream feature, `futures-util`). (kilo)
+
+## Unreleased - improvement cycle: niet-onafhankelijke kritiek markeren (#484, punt 1)
+- `app/src/improvement.js`: `runImprovementCycle` returned nu `criticIsIndependent` — `false` als de gekozen criticus een van de voorstel-auteurs is (niet onafhankelijk), `true` als het een derde partij is. Zo kan de UI tonen wanneer kritiek niet onafhankelijk is.
+- `app/tests/improvement.test.js`: 2 nieuwe tests (criticIsIndependent=false met 1 lid, =true met 7 leden uit 3 regio's). (kilo)
+
+## Unreleased - van top 20 naar kant-en-klaar voorstel
+- Elke AI bouwt aan een top 100 (30 geld verdienen, 30 apps, 20 leven met AI en Drive, 20 vrij), met nieuwe ideeën bij elk bezoek, en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
+- Wekelijks AI-nieuws in `docs/research/ai-nieuws/`.
 
 ## Unreleased - JobHunter J2: verbinding en synchronisatie (#463)
 - Nieuw `apps/jobhunter/mobiel/sync/bron.js`: de enige laag voor de schermen met `lees()`, `beslis(id, keuze)` en `opVerandering(functie)`. POST-JSON naar het web-app-adres, sleutel alleen uit `krijgSleutel()` en nooit bewaard of gelogd, bewaarde offline wachtrij die in volgorde met hetzelfde `verzoek_id` verstuurt, `VERANDERD` toont de nieuwe stand zonder te overschrijven, en verversen bij openen, bij een tik, na elke beslissing en elke 60 seconden alleen zolang de app zichtbaar is. Toestand altijd `gelijk`, `bezig`, `wachtrij` (met aantal) of `fout`.
@@ -22,16 +68,11 @@
 - Nieuw `scripts/apps-lijst.test.mjs`: 44 tests (o.a. elke geweigerde fout, lokaal bouwscript, CLI en de vier echte apps).
 
 ## Unreleased - gedeeld voortgangspaneel in Chat en Duo (#408)
-- Nieuw `app/src/ui/progress.js`: gedeeld `progressPanel` met stappen + "Gebruikt in deze sessie", herbruikbaar door Duo en Council-ronde. `duo.js` gebruikt het nu; `activityPanel` in `council-chat.js` toont dezelfde stijl. (kilo)
 
 ## Unreleased - meerdere Duo-sessies met lokale wachtrij, AI-wissel en verwijderen (#406)
 - Nieuw `app/src/duo-queue.js`: FIFO-wachtrij met standaard hoogstens één lokale Ollama-aanroep tegelijk terwijl cloud-AI's parallel mogen lopen; annuleren haalt een wachtende sessie direct uit de rij.
 - `app/src/duo-session.js` en `app/src/pages/duo.js`: nieuwe status *Wacht op beurt* (`wacht_op_beurt`), tijdens pauze Werker of Controleur wisselen met behoud van gesprek (`swapDuoMember`, nooit dezelfde AI in beide rollen) en sessies verwijderen (`removeDuo`, ook direct uit de wachtrij).
 - Nieuw `app/tests/duo-queue.test.js` met 6 tests. (antigravity)
-
-## Unreleased - zelfwerk bootst een bug eerst na
-- Gaat een zelfwerktaak over een bug, dan vraagt de app een plan met *Verwacht*, *Gekregen* en *Falende test*, en eerst de regressietest, dan de fix. Ontbreekt dat in het plan, dan staat er een waarschuwing boven *Goedkeuren*. Ze blokkeert niets: de eigenaar beslist.
-- Nieuw `app/src/repro-check.js` en `app/tests/repro-check.test.js`. Idee uit `docs/research/2026-12-27-ai-werkwijzen-van-x.md` ("Repro"-stap). (claude)
 
 ## Unreleased - welke lokale modellen passen op deze pc (#404, deel 1)
 - Nieuw `app/src/local-advice.js`: deelt lokale modellen in als *past goed*, *kan traag zijn*, *past niet* of *onbekend*, en stelt een Werker en Controleur van verschillende makers voor. Nog niet gekoppeld aan een scherm.
@@ -74,6 +115,10 @@
 - Vector clocks: `clockIncrement`, `clockMerge` en `clockCompare` (`equal`/`before`/`after`/`concurrent`), zonder de invoer te muteren en met gesorteerde sleutels.
 - Outbox met `createOutbox`, `stageChange`, `pendingRecords`, `exportChanges`, `acknowledge`, `receiveChanges` en `materialize`: elke wijziging krijgt een ULID, vector clock en tijdstempel; een tweede wijziging voor hetzelfde item vervangt de pending versie; een ack haalt alleen de wachtrij leeg; binnengekomen wijzigingen worden gevalideerd en via een vaste totale orde samengevoegd (causaal nieuwer wint; bij gelijktijdigheid tijdstempel, dan actor, dan tombstone, dan ULID), zodat elk apparaat dezelfde winnaar kiest. Tombstones overleven een JSON-round-trip en verwijderde items verdwijnen uit `materialize`.
 - Nieuw `app/tests/sync-outbox.test.js` (17 tests); 548/548 app-tests en `vite build` groen. `sync.js`/`syncNow` zijn nog niet aangesloten: de bestaande snapshot-sync blijft ongewijzigd.
+
+## Unreleased - skills delen tussen Werker en Controleur (#405)
+- Nieuw `app/src/duo-skills.js`: de skills uit `skills/` reizen mee in de app. Bij een nieuwe Duo-sessie kies je er hoogstens 3. Beide AI's krijgen dezelfde tekst, en de Controleur kijkt na of de skill gevolgd is.
+- Een te lange skill wordt ingekort; dat staat onder *Gebruikt in deze sessie*. Een skill geeft geen rechten en gaat nooit voor op de regels of de eigenaar. (claude)
 
 ## Unreleased - i18n-module: Nederlands als standaard en fallback, Engels optioneel (werkorder 5, stap 5, deel)
 - Nieuw `app/src/i18n.js` (pure module, geen DOM of opslag): `normalizeLocale` herkent `nl`, `nl-BE`, `en`, `en-US` en valt bij een onbekende of lege taal terug op Nederlands; `translate(locale, key, vars)` en `createTranslator(locale)` vullen `{variabelen}` in en vallen terug van de gekozen taal op Nederlands en anders op de sleutel zelf; `localeFromPreferences` leest `preferences.language`; `localeTag` geeft `nl-BE` of `en-GB` voor datumopmaak.
@@ -514,7 +559,7 @@
 
 ## 2026-12-14 — v0.14.2 Non-Interrupting Queued Messages & Live Draft Preservation (Antigravity)
 - **Non-Interrupting Message Queue (`app/src/chat-queue.js`, `app/src/main.js`, `app/src/companion.js`, `app/src/style.css`)**: added a sleek collapsible **Berichten in wachtrij** panel above the composer in both *Chat* and *Companion*. While The Council is busy answering, the user can keep typing (with draft text, focus, and cursor position preserved across every live activity re-render) and press `Enter` or click **＋ In wachtrij** to queue follow-up prompts (including attached screenshots) without interrupting the active run. Each queued message supports **→** (prioritize next), **✎** (load back into the input for editing), and **🗑** (delete), and automatically drains in FIFO order once the active Council/Ollama run completes.
-- **Owner Requirement Recorded**: persisted the non-interrupting queue requirement in `AGENTS.md`, `AI_CONTEXT_PACK.md`, `AI_COLLABORATION_ADDENDUM.md`, `AI_REPORT_SYSTEM.md`, `AI_TEAM_ROOM.md`, `AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md`.
+- **Owner Requirement Recorded**: persisted the non-interrupting queue requirement in `AGENTS.md`, `AI_CONTEXT_PACK.md`, `AI_COLLABORATION_ADDENDUM.md`, `AI_REPORT_SYSTEM.md`, `AI_TEAM_ROOM.md`, `oud/AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md`.
 - Tests: `npm --prefix app test` (`node --test`) 79/79 pass (3 new tests in `app/tests/chat-queue.test.js`); `npm --prefix app run build` (`vite build`, 24 modules, 935 ms) pass; Windows CI pending push on PR #10.
 
 ## 2026-12-14 — v0.14.1 Clickable Recruitment, Top-3 Collaborating Specialist Teams, Chat Screenshots & Enter-to-Send (Antigravity)
@@ -522,7 +567,7 @@
 - **Voice & Screen Share Top-3 Integration (`app/src/voice.js`, `app/src/screen.js`)**: wired *Voice* to run Top-3 Voicechat specialists behind the scenes with peer error-checking before the single active Dutch speaking voice replies (with collapsible critique in the transcript); wired *Scherm delen* to run Top-3 Vision specialists with independent screen analysis, peer error-checking for hallucinations/misreadings, and improved synthesis.
 - **Clickable 20-Seat Recruitment (`app/src/main.js`, `app/src/governance-ui.js`)**: added direct same-bloc candidate dropdown + `＋ Rekruteer` button on every open unpinned seat on *Council-leden* and immediate confirmation banners with `Ga naar Verbeteringen →` links when creating seat proposals.
 - **Chat Screenshots & Enter-to-Send (`app/src/main.js`, `app/src/council-chat.js`, `app/src/companion.js`)**: added `Team/rol` selector (`#chat-team`), `📎 Screenshot` file upload, `Ctrl+V` clipboard image paste, drag-and-drop image attach (auto-downscaled JPEG ≤1400px, routed to Top-3 Vision specialists under prompt-injection guard, never saved to disk), and `Enter` = send / `Shift+Enter` = newline across Chat, Companion, Voice, and Screen inputs.
-- **Owner Requirements Persisted in Repo Docs**: updated `AGENTS.md`, `AI_CONTEXT_PACK.md`, `USER_REQUIREMENTS_AND_DECISIONS.md`, `01_PRODUCT_REQUIREMENTS.md`, `03_AI_COUNCIL_AND_BENCHMARKS.md`, `AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md` so all future AI contributors automatically follow these rules.
+- **Owner Requirements Persisted in Repo Docs**: updated `AGENTS.md`, `AI_CONTEXT_PACK.md`, `USER_REQUIREMENTS_AND_DECISIONS.md`, `oud/01_PRODUCT_REQUIREMENTS.md`, `03_AI_COUNCIL_AND_BENCHMARKS.md`, `oud/AI_WORK_TRACKER.md`, `AI_ACTIVITY_LOG.md`, and `AGENT_HANDOFF.md` so all future AI contributors automatically follow these rules.
 - Tests: `node --test` 76/76 pass (5 new tests in `specialist-teams.test.js`); `npm run build` (`vite build`, 23 modules, 913ms) pass; Windows CI run `49396291974` passed (9m4s, 76 JS tests + 18 Rust tests + MSI/NSIS uploaded).
 
 ## 2026-12-14 — v0.14.0 Complete Council MVP: Companion, Voice, Vision, Live Benchmarks & All-20 Improvement Board (Antigravity)
