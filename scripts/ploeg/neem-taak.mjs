@@ -41,6 +41,7 @@ let token = process.env.GH_TOKEN || '';
 if (!token) try { token = execFileSync('gh', ['auth', 'token'], STIL).trim(); } catch { /* werkt ook zonder */ }
 async function api(pad) {
   const r = await fetch(`https://api.github.com/${pad}`, { headers: { accept: 'application/vnd.github+json', ...(token && { authorization: `Bearer ${token}` }) } });
+  if (r.status === 403 || r.status === 429) throw new Error('GitHub laat even geen vragen meer toe. Probeer het over een uur opnieuw, of kijk intussen iets van een ander na.');
   if (!r.ok) throw new Error(`GitHub antwoordt ${r.status} op ${pad}`);
   return r.json();
 }
@@ -72,11 +73,9 @@ function zetLolaKlaar(naam, t) {
   git('-C', m, 'push', '-q', '-u', 'origin', tak);
 }
 async function lolaGegevens() {
-  const tekst = Buffer.from((await api(`repos/${LOLA}/contents/.ploeg/MEEDOEN.md?ref=ploeg/samen`)).content, 'base64').toString();
-  const klaar = new Set();
-  for (const c of await alles(`repos/${LOLA}/commits?sha=ploeg/samen`)) {
-    const m = c.commit.message.match(/^samenvoegen: (\S+)/); if (m) klaar.add(m[1]);
-  }
+  git('fetch', '-q', LOLA_URL, 'refs/heads/ploeg/samen'); // via git, want de API laat zonder aanmelding maar 60 vragen per uur toe
+  const tekst = git('show', 'FETCH_HEAD:.ploeg/MEEDOEN.md');
+  const klaar = new Set(git('log', '--format=%s', 'FETCH_HEAD').split('\n').map(r => r.match(/^samenvoegen: (\S+)/)?.[1]).filter(Boolean));
   const takken = [...refs(LOLA_URL, 'refs/heads/*').keys()];
   return { tekst, klaar, takken };
 }
