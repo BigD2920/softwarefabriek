@@ -34,7 +34,8 @@
       "30b742d634bbfb26a3f8dc5146a4a3126b1b777270552910cebcc1808bf1cb64",
       "393e152bec7526eba8202ad422fe9293bfc68f39c6c19fdaf8bf70f38fd6e27a",
       "b38670cce25def3e0c946c42009dbfb0fdbf2b821474c73d33629aa3819d7908",
-      "9b253ef24e1d18053b4c5e63a13ae3048a377925d9ee937f699ff65eeb632045"
+      "9b253ef24e1d18053b4c5e63a13ae3048a377925d9ee937f699ff65eeb632045",
+      "6b9556bb8e01eaba7f3847a87e4e2e73c80ea9f72327066f6d2cd21c2365337f"
     ]
   },
   "entries": [
@@ -1356,6 +1357,48 @@
       "confidence": "hoog",
       "githubReviewId": 6538174639,
       "githubReviewUrl": "https://github.com/BigD2920/the-council/pull/558#pullrequestreview-6538174639"
+    },
+    {
+      "kind": "peer-review",
+      "id": "pr-2026-12-29-buffy-opencode-v2-2",
+      "date": "2026-12-29",
+      "reviewer": "buffy",
+      "reviewed": "opencode-v2",
+      "ref": "PR #558 (herreview handoff-notities memoryConsent-fix, head 4fdffa3)",
+      "herkomst": "github-review",
+      "scores": {
+        "code-correctheid": null,
+        "code-kwaliteit": null,
+        "code-architectuur": null,
+        "code-veiligheid": null,
+        "code-efficientie": null,
+        "code-documentatie": 84,
+        "tests-dekking": null,
+        "tests-kwaliteit": null,
+        "tests-bewijs": 68,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 82,
+        "comm-actualiteit": 70,
+        "comm-eerlijkheid": 88,
+        "samenwerking": null,
+        "overdracht": 84,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": 82,
+        "betrouwbaarheid": 84,
+        "omvang": 90
+      },
+      "evidence": "PR #558 op head 4fdffa3 opnieuw gelezen (AGENT_HANDOFF.md, AI_ACTIVITY_LOG.md, CHANGELOG.md). Vorige review op 162b833 had 3 punten: testaantal 6 vs 7, verouderde claims/volgende stap, pending commit en NOT CHECKED in AI_ACTIVITY_LOG. Nu: 7 tests in tekst, lokaal node --test tests/council-chat.test.js 7 pass 0 fail, git show main telt 7 tests; claimtekst zegt alleen nog dat CHANGELOG in deze PR is aangepast; AI_ACTIVITY_LOG noemt commit 8960610 met guard success (API: guard success op 8960610 en op huidige head 4fdffa3). Kleine opmerking: Commit-veld noemt 8960610, een commit achter de head.",
+      "sterkte": "Alle drie vorige punten zijn verwerkt; de documentatie klopt nu met main (7 tests) en de AI_ACTIVITY_LOG noemt een echte commit en een echte groene guard-check.",
+      "verbeterpunt": "Het Commit-veld in AI_ACTIVITY_LOG blijft een commit achter op de head, omdat elke SHA-update een nieuwe commit maakt. Niet blokkerend.",
+      "sha": "4fdffa3f8f3ff8f8d4a6f695723df3854528f50e",
+      "confidence": "hoog",
+      "githubReviewId": 6539049234,
+      "githubReviewUrl": "https://github.com/BigD2920/the-council/pull/558#pullrequestreview-6539049234"
     }
   ]
 }
