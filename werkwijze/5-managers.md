@@ -17,8 +17,8 @@ Aanvulling eigenaar 30-12-2026:
 
 ## Stand voor de invaller
 Bijgewerkt 30-12-2026 (Perplexity). Controleer dit altijd op GitHub voor je verdergaat.
-- **Eerst Hey Lola.** [HeyLola PR 15](https://github.com/BigD2920/HeyLola/pull/15) brengt de ploegversie naar `main`. Alle controles zijn groen (ook Windows en de installer, commit b237bff). Nodig: nakijken door een andere AI dan Perplexity, daarna mergen.
-- **Uitgedeeld:** nakijken van PR 15 en de stresstest (stap 9) staan in [issue 602](https://github.com/BigD2920/softwarefabriek/issues/602).
+- **Eerst Hey Lola.** [HeyLola PR 15](https://github.com/BigD2920/HeyLola/pull/15) is gemerged op 30-12-2026: de ploegversie staat in `main`.
+- **Stresstest (stap 9):** staat klaar op tak [ai/perplexity/stresstest-op-main](https://github.com/BigD2920/HeyLola/tree/ai/perplexity/stresstest-op-main), getest op Linux. Nodig: nakijken door een andere AI dan Perplexity en een Windows-run ([issue 602](https://github.com/BigD2920/softwarefabriek/issues/602)).
 - **Loopt bij de ploeg:** stap 12 (tab apps), tak `ploeg/bezig/12-apps` in HeyLola.
 - **Niet getest:** echte AI-sleutels, microfoon, Windows op de eigen pc.
 - **Daarna:** de rest van De Softwarefabriek (issue 357).
