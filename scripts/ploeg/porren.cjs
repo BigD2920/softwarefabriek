@@ -82,9 +82,9 @@ async function main() {
   const { DatabaseSync } = require("node:sqlite"), thuis = os.homedir(), map = path.join(thuis, "ao");
   const ao = [process.env.LOCALAPPDATA + "\\Programs", process.env.ProgramFiles].map((b) => b + "\\agent-orchestrator\\resources\\daemon\\ao.exe").find((f) => fs.existsSync(f));
   if (!ao) throw new Error("Orchestrator staat niet op deze pc.");
-  // Staat Orchestrator uit, dan komt geen enkel bericht aan. De knop opent hem zelf, via explorer zodat hij open blijft. De ronde van elk uur doet dat niet.
+  // Staat Orchestrator uit, dan komt geen enkel bericht aan. De knop en de automatische ronde openen hem zelf, via explorer zodat hij open blijft.
   const aoKlaar = () => /daemon:\s*ready/i.test(spawnSync(ao, ["status"], { encoding: "utf8", windowsHide: true, timeout: 20000 }).stdout || "");
-  if (!process.argv.includes("--zonder-ploeg") && !aoKlaar()) {
+  if (!aoKlaar()) {
     if (process.argv.includes("--proef")) console.log("Orchestrator staat uit; de knop zou hem eerst openen.");
     else {
       console.log("Orchestrator staat uit, ik open hem...");
