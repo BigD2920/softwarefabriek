@@ -90,6 +90,12 @@ Er is ook een aparte privé-app met een eigen privérepo. Die is alleen voor Ant
 | Klep dicht | De laptop slaapt en alles stopt. Na het openen gaat het verder |
 | Jouw eigen limiet is op | Push je werk, zeg het. De porstok kiest een andere manager |
 
+### Gevonden op 30-12, 01:30
+- **5c kwam nooit af** omdat twee tests van stap 2 vanaf 29-12 om 11:00 (UTC) altijd faalden: ze vergeleken met de echte klok. Na twee mislukte rondes gooide de ploeg telkens al het werk weg. De tests zijn hersteld in `ploeg/samen`. Het werk van 5c staat, samengevoegd en met alle 178 tests groen, op tak `ai/herstel/5c-koppelen` van HeyLola. Een andere AI dan Kilo moet het nog nakijken.
+- **Niemand mocht nog nakijken**: wie door een limiet niets maakte, telde toch als maker. Hersteld in `baas.mjs`.
+- **Porstok**: een AI die in Orchestrator gestopt was, kreeg geen bericht. Hij start ze nu eerst opnieuw. Dat staat alleen in `ao\porren.js` op de laptop (oude versie: `porren.js.voor3012`). Neem de regel met `AGENT_EXITED` over in `scripts/ploeg/porren.cjs`, samen met PR 588.
+- De porstok kan een AI op haar limiet niet wakker maken. Dan blijven vaak alleen Kilo en de lokale AI over.
+
 ## 8. Wat op de eigenaar of Claude wacht
 - Sollicitaties en mail: niet in deze repo. Die blijven bij de eigenaar en Claude.
 - Huis-pc: voeding en ventilatoren nakijken.
