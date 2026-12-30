@@ -4,6 +4,11 @@
 
 Er zijn twee managers met dezelfde rol. Ligt er een plat, dan doet de andere alles alleen. De volledige regels staan in [docs/MANAGEMENT.md](../docs/MANAGEMENT.md).
 
+## Benoeming van Perplexity
+Besluit eigenaar 30-12-2026: **Perplexity (Computer) is vaste manager, samen met Claude.** Claude is weg tot ongeveer 3-1-2027 (datum niet bevestigd). Hey Lola moet eerst af.
+
+Nog te bevestigen door de eigenaar: blijft Antigravity ook vaste manager, en mag Perplexity zelf mergen naar `main`? Tot dan merget Perplexity niet. Perplexity werkt alleen wanneer de eigenaar een gesprek of een ingestelde automatische taak start.
+
 ## Wat een manager doet
 1. **Vastleggen.** Zegt de eigenaar iets, zet het dan dezelfde beurt op de juiste plaats. Hij mag niets twee keer moeten zeggen.
 2. **Verdelen.** Schrijf een taak zo dat een zwakke AI ze zonder vragen kan uitvoeren: doel, wat er al is, stappen, wat niet mag, klaar als.
