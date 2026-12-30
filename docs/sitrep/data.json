@@ -16,6 +16,11 @@
   ],
   "updates": [
     {
+      "at": "2026-12-30",
+      "by": "ploeg",
+      "text": "Wie doet wat aan Hey Lola: 1-programma: klaar (iceman); 4-toestemming: klaar (kilo-open); 5a-taken: klaar (nemotron-vl); 6a-stemmen: klaar (flint); 8a-rondes: klaar (particle); x-1-programma: klaargezet (flint); 5b-uitdelen: klaar (gemini-licht); 6b-praten: klaar (particle); x-4-toestemming: klaargezet (kiro); x-5a-taken: klaargezet (kiro); x-6a-stemmen: klaar (kiro); x-8a-rondes: klaargezet (kilo); 2-claude: klaar (gemini); x-6b-praten: klaargezet (kiro); 8b-rondes: klaar (particle); x-2-claude: klaar (muse-thuis); x-5b-uitdelen: klaargezet (iceman-thuis); 5c-koppelen: bezig (gemini); x-8b-rondes: klaargezet (antigravity-laptop). Aangemeld en geslaagd: niemand. Niet geslaagd: kilo-auto (geen geldig antwoord: > code · kilo-auto/free Error: You nee), solar (geen geldig antwoord: > code · upstage/solar-mini-4-5-free E), flint (geen geldig antwoord: > code · recursive/flint-v1.1:free Err), kilo-open (geen geldig antwoord: > code · openrouter/free Error: You ne), nemotron-vl (geen geldig antwoord: > code · nvidia/nemotron-3.5-super-vl:), particle (geen geldig antwoord: > code · particle-ai/particle-1:free E), intellect (geen geldig antwoord: > code · prime-intellect/intellect-4:f), hy4 (geen geldig antwoord: gratis limiet van OpenCode is op voor ), deepseek (geen geldig antwoord: > build · deepseek-v4.1-flash-free gra), big-pickle (geen geldig antwoord: > build · big-pickle gratis limiet van), iceman (geen geldig antwoord: gratis limiet van OpenCode is op voor ), muse-ember (geen geldig antwoord: gratis limiet van OpenCode is op voor ), mimo (geen geldig antwoord: gratis limiet van OpenCode is op voor )."
+    },
+    {
       "at": "2026-12-28",
       "by": "ploeg",
       "text": "Wie doet wat aan Hey Lola: 1-programma: nakijken (iceman); 4-toestemming: nakijken (kilo-app); 5a-taken: bezig (flint); 6a-stemmen: klaargezet (iceman); 8a-rondes: wacht op start met de hand (freebuff). Aangemeld en geslaagd: kilo-auto 10/10, solar 8/10, flint 10/10, kilo-open 10/10, nemotron-vl 8/10, particle 10/10, hy4 10/10, deepseek 10/10, big-pickle 10/10, iceman 10/10, muse-ember 10/10, mimo 10/10. Niet geslaagd: intellect (geen geldig antwoord: e is temporarily rate-limited upstream)."
