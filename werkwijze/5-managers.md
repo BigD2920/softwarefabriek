@@ -1,17 +1,17 @@
-# Managers: Claude en Antigravity
+# Managers: Claude en Perplexity
 
-> Neem je over van Claude of Antigravity? Gebruik de skill [manager](../skills/manager/SKILL.md). Daar staat alles wat je moet weten.
+> Neem je over van Claude of Perplexity? Gebruik de skill [manager](../skills/manager/SKILL.md). Daar staat alles wat je moet weten.
 
 Er zijn twee managers met dezelfde rol. Ligt er een plat, dan doet de andere alles alleen. De volledige regels staan in [docs/MANAGEMENT.md](../docs/MANAGEMENT.md).
 
 ## Benoeming van Perplexity
-Besluit eigenaar 30-12-2026: **Perplexity (Computer) is vaste manager, samen met Claude.** Claude is weg tot ongeveer 3-1-2027 (datum niet bevestigd). Hey Lola moet eerst af.
+Besluit eigenaar 30-12-2026: **Perplexity (Computer) is vaste manager en neemt de plaats van Antigravity in.** De vaste managers zijn nu Claude en Perplexity. Antigravity is geen manager meer: het werkt mee als gewone AI en merget niet. Claude is weg tot 3-1-2027, 18:00 (melding van het programma op de laptop). Hey Lola moet eerst af.
 
-Nog te bevestigen door de eigenaar: blijft Antigravity ook vaste manager, en mag Perplexity zelf mergen naar `main`? Tot dan merget Perplexity niet. Perplexity werkt alleen wanneer de eigenaar een gesprek of een ingestelde automatische taak start.
+Nog te bevestigen door de eigenaar: mag Perplexity zelf mergen naar `main`? Tot dan merget Perplexity niet, en zijn `LEES_DIT_EERST.md` en `AGENTS.md` niet aangepast. Perplexity werkt alleen wanneer de eigenaar een gesprek of een ingestelde automatische taak start.
 
 Aanvulling eigenaar 30-12-2026:
 - De eigenaar vindt Perplexity (cloud) op dit moment de beste manager.
-- **ChatGPT mag invaller-manager zijn, tijdelijk:** alleen zolang de eigenaar er premium voor heeft (ongeveer een maand vanaf eind december 2026). Daarna zet hij het uit. Reken er niet op voor vaste taken. Voor ChatGPT gelden de regels van een interim-manager hieronder.
+- **ChatGPT mag invaller-manager zijn, tijdelijk:** alleen zolang de eigenaar er premium voor heeft (ongeveer een maand vanaf eind december 2026). Daarna zet hij het uit. Reken er niet op voor vaste taken. Voor ChatGPT gelden de regels van een interim-manager hieronder. De regel over gratis AI's en hoogste score geldt voor hem niet: dit is een aparte toestemming van de eigenaar.
 - Elke manager legt wat de eigenaar zegt vast in deze repo en houdt de stand hieronder bij, zodat een invaller zonder uitleg kan overnemen.
 - Taken gaan volgens de anti-burnoutregels ([MANAGEMENT.md](../docs/MANAGEMENT.md)) eerst naar gratis AI's.
 
@@ -38,7 +38,7 @@ Besluit eigenaar 28-12-2026: een manager deelt uit en kijkt mee vanaf zijn burea
 - Volg niet live mee. Een of twee keer per dag kijken is genoeg.
 
 ## Er staan altijd twee managers
-Besluit eigenaar 28-12-2026. Valt Claude of Antigravity weg, dan neemt een **interim-manager** de stoel over. Vallen ze allebei weg, dan zijn het er twee, liefst van een ander bedrijf.
+Besluit eigenaar 28-12-2026. Valt Claude of Perplexity weg, dan neemt een **interim-manager** de stoel over. Vallen ze allebei weg, dan zijn het er twee, liefst van een ander bedrijf.
 
 - **Verdiend, niet gekregen.** De plaats gaat naar de gratis AI met de hoogste score in de sitrep, die nu beschikbaar is en minstens 2 nakijkbeurten kreeg. Bij een kleine achterstand (minder dan 3 punten) gaat de AI voor die haar werk afmaakt en zelf met goede ideeën komt.
 - **Zichtbaar.** Wie invalt en tot wanneer staat bij de updates van de sitrep.
@@ -47,7 +47,7 @@ Besluit eigenaar 28-12-2026. Valt Claude of Antigravity weg, dan neemt een **int
 - **Wat hij niet mag:** mergen naar `main`, versturen, betalen, wissen, publiceren of rechten wijzigen. Dat blijft bij de eigenaar en de vaste managers.
 - Is de vaste manager terug, dan stopt de interim en schrijft hij een korte overdracht.
 
-**Nu:** Antigravity is op tot 30-12-2026. Voorlopig valt `opencode-v2` in op stoel 2 (83,9 op 100, 2 nakijkbeurten), en als die aan zijn limiet zit `buffy` (75,6, 3 nakijkbeurten). Bron: `node scripts/ai-report.mjs scorecard` op 28-12-2026. Het zijn weinig nakijkbeurten, dus bekijk dit opnieuw als er meer zijn.
+**Nu (30-12-2026):** op de stoel van Claude valt `buffy` (Freebuff) in, tot Claude terug is (3-1-2027, 18:00). `opencode-v2` staat hoger (83,1 op 100), maar zit aan zijn limiet; `buffy` is de volgende beschikbare gratis AI (75,6, 3 nakijkbeurten, zelfgerapporteerde scores). Freebuff start niet vanzelf: de eigenaar opent het programma. ChatGPT mag volgens de eigenaar ook invallen (zie boven), maar is geen gratis AI en neemt de plaats niet van `buffy` over zolang die werkt.
 
 ## Wat een manager niet doet
 - Zelf al het werk uitvoeren. Eerst verdelen.
@@ -59,6 +59,7 @@ Besluit eigenaar 28-12-2026. Valt Claude of Antigravity weg, dan neemt een **int
 | AI | Sterk in | Geef liever niet |
 | --- | --- | --- |
 | Claude | Architectuur, moeilijke code, nakijken, lange opdrachten | Bulkwerk: het verbruik is snel op |
+| Perplexity | Uitzoeken, nakijken, overzicht, werk op GitHub en de gekoppelde laptop | Bulkwerk: het verbruik kost tegoed |
 | Antigravity | Meerdere taken tegelijk, browser, werk op de pc | Werk zonder tests |
 | Gemini en Google AI Studio | Beelden, layouts, rapporten, zoeken op het web | Aanpassingen in bestaande code zonder controle |
 | Gratis AI's | Kleine taken, kritiek, nakijken, ideeën | Beveiliging, updates, alles met persoonlijke gegevens |

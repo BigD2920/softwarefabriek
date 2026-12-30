@@ -11,7 +11,7 @@ Vuistregel van de eigenaar: **liever elke dag een beetje usage over, dan na twee
 
 | Rol | Wie | Wat |
 |---|---|---|
-| **Managers** | Claude en Antigravity | Plannen, taken uitschrijven, reviewen, goedkeuren, de week bewaken. Zo weinig mogelijk zelf uitvoeren. |
+| **Managers** | Claude en Perplexity (sinds 30-12-2026, was Antigravity) | Plannen, taken uitschrijven, reviewen, goedkeuren, de week bewaken. Zo weinig mogelijk zelf uitvoeren. |
 | **Uitvoerders** | Alle andere AI's (ChatGPT, Gemini, Copilot, Buffy, lokale modellen, …) | Taken uitvoeren volgens de instructies in deze repo en in de Drive-map: zoeken, bouwen, testen, voorstellen. |
 | **Denktank** | Iedereen | Meedenken over systemen die het werk van de managers lichter maken (`scripts/denktank.mjs`, `ideas/`). |
 
