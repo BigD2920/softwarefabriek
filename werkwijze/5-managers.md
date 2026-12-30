@@ -9,6 +9,20 @@ Besluit eigenaar 30-12-2026: **Perplexity (Computer) is vaste manager, samen met
 
 Nog te bevestigen door de eigenaar: blijft Antigravity ook vaste manager, en mag Perplexity zelf mergen naar `main`? Tot dan merget Perplexity niet. Perplexity werkt alleen wanneer de eigenaar een gesprek of een ingestelde automatische taak start.
 
+Aanvulling eigenaar 30-12-2026:
+- De eigenaar vindt Perplexity (cloud) op dit moment de beste manager.
+- **ChatGPT mag invaller-manager zijn, tijdelijk:** alleen zolang de eigenaar er premium voor heeft (ongeveer een maand vanaf eind december 2026). Daarna zet hij het uit. Reken er niet op voor vaste taken. Voor ChatGPT gelden de regels van een interim-manager hieronder.
+- Elke manager legt wat de eigenaar zegt vast in deze repo en houdt de stand hieronder bij, zodat een invaller zonder uitleg kan overnemen.
+- Taken gaan volgens de anti-burnoutregels ([MANAGEMENT.md](../docs/MANAGEMENT.md)) eerst naar gratis AI's.
+
+## Stand voor de invaller
+Bijgewerkt 30-12-2026 (Perplexity). Controleer dit altijd op GitHub voor je verdergaat.
+- **Eerst Hey Lola.** [HeyLola PR 15](https://github.com/BigD2920/HeyLola/pull/15) brengt de ploegversie naar `main`. Nodig: groene controles (ook Windows) en nakijken door een andere AI dan Perplexity.
+- **Uitgedeeld:** nakijken van PR 15 en de stresstest (stap 9) staan in [issue 602](https://github.com/BigD2920/softwarefabriek/issues/602).
+- **Loopt bij de ploeg:** stap 12 (tab apps), tak `ploeg/bezig/12-apps` in HeyLola.
+- **Niet getest:** echte AI-sleutels, microfoon, Windows op de eigen pc.
+- **Daarna:** de rest van De Softwarefabriek (issue 357).
+
 ## Wat een manager doet
 1. **Vastleggen.** Zegt de eigenaar iets, zet het dan dezelfde beurt op de juiste plaats. Hij mag niets twee keer moeten zeggen.
 2. **Verdelen.** Schrijf een taak zo dat een zwakke AI ze zonder vragen kan uitvoeren: doel, wat er al is, stappen, wat niet mag, klaar als.
