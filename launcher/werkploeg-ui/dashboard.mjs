@@ -11,7 +11,7 @@ const nextStates=ENUM('voorstel','wacht','reconcile','geblokkeerd');
 const safeId=x=>typeof x==='string'&&ID.test(x);
 const optionalId=x=>x===null||safeId(x);
 const int=x=>Number.isSafeInteger(x)&&x>=0;
-const timestamp=x=>x===null||int(x);
+const timestamp=x=>x===null||int(x)&&x<=8640000000000000;
 const unique=(items,key)=>new Set(items.map(x=>x[key])).size===items.length;
 const list=(x,n)=>Array.isArray(x)&&x.length<=n;
 const reason=x=>safeId(x)||x===null;
@@ -33,7 +33,7 @@ const elapsed=(t,now)=>t===null?'Geen bewijs':Math.max(0,Math.floor((now-t)/1000
 export function leesBeeld(beeld,{now=Date.now(),synthetic=false,maxAgeMs=120000}={}){
   if(beeld===null||beeld===undefined)return {staat:'geen-bron',synthetic:false,devices:[],managers:[],workers:[],tasks:[],next:null,asOf:null,revision:null};
   try{
-    assert(int(now)&&int(maxAgeMs)&&maxAgeMs>0&&plain(beeld)&&beeld.schemaVersion===1&&int(beeld.asOf)&&beeld.asOf<=now&&int(beeld.revision));
+    assert(timestamp(now)&&now!==null&&int(maxAgeMs)&&maxAgeMs>0&&plain(beeld)&&beeld.schemaVersion===1&&timestamp(beeld.asOf)&&beeld.asOf!==null&&beeld.asOf<=now&&int(beeld.revision));
     assert(synthetic?beeld.mode==='synthetic':beeld.mode==='local-observed');
     assert(list(beeld.devices,40)&&list(beeld.managers,2)&&list(beeld.workers,200)&&list(beeld.tasks,500));
     for(const d of beeld.devices)assert(plain(d)&&safeId(d.id)&&deviceKinds.has(d.kind)&&deviceStates.has(d.status)&&timestamp(d.inventoryAt)&&timestamp(d.heartbeatAt)&&list(d.workerIds,200)&&d.workerIds.every(safeId)&&new Set(d.workerIds).size===d.workerIds.length);
@@ -55,17 +55,17 @@ export function leesBeeld(beeld,{now=Date.now(),synthetic=false,maxAgeMs=120000}
     const dates=[...beeld.devices.flatMap(d=>[d.heartbeatAt,d.inventoryAt]),...beeld.workers.flatMap(w=>[w.heartbeatAt,...w.capabilities.map(c=>c.verifiedAt)])];
     assert(dates.every(t=>t===null||t<=beeld.asOf));
     const oud=now-beeld.asOf>maxAgeMs;
+    const confirmedBusy=w=>{const t=tasks.get(w.activeTaskId);return w.status==='busy'&&w.heartbeatAt!==null&&beeld.asOf-w.heartbeatAt<=maxAgeMs&&devices.get(w.deviceId)?.status==='online'&&t?.state==='running'&&t.workerId===w.id&&t.deviceId===w.deviceId;};
     const projectie={
       asOf:beeld.asOf,revision:beeld.revision,staat:oud?'oud':synthetic?'demo':'actueel',synthetic,
       devices:beeld.devices.map(d=>({id:d.id,kind:d.kind,status:oud?'stale':d.status,inventoryAt:d.inventoryAt,heartbeatAt:d.heartbeatAt,workerIds:[...d.workerIds]})),
       managers:beeld.managers.map(m=>({seat:m.seat,workerId:m.workerId,status:oud&&m.workerId!==null?'unknown':m.status,reden:safeReason(m.reden)})),
       workers:beeld.workers.map(w=>{
-        const taak=tasks.get(w.activeTaskId);
-        const geldig=w.status==='busy'&&w.heartbeatAt!==null&&beeld.asOf-w.heartbeatAt<=maxAgeMs&&devices.get(w.deviceId)?.status==='online'&&taak?.state==='running'&&taak.workerId===w.id&&taak.deviceId===w.deviceId;
+        const geldig=confirmedBusy(w);
         const status=oud?'stale':w.status==='busy'&&!geldig?'unknown':w.status;
         return {id:w.id,deviceId:w.deviceId,family:w.family,roles:[...w.roles],status,activeTaskId:status==='busy'?w.activeTaskId:null,heartbeatAt:w.heartbeatAt,quotaStatus:oud?'unknown':w.quotaStatus,quotaResetAt:oud?null:w.quotaResetAt,reden:status==='unknown'&&w.status==='busy'?'Actieve taak niet onafhankelijk bevestigd':safeReason(w.reden),capabilities:w.capabilities.map(c=>({skill:c.skill,evidenceCount:c.evidenceCount,score:c.score,verifiedAt:c.verifiedAt}))};
       }),
-      tasks:beeld.tasks.map(t=>({id:t.id,projectId:t.projectId,requiredSkills:[...t.requiredSkills],state:oud&&['reserved','running'].includes(t.state)?'reconcile':t.state,workerId:t.workerId,deviceId:t.deviceId,checkpointSha:t.checkpointSha,reden:safeReason(t.reden)})),
+      tasks:beeld.tasks.map(t=>({id:t.id,projectId:t.projectId,requiredSkills:[...t.requiredSkills],state:(oud&&['reserved','running'].includes(t.state))||(t.state==='running'&&(!workers.has(t.workerId)||!confirmedBusy(workers.get(t.workerId))))?'reconcile':t.state,workerId:t.workerId,deviceId:t.deviceId,checkpointSha:t.checkpointSha,reden:safeReason(t.reden)})),
       next:oud?null:{actie:beeld.next.actie,taskId:beeld.next.taskId,workerId:beeld.next.workerId,reden:safeReason(beeld.next.reden)}
     };
     return projectie;
@@ -99,7 +99,7 @@ export function monteerWerkploeg(root,{beeld=null,synthetic=false,variant='contr
   function empty(txt){return el('p','wp-empty',txt);}
   function render(){
     if(disposed)return;const now=klok(),p=leesBeeld(beeld,{now,synthetic,maxAgeMs});lastState=p.staat;
-    const active=doc.activeElement?.dataset?.wpFocus;const f=filterBeeld(p,filters);
+    const active=doc.activeElement?.dataset?.wpFocus;
     root.replaceChildren();root.dataset.werkploegUi='';root.dataset.variant=variant;root.dataset.bron=p.staat;
     const head=el('header','wp-top');
     const brand=add(el('div','wp-brand'),el('span','wp-mark','SF'),add(el('div'),el('p','wp-kicker','SOFTWAREFABRIEK'),el('h1','','AI-werkploeg')));
@@ -117,11 +117,12 @@ export function monteerWerkploeg(root,{beeld=null,synthetic=false,variant='contr
     const ids=[...new Set(p.tasks.map(t=>t.projectId))].sort();
     if(filters.device&&!p.devices.some(d=>d.id===filters.device))filters.device='';
     if(filters.project&&!ids.includes(filters.project))filters.project='';
+    const f=filterBeeld(p,filters);
     bar.append(select('device','Toestel',p.devices.map(d=>[d.id,KIND[d.kind]+' · '+word(d.id)])),select('project','Project',ids.map(id=>[id,word(id)])));
     const search=el('label','wp-field');search.append(el('span','','Zoeken'));const inp=el('input');inp.type='search';inp.placeholder='AI, taak of vaardigheid';inp.value=filters.zoek;inp.maxLength=100;inp.dataset.wpFocus='zoek';inp.oninput=()=>{filters.zoek=inp.value;const start=inp.selectionStart;render();const i=root.querySelector('[data-wp-focus="zoek"]');if(i&&start!==null)try{i.setSelectionRange(start,start);}catch{}};search.append(inp);bar.append(search);
     const reset=el('button','wp-reset','Wis filters');reset.type='button';reset.dataset.wpFocus='reset';reset.onclick=()=>{filters={device:'',project:'',zoek:''};render();};bar.append(reset);root.append(bar);
     const summary=el('div','wp-summary');summary.setAttribute('aria-live','polite');
-    for(const [n,title,caption] of [[p.staat==='actueel'||p.staat==='demo'?f.workers.filter(w=>w.status==='busy').length:'—','Bevestigd werk','Met heartbeat en gekoppelde taak'],[p.staat==='geen-bron'||p.staat==='ongeldig'?'—':f.workers.length,'Uitvoerders','Binnen gekozen filters'],[p.staat==='geen-bron'||p.staat==='ongeldig'?'—':f.tasks.filter(t=>['queued','reserved'].includes(t.state)).length,'Wachtrij','Nog niet in uitvoering'],[p.staat==='geen-bron'||p.staat==='ongeldig'?'—':f.tasks.filter(t=>['review','blocked','reconcile'].includes(t.state)).length,'Aandacht','Review, blokkade of overdracht']]){
+    for(const [n,title,caption] of [[p.staat==='actueel'||p.staat==='demo'?f.workers.filter(w=>w.roles.includes('worker')&&w.status==='busy').length:'—','Bevestigd werk','Met heartbeat en gekoppelde taak'],[p.staat==='geen-bron'||p.staat==='ongeldig'?'—':f.workers.length,'Uitvoerders','Binnen gekozen filters'],[p.staat==='geen-bron'||p.staat==='ongeldig'?'—':f.tasks.filter(t=>['queued','reserved'].includes(t.state)).length,'Wachtrij','Nog niet in uitvoering'],[p.staat==='geen-bron'||p.staat==='ongeldig'?'—':f.tasks.filter(t=>['review','blocked','reconcile'].includes(t.state)).length,'Aandacht','Review, blokkade of overdracht']]){
       summary.append(add(el('div','wp-metric'),el('span','wp-num',String(n)),el('strong','',title),el('small','wp-muted',caption)));
     }root.append(summary);
     const managers=section('Managers','Twee aangewezen stoelen · globale coördinatie, geen bevoegdheidsverlening');
