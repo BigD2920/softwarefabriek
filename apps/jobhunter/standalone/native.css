@@ -96,7 +96,7 @@ html[data-jh-theme=lounge]{--bg:#f8f0e9;--card:#fffaf5;--ink:#392439;--muted:#69
   [data-jh-theme=signal] .k-card .k-card-kop{grid-column:1/-1}
   [data-jh-theme=signal] .k-card .k-meta{grid-column:2}
   [data-jh-theme=signal] .k-card .k-card-actie{grid-column:1/-1}
-  [data-jh-theme=nordic] .k-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  [data-jh-theme=nordic] .k-grid{display:flex;flex-direction:column;gap:12px}
   [data-jh-theme=nordic] .k-card-actie{margin-top:auto}
   [data-jh-theme=lounge] .k-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   [data-jh-theme=lounge] .k-card .k-card-kop,[data-jh-theme=lounge] .k-card .k-card-actie{grid-column:1/-1}
@@ -118,4 +118,43 @@ html[data-jh-theme=lounge]{--bg:#f8f0e9;--card:#fffaf5;--ink:#392439;--muted:#69
   .jh-vinden{grid-template-columns:minmax(0,1fr)}
   .k-card-actie button{flex:1;min-width:80px;font-size:.79rem}
   .k-detail-kop h3{font-size:1.22rem}
+}
+
+/* Results first and meaningful native routes, without fake logbook data. */
+.jn-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.jn-page-head h1{font:800 clamp(1.35rem,2.4vw,2rem)/1.1 var(--heading);letter-spacing:-.03em;margin:0}
+.jn-page-head p{font-size:.77rem;color:var(--muted);margin:3px 0 0}
+.jn-read-badge{border:1px solid var(--line);border-radius:999px;background:var(--chip);padding:4px 8px;color:var(--ink);font-size:.72rem;white-space:nowrap}
+[data-jh-theme=signal] .jn-page-head h1{font-family:ui-monospace,monospace}
+[data-jh-theme=lounge] .jn-page-head h1{font-style:italic}
+.jh-vinden{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:7px;margin-bottom:6px;padding:8px}
+.jh-vinden button{grid-column:auto;min-width:44px;padding:7px}
+.jh-vinden input,.jh-vinden select{border-color:var(--muted)}
+.jh-vinden-uitleg{font-size:.72rem;line-height:1.3}
+.k-filter-box{margin-bottom:8px}
+.jn-detail-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.jn-detail-tabs button{min-height:44px;min-width:44px}
+.jn-detail-tabs button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#jn-detail-data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+#jn-detail-data dt{font-weight:650;color:var(--muted)}
+#jn-detail-data dd{margin:0;overflow-wrap:anywhere}
+.jn-detail-note{font-size:.76rem;color:var(--muted);margin:0}
+#k-detail-titel:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+[data-jn-screen=favorites] .k-empty{display:none}
+@media(min-width:1100px){
+  [data-jh-theme=nordic] .k-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);align-items:center}
+  [data-jh-theme=nordic] .k-card .k-card-kop,[data-jh-theme=nordic] .k-card .k-card-actie{grid-column:1/-1}
+}
+@media(max-width:700px){
+  .jn-page-head{margin-bottom:7px}.jn-page-head p{font-size:.7rem}.jn-read-badge{padding:3px 6px;font-size:.65rem}
+  #k-eigenaar-label{gap:4px;padding:4px 8px;flex-wrap:nowrap}
+  #jn-native-state{font-size:.7rem;line-height:1.15}
+  #jn-demo-toggle{padding:4px 7px;font-size:.73rem;flex:none}
+  .jh-vinden{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 44px;gap:4px;padding:6px}
+  .jh-vinden label{font-size:.72rem;gap:2px}.jh-vinden button{font-size:.7rem;padding:3px}
+  .jh-vinden input,.jh-vinden select{font-size:.77rem;padding:5px}
+  .jh-vinden-uitleg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .k-filter-box{padding:5px 8px;margin-bottom:7px}
+  .k-filter-box summary{min-height:44px;padding:12px 0}
+  .jn-detail-tabs button{flex:1}
 }
