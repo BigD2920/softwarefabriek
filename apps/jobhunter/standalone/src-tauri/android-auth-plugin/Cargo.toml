@@ -1,0 +1,17 @@
+[package]
+name = "tauri-plugin-jobhunter-android-auth"
+version = "0.1.0"
+edition = "2021"
+links = "tauri-plugin-jobhunter-android-auth"
+publish = false
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
+[dependencies]
+tauri = "2.13"
+serde = { version = "1", features = ["derive"] }
+zeroize = "1"
+
+[dev-dependencies]
+serde_json = "1"
