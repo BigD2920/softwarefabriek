@@ -1,0 +1,28 @@
+{
+  "name": "De Softwarefabriek",
+  "short_name": "Fabriek",
+  "description": "Al je apps op één plek",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B1220",
+  "theme_color": "#0B1220",
+  "icons": [
+    { "src": "./icoon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icoon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "JobHunter", "short_name": "JobHunter", "url": "./?app=jobhunter", "icons": [{ "src": "./icoon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "StudyBuddy", "short_name": "StudyBuddy", "url": "./?app=studybuddy", "icons": [{ "src": "./icoon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "SneakPeak", "short_name": "SneakPeak", "url": "./?app=sneakpeak", "icons": [{ "src": "./icoon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Webshop Projectplanner", "short_name": "Projectplanner", "url": "./?app=webshop-projectplanner", "icons": [{ "src": "./icoon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Hey Lola", "short_name": "Hey Lola", "url": "./?app=hey-lola", "icons": [{ "src": "./icoon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  }
+}
