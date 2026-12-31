@@ -1,3 +1,6 @@
+## Unreleased - Launcher: geverifieerde werkploeg en veilige Porstok-contracten
+- Pure coördinatielaag voor twee gelijkwaardige managers, workers per toestel/project, echte heartbeat/capability/claim-bewijzen, lokale dispatchlease en Porstok sent/start/reconciliatie. Geen actieve dispatcher of extra providerrechten.
+
 ## Unreleased - De Softwarefabriek: native Windows/Android-preview
 - Afzonderlijk Tauri-app-pakket met lokale canonical UI, streng gecontroleerde native app-links, Windows-/Android-previewbuilds en zuiver lokaal profiel-synccontract; geen actieve sync, release of productieacties.
 
