@@ -86,10 +86,11 @@ function ico(doc,type){
   const patterns={manager:['M11 13a5 5 0 1 1 10 0a5 5 0 0 1-10 0','M10.8 10.5q5-4 10.4-1.5M13 13h.1M19 13h.1M14 16q2 1 4 0','M4 28v-5l7-4 5 8 5-8 7 4v5z','M12 19l4 4 4-4M14.4 24l1.6-2 1.6 2-1.6 4z','M8 21l3 2-2 3M24 21l-3 2 2 3M22 25h3'],worker:['M11 12a5 5 0 1 1 10 0a5 5 0 0 1-10 0','M5 28v-5c0-6 22-6 22 0v5z'],laptop:['M6 7h20v15H6z','M3 25h26l-2 3H5z'],desktop:['M3 5h26v19H3z','M16 24v4M10 28h12'],cloud:['M8 24a6 6 0 1 1 1-12 8 8 0 0 1 15-1 6 6 0 0 1-1 13z'],phone:['M10 3h12v26H10z','M15 25h2']};
   for(const d of patterns[type]??patterns.worker){const p=doc.createElementNS(SVG_NS,'path');p.setAttribute('d',d);s.append(p);}return s;
 }
+let volgendeMount=0;
 export function monteerWerkploeg(root,{beeld=null,synthetic=false,variant='control',klok=()=>Date.now(),maxAgeMs=120000,timer=true}={}){
   if(!root?.ownerDocument)throw Error('Dashboard vereist een lokaal DOM-element');
   if(!Object.hasOwn(labels,variant))variant='control';
-  const doc=root.ownerDocument;let filters={device:'',project:'',zoek:''},por={device:'',project:'',worker:'',task:''},disposed=false,lastState=null;
+  const doc=root.ownerDocument;const instantie='wp-'+(++volgendeMount);const media=doc.defaultView?.matchMedia?.('(max-width:760px)');const open={managers:false,porstok:false};let filters={device:'',project:'',zoek:''},por={device:'',project:'',worker:'',task:''},disposed=false,lastState=null;
   const el=(tag,cls,txt)=>{const a=doc.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a;};
   const add=(parent,...children)=>{parent.append(...children);return parent;};
   const status=(state,txt)=>{const a=el('span','wp-status',txt??statusLabel(state));a.dataset.state=state;return a;};
@@ -99,7 +100,7 @@ export function monteerWerkploeg(root,{beeld=null,synthetic=false,variant='contr
   function empty(txt){return el('p','wp-empty',txt);}
   function render(){
     if(disposed)return;const now=klok(),p=leesBeeld(beeld,{now,synthetic,maxAgeMs});lastState=p.staat;
-    const active=doc.activeElement?.dataset?.wpFocus;
+    const active=doc.activeElement?.dataset?.wpFocus;const smal=media?.matches===true;
     root.replaceChildren();root.dataset.werkploegUi='';root.dataset.variant=variant;root.dataset.bron=p.staat;
     const head=el('header','wp-top');
     const brand=add(el('div','wp-brand'),el('span','wp-mark','SF'),add(el('div'),el('p','wp-kicker','SOFTWAREFABRIEK'),el('h1','','AI-werkploeg')));
@@ -108,7 +109,7 @@ export function monteerWerkploeg(root,{beeld=null,synthetic=false,variant='contr
     root.append(head);
     const nav=el('nav','wp-nav');nav.setAttribute('aria-label','Spring naar dashboardsectie');
     const navTargets=[['Overzicht','overview'],['Uitvoerders','people'],['Werkstroom','flow'],['Toestellen','machines'],['Porstok','porstok']];
-    for(const [label,key] of navTargets){const b=el('button','wp-navbtn',label);b.type='button';b.dataset.wpFocus='nav-'+key;b.onclick=()=>{const target=root.querySelector('[data-wp-section="'+key+'"]');target?.scrollIntoView?.({block:'start'});target?.focus?.({preventScroll:true});};nav.append(b);}
+    for(const [label,key] of navTargets){const b=el('button','wp-navbtn',label);b.type='button';b.dataset.wpFocus='nav-'+key;b.onclick=()=>{if(key==='porstok'&&smal&&!open.porstok){open.porstok=true;render();}const target=root.querySelector('[data-wp-section="'+key+'"]');target?.scrollIntoView?.({block:'start'});target?.focus?.({preventScroll:true});};nav.append(b);}
     const designs=el('div','wp-designs');designs.setAttribute('role','group');designs.setAttribute('aria-label','Ontwerprichting');
     for(const [id,title] of Object.entries(labels)){const b=el('button','wp-design',title);b.type='button';b.dataset.wpFocus='variant-'+id;b.setAttribute('aria-pressed',String(variant===id));b.onclick=()=>{variant=id;render();};designs.append(b);}
     root.append(add(el('div','wp-commandbar'),nav,designs));
@@ -128,17 +129,17 @@ export function monteerWerkploeg(root,{beeld=null,synthetic=false,variant='contr
     for(const [n,title,caption] of [[p.staat==='actueel'||p.staat==='demo'?f.workers.filter(w=>w.roles.includes('worker')&&w.status==='busy').length:'—','Bevestigd werk','Met heartbeat en gekoppelde taak'],[p.staat==='geen-bron'||p.staat==='ongeldig'?'—':f.workers.filter(w=>w.roles.includes('worker')).length,'Uitvoerders','Binnen gekozen filters'],[p.staat==='geen-bron'||p.staat==='ongeldig'?'—':f.tasks.filter(t=>['queued','reserved','sent'].includes(t.state)).length,'Wachtrij','Nog niet in uitvoering'],[p.staat==='geen-bron'||p.staat==='ongeldig'?'—':f.tasks.filter(t=>['review','blocked','reconcile'].includes(t.state)).length,'Aandacht','Review, blokkade of overdracht']]){
       summary.append(add(el('div','wp-metric'),el('span','wp-num',String(n)),el('strong','',title),el('small','wp-muted',caption)));
     }root.append(summary);
-    const managers=section('Managers','Twee aangewezen stoelen · geen bevoegdheidsverlening');
-    const managerGrid=el('div','wp-manager-grid');
+    const managers=section('Managers','Twee aangewezen stoelen · geen bevoegdheidsverlening');managers.dataset.wpExpanded=String(!smal||open.managers);
+    const managerGrid=el('div','wp-manager-grid');managerGrid.id=instantie+'-managers';managerGrid.hidden=smal&&!open.managers;
     for(const seat of [1,2]){
       const m=p.managers.find(y=>y.seat===seat),w=p.workers.find(y=>y.id===m?.workerId);
       const c=add(el('article','wp-manager'),cardHead(w?word(w.id):'Manager '+seat,'Stoel '+seat+(w?' · '+word(w.family):''),'manager'),status(m?.status??'unknown'));
       c.append(el('p','wp-muted',m?.reden??'Geen toewijzing bevestigd'));
       if(w)c.append(el('p','wp-muted','Toestel '+word(w.deviceId)+' · '+elapsed(w.heartbeatAt,now)));if(m?.fallbackWorkerId)c.append(el('p','wp-muted','Voorgesteld alternatief: '+word(m.fallbackWorkerId)+' · geen promotie'));
       managerGrid.append(c);
-     }managers.append(managerGrid);
-    const porstok=section('Porstok','Kies een exact doel · verzending nog vergrendeld');porstok.dataset.wpSection='porstok';porstok.tabIndex=-1;
-    const porForm=el('div','wp-por-form');
+     }const managersToggle=el('button','wp-coord-toggle',open.managers?'Verberg managers':(p.staat==='geen-bron'||p.staat==='ongeldig'?'2 stoelen · onbekend':'Bekijk '+p.managers.filter(m=>m.workerId!==null).length+'/2 toegewezen'));managersToggle.type='button';managersToggle.dataset.wpFocus='managers-toggle';managersToggle.setAttribute('aria-controls',managerGrid.id);managersToggle.setAttribute('aria-expanded',String(!smal||open.managers));managersToggle.onclick=()=>{open.managers=!open.managers;render();};managers.append(managersToggle,managerGrid);
+    const porstok=section('Porstok','Kies een exact doel · verzending nog vergrendeld');porstok.dataset.wpSection='porstok';porstok.dataset.wpExpanded=String(!smal||open.porstok);porstok.tabIndex=-1;
+    const porForm=el('div','wp-por-form');porForm.id=instantie+'-por-form';porForm.hidden=smal&&!open.porstok;
     const deviceOptions=p.devices.map(d=>[d.id,KIND[d.kind]+' · '+word(d.id)]);
     if(!deviceOptions.some(([id])=>id===por.device))por.device='';
     const projectOptions=ids.map(id=>[id,word(id)]);
@@ -149,9 +150,9 @@ export function monteerWerkploeg(root,{beeld=null,synthetic=false,variant='contr
     if(!taskOptions.some(([id])=>id===por.task))por.task='';
     function porSelect(key,title,options,placeholder){const wrap=el('label','wp-field');wrap.append(el('span','',title));const sel=el('select');sel.dataset.wpFocus='por-'+key;for(const [v,l] of [['',placeholder],...options]){const opt=el('option','',l);opt.value=v;sel.append(opt);}sel.value=por[key];sel.disabled=!options.length;sel.onchange=()=>{por[key]=sel.value;if(key==='device'||key==='project'){por.worker='';por.task='';}else if(key==='worker')por.task='';render();};wrap.append(sel);return wrap;}
     porForm.append(porSelect('device','Toestel',deviceOptions,'Kies toestel'),porSelect('project','Project',projectOptions,'Kies project'),porSelect('worker','AI',workerOptions,'Kies toegewezen AI'),porSelect('task','Taak',taskOptions,'Kies taak'));
-    const porBtn=el('button','wp-por-button','Porstok');porBtn.type='button';porBtn.disabled=true;porBtn.setAttribute('aria-describedby','wp-por-help');
-    const porHelp=el('p','wp-muted',synthetic?'DEMO · geen opdracht wordt verstuurd.':'Vergrendeld: geen geverifieerde uitvoerroute of autorisatie gekoppeld.');porHelp.id='wp-por-help';
-    porForm.append(porBtn,porHelp);porstok.append(porForm);
+    const porBtn=el('button','wp-por-button','Porstok');porBtn.type='button';porBtn.disabled=true;porBtn.setAttribute('aria-describedby',instantie+'-por-help');
+    const porHelp=el('p','wp-muted',synthetic?'DEMO · geen opdracht wordt verstuurd.':'Vergrendeld: geen geverifieerde uitvoerroute of autorisatie gekoppeld.');porHelp.id=instantie+'-por-help';
+    porForm.append(porBtn,porHelp);const porToggle=el('button','wp-coord-toggle',open.porstok?'Verberg selectie':'Vergrendeld · kies doel');porToggle.type='button';porToggle.dataset.wpFocus='porstok-toggle';porToggle.setAttribute('aria-controls',porForm.id);porToggle.setAttribute('aria-expanded',String(!smal||open.porstok));porToggle.onclick=()=>{open.porstok=!open.porstok;render();};porstok.append(porToggle,porForm);
     root.append(add(el('div','wp-coordination'),managers,porstok));
     const deck=el('div','wp-deck');
     const people=section('Uitvoerders','Gelijkwaardige collega’s · aantoonbare sterktes');people.dataset.wpSection='people';people.tabIndex=-1;
@@ -186,7 +187,7 @@ export function monteerWerkploeg(root,{beeld=null,synthetic=false,variant='contr
     root.append(el('footer','wp-footer','Alleen lezen · deze component start, stopt of verplaatst geen AI. Beschikbaarheid en credits worden niet geraden.'));
     if(active)root.querySelector('[data-wp-focus="'+active+'"]')?.focus();
   }
-  render();
+  render();const mediaChange=()=>render();media?.addEventListener?.('change',mediaChange);
   const handle=timer?setInterval(()=>{if(!disposed&&leesBeeld(beeld,{now:klok(),synthetic,maxAgeMs}).staat!==lastState)render();},15000):null;
-  return Object.freeze({update(nieuw){if(disposed)return;beeld=nieuw;render();},destroy(){disposed=true;if(handle!==null)clearInterval(handle);root.replaceChildren();delete root.dataset.werkploegUi;delete root.dataset.variant;delete root.dataset.bron;},getVariant(){return variant;}});
+  return Object.freeze({update(nieuw){if(disposed)return;beeld=nieuw;render();},destroy(){disposed=true;media?.removeEventListener?.('change',mediaChange);if(handle!==null)clearInterval(handle);root.replaceChildren();delete root.dataset.werkploegUi;delete root.dataset.variant;delete root.dataset.bron;},getVariant(){return variant;}});
 }
