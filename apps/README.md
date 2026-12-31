@@ -7,6 +7,7 @@ Deze apps staan hier zodat elke AI eraan kan werken. Lees eerst [`LEES_DIT_EERST
 | StudyBuddy | [`studybuddy/`](studybuddy/README.md) | studeren: lessen, oefeningen, quiz en podcast (met voorbeeldinhoud) |
 | SneakPeak | [`sneakpeak/`](sneakpeak/README.md) | lessen opnemen met laptop en gsm |
 | JobHunter | [`jobhunter/`](jobhunter/README.md) | solliciteren in één app |
+| Tradebot | [`tradebot/`](tradebot/README.md) | nepgeld-skelet: candle/order/trade-controles en verzonnen testdata (T2) |
 | Webshop Projectplanner | [`webshop-projectplanner/`](webshop-projectplanner/README.md) | planner voor een schoolopdracht |
 | Hey Lola | [`hey-lola/`](hey-lola/README.md) | persoonlijke stem-werkplek; code in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola), hier alleen de plannen |
 

@@ -52,6 +52,19 @@
       "klaar": false
     },
     {
+      "id": "tradebot",
+      "naam": "Tradebot",
+      "map": "apps/tradebot",
+      "pictogram": "pictogram.svg",
+      "start": "index.html",
+      "versie": "0.1.0",
+      "toestellen": [
+        "desktop"
+      ],
+      "netwerk": [],
+      "klaar": false
+    },
+    {
       "id": "webshop-projectplanner",
       "naam": "Webshop Projectplanner",
       "map": "apps/webshop-projectplanner",
