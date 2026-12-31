@@ -22,10 +22,23 @@ node launcher/start.mjs      # http://localhost:4173
 ## Wat nog niet kan
 | Onderdeel | Taak |
 | --- | --- |
-| Apps binnen de launcher openen, veilig afgeschermd | #473 |
 | Gegevens bewaren zonder Claude | #474 |
 | Tellers op de tegels, "wacht op jou" | #472 |
 | Installeren op de gsm, terugknop | #476 |
+
+## Afgeschermd kader (#473)
+Elke app opent in een `iframe` met alleen `sandbox="allow-scripts"`: geen toegang tot de launcher, andere apps of Tauri. De app praat via berichten met de launcher (`launcher/brug.mjs`, testbaar in `launcher/tests/brug.test.mjs`).
+
+| Punt uit #473 | Wat er is | Getest / nagebootst |
+|---|---|---|
+| 1. Afgeschermd kader | `launcher/kader.mjs` opent de app in een sandboxed iframe; `scherm.mjs` toont het kader met een terugknop | Nagebootst in `launcher/tests/kader.test.mjs`; **niet** in de Windows-app of Android-APK gedraaid |
+| 2. Berichten controleren | Afzender (`event.source === iframe.contentWindow`), vorm, actie en grootte (max. 64 KB) | Getest in `brug.test.mjs`, ook zonder `Buffer` (zoals in een browser) |
+| 3. Functies | `opslag` (alleen `sf-app:<appId>:<sleutel>`), `teller`, `thema`, `terug`, `net` | Getest met een kwaadaardige testapp |
+| 4. `net` alleen https uit `app.json` | `isToegestaneNetUrl`: alleen https-adressen uit `app.netwerk`, geen wachtwoorden, max. 512 KB antwoord | Getest |
+| 5. Vastloper en terug | Het kader is een apart iframe; de terugknop en de Android-terugknop sluiten het altijd | Nagebootst; echte vastloper niet geprobeerd |
+| 6. `studio-brug.js` en nepversie | `launcher/studio-brug.js` voor apps, `studio-brug-nep.js` om los te testen | Getest |
+
+Nog niet gedaan: de echte apps (JobHunter, StudyBuddy, ...) laden `studio-brug.js` nog niet; en testen op een echt Windows- en Android-toestel.
 
 ## Gsm-gevoel (#476)
 De launcher is een installeerbare PWA (`manifest.webmanifest`, `sw.mjs`, PNG-iconen). De gsm-laag zit in `gsm.mjs` en `gsm-kern.mjs` en raakt de bestaande schermlogica niet.

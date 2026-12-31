@@ -106,6 +106,33 @@ test("gedeelde link wordt niet aan andere apps geplakt en stand wordt vers gelez
   assert.equal(omg.open.at(-1)[0], "https://studie.example/");
 });
 
+test("met de launcher-hook opent een app in het kader in plaats van een nieuw tabblad", async () => {
+  const omg = maakOmgeving();
+  await omg.laad();
+  await window.fetch("../apps/overzicht.json");
+  omg.stelAdresIn("studybuddy", "https://studie.example/");
+  const calls = [];
+  window.sfOpenApp = (x) => { calls.push(x); return true; };
+  window.open("https://studie.example/", "_blank", "noopener,noreferrer");
+  assert.equal(omg.open.length, 0, "geen nieuw tabblad");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].adres, "https://studie.example/");
+  assert.equal(calls[0].app.id, "studybuddy");
+  assert.equal(calls[0].test, false);
+
+  // Test-adres gaat als test door, zodat het kader eigen opslag gebruikt.
+  localStorage.setItem(SLEUTEL, JSON.stringify({ soort: SLEUTEL, adressen: { studybuddy: "https://studie.example/" }, testadressen: { studybuddy: "https://proef.example/" } }));
+  window.open("https://proef.example/", "_blank", "noopener,noreferrer");
+  assert.equal(calls.at(-1).test, true);
+  assert.equal(calls.at(-1).adres, "https://proef.example/");
+
+  // Weigert de hook, dan opent de app gewoon in een nieuw tabblad.
+  window.sfOpenApp = () => false;
+  window.open("https://studie.example/", "_blank", "noopener,noreferrer");
+  assert.equal(omg.open.at(-1)[0], "https://studie.example/");
+  delete window.sfOpenApp;
+});
+
 test("geslaagde fetch vernieuwt de cache; bij offline komt de app-lijst terug", async () => {
   const omg = maakOmgeving();
   await omg.laad();

@@ -5,9 +5,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8", ".png": "image/png" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8", ".png": "image/png" };
 const TOEGELATEN = new Set([
   "launcher/index.html", "launcher/scherm.mjs", "launcher/kern.mjs", "launcher/gsm.mjs", "launcher/gsm-kern.mjs",
+  "launcher/brug.mjs", "launcher/kader.mjs", "launcher/studio-brug.js", "launcher/studio-brug-nep.js",
   "launcher/sw.mjs", "launcher/manifest.webmanifest", "launcher/icoon-192.png", "launcher/icoon-512.png",
   "apps/overzicht.json",
 ]);
