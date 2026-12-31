@@ -49,7 +49,7 @@ test('explicit synthetic demo never invokes native RPC; real source never accept
   assert.equal(data.items.some(r=>r.link),false);
   h=mock('',async()=>({ok:true,alleen_lezen:false,items:[{id:'synthetic'}]}));
   assert.equal((await nativeUI(h.win,h.doc).lees()).ok,false);
-  h=mock('',async()=>({ok:true,alleen_lezen:true,items:[{id:'synthetic'}]}));
+  h=mock('',async()=>({ok:true,alleen_lezen:true,noodstop:false,score_max:5,items:[{id:'synthetic'}]}));
   assert.equal((await nativeUI(h.win,h.doc).lees()).ok,true);
 });
 test('native app config and capabilities have distinct identity, no remote access or JS opener grants',()=>{
@@ -69,9 +69,10 @@ test('native build accepts CRLF checkout and refuses stale/symlinked output',()=
   const bronnen=Object.fromEntries(keys.map((k,i)=>[k,read(paths[i]).replace(/\r?\n/g,'\r\n')]));
   assert.doesNotThrow(()=>new vm.Script(maakNative(bronnen,read('../native.css')).js));
   const dir={isDirectory:()=>true,isSymbolicLink:()=>false};
-  const file={isFile:()=>true,isSymbolicLink:()=>false};
+  const file={isFile:()=>true,isSymbolicLink:()=>false,nlink:1};
   const io={lstatSync:p=>p.endsWith('dist')?dir:file,readdirSync:()=>['index.html','app.js','style.css']};
   assert.doesNotThrow(()=>controleerDist('dist',io));
   assert.throws(()=>controleerDist('dist',{...io,readdirSync:()=>['index.html','voorbeeld-private.txt']}),/Unexpected/);
   assert.throws(()=>controleerDist('dist',{...io,lstatSync:p=>p.endsWith('dist')?dir:{...file,isSymbolicLink:()=>true}}),/Unsafe/);
+  assert.throws(()=>controleerDist('dist',{...io,lstatSync:p=>p.endsWith('dist')?dir:{...file,nlink:2}}),/Unsafe/);
 });
