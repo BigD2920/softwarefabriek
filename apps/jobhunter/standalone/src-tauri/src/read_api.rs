@@ -19,7 +19,7 @@ fn script_request(script_id: &str) -> Option<(Url,Value)> {
     if !(20..=200).contains(&script_id.len()) ||
       !script_id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') {return None;}
     let url=Url::parse(&format!("https://script.googleapis.com/v1/scripts/{}:run",script_id)).ok()?;
-    Some((url,json!({"function":"jhLijstVoorEigenaar","parameters":[],"devMode":false})))
+    Some((url,json!({"function":"jhNativeLijst","parameters":[],"devMode":false})))
 }
 fn error() -> Value {json!({"ok":false,"code":"LEZEN","alleen_lezen":true,"items":[]})}
 fn read_result(raw: &[u8]) -> Value {
@@ -27,7 +27,11 @@ fn read_result(raw: &[u8]) -> Value {
     let Ok(v)=serde_json::from_slice::<Value>(raw) else {return error();};
     if v["done"]!=true || v.get("error").is_some() {return error();}
     let r=&v["response"]["result"];
-    if r["ok"]!=true || r["alleen_lezen"]!=true{return error();}
+    if r["schema_version"]!=1 || r["alleen_lezen"]!=true{return error();}
+    if r["ok"]!=true {
+        return match r["code"].as_str(){Some("GEEN_TOEGANG")=>crate::auth::error("GEEN_TOEGANG"),Some("CONFIG")=>crate::auth::error("CONFIG"),_=>error()};
+    }
+    let Some(gelezen)=r["gelezen_op"].as_str().filter(|s|!s.is_empty()&&s.len()<=64)else{return error();};
     let Some(noodstop)=r["noodstop"].as_bool()else{return error();};
     let Some(max)=r["score_max"].as_u64().filter(|n|[5,10,100].contains(n))else{return error();};
     let Some(items)=r["items"].as_array().filter(|rows|rows.len()<=MAX_ITEMS)else{return error();};
@@ -49,7 +53,7 @@ fn read_result(raw: &[u8]) -> Value {
         out.push(Value::Object(item));
     }
     json!({"ok":true,"alleen_lezen":true,"score_max":max,
-      "noodstop":noodstop,"items":out})
+      "noodstop":noodstop,"gelezen_op":gelezen,"items":out})
 }
 
 /// Fixed Google endpoint, fixed read-only method, no redirects and bounded
@@ -63,6 +67,8 @@ pub(super) async fn read_script(script_id: &str, bearer: &str) -> Value {
     let Ok(client)=reqwest::Client::builder().redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(15)).build()else{return error();};
     let Ok(mut response)=client.post(url).bearer_auth(bearer).json(&body).send().await else {return error();};
+    if response.status()==reqwest::StatusCode::UNAUTHORIZED{return crate::auth::error("AUTH_REQUIRED");}
+    if response.status()==reqwest::StatusCode::FORBIDDEN{return crate::auth::error("GEEN_TOEGANG");}
     if !response.status().is_success() || response.content_length().is_some_and(|n|n>LIMIT as u64){return error();}
     let mut bytes=Vec::new();
     loop {
@@ -80,12 +86,12 @@ mod tests {
     #[test] fn exact_fixed_api_no_write_or_injection(){
         let (url,body)=script_request("synthetic_script_identifier_abc").unwrap();
         assert_eq!(url.as_str(),"https://script.googleapis.com/v1/scripts/synthetic_script_identifier_abc:run");
-        assert_eq!(body,json!({"function":"jhLijstVoorEigenaar","parameters":[],"devMode":false}));
+        assert_eq!(body,json!({"function":"jhNativeLijst","parameters":[],"devMode":false}));
         assert!(script_request("../../private").is_none());
         assert!(script_request("https://example.invalid/x").is_none());
     }
     #[test] fn response_must_be_read_only_and_projection_removes_extra_fields(){
-        let raw=json!({"done":true,"response":{"result":{"ok":true,"alleen_lezen":true,
+        let raw=json!({"done":true,"response":{"result":{"schema_version":1,"ok":true,"alleen_lezen":true,"gelezen_op":"2027-01-01T10:00:00Z",
           "score_max":5,"noodstop":false,"items":[{"id":"fictief","titel":"Voorbeeld","score":4,"notitie":"not for the UI","token":"fake"}]}}});
         let v=read_result(raw.to_string().as_bytes());
         assert_eq!(v["ok"],true);assert_eq!(v["items"][0]["score"],4);
