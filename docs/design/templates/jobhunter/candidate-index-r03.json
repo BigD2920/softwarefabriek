@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "entries": [
+    {
+      "candidateId": "r03-14-reiskaart",
+      "roundId": "ronde-03",
+      "version": 1,
+      "manifest": "r03-14-reiskaart/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r03-15-kanban",
+      "roundId": "ronde-03",
+      "version": 1,
+      "manifest": "r03-15-kanban/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r03-16-bewijs",
+      "roundId": "ronde-03",
+      "version": 1,
+      "manifest": "r03-16-bewijs/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r03-17-briefatelier",
+      "roundId": "ronde-03",
+      "version": 1,
+      "manifest": "r03-17-briefatelier/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r03-18-dagselectie",
+      "roundId": "ronde-03",
+      "version": 1,
+      "manifest": "r03-18-dagselectie/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r03-19-vergelijklab",
+      "roundId": "ronde-03",
+      "version": 1,
+      "manifest": "r03-19-vergelijklab/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r03-20-bedrijvenradar",
+      "roundId": "ronde-03",
+      "version": 1,
+      "manifest": "r03-20-bedrijvenradar/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    }
+  ]
+}

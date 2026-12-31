@@ -1,0 +1,3 @@
+# Hash-gepinde catalogusbytes: geen CRLF-conversie bij checkout.
+*.json -text
+*.png -text

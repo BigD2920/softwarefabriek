@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-02",
+  "candidateId": "r02-02-signal-terminal",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "5d506528055ef15eec11ddaa64821a51aba1b958c97ebf023fecde310034353c",
+      "mediaType": "image/png",
+      "width": 1673,
+      "height": 940,
+      "panels": [
+        "mobile",
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "review": {
+    "privacy": "passed",
+    "privacyEvidence": "Beeld bevat fictieve vacatures en generieke UI; originele C2PA metadata gecontroleerd op account-/privédata. Alleen provider certificaatinformatie aangetroffen waar van toepassing.",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending"
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "identity-reference-copy",
+    "sourceName": "JobHunter concepten ronde 02 – B Signal Terminal",
+    "sourceSha256": "5d506528055ef15eec11ddaa64821a51aba1b958c97ebf023fecde310034353c",
+    "missingMetadataReason": "Exacte backendmodelversie, bronprompt-/fixturehash en basiscommit niet vastgelegd in de oorspronkelijke proef. Kosten niet gemeten, geen aankoopactie uitgevoerd. Gebruiker gaf toestemming geselecteerde beelden in eigen repo te bewaren. Geen licentieclaim."
+  },
+  "inspiredBy": [
+    {
+      "candidateId": "r01-05-terminal",
+      "version": 1,
+      "sha256": "2a00f92d236cd80635f8d93adb0c82e53952b5f0cc50ae5e0f97a8e8134d0395"
+    },
+    {
+      "candidateId": "r01-08-focus",
+      "version": 1,
+      "sha256": "ec0f70df39c183f47ec26ecfc53d75277cf7f593b11fa7e992845bb034607995"
+    },
+    {
+      "candidateId": "r01-15-signal",
+      "version": 1,
+      "sha256": "6b8610b702645b44624f9f6fc8a8a7f21498544073c52b64c1ac9e0b161d37c1"
+    }
+  ],
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "selected-reference",
+  "selectionFeedback": "Opgenomen in gekozen themapakket A–D; #05 Terminal, #08 Focus en #15 Signal.",
+  "themeDirectionApproved": {
+    "state": "approved",
+    "scope": "Wisselbare thema-interface in instellingen van JobHunter, huidige beveiligde alleen-lezen koppeling behouden",
+    "liveWriteOrSendApproved": false
+  },
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build",
+    "note": "Dit is inspiratiebeeld, niet de geteste codeversie; afzonderlijke implementatie-PR vereist."
+  }
+}
