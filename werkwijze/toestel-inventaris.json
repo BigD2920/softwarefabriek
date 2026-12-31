@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "kind": "historical-observation",
+  "observedAt": "2026-12-31T20:15:00Z",
+  "timePrecision": "minute-approximate",
+  "source": "Lokale read-only commandresolutie en ondersteunde Orchestrator session ls metadata voor project softwarefabriek; geen privétraces of sessiehistoriek.",
+  "notice": "Dit is een momentopname van installatie en geregistreerde sessies, geen live heartbeat, login-, quota- of beschikbaarheidsbewijs. Een werkende sessie is niet automatisch bewijs voor een specifieke taak of rol.",
+  "devices": [
+    {
+      "id": "laptop",
+      "label": "Laptop",
+      "installedCommands": [
+        "aider",
+        "agy",
+        "autohand",
+        "claude",
+        "cline",
+        "codex",
+        "cn",
+        "copilot",
+        "crush",
+        "gemini",
+        "goose",
+        "kilo",
+        "kiro-cli",
+        "vibe",
+        "openhands",
+        "qwen",
+        "kimi",
+        "pi",
+        "ollama"
+      ],
+      "registeredSessions": {
+        "total": 6,
+        "rows": [
+          {
+            "worker": "Antigravity",
+            "harness": "agy",
+            "state": "working",
+            "count": 1
+          },
+          {
+            "worker": "Kiro",
+            "state": "exited",
+            "count": 2
+          },
+          {
+            "worker": "KiloCode",
+            "state": "exited",
+            "count": 1
+          },
+          {
+            "worker": "OpenCode",
+            "state": "exited",
+            "count": 1
+          },
+          {
+            "worker": "Codex",
+            "state": "exited",
+            "count": 1
+          }
+        ]
+      },
+      "availableVerified": 0,
+      "availability": "unknown",
+      "source": "ao session ls (metadata), geïnstalleerde CLI-resolutie"
+    },
+    {
+      "id": "desktop",
+      "label": "Vaste pc",
+      "installedCommands": [
+        "aider",
+        "agy",
+        "autohand",
+        "claude",
+        "cline",
+        "codex",
+        "cn",
+        "copilot",
+        "crush",
+        "gemini",
+        "goose",
+        "kilo",
+        "kiro-cli",
+        "vibe",
+        "openhands",
+        "qwen",
+        "kimi",
+        "pi",
+        "ollama"
+      ],
+      "registeredSessions": {
+        "total": 18,
+        "rows": [
+          {
+            "worker": "OpenCode-v2",
+            "state": "exited",
+            "count": 7
+          },
+          {
+            "worker": "OpenCode-v2",
+            "state": "idle",
+            "count": 1
+          },
+          {
+            "worker": "KiloCode",
+            "state": "exited",
+            "count": 7
+          },
+          {
+            "worker": "KiloCode",
+            "state": "working",
+            "count": 1
+          },
+          {
+            "worker": "Kiro",
+            "state": "exited",
+            "count": 1
+          },
+          {
+            "worker": "Cline",
+            "state": "exited",
+            "count": 1
+          }
+        ]
+      },
+      "availableVerified": 0,
+      "availability": "unknown",
+      "source": "ao session ls (metadata), geïnstalleerde CLI-resolutie",
+      "followup": {
+        "worker": "OpenCode-v2",
+        "model": "opencode/nemotron-3.5-lightning-free",
+        "action": "exact één op eigenaarverzoek gerichte onafhankelijke UX-review verzonden",
+        "delivery": "dispatched",
+        "observedSessionState": "working",
+        "decision": "geen andere sessies opnieuw gemeten na verzending; geen resultaat of precieze quota/facturering geverifieerd",
+        "priceEvidence": "https://opencode.ai/docs/console/models"
+      }
+    }
+  ]
+}
