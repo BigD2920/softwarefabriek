@@ -15,7 +15,8 @@ fn config(app:&tauri::AppHandle)->Option<NativeConfig>{
 #[tauri::command]
 async fn native_auth_status(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Value{
     let cfg=config(&app);
-    let Ok(s)=state.0.try_lock()else{return auth::status(cfg.is_some(),false,false);};
+    let Ok(mut s)=state.0.try_lock()else{return auth::status(cfg.is_some(),false,false);};
+    if cfg.is_none(){s.session=None;s.block_refresh=true;}
     let verified=cfg.as_ref().and_then(|c|s.session.as_ref().filter(|session|session.valid_for(c)));
     auth::status(cfg.is_some(),verified.is_some(),verified.is_some_and(|v|v.remembered))
 }
@@ -24,9 +25,9 @@ async fn native_auth_status(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Va
 /// private script ID, email, OAuth client or token may be supplied by JS.
 #[tauri::command]
 async fn native_auth_start(app:tauri::AppHandle,webview:tauri::Webview,state:State<'_,SharedAuth>,remember:bool)->Value{
-    let Some(cfg)=config(&app)else{return auth::error("CONFIG");};
     let Ok(mut st)=state.0.try_lock()else{return auth::error("BUSY");};
     st.session=None;st.block_refresh=true;
+    let Some(cfg)=config(&app)else{return auth::error("CONFIG");};
     #[cfg(target_os="windows")]
     let grant=auth_windows::authorize(&cfg,remember).await;
     #[cfg(target_os="android")]
@@ -86,8 +87,8 @@ async fn resume(_st:&mut AuthState,_cfg:NativeConfig)->Result<(),&'static str>{E
 /// fallback, no write methods. An unconfigured build remains empty.
 #[tauri::command]
 async fn lees_vacatures(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Value{
-    let Some(cfg)=config(&app)else{return auth::error("CONFIG");};
     let Ok(mut st)=state.0.try_lock()else{return auth::error("BUSY");};
+    let Some(cfg)=config(&app)else{st.session=None;st.block_refresh=true;return auth::error("CONFIG");};
     if !st.session.as_ref().is_some_and(|s|s.valid_for(&cfg)){
         st.session=None;
         if let Err(e)=resume(&mut st,cfg).await{
