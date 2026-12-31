@@ -38,6 +38,15 @@ Uitgezocht in plaats van aangenomen (bronnen 30-12-2026):
 - `ao agent default` toont maar 3 vaste modellen: agy = claude-opus-5-5-high, claude-code = claude-opus-5-6, codex = gpt-6-luna. Dat is **instelling**, niet getest.
 - `ao agent ls` toont alleen of een agent ingelogd lijkt, geen modellen. **Werkelijk getest: nog geen enkele.** Zie §4.
 
+### 2c. Abonnementen van de eigenaar (31-12-2026, door hem gemeld)
+| Dienst | Kosten | Gebruik |
+|---|---|---|
+| Claude, Perplexity | betaald | Managers: plannen, verdelen, nakijken. Zuinig |
+| ChatGPT (gratis maand, einddatum nog na te vragen) | gratis tot het einde; opzeggen vóór verlenging | **Nu maximaal benutten:** Codex (ook online op de repo) voor code en nakijken, en de belangrijkste beelden. Beelden en Codex delen één limiet per 5 uur en per week ([OpenAI](https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits)) |
+| Google Pro via school | gratis | Gemini: veel beelden, bewerkingen, dia's en documenten. Of Antigravity en Flow hogere limieten geven op dit account is niet nagekeken; Google geeft AI Pro normaal alleen op persoonlijke accounts ([Google](https://one.google.com/intl/en_us/about/google-ai-plans/)) |
+
+Jules stopt op 31-12-2026: niet meer gebruiken.
+
 ## 3. Een taak goed opdelen (taakkaart)
 Elke taak voor een uitvoerder bevat:
 - **Soort werk** (een rij uit §2) en **voorgestelde AI** + reserve.
