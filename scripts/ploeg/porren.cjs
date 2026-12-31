@@ -87,7 +87,9 @@ async function main() {
   // Twee keer klikken mag geen twee rondes tegelijk starten: dat kan een kleine pc niet aan.
   const slot = path.join(map, "porren.slot");
   try { const pid = +fs.readFileSync(slot, "utf8"); if (pid !== process.pid && Date.now() - fs.statSync(slot).mtimeMs < 18e5) { process.kill(pid, 0); console.log("Er loopt al een ronde. Wacht tot die klaar is."); return; } } catch {}
-  fs.writeFileSync(slot, String(process.pid)); process.on("exit", () => { try { fs.unlinkSync(slot); } catch {} });
+  try { fs.unlinkSync(slot); } catch {}
+  try { fs.writeFileSync(slot, String(process.pid), { flag: "wx" }); } catch { console.log("Er loopt al een ronde. Wacht tot die klaar is."); return; } // wx: van twee klikken op hetzelfde moment wint er één
+  process.on("exit", () => { try { fs.unlinkSync(slot); } catch {} });
   const groepen = { "MANAGERS": [], "WERKT": [], "ACHTER DE HAND": [], "WERKT NIET": [], "OVERGESLAGEN": [] }, zet = (g, naam, t) => groepen[g].push(`${naam}: ${t}`), titel = (s) => `${(s.n || s.id).slice(0, 45)} (${s.h})`;
   // Staat de bouwploeg van Hey Lola op deze pc? Zet dan aan wat uit staat: ploeg, schermpje, wakker houden en de lokale AI. Dat werkt zonder Claude en Antigravity.
   const aan = path.join(thuis, "council-bouw", "fabriek", "lola", "aanzetten.mjs");
