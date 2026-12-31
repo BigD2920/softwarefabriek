@@ -82,6 +82,7 @@ impl Drop for Session{fn drop(&mut self){self.access.zeroize();}}
 impl Session{
     pub fn valid_for(&self,cfg:&NativeConfig)->bool{self.config==*cfg&&self.expires_at>Instant::now()+Duration::from_secs(10)}
     pub fn access(&self)->&str{&self.access}
+    pub fn config(&self)->&NativeConfig{&self.config}
 }
 pub async fn verify(grant:&Grant,cfg:NativeConfig,remembered:bool)->Result<Session,&'static str>{
     if !bounded(&grant.access,8192)||!exact_scopes(&grant.scopes){return Err("SCOPE");}
