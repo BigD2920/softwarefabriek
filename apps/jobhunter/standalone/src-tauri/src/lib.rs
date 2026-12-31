@@ -21,7 +21,10 @@ fn invalidate(st:&mut AuthState,erase:bool)->Result<(),&'static str>{
 }
 
 #[tauri::command]
-async fn native_auth_status(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Value{
+async fn native_auth_status(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Result<Value,String>{
+    Ok(native_auth_status_inner(app,state).await)
+}
+async fn native_auth_status_inner(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Value{
     let cfg=config(&app);
     let Ok(mut s)=state.0.try_lock()else{return auth::status(cfg.is_some(),false,false,false,false);};
     if s.session.as_ref().is_some_and(|session|!cfg.as_ref().is_some_and(|c|session.matches_config(c))){
@@ -38,7 +41,10 @@ async fn native_auth_status(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Va
 /// Explicit new authorization. No URL, script ID, email, OAuth client or
 /// token accepted from JS. Clear previous stored grant before fresh consent.
 #[tauri::command]
-async fn native_auth_start(app:tauri::AppHandle,webview:tauri::Webview,state:State<'_,SharedAuth>,remember:bool)->Value{
+async fn native_auth_start(app:tauri::AppHandle,webview:tauri::Webview,state:State<'_,SharedAuth>,remember:bool)->Result<Value,String>{
+    Ok(native_auth_start_inner(app,webview,state,remember).await)
+}
+async fn native_auth_start_inner(app:tauri::AppHandle,webview:tauri::Webview,state:State<'_,SharedAuth>,remember:bool)->Value{
     let Ok(mut st)=state.0.try_lock()else{return auth::error("BUSY");};
     st.invalidate();
     let Some(cfg)=config(&app)else{return auth::error("CONFIG");};
@@ -68,7 +74,10 @@ async fn native_auth_start(app:tauri::AppHandle,webview:tauri::Webview,state:Sta
     json!({"ok":true,"authorized":true,"remembered":remembered})
 }
 #[tauri::command]
-async fn native_auth_logout(state:State<'_,SharedAuth>)->Value{
+async fn native_auth_logout(state:State<'_,SharedAuth>)->Result<Value,String>{
+    Ok(native_auth_logout_inner(state).await)
+}
+async fn native_auth_logout_inner(state:State<'_,SharedAuth>)->Value{
     let Ok(mut st)=state.0.try_lock()else{return auth::error("BUSY");};
     if let Err(e)=invalidate(&mut st,true){return auth::error(e);}
     json!({"ok":true,"authorized":false,"remembered":false})
@@ -91,7 +100,10 @@ async fn resume(_st:&mut AuthState,_cfg:NativeConfig,_explicit:bool)->Result<(),
 
 /// Fresh process may resume an OS-stored grant ONLY via this explicit command.
 #[tauri::command]
-async fn native_auth_resume(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Value{
+async fn native_auth_resume(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Result<Value,String>{
+    Ok(native_auth_resume_inner(app,state).await)
+}
+async fn native_auth_resume_inner(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Value{
     let Ok(mut st)=state.0.try_lock()else{return auth::error("BUSY");};
     st.invalidate();
     if st.cleanup_failed{return auth::error("LOCAL_CREDENTIAL_ERASE_FAILED");}
@@ -106,7 +118,10 @@ async fn native_auth_resume(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Va
 /// no write methods. Automatic refresh only within explicitly authenticated
 /// remembered session; never a fresh process, mismatch or revoked grant.
 #[tauri::command]
-async fn lees_vacatures(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Value{
+async fn lees_vacatures(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Result<Value,String>{
+    Ok(lees_vacatures_inner(app,state).await)
+}
+async fn lees_vacatures_inner(app:tauri::AppHandle,state:State<'_,SharedAuth>)->Value{
     let Ok(mut st)=state.0.try_lock()else{return auth::error("BUSY");};
     let Some(cfg)=config(&app)else{
         let had=st.session.is_some();
