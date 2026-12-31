@@ -10,7 +10,7 @@ function ref(n=1,app="demo"){
   const candidateId="r01-"+String(n).padStart(2,"0")+"-voorbeeld";
   const idx={candidateId,roundId:"ronde-01",version:1,manifest:candidateId+"/v1/manifest.json",selectionStatus:"selected-reference"};
   const m={schemaVersion:1,appId:app,candidateId,roundId:idx.roundId,version:1,parentVersion:null,
-    selectionStatus:idx.selectionStatus,kind:"static-mockup",review:{privacy:"passed",functional:"not-tested"},
+    selectionStatus:idx.selectionStatus,kind:"static-mockup",status:"te-beoordelen",review:{privacy:"passed",functional:"not-tested"},
     approval:{state:"not-approved-for-build"},assets:{reference:{path:"reference.png",mediaType:"image/png",
       sha256:SHA,width:1,height:1,panels:n%2?["desktop"]:["mobile"]}},
     provenance:{sourceSha256:"a".repeat(64)},generatorId:"test",model:null,createdAt:null};
@@ -101,13 +101,17 @@ test("filter, gebonden pagina, twee vergelijkingen met toetsenbordfocus",async()
 test("favorieten, drie scores, keuze en kopieerbare gestructureerde export",()=>{
   const h=harness(),o=storage();maakGalerij(h.container,{catalogus:[ref(1),ref(2)],opslag:o});
   buttons(h,"☆ Favoriet")[0].click();assert.equal(buttons(h,"★ Favoriet").length,1);
-  const dim=labeled(h,"SELECT","Helderheid voor Voorbeeld v1")[0];dim.value="5";dim.trigger("change");
-  const style=labeled(h,"SELECT","Stijl voor Voorbeeld v1")[0];style.value="4";style.trigger("change");
-  const choice=labeled(h,"SELECT","Voorkeur voor Voorbeeld v1")[0];choice.value="verfijnen";choice.trigger("change");
+  const dim=labeled(h,"SELECT","Helderheid voor Voorbeeld · demo · ronde-01 · r01-01-voorbeeld · v1")[0];dim.value="5";dim.trigger("change");
+  const style=labeled(h,"SELECT","Stijl voor Voorbeeld · demo · ronde-01 · r01-01-voorbeeld · v1")[0];style.value="4";style.trigger("change");
+  const choice=labeled(h,"SELECT","Voorkeur voor Voorbeeld · demo · ronde-01 · r01-01-voorbeeld · v1")[0];choice.value="verfijnen";choice.trigger("change");
   assert.deepEqual(o.reads,[SLEUTEL]);assert.ok(o.writes.every(([k])=>k===SLEUTEL));
   const saved=leesVoorkeuren(o.value());assert.equal(saved.entries[0].favoriet,true);
   assert.deepEqual(saved.entries[0].scores,{helderheid:5,stijl:4,gemak:null});
   assert.equal(saved.entries[0].keuze,"verfijnen");
+  all(h.container,n=>n.tagName==="BUTTON"&&(n.getAttribute("aria-label")||"").startsWith("Vergelijk "))[0].click();
+  assert.match(by(h,"og-card og-card-mini")[0].textContent,/Helderheid: 5/);
+  const scoreAfter=labeled(h,"SELECT","Helderheid voor Voorbeeld · demo · ronde-01 · r01-01-voorbeeld · v1")[0];scoreAfter.value="3";scoreAfter.trigger("change");
+  assert.match(by(h,"og-card og-card-mini")[0].textContent,/Helderheid: 3/);
   const favorite=all(h.container,n=>n.type==="checkbox")[0];favorite.checked=true;favorite.trigger("change");assert.equal(by(h,"og-card").length,1);
   buttons(h,"Voorkeuren exporteren")[0].click();const output=by(h,"og-export")[0];assert.equal(output.hidden,false);
   const exported=JSON.parse(output.value);assert.equal(exported.entries[0].keuze,"verfijnen");
