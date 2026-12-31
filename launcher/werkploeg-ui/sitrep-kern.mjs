@@ -103,7 +103,7 @@ export function leesSitrep(raw,{now=Date.now()}={}){
  if(names.size>500)return null;
  const sorted=a=>frozen([...(a??[])].sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id)));
  const rows=[...names].map(name=>{
-  const score=byScore.get(name)??null,bijdrage=byContribution.get(name)??null,eerlijk=byFair.get(name)??null,role=ROLES[name]??null;
+  const score=byScore.get(name)??null,bijdrage=byContribution.get(name)??null,eerlijk=byFair.get(name)??null,role=Object.hasOwn(ROLES,name)?ROLES[name]:null;
   const reviewsGiven=sorted(given.get(name)),reviewsReceived=sorted(received.get(name));
   const evidenceGroups=[];
   if(score&&(number(score.perGroup.coderen)||number(score.perGroup.testen)))evidenceGroups.push("code");
