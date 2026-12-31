@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "appId": "softwarefabriek",
+  "roundId": "ronde-01",
+  "candidateId": "r01-04-controlekamer",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "c43334d8ba035b2890eadfb0f417622bae826a05d09c0d8f20923cb028f026e3",
+      "mediaType": "image/png",
+      "width": 765,
+      "height": 510,
+      "panels": [
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "concept": {
+    "label": "S04",
+    "title": "Controlekamer",
+    "hypothesis": "Centrale werkbank per toestel met managerstoelen, projecttaken en heartbeat.",
+    "traits": [
+      "overzicht",
+      "visuele-analyse",
+      "samenwerking"
+    ]
+  },
+  "review": {
+    "privacy": "passed",
+    "privacyEvidence": "Origineel synthetisch contact sheet visueel gecontroleerd; fictieve UI en gegevens, geen echte personen, sollicitaties, apparaten, geheimen of foto's. Exact ongeschaald extract opnieuw gecodeerd naar PNG zonder bronmetadata.",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending"
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "unscaled-panel-extraction-png-reencode",
+    "sourceName": "softwarefabriek sf-r01-a — S04 Controlekamer",
+    "sourceSha256": "541cba321224799c1c176b15cd5d984d585e3fdc4777e1e054cda6d627ac900f",
+    "sourceWidth": 1536,
+    "sourceHeight": 1024,
+    "sourceCrop": [
+      0,
+      0,
+      765,
+      510
+    ],
+    "missingMetadataReason": "Built-in ImageGen backendmodelversie en oorspronkelijke prompt-/fixturehash niet vastgelegd; geen extra aankoopactie, werkelijke kosten onbekend. Broncontactblad niet gepubliceerd, afzonderlijk extract is exacte PNG kandidaatasset; geen licentieclaim."
+  },
+  "inspiredBy": [],
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "not-selected",
+  "selectionFeedback": "Nieuw functioneel ontwerpvoorstel, nog niet door eigenaar beoordeeld.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build",
+    "note": "Uitsluitend statisch synthetisch creatief concept; geen toestemming voor implementatie, inzet, opslag, dispatch of verzending."
+  }
+}

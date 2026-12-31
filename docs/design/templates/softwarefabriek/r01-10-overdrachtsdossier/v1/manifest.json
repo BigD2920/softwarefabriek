@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "appId": "softwarefabriek",
+  "roundId": "ronde-01",
+  "candidateId": "r01-10-overdrachtsdossier",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "a871396ed52826286ddafc509c19ae59d0353e6a9b5aabe4c7468f56c58958ba",
+      "mediaType": "image/png",
+      "width": 887,
+      "height": 443,
+      "panels": [
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "concept": {
+    "label": "S10",
+    "title": "Overdrachtsdossier",
+    "hypothesis": "Checkpoint, open werk en hervatbare checklist bij sessie-/quota-uitval.",
+    "traits": [
+      "lijst",
+      "verhaal",
+      "samenwerking"
+    ]
+  },
+  "review": {
+    "privacy": "passed",
+    "privacyEvidence": "Origineel synthetisch contact sheet visueel gecontroleerd; fictieve UI en gegevens, geen echte personen, sollicitaties, apparaten, geheimen of foto's. Exact ongeschaald extract opnieuw gecodeerd naar PNG zonder bronmetadata.",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending"
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "unscaled-panel-extraction-png-reencode",
+    "sourceName": "softwarefabriek sf-r01-b — S10 Overdrachtsdossier",
+    "sourceSha256": "a6d18dcf024ffa43d9acc0c072891975428f750cd8045a4c418d036480235863",
+    "sourceWidth": 1774,
+    "sourceHeight": 887,
+    "sourceCrop": [
+      0,
+      444,
+      887,
+      887
+    ],
+    "missingMetadataReason": "Built-in ImageGen backendmodelversie en oorspronkelijke prompt-/fixturehash niet vastgelegd; geen extra aankoopactie, werkelijke kosten onbekend. Broncontactblad niet gepubliceerd, afzonderlijk extract is exacte PNG kandidaatasset; geen licentieclaim."
+  },
+  "inspiredBy": [],
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "not-selected",
+  "selectionFeedback": "Nieuw functioneel ontwerpvoorstel, nog niet door eigenaar beoordeeld.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build",
+    "note": "Uitsluitend statisch synthetisch creatief concept; geen toestemming voor implementatie, inzet, opslag, dispatch of verzending."
+  }
+}
