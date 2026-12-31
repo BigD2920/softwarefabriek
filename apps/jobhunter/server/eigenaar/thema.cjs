@@ -105,7 +105,7 @@ html[data-jh-theme=lounge]{--bg:#2d2130;--card:#38293d;--ink:#fcf1f5;--muted:#d0
 .jh-swatch em{background:var(--sw-card);border-radius:2px;border:1px solid #888}
 #jh-theme-status{min-height:1.4em}
 #k-eigenaar-historie ul{padding-left:22px;overflow-wrap:anywhere}
-.k-filter-box summary{min-height:30px;padding:4px 0}
+.k-filter-box summary{min-height:44px;padding:12px 0;line-height:1.4}
 @media(min-width:900px){.k-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.k-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){
  .k-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto}
