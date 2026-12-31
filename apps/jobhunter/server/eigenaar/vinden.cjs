@@ -22,9 +22,10 @@ function maakVinden() {
   function filterSorteer(items,zoek='',sortering='fit',max=5) {
     const woorden=norm(zoek).slice(0,120).split(/\s+/).filter(Boolean);
     const lijst=(Array.isArray(items)?items:[]).filter(r=>r&&woorden.every(w=>
-      [r.titel,r.bedrijf,r.gemeente].some(s=>norm(s).includes(w))));
+      [r.titel,r.bedrijf,r.gemeente].some(s=>w.length===1 ? norm(s).split(/[^\p{L}\p{N}]+/u).some(t=>t.startsWith(w)) : norm(s).includes(w))));
     const fit=(a,b)=>cmp(score(a,max),score(b,max),true)||
-      cmp(deadline(a.deadline),deadline(b.deadline))||cmp(num(a.reistijd_min),num(b.reistijd_min));
+      cmp(deadline(a.deadline),deadline(b.deadline))||cmp(num(a.reistijd_min),num(b.reistijd_min))||
+      String(sleutel(a)??'').localeCompare(String(sleutel(b)??''));
     return lijst.sort((a,b)=>{
       switch(sortering){
         case 'reistijd':return cmp(num(a.reistijd_min),num(b.reistijd_min))||fit(a,b);
@@ -105,7 +106,7 @@ function maakVinden() {
   return {filterSorteer,deadline,sleutel,maakVergelijker,samenvatting,tekenVergelijk};
 }
 const script='window.JHVinden = ('+maakVinden.toString()+')();';
-const markup='<section class="jh-vinden" aria-label="Vacatures zoeken en sorteren"><label><span>Zoek functie, bedrijf of gemeente</span><input id="jh-zoek" type="search" maxlength="120" placeholder="Zoek vacatures"></label><label><span>Sorteren</span><select id="jh-sorteer"><option value="fit">Beste bekende score</option><option value="reistijd">Kortste bekende reistijd</option><option value="loon">Hoogste bekende loonondergrens</option><option value="deadline">Vroegste bekende deadline</option></select></label><button id="jh-reset" type="button">Wis zoekopdracht en filters</button><p class="jh-vinden-uitleg">Onbekende waarden staan onderaan bij sorteren. Loon sorteert op bekende ondergrens, geen schatting.</p></section>'+
+const markup='<section class="jh-vinden" aria-label="Vacatures zoeken en sorteren"><label><span>Zoek functie, bedrijf of gemeente</span><input id="jh-zoek" type="search" maxlength="120" autocomplete="off" placeholder="Zoek vacatures"></label><label><span>Sorteren</span><select id="jh-sorteer"><option value="fit">Beste bekende score</option><option value="reistijd">Kortste bekende reistijd</option><option value="loon">Hoogste bekende loonondergrens</option><option value="deadline">Vroegste bekende deadline</option></select></label><button id="jh-reset" type="button">Wis zoekopdracht en filters</button><p class="jh-vinden-uitleg">Onbekende waarden staan onderaan bij sorteren. Loon sorteert op bekende ondergrens, geen schatting.</p></section>'+
 '<section class="jh-vergelijk" aria-label="Vacaturevergelijking"><div class="jh-vergelijk-kop"><h2 id="jh-vergelijk-kop" tabindex="-1" aria-live="polite">Vergelijken (0/2)</h2><button id="jh-vergelijk-wis" type="button">Wis vergelijking</button></div><p id="jh-vergelijk-melding" role="status" aria-live="polite"></p><div id="jh-vergelijk-lijst" class="jh-vergelijk-lijst"></div></section>';
 const css=`
 /* Owner-only search and comparison; theme tokens remain authoritative. */
