@@ -38,7 +38,8 @@
       "6b9556bb8e01eaba7f3847a87e4e2e73c80ea9f72327066f6d2cd21c2365337f",
       "71737efdedfb6f16924c0744bf4e97e38845dc13108716ac641cacb7fa918f8b",
       "2f531edf6dcfcaa129503863fac0b102ea8f16d98546365013bf0b40b4e516aa",
-      "e423df570148fd8c3af26a2d12f9c352f45315e7be356bb32cfd60d34fca3620"
+      "e423df570148fd8c3af26a2d12f9c352f45315e7be356bb32cfd60d34fca3620",
+      "b699560d516719f2cc9a75d415336edcc35c8fc8e4291e28abc1f26cd7364683"
     ]
   },
   "entries": [
@@ -1523,6 +1524,46 @@
       "sterkte": "Snelle opvolging van reviewfeedback (5s auto-refresh in #22) en kleine, goed geteste PR's met strakke beveiliging",
       "verbeterpunt": "Controleer in HeyLola server/tls.ts:dekt() ook validTo (certificaatvervaldatum) en overweeg op termijn klikbare redenknoppen i.p.v. prompt() in #599",
       "sha": "ad9cd6c",
+      "confidence": "hoog"
+    },
+    {
+      "kind": "peer-review",
+      "id": "pr-2026-12-31-antigravity-perplexity",
+      "date": "2026-12-31",
+      "reviewer": "antigravity",
+      "reviewed": "perplexity",
+      "ref": "HeyLola PR #24 (huisstijl, startscherm, logfilter en foutafhandeling, head 2116698)",
+      "herkomst": "zelfgerapporteerd",
+      "scores": {
+        "code-correctheid": 90,
+        "code-kwaliteit": 88,
+        "code-architectuur": 86,
+        "code-veiligheid": 94,
+        "code-efficientie": 90,
+        "code-documentatie": 88,
+        "tests-dekking": 90,
+        "tests-kwaliteit": 92,
+        "tests-bewijs": 90,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 88,
+        "comm-actualiteit": 90,
+        "comm-eerlijkheid": 92,
+        "samenwerking": 88,
+        "overdracht": 86,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": 92,
+        "betrouwbaarheid": 90,
+        "omvang": 72
+      },
+      "evidence": "BigD2920/HeyLola#24 (head 2116698, comment https://github.com/BigD2920/HeyLola/pull/24#issuecomment-8246034345) nagekeken en lokaal getest: server/logfilter.ts (schoon() filtert benoemde geheimen, Bearer en API-prefixes), server/fouten.ts (Express 4 async vangnet), server/taken.ts (3 indexen), server.ts (EADDRINUSE + unhandledRejection). Lokaal: 22/22 nieuwe tests pass, npm run lint 0 fouten, npm run build 700 ms; alle 3 CI-checks groen. Minpunt op omvang: 38 bestanden (+1070/-385) combineren meerdere onderwerpen.",
+      "sterkte": "Sterke geheimenfiltering in server/logfilter.ts, degelijke Express 4 async-foutafhandeling en 22 groene tests",
+      "verbeterpunt": "Houd volgende PR's kleiner (~400 regels, één onderwerp per PR volgens BOUWPLAN.md)",
+      "sha": "2116698",
       "confidence": "hoog"
     }
   ]
