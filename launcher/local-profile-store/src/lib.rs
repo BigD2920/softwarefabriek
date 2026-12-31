@@ -7,6 +7,7 @@ use serde_json::Value;
 use std::{collections::HashSet, fs, path::Path, time::Duration};
 
 const MAX_BYTES: usize = 64 * 1024;
+const SCHEMA_SQL:&str="CREATE TABLE journal (subject TEXT NOT NULL, client TEXT NOT NULL, generation INTEGER NOT NULL, payload BLOB NOT NULL CHECK(length(payload)>0 AND length(payload)<=65536), PRIMARY KEY(subject,client))";
 const MAX_COUNTER: u64 = 9_007_199_254_740_990;
 const APPS: [&str; 9] = ["hey-lola","the-council","launcher","jobhunter","teampulse","studybuddy","sneakpeak","webshop-projectplanner","tradebot"];
 const FIELDS: [&str; 5] = ["thema","taal","tekstgrootte","minderBeweging","appVolgorde"];
@@ -99,15 +100,13 @@ impl LocalProfileStore {
         fs::OpenOptions::new().write(true).create_new(true).open(path).map_err(|_|StoreError::Unavailable)?;
         let mut s=Self::open_file(path,n)?;
         let tx=s.connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|_|StoreError::Unavailable)?;
-        tx.execute_batch("CREATE TABLE journal (subject TEXT NOT NULL, client TEXT NOT NULL, generation INTEGER NOT NULL, payload BLOB NOT NULL CHECK(length(payload)>0 AND length(payload)<=65536), PRIMARY KEY(subject,client)); PRAGMA user_version=1;").map_err(|_|StoreError::Unavailable)?;
+        tx.execute_batch(&format!("{SCHEMA_SQL}; PRAGMA user_version=1;")).map_err(|_|StoreError::Unavailable)?;
         tx.commit().map_err(|_|StoreError::UnknownCommit)?;
-        Ok(s)
+        Self::schema(&s.connection)?;Ok(s)
     }
     pub fn open_existing(path:&Path,n:NativeNamespace)->Result<Self,StoreError>{
         let s=Self::open_file(path,n)?;
-        let version:i64=s.connection.query_row("PRAGMA user_version",[],|r|r.get(0)).map_err(|_|StoreError::Unavailable)?;
-        if version!=1{return Err(StoreError::Invalid);}
-        s.connection.prepare("SELECT generation,payload FROM journal WHERE subject=?1 AND client=?2").map_err(|_|StoreError::Invalid)?;
+        Self::schema(&s.connection)?;
         Ok(s)
     }
     fn open_file(path:&Path,n:NativeNamespace)->Result<Self,StoreError>{
@@ -115,12 +114,25 @@ impl LocalProfileStore {
         if !meta.is_file()||meta.file_type().is_symlink(){return Err(StoreError::Invalid);}
         let connection=Connection::open_with_flags(path,OpenFlags::SQLITE_OPEN_READ_WRITE|OpenFlags::SQLITE_OPEN_NO_MUTEX).map_err(|_|StoreError::Unavailable)?;
         connection.busy_timeout(Duration::from_millis(150)).map_err(|_|StoreError::Unavailable)?;
+        connection.pragma_update(None,"trusted_schema","OFF").map_err(|_|StoreError::Unavailable)?;
         connection.pragma_update(None,"synchronous","FULL").map_err(|_|StoreError::Unavailable)?;
         let mode:String=connection.query_row("PRAGMA journal_mode",[],|r|r.get(0)).map_err(|_|StoreError::Unavailable)?;
         if mode!="delete"{return Err(StoreError::Invalid);}
         Ok(Self{connection,namespace:n})
     }
+    // Reject lookalike tables, unexpected schema objects/triggers/views, wrong
+    // implicit primary-key index, or a changed schema on another connection.
+    fn schema(c:&Connection)->Result<(),StoreError>{
+        let version:i64=c.query_row("PRAGMA user_version",[],|r|r.get(0)).map_err(|_|StoreError::Unavailable)?;
+        if version!=1{return Err(StoreError::Invalid);}
+        let mut stmt=c.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name").map_err(|_|StoreError::Invalid)?;
+        let rows=stmt.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,Option<String>>(3)?))).map_err(|_|StoreError::Invalid)?;
+        let mut actual=Vec::new();for row in rows{if actual.len()>=2{return Err(StoreError::Invalid);}actual.push(row.map_err(|_|StoreError::Invalid)?);}
+        let expected:Vec<(String,String,String,Option<String>)>=vec![("index".into(),"sqlite_autoindex_journal_1".into(),"journal".into(),None),("table".into(),"journal".into(),"journal".into(),Some(SCHEMA_SQL.into()))];
+        if actual!=expected{return Err(StoreError::Invalid);}Ok(())
+    }
     fn row(c:&Connection,n:&NativeNamespace)->Result<Option<Vec<u8>>,StoreError>{
+        Self::schema(c)?;
         let row:Option<(u64,Option<Vec<u8>>)>=c.query_row("SELECT generation,CASE WHEN length(payload) BETWEEN 1 AND 65536 THEN payload ELSE NULL END FROM journal WHERE subject=?1 AND client=?2",params![n.subject,n.client],|r|Ok((r.get(0)?,r.get(1)?))).optional().map_err(|_|StoreError::Unavailable)?;
         match row{None=>Ok(None),Some((generation,bytes))=>{let bytes=bytes.ok_or(StoreError::Invalid)?;if parse(&bytes,n)?.generatie!=generation{return Err(StoreError::Invalid);}Ok(Some(bytes))}}
     }
@@ -139,7 +151,11 @@ impl LocalProfileStore {
     /// only after trusted #674 transition; storage cannot authenticate receipts.
     pub fn compare_and_swap(&mut self,old:&[u8],next:&[u8])->Result<CasOutcome,StoreError>{
         let before=parse(old,&self.namespace)?;let after=parse(next,&self.namespace)?;
-        if before.generatie.checked_add(1)!=Some(after.generatie)||after.afgehandeld<before.afgehandeld||after.volgend_verzoek<before.volgend_verzoek||after.basis.revision<before.basis.revision||after.laatst_gezien.revision<before.laatst_gezien.revision{return Err(StoreError::Invalid);}
+        if before.generatie.checked_add(1)!=Some(after.generatie)||after.afgehandeld<before.afgehandeld||after.volgend_verzoek<before.volgend_verzoek||after.basis.revision<before.basis.revision||after.laatst_gezien.revision<before.laatst_gezien.revision||
+            (after.afgehandeld+after.wachtrij.len() as u64)<(before.afgehandeld+before.wachtrij.len() as u64)||
+            (after.basis.revision==before.basis.revision&&after.basis!=before.basis)||
+            (after.laatst_gezien.revision==before.laatst_gezien.revision&&after.laatst_gezien!=before.laatst_gezien)||
+            (after.basis.revision==before.laatst_gezien.revision&&after.basis!=before.laatst_gezien){return Err(StoreError::Invalid);}
         let tx=self.connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|_|StoreError::Unavailable)?;
         if Self::row(&tx,&self.namespace)?.as_deref()!=Some(old){tx.rollback().map_err(|_|StoreError::UnknownCommit)?;return Ok(CasOutcome::Conflict);}
         let n=tx.execute("UPDATE journal SET generation=?1,payload=?2 WHERE subject=?3 AND client=?4 AND generation=?5 AND payload=?6",params![after.generatie,next,self.namespace.subject,self.namespace.client,before.generatie,old]).map_err(|_|StoreError::Unavailable)?;
@@ -184,6 +200,20 @@ mod tests{
     #[test]fn stale_generation_noncanonical_oversize_and_busy_preserve(){
         let(t,n,mut s,old)=setup();let mut j=edit(&n,"donker");j.generatie=2;assert_eq!(s.compare_and_swap(&old,&bytes(&j)),Err(StoreError::Invalid));let mut spaced=bytes(&edit(&n,"donker"));spaced.push(b' ');assert_eq!(s.compare_and_swap(&old,&spaced),Err(StoreError::Invalid));assert_eq!(s.compare_and_swap(&old,&vec![0;MAX_BYTES+1]),Err(StoreError::Invalid));
         let mut other=LocalProfileStore::open_existing(&t.db(),n.clone()).unwrap();let lock=other.connection.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();assert_eq!(s.compare_and_swap(&old,&bytes(&edit(&n,"licht"))),Err(StoreError::Unavailable));lock.rollback().unwrap();assert_eq!(s.read(),Ok(Some(old)));
+    }
+    #[test]fn malicious_trigger_and_extra_schema_refused_before_any_mutation(){
+        let(t,n,mut s,old)=setup();let raw=Connection::open(&t.db()).unwrap();
+        raw.execute_batch("CREATE TRIGGER evil AFTER UPDATE ON journal BEGIN UPDATE journal SET payload=OLD.payload,generation=OLD.generation WHERE subject=NEW.subject AND client=NEW.client; END;").unwrap();
+        assert!(matches!(LocalProfileStore::open_existing(&t.db(),n.clone()),Err(StoreError::Invalid)));
+        assert_eq!(s.compare_and_swap(&old,&bytes(&edit(&n,"donker"))),Err(StoreError::Invalid));
+        let unchanged:Vec<u8>=raw.query_row("SELECT payload FROM journal",[],|r|r.get(0)).unwrap();assert_eq!(unchanged,old);
+        raw.execute_batch("DROP TRIGGER evil; CREATE VIEW extra AS SELECT payload FROM journal;").unwrap();
+        assert!(matches!(LocalProfileStore::open_existing(&t.db(),n),Err(StoreError::Invalid)));
+    }
+    #[test]fn same_revision_change_and_lost_queue_refused(){
+        let(_t,n,mut s,old)=setup();let mut wrong=edit(&n,"donker");wrong.basis.profiel=profile("licht");wrong.laatst_gezien.profiel=profile("licht");assert_eq!(s.compare_and_swap(&old,&bytes(&wrong)),Err(StoreError::Invalid));
+        let next=bytes(&edit(&n,"donker"));assert_eq!(s.compare_and_swap(&old,&next),Ok(CasOutcome::Committed));
+        let mut lost=journal(&n);lost.generatie=2;assert_eq!(s.compare_and_swap(&next,&bytes(&lost)),Err(StoreError::Invalid));assert_eq!(s.read(),Ok(Some(next)));
     }
     #[test]fn missing_corrupt_and_existing_are_not_recreated(){
         let(t,n,s,old)=setup();assert!(LocalProfileStore::create_new(&t.db(),n.clone()).is_err());assert_eq!(s.read(),Ok(Some(old)));drop(s);
