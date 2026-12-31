@@ -4,10 +4,10 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const {bundel,MAPPER_BLOB}=require('./bouw.cjs');
+const {bundel,MAPPER_BLOB,controleerManifest,controleerUitvoer}=require('./bouw.cjs');
 const read=f=>fs.readFileSync(path.resolve(__dirname,f),'utf8');
-const mapper=read('../logica.js'),template=read('Code.gs.template'),manifest=JSON.parse(read('appsscript.json'));
-const built=bundel(mapper,template);
+const mapper=read('../logica.js'),template=read('Code.gs.template'),manifestSource=read('appsscript.json'),manifest=JSON.parse(manifestSource);
+const built=bundel(mapper,template,manifestSource);
 const OWNER='owner@example.invalid';
 const expectedFields=['id','titel','bedrijf','gemeente','reistijd_min','loon_van','loon_tot','kanaal','score','deadline','status','brief','link'];
 function fixture(opts={}){
@@ -65,9 +65,9 @@ test('manifest uses only the exact existing read+identity scopes, owner-only exe
 });
 test('pinned read-only sections, one callable, no global mapper/helper/config/HTML/decision exports',()=>{
   assert.match(MAPPER_BLOB,/^[a-f0-9]{40}$/);
-  assert.throws(()=>bundel(mapper+'\n// drift',template),/Mapperbron gewijzigd/);
-  assert.throws(()=>bundel(mapper,template.replace('/*__JH_READ_MAPPER__*/','')),/mapperindeling/i);
-  assert.throws(()=>bundel(mapper,template+'\nfunction escaped(){return "x";}'),/Meer dan één/);
+  assert.throws(()=>bundel(mapper+'\n// drift',template,manifestSource),/Mapperbron gewijzigd/);
+  assert.throws(()=>bundel(mapper,template.replace('/*__JH_READ_MAPPER__*/',''),manifestSource),/Template gewijzigd/);
+  assert.throws(()=>bundel(mapper,template+'\nfunction escaped(){return "x";}',manifestSource),/Template gewijzigd/);
   const f=fixture();assert.deepEqual(f.exposed,['jhNativeLijst']);
   for(const name of ['doGet','doPost','globalThis.JHServerLogica','logica','eigenaarToegang_','serialDatum','PropertiesService.getOAuthToken','verwerkBeslis']){
     // Check script exports, excluding Google-injected services.
@@ -135,4 +135,27 @@ test('bounded data and output: no truncation, no leaked excessive data',()=>{
 test('private config reader cannot leak unknown property even when backend throws',()=>{
   const f=fixture({throwRead:true});assertError(f.result(),'LEZEN');assert.equal(f.calls.properties.includes('UNRELATED'),false);
   assert.equal(f.calls.writes,0);
+});
+
+test('exact template pin rejects lexical and nonenumerable functions BEFORE VM evaluation',()=>{
+  for(const append of ['\nconst escaped=()=> "x";','\nObject.defineProperty(globalThis,"hidden",{value:()=> "x"});','\nthrow Error("must not execute")']){
+    assert.throws(()=>bundel(mapper,template+append,manifestSource),/Template gewijzigd/);
+  }
+  assert.equal(bundel(mapper.replace(/\n/g,'\r\n'),template.replace(/\n/g,'\r\n'),manifestSource.replace(/\n/g,'\r\n')),built);
+});
+test('manifest verified inside builder; broader scope, public access or extra webapp rejected',()=>{
+  const mutated=[
+    {...manifest,executionApi:{access:"ANYONE"}},
+    {...manifest,oauthScopes:[...manifest.oauthScopes,"https://www.googleapis.com/auth/spreadsheets"]},
+    {...manifest,webapp:{access:"MYSELF",executeAs:"USER_ACCESSING"}},
+  ];
+  for(const m of mutated){const text=JSON.stringify(m,null,2);assert.throws(()=>controleerManifest(text),/Manifest gewijzigd/);assert.throws(()=>bundel(mapper,template,text),/Manifest gewijzigd/);}
+  assert.equal(controleerManifest(manifestSource),manifestSource);
+});
+test('output validation resolves the actual parent, rejecting symlink-to-repo (mock realpath)',()=>{
+  const root=path.resolve('synthetic-repo'),outside=path.resolve('synthetic-out'),alias=path.resolve('synthetic-alias');
+  const real=p=>p===alias?root:p;
+  assert.throws(()=>controleerUitvoer(path.join(root,'build'),root,real),/buiten de repo/);
+  assert.throws(()=>controleerUitvoer(path.join(alias,'build'),root,real),/buiten de repo/);
+  assert.equal(controleerUitvoer(path.join(outside,'build'),root,real),path.join(outside,'build'));
 });
