@@ -1,0 +1,267 @@
+// D1-galerijcomponent voor de bestaande launcher. Alleen gevalideerde D1-referenties;
+// geen fetch, route, host-URL, tracker, provider of productieactie.
+import { SLEUTEL, LIMIET, legeVoorkeuren, leesVoorkeuren, voorkeurVoor,
+  zetVoorkeur, wisVoorkeur, exporteerVoorkeuren, controleerReferentieBytes } from "./kern.mjs";
+const PAGE=8;
+const DIMENSIES=[["helderheid","Helderheid"],["stijl","Stijl"],["gemak","Gebruiksgemak"]];
+const KEUZES=[["","Nog geen voorkeur"],["bewaren","Bewaren"],["meer-zoals-dit","Meer zoals dit"],["verfijnen","Verfijnen"],["afwijzen","Niet mijn stijl"],["uitgesteld","Later bekijken"]];
+const id=t=>typeof t==="string"&&t.length<=LIMIET.id&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t);
+const hash=t=>typeof t==="string"&&/^[a-f0-9]{64}$/.test(t);
+const v=n=>Number.isSafeInteger(n)&&n>0&&n<=LIMIET.versie;
+const px=n=>Number.isSafeInteger(n)&&n>0&&n<=LIMIET.pixels;
+const key=r=>[r.appId,r.candidateId,r.version].join(":");
+const title=r=>r.candidateId.replace(/^r\d+-\d+-/,"").split("-").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
+
+// Defense in depth: verify the small core projection before calling even the
+// injected trusted resolver. No arbitrary paths, URLs or content from manifests.
+export function valideerCatalogus(refs){
+  if(!Array.isArray(refs)||refs.length>LIMIET.entries)return null;
+  const seen=new Set(), out=[];
+  for(const r of refs){
+    if(!r||!id(r.appId)||!id(r.candidateId)||!id(r.roundId)||!v(r.version)||
+      !hash(r.assetSha256)||!px(r.width)||!px(r.height)||
+      r.referenceOnly!==true||r.functional!=="not-tested"||r.mediaType!=="image/png"||
+      !Array.isArray(r.panels)||r.panels.length<1||r.panels.length>2||new Set(r.panels).size!==r.panels.length||
+      !r.panels.every(p=>p==="desktop"||p==="mobile")||
+      r.assetPath!==r.candidateId+"/v"+r.version+"/reference.png"||
+      r.manifestPath!==r.candidateId+"/v"+r.version+"/manifest.json"||
+      (r.parentVersion!==null&&(!v(r.parentVersion)||r.parentVersion>=r.version)))return null;
+    const k=key(r);
+    if(seen.has(k))return null;
+    seen.add(k);
+    out.push(Object.freeze({appId:r.appId,candidateId:r.candidateId,roundId:r.roundId,version:r.version,
+      parentVersion:r.parentVersion,assetSha256:r.assetSha256,assetPath:r.assetPath,manifestPath:r.manifestPath,
+      width:r.width,height:r.height,panels:Object.freeze([...r.panels]),mediaType:"image/png",referenceOnly:true,functional:"not-tested"}));
+  }
+  return out;
+}
+
+/**
+ * Mount in an existing container. catalogus = array of validated core projections.
+ * beeldResolver(ref, {signal}) => Promise<Uint8Array> from the future explicit
+ * launcher allowlist; never a URL, HTML, external path, data URI or executable.
+ * opslag = explicit Storage-compatible adapter; null means session only.
+ * All created object URLs revoked when no longer rendered or on destroy.
+ */
+export function maakGalerij(container,{catalogus,beeldResolver,opslag=null}={}){
+  if(!container?.ownerDocument)throw new TypeError("Galerijcontainer vereist");
+  const doc=container.ownerDocument, win=doc.defaultView;
+  const refs=valideerCatalogus(catalogus);
+  const known=new Map((refs||[]).map(r=>[key(r),r]));
+  let local=legeVoorkeuren(), persistent=!!opslag, destroyed=false;
+  let storageMessage=persistent?"Voorkeuren blijven op dit apparaat.":"Voorkeuren alleen voor deze sessie.";
+  if(persistent){
+    try{
+      const raw=opslag.getItem(SLEUTEL);
+      if(raw!==null){
+        const valid=leesVoorkeuren(raw);
+        if(!valid){persistent=false;storageMessage="Ongeldige opgeslagen voorkeuren niet overschreven; alleen sessie.";}
+        else local=valid;
+      }
+    }catch{persistent=false;storageMessage="Lokale opslag niet beschikbaar; alleen sessie.";}
+  }
+  let filterApp="",filterPanel="",filterRound="",onlyFav=false,page=0;
+  let compared=new Set(), gen=0, controller=null;
+  const uris=new Set();
+  const e=(tag,txt,cls)=>{
+    const node=doc.createElement(tag);if(txt!=null)node.textContent=txt;if(cls)node.className=cls;return node;
+  };
+  const button=(txt,fn,cls)=>{
+    const b=e("button",txt,cls);b.type="button";b.addEventListener("click",fn);return b;
+  };
+  const status=e("p",storageMessage,"og-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+  const root=e("section",null,"sf-ontwerpen");
+  root.setAttribute("aria-label","Ontwerpbibliotheek");
+  const head=e("header",null,"og-header");
+  head.append(e("p","Softwarefabriek / Ontwerpstudio","og-eyebrow"),e("h2","Ontwerpbibliotheek"),
+    e("p","Verken referenties, vergelijk twee versies en geef ontwerpvoorkeuren. Beelden zijn statische ontwerpen, niet functioneel getest en geen bouw- of publicatiegoedkeuring."));
+  const controls=e("div",null,"og-controls");
+  const list=e("div",null,"og-grid");
+  const pagination=e("nav",null,"og-pages");pagination.setAttribute("aria-label","Galerijpagina’s");
+  const compare=e("section",null,"og-compare");compare.setAttribute("aria-label","Ontwerpen vergelijken");
+  const exportBox=e("textarea",null,"og-export");exportBox.readOnly=true;exportBox.hidden=true;
+  exportBox.setAttribute("aria-label","Gestructureerde lokale voorkeuren (kopieerbaar)");
+  const exportBtn=button("Voorkeuren exporteren",()=>{
+    if(exportBox.hidden){
+      exportBox.value=exporteerVoorkeuren(local)||"";
+      exportBox.hidden=false;exportBox.focus();exportBox.select();
+      exportBtn.textContent="Export sluiten";
+      say("Export is alleen bedoeld om zelf te kopiëren; geen vrije tekst.");
+    }else{
+      exportBox.hidden=true;exportBox.value="";exportBtn.textContent="Voorkeuren exporteren";
+      exportBtn.focus();
+    }
+  });
+  const count=e("p",null,"og-count");
+  const say=msg=>{status.textContent=msg;};
+  function save(next){
+    if(!next){say("Voorkeur geweigerd: versie, hash of limiet komt niet overeen.");return false;}
+    local=next;
+    if(persistent){
+      try{opslag.setItem(SLEUTEL,JSON.stringify(local));}
+      catch{persistent=false;storageMessage="Opslag geweigerd; wijziging alleen voor deze sessie.";}
+    }
+    if(!exportBox.hidden)exportBox.value=exporteerVoorkeuren(local)||"";
+    say(storageMessage);return true;
+  }
+  function cleanImages(){
+    if(controller)controller.abort();
+    for(const url of uris){win.URL.revokeObjectURL(url);}
+    uris.clear();controller=null;
+  }
+  function image(ref,generation,signal){
+    const figure=e("figure",null,"og-picture");
+    const note=e("p","Beeld laden…","og-image-status");
+    figure.append(note);
+    if(typeof beeldResolver!=="function"){
+      note.textContent="Beeldverbinding nog niet beschikbaar.";return figure;
+    }
+    // Always consume resolver errors locally; never render error internals.
+    void (async()=>{
+      try{
+        const supplied=await beeldResolver(ref,{signal});
+        if(destroyed||generation!==gen||signal.aborted)return;
+        if(!(supplied instanceof Uint8Array)||supplied.byteLength>LIMIET.png)throw new Error();
+        // Copy exact bytes before async digest: the producer cannot mutate after validation.
+        const bytes=new Uint8Array(supplied);
+        if(!await controleerReferentieBytes(bytes,ref))throw new Error();
+        if(destroyed||generation!==gen||signal.aborted)return;
+        const blob=new win.Blob([bytes],{type:"image/png"});
+        const url=win.URL.createObjectURL(blob);uris.add(url);
+        const img=e("img");img.alt=title(ref)+" – statische referentie, "+ref.panels.map(p=>p==="mobile"?"gsm":"desktop").join(" en ");
+        img.width=ref.width;img.height=ref.height;img.loading="lazy";img.decoding="async";
+        img.addEventListener("error",()=>{
+          if(generation!==gen||destroyed)return;
+          if(uris.delete(url))win.URL.revokeObjectURL(url);
+          figure.replaceChildren(e("p","Beeld kan niet veilig worden weergegeven.","og-image-status"));
+        },{once:true});
+        img.src=url;figure.replaceChildren(img);
+      }catch{
+        if(!destroyed&&generation===gen&&!signal.aborted)note.textContent="Beeld niet beschikbaar of niet geverifieerd.";
+      }
+    })();
+    return figure;
+  }
+  function selector(label,items,changed){
+    const l=e("label",null,"og-filter");l.append(e("span",label));
+    const s=e("select");for(const [value,name] of items){const o=e("option",name);o.value=value;s.append(o);}
+    s.addEventListener("change",()=>{changed(s.value);page=0;render();});l.append(s);controls.append(l);return s;
+  }
+  function filtered(){
+    return (refs||[]).filter(r=>(!filterApp||r.appId===filterApp)&&(!filterRound||r.roundId===filterRound)&&
+      (!filterPanel||r.panels.includes(filterPanel))&&(!onlyFav||voorkeurVoor(local,r)?.favoriet));
+  }
+  const favoriteToggle=e("input");favoriteToggle.type="checkbox";
+  favoriteToggle.addEventListener("change",()=>{onlyFav=favoriteToggle.checked;page=0;render();});
+  const favLabel=e("label",null,"og-check");favLabel.append(favoriteToggle,e("span","Alleen favorieten"));
+  function choiceCard(ref,generation,signal,mini=false){
+    const card=e("article",null,mini?"og-card og-card-mini":"og-card");
+    card.append(e("h3",title(ref)),e("p",ref.appId+" · "+ref.roundId+" · v"+ref.version,"og-meta"),
+      image(ref,generation,signal),e("p",ref.panels.map(p=>p==="desktop"?"Desktop":"Gsm").join(" + ")+" · "+ref.width+" × "+ref.height+" · statische referentie","og-meta"));
+    if(mini){
+      const pref=voorkeurVoor(local,ref);
+      card.append(e("p",DIMENSIES.map(([k,label])=>label+": "+(pref?.scores[k]??"—")).join(" · "),"og-meta"),
+        button("Verwijder uit vergelijking",()=>{compared.delete(key(ref));render();compareTitle.focus();}));
+      return card;
+    }
+    const actions=e("div",null,"og-actions");
+    const pref=voorkeurVoor(local,ref);
+    const fav=button(pref?.favoriet?"★ Favoriet":"☆ Favoriet",()=>{
+      if(!save(zetVoorkeur(local,ref,{favoriet:!voorkeurVoor(local,ref)?.favoriet})))return;
+      if(onlyFav){render();favoriteToggle.focus();return;}
+      updateFavorite();
+    });
+    function updateFavorite(){
+      const on=!!voorkeurVoor(local,ref)?.favoriet;fav.textContent=on?"★ Favoriet":"☆ Favoriet";fav.setAttribute("aria-pressed",String(on));
+    }
+    fav.setAttribute("aria-label","Favoriet: "+title(ref)+" v"+ref.version);updateFavorite();
+    const cmp=button(compared.has(key(ref))?"Gekozen":"Vergelijk",()=>{
+      if(compared.has(key(ref)))compared.delete(key(ref));
+      else if(compared.size===2){say("Vergelijk maximaal twee ontwerpen; verwijder eerst een keuze.");return;}
+      else compared.add(key(ref));
+      // Re-render list and compare; restore focus to the same action.
+      render({k:key(ref),action:"compare"});
+    });
+    cmp.setAttribute("aria-label","Vergelijk "+title(ref)+" v"+ref.version);
+    cmp.setAttribute("aria-pressed",String(compared.has(key(ref))));
+    actions.append(fav,cmp);card.append(actions);
+    const fieldset=e("fieldset",null,"og-ratings");fieldset.append(e("legend","Jouw beoordeling (1–5)"));
+    const editors=[];
+    for(const [k,label] of DIMENSIES){
+      const l=e("label");l.append(e("span",label));
+      const s=e("select");s.setAttribute("aria-label",label+" voor "+title(ref)+" v"+ref.version);
+      for(const val of ["","1","2","3","4","5"]){const o=e("option",val||"—");o.value=val;s.append(o);}
+      s.value=pref?.scores[k]??"";
+      s.addEventListener("change",()=>{
+        if(!save(zetVoorkeur(local,ref,{scores:{[k]:s.value===""?null:Number(s.value)}})))s.value=voorkeurVoor(local,ref)?.scores[k]??"";
+        updateCompareRatings();
+      });
+      editors.push([s,k]);l.append(s);fieldset.append(l);
+    }
+    card.append(fieldset);
+    const l=e("label",null,"og-choice");l.append(e("span","Voorkeur"));
+    const sel=e("select");sel.setAttribute("aria-label","Voorkeur voor "+title(ref)+" v"+ref.version);
+    for(const [val,name] of KEUZES){const o=e("option",name);o.value=val;sel.append(o);}
+    sel.value=pref?.keuze??"";
+    sel.addEventListener("change",()=>{
+      if(!save(zetVoorkeur(local,ref,{keuze:sel.value||null})))sel.value=voorkeurVoor(local,ref)?.keuze??"";
+    });
+    l.append(sel);card.append(l);
+    const reset=button("Wis mijn voorkeur voor deze versie",()=>{
+      if(!save(wisVoorkeur(local,ref)))return;
+      if(onlyFav){render();favoriteToggle.focus();return;}
+      updateFavorite();for(const [s] of editors)s.value="";sel.value="";updateCompareRatings();
+    },"og-reset");
+    card.append(reset);
+    if(restore?.k===key(ref)&&restore?.action==="compare")focusNext=cmp;
+    return card;
+  }
+  const compareTitle=e("h3","Vergelijken (0/2)");compareTitle.tabIndex=-1;
+  let restore=null,focusNext=null;
+  const compareGrid=e("div",null,"og-compare-grid");
+  const compareInfo=e("p","Selecteer twee ontwerpen voor een vergelijking.","og-meta");
+  compare.append(compareTitle,compareInfo,compareGrid,button("Wis vergelijking",()=>{compared.clear();render();compareTitle.focus();}));
+  function updateCompareRatings(){
+    // Only update text, never recreate the image or steal focus.
+    for(const [i,k] of [...compared].entries()){
+      const card=compareGrid.children[i];
+      if(!card)continue;
+      const pref=voorkeurVoor(local,known.get(k));
+      card.children[4].textContent=DIMENSIES.map(([d,label])=>label+": "+(pref?.scores[d]??"—")).join(" · ");
+    }
+  }
+  function render(focus=null){
+    if(destroyed)return;restore=focus;focusNext=null;
+    cleanImages();const generation=++gen;controller=new AbortController();
+    const signal=controller.signal;
+    list.replaceChildren();compareGrid.replaceChildren();pagination.replaceChildren();
+    if(!refs){
+      count.textContent="Catalogus onbruikbaar.";list.append(e("p","Deze catalogus is ongeldig. Er worden geen beelden opgevraagd.","og-empty"));
+      return;
+    }
+    const matches=filtered();
+    const max=Math.max(0,Math.ceil(matches.length/PAGE)-1);page=Math.max(0,Math.min(page,max));
+    count.textContent=matches.length+" ontwerpen · pagina "+(page+1)+" van "+(max+1);
+    if(!matches.length)list.append(e("p",refs.length?"Geen ontwerpen bij deze filters.":"Nog geen ontwerpreferenties beschikbaar.","og-empty"));
+    for(const r of matches.slice(page*PAGE,(page+1)*PAGE))list.append(choiceCard(r,generation,signal));
+    if(max){
+      const prev=button("Vorige",()=>{page--;render();pagination.querySelector("button:not(:disabled)")?.focus();});prev.disabled=page===0;
+      const next=button("Volgende",()=>{page++;render();pagination.querySelector("button:not(:disabled)")?.focus();});next.disabled=page===max;
+      pagination.append(prev,e("span",(page+1)+" / "+(max+1)),next);
+    }
+    compareTitle.textContent="Vergelijken ("+compared.size+"/2)";
+    compareInfo.textContent=compared.size<2?"Selecteer "+(2-compared.size)+" ontwerp(en) voor een vergelijking.":"Vergelijk de originele volledige beelden en jouw scores; geen kunstmatige uitsnede.";
+    for(const k of compared)compareGrid.append(choiceCard(known.get(k),generation,signal,true));
+    focusNext?.focus();restore=null;
+  }
+  const distinct=k=>[...new Set((refs||[]).map(r=>r[k]))].sort().map(v=>[v,v]);
+  selector("App",[["","Alle apps"],...distinct("appId")],v=>filterApp=v);
+  selector("Ronde",[["","Alle rondes"],...distinct("roundId")],v=>filterRound=v);
+  selector("Scherm",[["","Alle schermen"],["desktop","Desktop"],["mobile","Gsm"]],v=>filterPanel=v);
+  controls.append(favLabel,exportBtn);
+  root.append(head,controls,status,exportBox,count,list,pagination,compare);
+  container.append(root);render();
+  return Object.freeze({vernietig(){
+    if(destroyed)return;destroyed=true;gen++;cleanImages();root.remove();
+  }});
+}
