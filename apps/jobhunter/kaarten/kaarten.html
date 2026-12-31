@@ -1,27 +1,81 @@
 <!DOCTYPE html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>JobHunter — Kaarten</title><link rel="stylesheet" href="kaarten.css"></head><body>
-<div class="k-offline" id="k-offline">⚠️ Offline — wijzigingen worden lokaal bewaard en gesynchroniseerd zodra je weer online bent</div>
-<div class="k-shell">
-  <header class="k-header">
-    <div class="k-title">JobHunter<small>Kaarten — vacatures beoordelen</small></div>
-    <div class="k-teller" id="k-teller">0 te bekijken</div>
-  </header>
-  <main class="k-main">
-    <div class="k-filters">
-      <label><span>Max reistijd:</span> <input id="f-reistijd" type="number" placeholder="minuten" min="0"></label>
-      <label><span>Min loon:</span> <input id="f-loon" type="number" placeholder="€/maand" min="0"></label>
-      <label><span>Kanaal:</span> <select id="f-kanaal"><option value="">Alle</option><option value="Mail">Mail</option><option value="Formulier">Formulier</option></select></label>
-      <button class="p" id="k-filter-btn">Filteren</button>
-      <button id="k-reset-btn">Reset</button>
-    </div>
-    <section class="k-grid" id="k-vacatures"></section>
-    <section class="k-detail" id="k-detail">
-      <h3 id="k-detail-titel"></h3>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>JobHunter — Kaarten</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="kaarten.css">
+</head>
+<body>
+  <div class="k-shell">
+    <header class="k-header">
+      <div class="k-title">
+        JobHunter
+        <small id="k-teller">0 te bekijken</small>
+      </div>
+      <div class="k-sync-wrap">
+        <span class="k-sync gelijk" id="k-sync" role="status" aria-live="polite">Gelijk</span>
+        <button class="k-refresh" id="k-ververs-btn" type="button" title="Verversen" aria-label="Verversen">↻</button>
+      </div>
+    </header>
+
+    <div class="k-banner hidden" id="k-banner" role="alert"></div>
+
+    <main class="k-main" id="k-main">
+      <details class="k-filter-box" id="k-filter-box">
+        <summary>Filters</summary>
+        <div class="k-filters">
+          <label><span>Max reistijd (min)</span><input id="f-reistijd" type="number" placeholder="bv. 45" min="0"></label>
+          <label><span>Min loon (€)</span><input id="f-loon" type="number" placeholder="bv. 2200" min="0"></label>
+          <label><span>Kanaal</span>
+            <select id="f-kanaal">
+              <option value="">Alle</option>
+              <option value="Mail">Mail</option>
+              <option value="Formulier">Formulier</option>
+              <option value="site">site</option>
+              <option value="uithangbord">uithangbord</option>
+              <option value="kennis">kennis</option>
+            </select>
+          </label>
+          <div class="k-filter-btns">
+            <button class="p" id="k-filter-btn" type="button">Filteren</button>
+            <button id="k-reset-btn" type="button">Reset</button>
+          </div>
+        </div>
+      </details>
+
+      <section class="k-grid" id="k-vacatures" aria-label="Vacatures"></section>
+    </main>
+
+    <section class="k-detail hidden" id="k-detail" aria-label="Mail bekijken">
+      <div class="k-detail-kop">
+        <div>
+          <h3 id="k-detail-titel"></h3>
+          <div class="k-detail-sub" id="k-detail-sub"></div>
+        </div>
+        <button class="k-sluit" id="k-detail-sluit" type="button" aria-label="Mail sluiten">Sluiten</button>
+      </div>
+      <div class="k-detail-afstand" id="k-detail-afstand"></div>
       <div class="k-brief" id="k-detail-brief"></div>
-      <a class="k-link" id="k-detail-link" target="_blank" rel="noopener">Vacature openen →</a>
+      <div class="k-detail-link-wrap" id="k-detail-link-wrap"></div>
     </section>
-  </main>
-  <div class="k-undo hidden" id="k-undo"><span id="k-undo-tekst"></span> <button id="k-undo-btn">Ongedaan maken</button> <span class="k-hint">(10 seconden)</span></div>
-</div>
-<script type="module" src="kaarten.js"></script>
-</body></html>
+
+    <div class="k-undo-lijst hidden" id="k-undo-lijst" aria-live="polite"></div>
+
+    <footer class="k-actiebalk" id="k-actiebalk">
+      <div class="k-actie-info" id="k-actie-info">Kies een vacature</div>
+      <div class="k-acts">
+        <button class="g" id="k-btn-goed" type="button">Goedkeuren</button>
+        <button class="o" id="k-btn-af" type="button">Afkeuren</button>
+        <button class="l" id="k-btn-later" type="button">Later</button>
+      </div>
+      <div class="k-actie-reden hidden" id="k-actie-reden"></div>
+    </footer>
+  </div>
+
+  <script src="../mobiel/sync/bron.js"></script>
+  <script src="../mobiel/sync/nep-bron.js"></script>
+  <script type="module" src="kaarten.js"></script>
+</body>
+</html>
