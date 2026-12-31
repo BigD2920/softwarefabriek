@@ -327,8 +327,8 @@ test('gebundelde owner-UI zoekt, sorteert, combineert filters, vergelijkt en wis
   const elementen=new Map(),doc={hidden:false,documentElement:{setAttribute(){}},getElementById(id){if(!elementen.has(id))elementen.set(id,new El());return elementen.get(id);},createElement:()=>new El(),addEventListener(){}};
   const get=id=>doc.getElementById(id);
   const items=[
-    {id:'a',titel:'Coördinator',bedrijf:'Fictief A',gemeente:'Schoten',status:'concept_wacht',score:4,reistijd_min:21,loon_van:3000,deadline:'Fictieve status · deadline 2027-01-11'},
-    {id:'b',titel:'Planner',bedrijf:'Fictief B',gemeente:'Antwerpen',status:'concept_wacht',score:5,reistijd_min:35,loon_van:3100,deadline:'Fictieve status · deadline 2027-01-16'},
+    {id:'a',titel:'Coördinator',bedrijf:'Fictief A',gemeente:'Schoten',status:'concept_wacht',score:4,reistijd_min:21,loon_van:3000,deadline:'FORMULIER: fictieve route · deadline 2027-01-11'},
+    {id:'b',titel:'Planner',bedrijf:'Fictief B',gemeente:'Antwerpen',status:'concept_wacht',score:5,reistijd_min:35,loon_van:3100,deadline:'FORMULIER: fictieve route · deadline 2027-01-16'},
     {id:'c',titel:'Testrol',bedrijf:'Fictief C',gemeente:'Schoten',status:'concept_wacht',score:3,reistijd_min:10},
     {id:'d',titel:'Verlopen',bedrijf:'Fictief D',status:'vervallen',score:5},
   ];
@@ -368,18 +368,20 @@ test('eenduidig gelabelde trackerdeadline sorteert op expliciete datum, nooit op
   const {filterSorteer,deadline,deadlineLabel,samenvatting}=require('./vinden.cjs');
   const r=(id,d)=>({id,titel:'Fictieve functie',bedrijf:'Fictief BV',deadline:d,score:4});
   const rows=[
-    r('a','In onderzoek · deadline 2027-01-19'),
-    r('b','Nog geen besluit · deadline 2027-01-10'),
-    r('c','Voorbeeld · deadline 2027-01-16'),
-    r('d','Voorbeeld · deadline 2027-01-12'),
+    r('a','FORMULIER: fictieve route A · deadline 2027-01-19'),
+    r('b','MAIL: fictieve route B · deadline 2027-01-10'),
+    r('c','FORMULIER: fictieve route C · deadline 2027-01-16'),
+    r('d','SITE · deadline 2027-01-12'),
     r('e','2027-01-11'),
     r('f','Voorbeeld 2027-01-01'),
-    r('g','Permanent · deadline 2027-01-02')
+    r('g','FORMULIER: Permanent · deadline 2027-01-02')
   ];
   assert.deepEqual(filterSorteer(rows,'','deadline',5).map(x=>x.id),['b','e','d','c','a','f','g']);
   assert.equal(deadlineLabel(rows[1].deadline),'2027-01-10');
-  assert.equal(deadlineLabel('Voorbeeld · DEADLINE 2028-02-29'),'2028-02-29');
+  assert.equal(deadlineLabel('FORMULIER: fictieve route · DEADLINE 2028-02-29'),'2028-02-29');
   assert.equal(deadlineLabel('2027-01-16 12:15:00'),'2027-01-16 12:15:00');
+  assert.equal(deadlineLabel('· deadline 2027-01-02'),'2027-01-02');
+  assert.equal(deadlineLabel('FORMULIER: fictieve start-portal ref ABC · deadline 2027-01-02'),'2027-01-02');
   for(const d of [
     'Start 2027-01-01','Voorbeeld 2027-01-01','deadline 2027-01-02',
     'Startdatum 2027-01-01 · deadline 2027-01-02',
@@ -387,12 +389,17 @@ test('eenduidig gelabelde trackerdeadline sorteert op expliciete datum, nooit op
     'Onbekend · deadline 2027-01-02','Permanent · deadline 2027-01-02',
     'Doorlopend · deadline 2027-01-02','Geen deadline · deadline 2027-01-02',
     'Geen vervaldatum · deadline 2027-01-02','Tot ingevuld · deadline 2027-01-02',
+    'Start 1 januari 2027 · deadline 2027-01-02','Geen uiterste datum · deadline 2027-01-02',
+    'Voorbeeld 1 maart 2027 · deadline 2027-01-02','Voorbeeld 2027/01/01 · deadline 2027-01-02',
+    'Zonder termijn · deadline 2027-01-02','Open tot nader order · deadline 2027-01-02',
     'Deadline 2027-01-01 · deadline 2027-01-02',
     'Voorbeeld · deadline 2027-01-02 · deadline 2027-01-03',
     'Voorbeeld · deadline 2027-02-29','Voorbeeld · deadline 2027-01-02 extra',
-    'Voorbeeld · deadline 2027-01-02 12:00','· deadline 2027-01-02'
+    'Voorbeeld · deadline 2027-01-02 12:00','Willekeurige beschrijving · deadline 2027-01-02'
   ]){
     assert.equal(deadline(d),null,d);assert.equal(deadlineLabel(d),null,d);
+    // Even a supported channel prefix must not override conflicting text.
+    if(!d.startsWith('Willekeurige beschrijving'))assert.equal(deadline('FORMULIER: '+d),null,'Kanaal: '+d);
   }
   assert.equal(Object.fromEntries(samenvatting(rows[0],5,()=> 'Te beoordelen')).Deadline,'2027-01-19');
   assert.equal(Object.fromEntries(samenvatting(rows[6],5,()=> 'Te beoordelen')).Deadline,'Onbekend / niet eenduidig');
