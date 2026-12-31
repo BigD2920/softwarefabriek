@@ -47,6 +47,14 @@ Uitgezocht in plaats van aangenomen (bronnen 30-12-2026):
 
 Jules stopt op 31-12-2026: niet meer gebruiken.
 
+### 2d. Zo benut je de abonnementen (vaste routine)
+| Werk | Wie | Hoe |
+|---|---|---|
+| Elke PR nakijken | Codex (ChatGPT) | Automatische review in de Codex-instellingen, of reactie `@codex review` ([uitleg](https://learn.chatgpt.com/docs/third-party/github)). Werkt pas nadat de eigenaar de repo koppelt; nog niet getest. Een manager controleert de opmerkingen |
+| Code bouwen zonder laptop | Codex online | Eén `ai-task`-issue per keer, als PR |
+| Beelden die in een app of de repo horen (iconen, schetsen, mascotte) | Antigravity op de laptop | Nano Banana 3 zet het bestand in het project, met een persoonlijk account ([Google](https://antigravity.google/blog/nano-banana-3/)) |
+| Losse beelden met de hoogste kwaliteit | ChatGPT | Zolang de gratis maand loopt |
+
 ## 3. Een taak goed opdelen (taakkaart)
 Elke taak voor een uitvoerder bevat:
 - **Soort werk** (een rij uit §2) en **voorgestelde AI** + reserve.

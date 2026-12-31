@@ -17,6 +17,7 @@ Vraag niet wat hij bedoelt en vraag niet om uitleg.
 2. **Naam:** gebruik je vaste naam (titel van je sessie, voor het streepje, kleine letters). Heb je er geen, neem de naam van je programma.
 3. **Manager?** Alleen als [5-managers.md](werkwijze/5-managers.md) je nu die stoel geeft, of de eigenaar het zegt: volg [STARTEN.md](skills/manager/STARTEN.md) en lees ook de privé-POSTVAK (`BigD2920/ai-software-studio` issue #57).
 4. **Uitvoerder met terminal:** `node scripts/ploeg/neem-taak.mjs <naam>`. Dat geeft eerst berichten en opdrachten voor jou, dan nakijkwerk, dan een taak. Zie [REGELS.md](scripts/ploeg/REGELS.md).
+   Mag je omgeving geen claim pushen (bv. Codex online)? Neem dan één open `ai-task`-issue zonder lopende claim of PR, en open je PR meteen.
 5. **Zonder terminal:** zoek in open issues en PR's op `AAN: <naam>`. Niets voor jou? Volg §3.
 
 ### Berichten tussen AI's (nooit via de eigenaar)
