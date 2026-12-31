@@ -10,6 +10,7 @@ const JSON_TYPE="application/json; charset=utf-8", PNG_TYPE="image/png";
 const MODULE="text/javascript; charset=utf-8", CSS="text/css; charset=utf-8", HTML="text/html; charset=utf-8";
 const STATIC=Object.freeze({
  [BASE+"/"]:[ "launcher/ontwerpen/mount.html",HTML ],
+ [BASE+"/mount-page.mjs"]:[ "launcher/ontwerpen/mount-page.mjs",MODULE ],
  [BASE+"/mount.mjs"]:[ "launcher/ontwerpen/mount.mjs",MODULE ],
  [BASE+"/mount-contract.mjs"]:[ "launcher/ontwerpen/mount-contract.mjs",MODULE ],
  [BASE+"/mount.css"]:[ "launcher/ontwerpen/mount.css",CSS ],
@@ -95,7 +96,7 @@ export async function bouwOntwerpCatalogus(projectRoot){
        if(!asset||asset.mediaType!==PNG_TYPE||asset.sha256!==ref.assetSha256)throw Error();
        const route=BASE+"/assets/"+groep.appId+"/"+groep.scope+"/"+ref.assetPath;
        if(pending.has(route)||assets.has(route))throw Error();
-       pending.set(route,{bytes:asset.bytes,mediaType:PNG_TYPE});
+       pending.set(route,{bytes:asset.bytes,mediaType:PNG_TYPE,sha256:asset.sha256});
        // D1 safe projection only. Never return raw manifests, source paths or arbitrary text.
        items.push({appId:ref.appId,candidateId:ref.candidateId,roundId:ref.roundId,version:ref.version,
          parentVersion:ref.parentVersion,assetSha256:ref.assetSha256,assetPath:ref.assetPath,manifestPath:ref.manifestPath,
@@ -107,7 +108,7 @@ export async function bouwOntwerpCatalogus(projectRoot){
  }
  const body=Buffer.from(JSON.stringify({schemaVersion:1,kind:"static-design-corpus",sections}));
  if(body.length>LIMIET.json)throw Error();
- return Object.freeze({json(){return Buffer.from(body);},zoek(route){const x=assets.get(route);return x?{mediaType:x.mediaType,bytes:Buffer.from(x.bytes)}:null;},assetCount:assets.size,paths:Object.freeze([...assets.keys()])});
+ return Object.freeze({json(){return Buffer.from(body);},zoek(route){const x=assets.get(route);return x?{mediaType:x.mediaType,sha256:x.sha256,bytes:Buffer.from(x.bytes)}:null;},assetCount:assets.size,paths:Object.freeze([...assets.keys()])});
 }
 /** Lazily serve only this launcher section. Caller must leave existing routes
  * untouched. Static file snapshot and corpus snapshot are independently lazy.
