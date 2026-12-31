@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Werkploeg – uitsluitend fictieve ontwerpvariant</title><link rel="stylesheet" href="./dashboard.css"></head>
+<body style="margin:0;background:#131a23"><main id="preview"></main><noscript>Deze fictieve ontwerpvariant vereist JavaScript.</noscript>
+<script type="module">
+import {monteerWerkploeg} from './dashboard.mjs';
+import {fictiefBeeld} from './fictieve-fixture.mjs';
+const asOf=Date.now();
+monteerWerkploeg(document.getElementById('preview'),{beeld:fictiefBeeld(asOf),synthetic:true,klok:()=>asOf,timer:false});
+</script></body></html>
