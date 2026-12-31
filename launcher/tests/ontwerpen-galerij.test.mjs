@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
-import {maakGalerij,valideerCatalogus} from "../ontwerpen/galerij.mjs";
+import {maakGalerij,valideerCatalogus,PIXELBUDGET} from "../ontwerpen/galerij.mjs";
 import {SLEUTEL,legeVoorkeuren,leesVoorkeuren,zetVoorkeur,leesReferentie} from "../ontwerpen/kern.mjs";
 const PNG=new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL6WQAAAABJRU5ErkJggg==","base64"));
 const SHA=createHash("sha256").update(PNG).digest("hex");
@@ -104,7 +104,7 @@ test("favorieten, drie scores, keuze en kopieerbare gestructureerde export",()=>
   const dim=labeled(h,"SELECT","Helderheid voor Voorbeeld · demo · ronde-01 · r01-01-voorbeeld · v1")[0];dim.value="5";dim.trigger("change");
   const style=labeled(h,"SELECT","Stijl voor Voorbeeld · demo · ronde-01 · r01-01-voorbeeld · v1")[0];style.value="4";style.trigger("change");
   const choice=labeled(h,"SELECT","Voorkeur voor Voorbeeld · demo · ronde-01 · r01-01-voorbeeld · v1")[0];choice.value="verfijnen";choice.trigger("change");
-  assert.deepEqual(o.reads,[SLEUTEL]);assert.ok(o.writes.every(([k])=>k===SLEUTEL));
+  assert.equal(o.reads.length,o.writes.length+1);assert.ok(o.reads.every(k=>k===SLEUTEL));assert.ok(o.writes.every(([k])=>k===SLEUTEL));
   const saved=leesVoorkeuren(o.value());assert.equal(saved.entries[0].favoriet,true);
   assert.deepEqual(saved.entries[0].scores,{helderheid:5,stijl:4,gemak:null});
   assert.equal(saved.entries[0].keuze,"verfijnen");
@@ -144,4 +144,40 @@ test("scoped stylesheet, 44px bedieningsdoelen, focus en mobiel",()=>{
   assert.match(css,/min-height:44px/);assert.match(css,/:focus-visible/);
   assert.match(css,/@media\(max-width:600px\)/);assert.match(css,/\.sf-ontwerpen \.og-grid/);
   assert.doesNotMatch(css,/url\s*\(|@import/i);
+});
+
+test("twee gemounte galerijen: stale lokale opslag wordt niet overschreven",()=>{
+  const a=harness(),b=harness(),shared=storage();
+  maakGalerij(a.container,{catalogus:[ref(1)],opslag:shared});
+  maakGalerij(b.container,{catalogus:[ref(2)],opslag:shared});
+  // Both mounted with raw null; first writer wins the durable slot.
+  buttons(a,"☆ Favoriet")[0].click();
+  const first=shared.value();
+  buttons(b,"☆ Favoriet")[0].click();
+  assert.equal(shared.value(),first);
+  assert.equal(shared.writes.length,1);
+  assert.match(b.container.textContent,/elders gewijzigd; niets overschreven/);
+  assert.equal(buttons(b,"★ Favoriet").length,1); // session retains user action
+  const score=labeled(b,"SELECT","Stijl voor Voorbeeld · demo · ronde-01 · r01-02-voorbeeld · v1")[0];
+  score.value="4";score.trigger("change");
+  assert.equal(shared.writes.length,1);assert.equal(shared.value(),first);
+  assert.match(b.container.textContent,/alleen in deze sessie/);
+  // External modification after a successful write is also detected.
+  shared.setItem(SLEUTEL,"{extern ongeldig");
+  buttons(a,"★ Favoriet")[0].click();
+  assert.equal(shared.value(),"{extern ongeldig");
+  assert.match(a.container.textContent,/elders gewijzigd; niets overschreven/);
+});
+test("aggregate decoded-pixel budget: first compare gets priority, skip excess before resolver",()=>{
+  const h=harness(), calls=[];
+  const big=n=>({...ref(n),width:4096,height:4096});
+  assert.ok(PIXELBUDGET < 2*4096*4096);
+  maakGalerij(h.container,{catalogus:[big(1),big(2),big(3)],beeldResolver:r=>{calls.push(r.candidateId);return new Promise(()=>{});}});
+  assert.deepEqual(calls,[big(1).candidateId]);
+  assert.match(h.container.textContent,/Beeldbudget bereikt/);
+  const c=all(h.container,n=>n.tagName==="BUTTON"&&(n.getAttribute("aria-label")||"").startsWith("Vergelijk "));
+  c[2].click();
+  assert.deepEqual(calls,[big(1).candidateId,big(3).candidateId]);
+  assert.match(by(h,"og-card og-card-mini")[0].textContent,/Beeld laden/);
+  assert.match(h.container.textContent,/Beeldbudget bereikt/);
 });
