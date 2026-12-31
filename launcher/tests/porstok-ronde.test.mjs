@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  GRENS,maakWerkploegRegister,actualiseerWerkploeg,
+  GRENS,maakWerkploegRegister,actualiseerWerkploeg,meldReview,
   maakPorstokVerzoek,meldPorstokVerstuurd,bevestigStart
 } from "../werkploeg/kern.mjs";
-import {maakPorstokRonde,volgendePorstokStap,verwerkPorstokProbe,annuleerPorstokRonde,RONDE_GRENS} from "../werkploeg/porstok-ronde.mjs";
+import {maakPorstokRonde,volgendePorstokStap,verwerkPorstokProbe,annuleerPorstokRonde,leesOorspronkelijkeRondeBinding,RONDE_GRENS} from "../werkploeg/porstok-ronde.mjs";
 
 const NOW=Date.parse("2026-12-31T18:10:00Z");
 const h=n=>Number(n).toString(16).padStart(64,"0");
@@ -41,11 +41,13 @@ const up=(r,now,fn)=>{const s=snap(r);s.observedAt=now;fn(s);return actualiseerW
 const approval=(r,id="101",who="coder-laptop",at=NOW+1,extra={})=>{const t=by(r.tasks,id),w=by(r.workers,who),d=by(r.devices,w.deviceId);return {taskId:id,projectId:t.projectId,scopeHash:t.scopeHash,workerId:who,deviceId:d.id,routeId:d.routeId,routeProof:d.routeProof,claimSha:t.claim.sha,approvalHash:h(100),leaseId:"lease-1",approvedAt:at,expiresAt:at+GRENS.approval,priorFinishProof:null,resumeCheckpointSha:null,...extra};};
 
 
-const choix=(r,taskId,workerId)=>{const t=by(r.tasks,taskId),w=by(r.workers,workerId),d=by(r.devices,w.deviceId);return {taskId,workerId,projectId:t.projectId,scopeHash:t.scopeHash,routeId:d.routeId};};
-const ronde=(r=reg(),choices=[choix(r,"102","shared-laptop"),choix(r,"101","coder-laptop")],extra={})=>maakPorstokRonde(r,NOW,{roundId:"ronde-1",deviceId:"laptop",approvalHash:h(900),approvedAt:NOW,expiresAt:NOW+GRENS.approval,authorized:true,choices,...extra});
-const rc=(q,r,extra={})=>({coordinatorId:r.coordinatorId,expectedRevision:q.revision,expectedRegisterRevision:r.revision,authorized:true,...extra});
+const choix=(r,taskId,workerId)=>{const t=by(r.tasks,taskId),w=by(r.workers,workerId),d=by(r.devices,w.deviceId);return {taskId,workerId,projectId:t.projectId,scopeHash:t.scopeHash,routeId:d.routeId,routeKind:d.routeKind};};
+let approvedBinding;
+const ronde=(r=reg(),choices=[choix(r,"102","shared-laptop"),choix(r,"101","coder-laptop")],extra={})=>{const q=maakPorstokRonde(r,NOW,{roundId:"ronde-1",deviceId:"laptop",approvalHash:h(900),approvedAt:NOW,expiresAt:NOW+GRENS.approval,authorized:true,choices,...extra});if(q)approvedBinding=leesOorspronkelijkeRondeBinding(q);return q;};
+const rc=(q,r,extra={})=>({coordinatorId:r.coordinatorId,expectedRevision:q.revision,expectedRegisterRevision:r.revision,authorized:true,approvedBinding,...extra});
 const stap=(q,r,at=NOW)=>volgendePorstokStap(q,r,rc(q,r),at);
-const probe=(q,r,at,ap)=>verwerkPorstokProbe(q,r,rc(q,r),at,ap);
+const receipt=(q,r)=>{const k=q.choices[q.results.length],w=by(r.workers,k.workerId),d=by(r.devices,q.deviceId),p=by(r.pools,w.poolId),t=by(r.tasks,k.taskId);return {roundId:q.roundId,deviceId:q.deviceId,workerId:w.id,taskId:t.id,routeId:d.routeId,routeKind:d.routeKind,probeAt:q.pending.probeAt,observedAt:r.observedAt,routeProof:d.routeProof,workerHeartbeatProof:w.heartbeatProof,deviceHeartbeatProof:d.heartbeatProof,quotaProof:p.proof,claimProof:t.claim.proof};};
+const probe=(q,r,at,ap,proof=receipt(q,r))=>verwerkPorstokProbe(q,r,rc(q,r),at,ap,proof);
 const vers=(r,at,id="101",who="coder-laptop",p="pool-a",edit=()=>{})=>up(r,at,s=>{
   const w=by(s.workers,who),d=by(s.devices,w.deviceId),pool=by(s.pools,p);
   Object.assign(w,{heartbeatAt:at,heartbeatProof:h(901)});Object.assign(d,{heartbeatAt:at,heartbeatProof:h(902),routeAt:at,routeProof:h(903)});
@@ -143,4 +145,36 @@ test("cancel after independently verified start leaves existing worker and lease
  const running=bevestigStart(obs,ctx(obs),at+1,"101","lease-1",h(908));
  const stop=annuleerPorstokRonde(res.ronde,running,rc(res.ronde,running),at+1);
  assert.equal(stop.ronde.phase,"cancelled");assert.deepEqual(stop.register,running);
+});
+
+test("continuation binds original trusted owner list, round id, digest and scope independently of mutable state",()=>{
+ const r=reg(),q=ronde(r);
+ for(const edit of [x=>x.roundId="evil-round",x=>x.approvalHash=h(42),x=>x.choices.reverse(),x=>x.choices[0].taskId="102",x=>x.choices[0].routeKind="authorized-screen"]){
+   const tampered=structuredClone(q);edit(tampered);
+   assert.equal(stap(tampered,r),null);
+ }
+ assert.equal(volgendePorstokStap(q,r,rc(q,r,{approvedBinding:null}),NOW),null);
+ const a=stap(q,r);assert.equal(leesOorspronkelijkeRondeBinding(a.ronde),null);
+});
+test("same route id but changed modality, unbound/missing/wrong probe evidence never reserves",()=>{
+ const r=reg(),q=ronde(r),a=stap(q,r),at=NOW+1;
+ assert.equal(a.probe.routeKind,"orchestrator-local");
+ const changed=vers(r,at,"101","coder-laptop","pool-a",s=>{by(s.devices,"laptop").routeKind="authorized-screen";});
+ const changedApproval=approval(changed,"101","coder-laptop",at,{expiresAt:NOW+GRENS.approval});
+ assert.equal(probe(a.ronde,changed,at,changedApproval).actie,"overgeslagen");
+ assert.equal(stap(q,changed,at).actie,"overgeslagen");
+ const fresh=vers(r,at),ap=approval(fresh,"101","coder-laptop",at,{expiresAt:NOW+GRENS.approval}),proof=receipt(a.ronde,fresh);
+ for(const bad of [null,{...proof,roundId:"wrong-round"},{...proof,routeKind:"authorized-screen"},{...proof,workerHeartbeatProof:h(123)},{...proof,quotaProof:h(124)},{...proof,probeAt:NOW-1}]){
+  const res=probe(a.ronde,fresh,at,ap,bad);assert.equal(res.actie,"overgeslagen");assert.equal(res.register.assignments.length,0);
+ }
+});
+test("review already reached between polls retains earlier verified started result",()=>{
+ const r=reg(),a=stap(ronde(r),r),at=NOW+1,x=vers(r,at);
+ const res=probe(a.ronde,x,at,approval(x,"101","coder-laptop",at,{expiresAt:NOW+GRENS.approval}));
+ const env=maakPorstokVerzoek(res.register,ctx(res.register),at,"101","lease-1");
+ const sent=meldPorstokVerstuurd(env.register,ctx(env.register),at,"101","lease-1",h(906));
+ const obs=up(sent,at+1,s=>{Object.assign(by(s.workers,"coder-laptop"),{activity:"running",activeTaskId:"101",heartbeatAt:at+1,heartbeatProof:h(907)});});
+ const running=bevestigStart(obs,ctx(obs),at+1,"101","lease-1",h(908));
+ const review=meldReview(running,ctx(running),at+2,"101","lease-1",sha(53),h(909));
+ const next=stap(res.ronde,review,at+2);assert.equal(next.actie,"bevestigd");assert.equal(next.ronde.results[0].status,"gestart-afgesloten");
 });
