@@ -1,3 +1,6 @@
+## Unreleased - De Softwarefabriek: native Windows/Android-preview
+- Afzonderlijk Tauri-app-pakket met lokale canonical UI, streng gecontroleerde native app-links, Windows-/Android-previewbuilds en zuiver lokaal profiel-synccontract; geen actieve sync, release of productieacties.
+
 ## Unreleased - Launcher: volledige testdekking in Scripttests
 - De bestaande read-only CI-workflow draait alle `launcher/tests/*.test.mjs` in plaats van alleen `kern.test.mjs`; geen nieuwe rechten of gewijzigde veiligheidscontroles.
 

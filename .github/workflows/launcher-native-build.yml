@@ -1,0 +1,100 @@
+name: Softwarefabriek native preview (Windows + Android)
+on:
+  pull_request:
+    paths:
+      - "launcher/native/**"
+      - "launcher/index.html"
+      - "launcher/kern.mjs"
+      - "launcher/scherm.mjs"
+      - "launcher/werkstroom.mjs"
+      - "launcher/ontwerpen/galerij.*"
+      - "launcher/ontwerpen/kern.mjs"
+      - "launcher/ontwerpen/assetregister.mjs"
+      - "apps/overzicht.json"
+      - "studio-kit/studio-kit.*"
+      - "docs/design/templates/**"
+      - ".github/workflows/launcher-native-build.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: launcher-native-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-native:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: launcher/native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install build dependencies
+        run: npm ci
+      - name: Package and test offline canonical UI
+        run: |
+          npm test
+          npm run pack
+      - name: Generate native icons
+        run: npm run tauri -- icon icon.svg
+      - name: Test Rust URL and navigation boundaries
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build unsigned Windows preview installers
+        run: npm run tauri -- build
+      - name: Retain Windows preview installers (not release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: softwarefabriek-native-windows-preview
+          path: |
+            launcher/native/src-tauri/target/release/bundle/nsis/*.exe
+            launcher/native/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
+  android-native:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: launcher/native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Configure SDK and NDK
+        shell: bash
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0" "ndk;28.2.13676358"
+          echo "NDK_HOME=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
+      - name: Install and verify package
+        run: |
+          npm ci
+          npm test
+          npm run pack
+      - name: Initialize mobile project
+        run: npm run tauri -- android init --ci
+      - name: Generate native icons
+        run: npm run tauri -- icon icon.svg
+      - name: Build installable debug ARM64 APK
+        run: npm run tauri -- android build --apk true --debug --target aarch64
+      - name: Retain debug APK (not release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: softwarefabriek-native-android-preview
+          path: launcher/native/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
