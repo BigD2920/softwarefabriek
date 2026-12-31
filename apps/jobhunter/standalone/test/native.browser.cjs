@@ -3,7 +3,7 @@
 // Only fixture data and no external network. Requires optional Playwright.
 const assert=require('node:assert/strict');
 const http=require('node:http');
-const {chromium}=require('playwright');
+const {chromium}=require('playwright-core');
 const {bouw}=require('../build.cjs');
 (async()=>{
   const a=bouw();
