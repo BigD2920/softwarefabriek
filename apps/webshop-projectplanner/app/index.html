@@ -1158,6 +1158,22 @@ function queueSave(){
   saveTimer = setTimeout(flush, 700);
 }
 async function flush(){
+  const brug = window.studio && window.studio.opslag ? window.studio : null;
+  if (brug && !docRef){
+    try{
+      await brug.opslag.schrijf(LS, JSON.stringify(state));
+      if (typeof brug.teller === "function"){
+        const open = allIds().filter(id => !state.checks[id]).length;
+        await brug.teller(open);
+      }
+      dirty = false;
+      document.getElementById("notesState").textContent = "Bewaard via launcher";
+      setSync("Bewaard in de launcher-opslag");
+    }catch(e){
+      document.getElementById("notesState").textContent = "Bewaard op dit toestel";
+    }
+    return;
+  }
   if (!docRef){ document.getElementById("notesState").textContent = "Bewaard op dit toestel"; return; }
   if (saving){ pending = true; return; }
   saving = true;
@@ -1209,6 +1225,27 @@ applyState();
 setSync("Alleen op dit toestel (verbinden…)");
 
 (async () => {
+  const brug = window.studio && window.studio.opslag ? window.studio : null;
+  if (brug){
+    try{
+      const ruw = await brug.opslag.lees(LS);
+      if (ruw){
+        const d = typeof ruw === "string" ? JSON.parse(ruw) : ruw;
+        if (d && typeof d === "object"){
+          state = {checks:Object.assign({}, d.checks), names:Object.assign({}, d.names), notes:d.notes||""};
+          lsWrite(); applyState();
+        }
+      }
+      if (typeof brug.teller === "function"){
+        const open = allIds().filter(id => !state.checks[id]).length;
+        await brug.teller(open);
+      }
+      setSync("Bewaard in de launcher-opslag");
+      return;
+    }catch(e){
+      // Val terug op lokale opslag of Claude-db als de brug niet antwoordt.
+    }
+  }
   const db = window.claude && window.claude.use ? await window.claude.use("db") : null;
   if (!db){ setSync("Alleen op dit toestel bewaard"); return; }
   docRef = db.doc("planner/deelopdracht1");
