@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "appId": "softwarefabriek",
+  "roundId": "ronde-01",
+  "candidateId": "r01-05-tijdlijn",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "cceecb5f1d349c0ea7620d0cbfab45983decff129d95dc48e75d156dc6110bb9",
+      "mediaType": "image/png",
+      "width": 767,
+      "height": 510,
+      "panels": [
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "concept": {
+    "label": "S05",
+    "title": "Tijdlijn",
+    "hypothesis": "Gebeurtenis- en bewijstijdlijn per AI, inclusief onzekerheden en overdracht.",
+    "traits": [
+      "tijdlijn",
+      "visuele-analyse",
+      "samenwerking"
+    ]
+  },
+  "review": {
+    "privacy": "passed",
+    "privacyEvidence": "Origineel synthetisch contact sheet visueel gecontroleerd; fictieve UI en gegevens, geen echte personen, sollicitaties, apparaten, geheimen of foto's. Exact ongeschaald extract opnieuw gecodeerd naar PNG zonder bronmetadata.",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending"
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "unscaled-panel-extraction-png-reencode",
+    "sourceName": "softwarefabriek sf-r01-a — S05 Tijdlijn",
+    "sourceSha256": "541cba321224799c1c176b15cd5d984d585e3fdc4777e1e054cda6d627ac900f",
+    "sourceWidth": 1536,
+    "sourceHeight": 1024,
+    "sourceCrop": [
+      769,
+      0,
+      1536,
+      510
+    ],
+    "missingMetadataReason": "Built-in ImageGen backendmodelversie en oorspronkelijke prompt-/fixturehash niet vastgelegd; geen extra aankoopactie, werkelijke kosten onbekend. Broncontactblad niet gepubliceerd, afzonderlijk extract is exacte PNG kandidaatasset; geen licentieclaim."
+  },
+  "inspiredBy": [],
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "not-selected",
+  "selectionFeedback": "Nieuw functioneel ontwerpvoorstel, nog niet door eigenaar beoordeeld.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build",
+    "note": "Uitsluitend statisch synthetisch creatief concept; geen toestemming voor implementatie, inzet, opslag, dispatch of verzending."
+  }
+}
