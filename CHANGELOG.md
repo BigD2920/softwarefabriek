@@ -1,3 +1,6 @@
+## Unreleased - Actuele eigenaarbrief: professionele Softwarefabriek
+- Bindende productacceptatie, per-app detail/themakandidaten, compacte werkploeg/Sitrep, geverifieerde toestelrollen, handmatige Porstok en actuele veilige manageroverdracht in één door iedereen leesbare werkbrief.
+
 ## Unreleased - Managerroute naar ontwerpbibliotheek
 - De verplichte managerstart en bestaande taakverdeling verwijzen bij visueel werk naar de centrale ontwerpbibliotheek en per-app referentiecatalogus; één bron voor het ontwerp- en kwaliteitsproces.
 
