@@ -61,7 +61,8 @@ function jhLijstVoorEigenaar() {
     if (!cfg.ok) return { ok: false, code: 'CONFIG', alleen_lezen: true };
     const c = cfg.config;
     // Existing tracker uses a 1–5 scale unless its owner specifies otherwise.
-    const scoreMax = props.SCORE_MAX === undefined ? 5 : Number(props.SCORE_MAX);
+    const ruweScore = props.SCORE_MAX == null ? '' : String(props.SCORE_MAX).trim();
+    const scoreMax = ruweScore === '' ? 5 : Number(ruweScore);
     if (![5, 10, 100].includes(scoreMax)) return { ok:false, code:'CONFIG', alleen_lezen:true };
     const bladen = [c.bladen.goedkeuren, c.bladen.sollicitaties, c.bladen.logboek];
     const resultaat = Sheets.Spreadsheets.Values.batchGet(c.spreadsheetId, {
