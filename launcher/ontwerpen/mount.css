@@ -1,0 +1,52 @@
+/* Embedded Stijlbibliotheek: no global overrides, external fonts or images. */
+.sf-stijlbibliotheek{
+ --sl-ink:var(--tekst,#20262c);--sl-muted:var(--zacht,#536171);--sl-surface:var(--kaart,#fffaf4);
+ --sl-line:var(--rand,#c6c5bf);--sl-accent:var(--teal,#276a57);--sl-accent-ink:#fff;
+ color:var(--sl-ink);font:inherit;line-height:1.45;min-width:0;max-width:100%;
+ padding:clamp(10px,2vw,24px);display:grid;gap:14px;overflow-wrap:anywhere;
+}
+.sf-stijlbibliotheek *{box-sizing:border-box;min-width:0}
+.sf-stijlbibliotheek :is(h1,h2,p){margin:0}
+.sf-stijlbibliotheek .sl-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:clamp(15px,3vw,26px);border:1px solid var(--sl-line);border-radius:16px;background:var(--sl-surface)}
+.sf-stijlbibliotheek .sl-hero h1{font-size:clamp(1.65rem,3vw,2.4rem);line-height:1.08;letter-spacing:-.04em;margin:5px 0 8px}
+.sf-stijlbibliotheek .sl-kicker{font-size:.72rem;letter-spacing:.11em;font-weight:800;color:var(--sl-muted)}
+.sf-stijlbibliotheek .sl-sub{font-size:.9rem;max-width:68ch;color:var(--sl-muted)}
+.sf-stijlbibliotheek .sl-badge{align-self:flex-start;border:1px solid currentColor;border-radius:20px;padding:5px 10px;font-size:.73rem;font-weight:750;color:var(--sl-accent);white-space:nowrap}
+.sf-stijlbibliotheek .sl-inventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sf-stijlbibliotheek .sl-app{padding:14px 16px;border:1px solid var(--sl-line);border-radius:12px;background:var(--sl-surface);display:grid;gap:8px}
+.sf-stijlbibliotheek .sl-app h2{font-size:1.08rem;font-weight:750}
+.sf-stijlbibliotheek .sl-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sf-stijlbibliotheek .sl-metric{display:grid;gap:3px;border-left:2px solid var(--sl-line);padding-left:9px}
+.sf-stijlbibliotheek .sl-metric strong{font-size:1.65rem;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;color:var(--sl-accent)}
+.sf-stijlbibliotheek .sl-metric span{font-size:.74rem;color:var(--sl-muted);font-weight:650}
+.sf-stijlbibliotheek .sl-muted,.sf-stijlbibliotheek .sl-note{font-size:.75rem;color:var(--sl-muted)}
+.sf-stijlbibliotheek .sl-status{font-size:.84rem;font-weight:650;border-left:3px solid var(--sl-accent);padding:8px 11px;background:var(--sl-surface);border-radius:5px}
+.sf-stijlbibliotheek .sl-toolbar{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
+.sf-stijlbibliotheek .sl-tabs{display:flex;gap:7px;flex-wrap:wrap}
+.sf-stijlbibliotheek .sl-tab{min-height:44px;background:var(--sl-surface);color:var(--sl-ink);border:1px solid var(--sl-line);border-radius:9px;padding:8px 15px;font:inherit;font-weight:700;cursor:pointer}
+.sf-stijlbibliotheek .sl-tab[aria-pressed=true]{background:var(--sl-accent);color:#08241f;border-color:var(--sl-accent)}
+.sf-stijlbibliotheek .sl-tab:disabled{opacity:.55;cursor:not-allowed}
+.sf-stijlbibliotheek .sl-storage{display:flex;align-items:center;gap:7px;min-height:44px;font-size:.8rem;color:var(--sl-muted)}
+.sf-stijlbibliotheek .sl-storage input{width:22px;height:22px;accent-color:var(--sl-accent)}
+.sf-stijlbibliotheek :is(.sl-tab,.sl-storage input):focus-visible{outline:2px solid var(--sl-accent);outline-offset:3px}
+.sf-stijlbibliotheek .sl-empty{padding:18px;border:1px dashed var(--sl-line);border-radius:10px;color:var(--sl-muted)}
+.sf-stijlbibliotheek .sl-gallery{min-width:0;max-width:100%}
+.sf-stijlbibliotheek .sf-ontwerpen{padding:clamp(10px,1.2vw,18px)}
+.sf-stijlbibliotheek .sf-ontwerpen .og-header{margin-bottom:12px;gap:4px}
+.sf-stijlbibliotheek .sf-ontwerpen .og-picture{aspect-ratio:16/10;min-height:150px}
+.sf-stijlbibliotheek .sf-ontwerpen .og-compare-grid .og-picture{aspect-ratio:auto}
+@media(prefers-color-scheme:light){.sf-stijlbibliotheek .sl-tab[aria-pressed=true]{color:#fff}}
+@media(max-width:650px){
+ .sf-stijlbibliotheek{padding:8px;gap:9px}
+ .sf-stijlbibliotheek .sl-hero{padding:12px;flex-direction:column;gap:7px}
+ .sf-stijlbibliotheek .sl-hero h1{font-size:1.55rem}
+ .sf-stijlbibliotheek .sl-sub{font-size:.83rem}
+ .sf-stijlbibliotheek .sl-inventory{grid-template-columns:1fr;gap:8px}
+ .sf-stijlbibliotheek .sl-app{padding:10px;gap:6px}
+ .sf-stijlbibliotheek .sl-metric strong{font-size:1.35rem}
+ .sf-stijlbibliotheek .sl-toolbar{display:grid;gap:5px}
+ .sf-stijlbibliotheek .sl-tabs{display:grid;grid-template-columns:1fr 1fr}
+ .sf-stijlbibliotheek .sl-tab{min-height:48px;padding:6px 8px;font-size:.8rem}
+ .sf-stijlbibliotheek .sl-storage{min-height:48px}
+ .sf-stijlbibliotheek .sf-ontwerpen .og-picture{min-height:120px}
+}
