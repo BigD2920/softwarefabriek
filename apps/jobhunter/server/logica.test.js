@@ -228,6 +228,39 @@ test('noodstop aan, leeg of onleesbaar: lijst zegt alleen_lezen, beslis geeft NO
   }
 });
 
+test('expliciet gekozen JA/NEE-conventie laat alleen exact NEE toe', () => {
+  const props = { NOODSTOP_UIT_WAARDE: 'NEE' };
+  const env = maakOmgeving({ props, noodstop: ' NEE ' });
+  const item = eersteItem(env);
+  assert.equal(env.lijst().noodstop, false);
+  assert.equal(env.beslis(item, 'goedkeuren').ok, true);
+  assert.equal(env.bladen.Goed[1][0], true);
+  assert.equal(env.bladen.Goed[1][17], false);
+  for (const waarde of ['JA', 'ja', 'nee', 'uit', '', 'GOOI', true, null]) {
+    const stop = maakOmgeving({ props, noodstop: waarde });
+    assert.equal(stop.lijst().noodstop, true);
+    assert.equal(stop.beslis(eersteItem(stop), 'goedkeuren').code, 'NOODSTOP');
+    assert.equal(stop.state.writes, 0);
+  }
+});
+
+test('onveilige of verkeerd gespelde instelling sluit af, zonder wijzigingen', () => {
+  for (const waarde of ['JA', 'NEE ', 'uit ', '', 'onbekend', true]) {
+    const env = maakOmgeving({ props: { NOODSTOP_UIT_WAARDE: waarde }, noodstop: waarde });
+    assert.equal(env.lijst().code, 'FOUT');
+    assert.equal(env.state.writes, 0);
+    assert.equal(env.bladen.Log.length, 1);
+  }
+});
+
+test('noodstop wordt opnieuw gelezen nadat een lijst is opgehaald', () => {
+  const env = maakOmgeving({ props: { NOODSTOP_UIT_WAARDE: 'NEE' }, noodstop: 'NEE' });
+  const item = eersteItem(env);
+  env.state.noodstop = 'JA';
+  assert.equal(env.beslis(item, 'goedkeuren').code, 'NOODSTOP');
+  assert.equal(env.state.writes, 0);
+});
+
 // ---------- sleutel en snelheidslimiet ----------
 
 test('verkeerde of ontbrekende sleutel geeft exact alleen SLEUTEL, zonder gegevens of details', () => {
