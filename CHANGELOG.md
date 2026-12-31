@@ -1,3 +1,6 @@
+## Unreleased - De Softwarefabriek: native Windows/Android-preview
+- Afzonderlijk Tauri-app-pakket met lokale canonical UI, streng gecontroleerde native app-links, Windows-/Android-previewbuilds en zuiver lokaal profiel-synccontract; geen actieve sync, release of productieacties.
+
 ## Unreleased - Launcher: zuivere ontwerpcatalogus en lokale voorkeuren (D1)
 - Nieuwe D1-kern valideert begrensde per-app catalogus/gekozen statische referenties en exacte beeldhash; lokale scores, favorieten en export/import zonder vrije tekst; synthetische regressietests. Nog geen gemonteerde galerij, netwerk of automatische AI-router.
 
