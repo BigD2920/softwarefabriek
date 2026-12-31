@@ -76,7 +76,7 @@ export async function runImprovementCycle({ data, keys = {}, claudeAvailable = f
   const rejected = rememberRejected(data);
   const rejectedText = rejected.length
     ? "\n\nDeze ideeën wees de eigenaar al af. Stel ze niet opnieuw voor, ook niet in andere woorden:\n" +
-      rejected.slice(0, 20).map(r => `- ${clip(r.title, 110)}`).join("\n")
+      rejected.slice(0, 20).map(r => `- ${clip(r.title, 110)}${r.reason ? ` (reden: ${clip(r.reason, 80)})` : ""}`).join("\n")
     : "";
   const prompt =
     "Je neemt deel aan de periodieke zelf-verbetercyclus van The Council. " +

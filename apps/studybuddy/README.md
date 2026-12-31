@@ -28,6 +28,7 @@ Binnen Claude gebruikt `StudyBuddyHost` nog altijd `window.claude` (`db`, `user`
 - **Uitvoer en invoer:** via `⚙ → 📥` en op `#bronnen` kun je al je gegevens als één JSON-bestand uitvoeren en na een voorbeeldoverzicht weer invoeren (samenvoegen of exact overnemen). Bestaande voortgangsbestanden blijven ook werken.
 - **AI-feedback en quiz:** vervangbare AI-laag (`window.StudyBuddyHost.zetAI(fn)`). Zonder gekoppelde AI toont `✅ Nakijken` de modeloplossing om zelf na te kijken, werken meerkeuze- en korte quizvragen lokaal (ook in de gsm-modus) en tonen open vragen zelfcontrole.
 - **Downloads en app-adres:** gewone browserdownloads buiten Claude; het adres voor "Open in browser" staat standaard op het eigen adres van de app en is aanpasbaar via `⚙ → 📥`.
+- **Vanuit Mijn apps openen:** start met `node start.mjs` (of serveer `apps/studybuddy/dist` op `http://localhost:8765`) en vul dat adres één keer in op de StudyBuddy-tegel in de launcher (`⚙` op de tegel). Daarna opent de tegel de app rechtstreeks. `klaar` in `app.json` blijft `false` tot dit ook op een echt toestel is uitgeprobeerd.
 
 ## Uitgebreide browsertests (Playwright)
 ```bash

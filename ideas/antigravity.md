@@ -28,6 +28,30 @@ Goedgekeurd 27-12-2026 (wacht tot PR #413 klaar is: die claimt `providers`)
 - Klaar als: Na een mock-ronde toont het paneel het aantal aanroepen en geschatte tokens per provider.
 - Zekerheid: zeker
 
+## 14. [Geld verdienen] Micro-PWA voor ploegenroosters + loonuren-export (freemium €0 start)
+- Probleem: Bestaande ploegenrooster-apps in Google Play verstoppen export naar agenda/PDF of nacht-/weekendtoeslagen achter dure abonnementen; een offline-first PWA met €0 hosting kan eerst gratis gebruikers bewijzen vóór Google Play ($25) in beeld komt.
+- Bewijs: `ideas/dossiers/gsm-app/voorstel.md` geeft voorrang aan een kleine gsm-app met eerst gratis PWA-bewijs (stopcriterium < 20 vaste gebruikers na 60 dagen).
+- Oplossing: Bouw één kleine, offline PWA (HTML/JS + `localStorage` + `.ics`-export) waarmee gebruikers in 30 seconden een 2-, 3- of 4-ploegenrooster invullen en maandelijks uren/toeslagen zien; optionele eenmalige uitbreiding (PDF-maandoverzicht) pas na bewezen gebruik.
+- Nut 5 · Werk 3 · Risico 2
+- Klaar als: Een klikbare PWA zonder backend draait op GitHub Pages en exporteert een geldig `.ics`-bestand voor 1 maand ploegenwerk.
+- Zekerheid: waarschijnlijk
+
+## 15. [Bestaande apps] Eén gezamenlijke `npm run check`-rooktest voor alle apps in `apps/`
+- Probleem: Bij PR's op losse apps (`apps/jobhunter/`, `apps/studybuddy/`, `apps/sneakpeak/`, `apps/webshop-projectplanner/`) draaien sommige checks wel op `app/` (The Council), maar worden syntaxis- of rookfouten in `apps/` niet automatisch als één uniforme check afgedwongen.
+- Bewijs: Open PR's in `BigD2920/softwarefabriek` (o.a. #607 op JobHunter) tonen dat `Samenwerkingsbewaker` en `Scripttests` draaien, terwijl elke app in `apps/` eigen losse testcommando's heeft.
+- Oplossing: Voeg een klein wrapper-script `scripts/check-apps.mjs` toe dat per gewijzigde map onder `apps/<naam>/` automatisch de bestaande lokale test/rooktest draait en één duidelijke samenvatting print.
+- Nut 4 · Werk 2 · Risico 1
+- Klaar als: `node scripts/check-apps.mjs --changed` herkent wijzigingen in `apps/jobhunter/` en voert de bijbehorende test met exitcode 0/1 uit.
+- Zekerheid: zeker
+
+## 16. [AI-workflow / Sitrep] Automatische 48u-vervalcheck voor `bezig:`-claims op issue #357
+- Probleem: In `LEES_DIT_EERST.md` en `werkwijze/3-apps.md` geldt dat een `bezig: <naam>`-claim na 48 uur zonder commit weer vrij is, maar AI's moeten dat handmatig uitzoeken op GitHub.
+- Bewijs: `LEES_DIT_EERST.md` regel 48 en `werkwijze/3-apps.md` regel 9; `scripts/sitrep.mjs` toont nu nog geen vervallen claims.
+- Oplossing: Laat `scripts/sitrep.mjs` per `bezig:`-reactie op #357 de laatste commit/PR-activiteit vergelijken en vervallen claims (>48u stil) als "vrij (>48u stil)" markeren in de Sitrep (puur informatief, nooit automatisch sluiten).
+- Nut 4 · Werk 2 · Risico 1
+- Klaar als: Een unit-test bewijst dat een claim ouder dan 48u zonder nieuwe commit als vervallen wordt gemarkeerd en een actieve claim (<48u) als bezet blijft staan.
+- Zekerheid: zeker
+
 ## Niet nagekeken
 - De privé-repo met de losse apps is hier niet geciteerd (publieke repo).
 - Echte Windows- en Android-runtimegedragingen (WebView2, Ollama-installatie, Tauri pop-out vensters en echte CLI-aanroepen) zijn niet live getest in deze analyse.

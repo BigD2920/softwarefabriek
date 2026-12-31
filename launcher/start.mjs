@@ -5,8 +5,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8" };
-const TOEGELATEN = new Set(["launcher/index.html", "launcher/scherm.mjs", "launcher/kern.mjs", "apps/overzicht.json"]);
+const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8", ".png": "image/png" };
+const TOEGELATEN = new Set([
+  "launcher/index.html", "launcher/scherm.mjs", "launcher/kern.mjs", "launcher/gsm.mjs", "launcher/gsm-kern.mjs",
+  "launcher/sw.mjs", "launcher/manifest.webmanifest", "launcher/icoon-192.png", "launcher/icoon-512.png",
+  "apps/overzicht.json",
+]);
 const poort = Number(process.env.PORT ?? 4173);
 
 const server = http.createServer((req, res) => {
@@ -16,7 +20,9 @@ const server = http.createServer((req, res) => {
   }
   const bestand = pad === "launcher/" ? "launcher/index.html" : pad;
   if (!TOEGELATEN.has(bestand)) return res.writeHead(404).end("Niet gevonden");
-  res.writeHead(200, { "Content-Type": TYPES[path.extname(bestand)], "X-Content-Type-Options": "nosniff" });
+  const koppen = { "Content-Type": TYPES[path.extname(bestand)], "X-Content-Type-Options": "nosniff" };
+  if (bestand === "launcher/sw.mjs") koppen["Cache-Control"] = "no-cache";
+  res.writeHead(200, koppen);
   fs.createReadStream(path.join(root, bestand)).pipe(res);
 });
 server.listen(poort, "127.0.0.1", () => console.log(`Launcher: http://localhost:${server.address().port}/launcher/`));
