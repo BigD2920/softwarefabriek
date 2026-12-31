@@ -213,9 +213,15 @@ test("failover only after uncertain lease reconciled, existing claim actually fr
   assert.equal(plan(freed,"101",NOW+4).workerId,"coder-pc");
   const claimed=up(freed,NOW+5,s=>{by(s.tasks,"101").claim=claim("101",{state:"held",ownerId:"coder-pc",sha:sha(41),observedAt:NOW+5,proof:h(44)});});
   assert.equal(reserve(claimed,"101","coder-pc",NOW+5),null); // reused approval+lease
+  const staleClaim=up(freed,NOW+5,s=>{by(s.tasks,"101").claim=claim("101",{state:"held",ownerId:"coder-pc",sha:sha(20),observedAt:NOW+5,proof:h(44)});});
+  assert.equal(reserve(staleClaim,"101","coder-pc",NOW+5,{leaseId:"lease-2",approvalHash:h(101)}),null);
   const b=reserve(claimed,"101","coder-pc",NOW+5,{leaseId:"lease-2",approvalHash:h(101)});
   assert.equal(b.assignments.length,2);
   assert.equal(b.assignments[1].workerId,"coder-pc");
+  const duplicate=structuredClone(b);duplicate.assignments[1].claimSha=duplicate.assignments[0].claimSha;
+  assert.equal(leesWerkploegRegister(JSON.stringify(duplicate),"coordinator-1",duplicate.revision),null);
+  const truncated=structuredClone(b);truncated.revision=1;
+  assert.equal(leesWerkploegRegister(JSON.stringify(truncated),"coordinator-1",1),null);
 });
 
 test("completed code checkpoint is only review; choose other family peer, no auto done/merge or second build",()=>{
@@ -228,6 +234,7 @@ test("completed code checkpoint is only review; choose other family peer, no aut
   assert.equal(reserveerDispatch(a,ctx(a),NOW+3,approval(a,"101","coder-pc",NOW+3,{approvalHash:h(102),leaseId:"lease-3"})),null);
   const v=up(a,NOW+4,s=>{by(s.tasks,"101").sourceState="done";});
   assert.equal(by(maakWerkploegBeeld(v,NOW+4).tasks,"101").state,"done");
+  assert.equal(up(v,NOW+5,s=>{by(s.tasks,"101").sourceState="queued";}),null);
   assert.notEqual(plan(v,"103",NOW+4).reden,"afhankelijkheid");
 });
 
