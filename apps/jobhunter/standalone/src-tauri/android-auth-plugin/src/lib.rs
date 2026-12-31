@@ -71,9 +71,9 @@ mod tests {
     #[test]
     fn native_response_shape_is_strict_without_exposing_real_tokens() {
         let grant = serde_json::from_str::<AuthorizationGrant>(
-            r#"{"accessToken":"synthetic-fixture","grantedScopes":["openid","email"]}"#,
+            r#"{"accessToken":"synthetic-fixture","grantedScopes":["https://www.googleapis.com/auth/userinfo.email","https://www.googleapis.com/auth/spreadsheets.readonly"]}"#,
         ).unwrap();
-        assert_eq!(grant.granted_scopes, ["openid", "email"]);
+        assert_eq!(grant.granted_scopes, ["https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/spreadsheets.readonly"]);
         assert!(serde_json::from_str::<AuthorizationGrant>(
             r#"{"accessToken":"synthetic-fixture","grantedScopes":[],"serverAuthCode":"forbidden"}"#,
         ).is_err());
