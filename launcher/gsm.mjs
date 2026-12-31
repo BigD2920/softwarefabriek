@@ -108,6 +108,9 @@ window.open = (...args) => {
   toonTerug(true);
   if (history.state?.gsm !== "app") history.pushState({ gsm: "app" }, "");
   bewaarPlek();
+  // De launcher (scherm.mjs) opent de app in een afgeschermd kader als dat kan.
+  const test = Boolean(app && standNu.testadressen?.[app.id] === adres);
+  if (typeof window.sfOpenApp === "function" && window.sfOpenApp({ adres: doel, app, test })) return null;
   return echteOpen(doel, ...args.slice(1));
 };
 

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import test from "node:test";
 import {
   BRUG_SOORT,
@@ -232,6 +233,39 @@ test("teller, thema en terug werken via de echte brug; sluit werkt altijd ook bi
   assert.equal(launcherWin.aantalLuisteraars(), 0);
   assert.equal(terugAantal, 2);
   studio.ontkoppel();
+});
+
+test("brug werkt in een omgeving zonder Buffer (zoals een browser)", () => {
+  const url = new URL("../brug.mjs", import.meta.url).href;
+  const script = `
+    delete globalThis.Buffer;
+    const b = await import(${JSON.stringify(url)});
+    const ok = b.valideerBericht({ soort: b.BRUG_SOORT, id: "1", actie: "thema" });
+    const teGroot = b.valideerBericht({ soort: b.BRUG_SOORT, id: "2", actie: "opslag.schrijf", gegevens: { sleutel: "a", waarde: "x".repeat(b.MAX_BERICHT_BYTES + 1) } });
+    const opslag = b.maakAppOpslag("proef");
+    await opslag.schrijf("k", "v");
+    const w = await opslag.lees("k");
+    let teGrootNet = null;
+    try {
+      const iframe = { contentWindow: { postMessage: (d) => { antwoorden.push(d); } } };
+      const antwoorden = [];
+      const luisteraars = [];
+      const win = { addEventListener: (t, f) => luisteraars.push(f), removeEventListener: () => {} };
+      const brug = b.koppelBrug({ windowObj: win, iframe, app: { id: "proef", netwerk: ["https://api.example.com/"] }, fetchFn: async () => ({ ok: true, status: 200, text: async () => "y".repeat(b.MAX_NET_BYTES + 1) }) });
+      luisteraars[0]({ data: { soort: b.BRUG_SOORT, id: "n1", actie: "net", gegevens: { url: "https://api.example.com/x" } }, source: iframe.contentWindow });
+      await new Promise((r) => setTimeout(r, 20));
+      teGrootNet = antwoorden[0];
+      brug.ontkoppel();
+    } catch (e) { teGrootNet = { fout: String(e) }; }
+    console.log(JSON.stringify({ buffer: typeof Buffer, ok: ok.ok, teGroot: teGroot.ok, w, netOk: teGrootNet && teGrootNet.ok, netFout: teGrootNet && teGrootNet.fout }));
+  `;
+  const uit = execFileSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
+  const r = JSON.parse(uit);
+  assert.equal(r.ok, true);
+  assert.equal(r.teGroot, false);
+  assert.equal(r.w, "v");
+  assert.equal(r.netOk, false);
+  assert.match(r.netFout, /te groot/);
 });
 
 test("nepversie studio-brug-nep werkt los met dezelfde interface en netwerkcontrole", async () => {

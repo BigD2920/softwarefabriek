@@ -4,6 +4,7 @@ const CACHE = "softwarefabriek-gsm-v1";
 // en bij offline gelezen door gsm.mjs uit caches.match (fetch-events buiten scope komen niet aan).
 const SHELL = [
   "./", "./index.html", "./scherm.mjs", "./kern.mjs", "./gsm.mjs", "./gsm-kern.mjs",
+  "./brug.mjs", "./kader.mjs", "./studio-brug.js", "./studio-brug-nep.js",
   "./manifest.webmanifest", "./icoon-192.png", "./icoon-512.png", "../apps/overzicht.json",
 ];
 

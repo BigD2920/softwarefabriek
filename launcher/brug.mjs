@@ -19,6 +19,16 @@ const TOEGESTANE_ACTIES = new Set([
 ]);
 const TOEGESTANE_METHODEN = new Set(["GET", "POST", "HEAD"]);
 
+// Grootte in UTF-8-bytes via TextEncoder: werkt in de browser en in Node (geen Buffer nodig).
+const TEKST_ENCODER = new TextEncoder();
+function tekstBytes(tekst) {
+  try {
+    return TEKST_ENCODER.encode(String(tekst)).length;
+  } catch {
+    return Infinity;
+  }
+}
+
 /** Controleert of een app-id geldig is. */
 export function isGeldigAppId(appId) {
   return typeof appId === "string" && APP_ID.test(appId);
@@ -53,7 +63,7 @@ function berichtBytes(waarde) {
   try {
     const tekst = JSON.stringify(waarde);
     if (typeof tekst !== "string") return Infinity;
-    return Buffer.byteLength(tekst, "utf8");
+    return tekstBytes(tekst);
   } catch {
     return Infinity;
   }
@@ -140,7 +150,7 @@ export function maakAppOpslag(appId, onderlaag) {
     async schrijf(sleutel, waarde) {
       if (!isGeldigeSleutel(sleutel)) throw new Error("Ongeldige opslagsleutel.");
       const tekst = typeof waarde === "string" ? waarde : JSON.stringify(waarde);
-      if (typeof tekst !== "string" || Buffer.byteLength(tekst, "utf8") > MAX_BERICHT_BYTES) {
+      if (typeof tekst !== "string" || tekstBytes(tekst) > MAX_BERICHT_BYTES) {
         throw new Error("Waarde is te groot of niet op te slaan.");
       }
       await basis.setItem(voorvoegsel + sleutel, tekst);
@@ -249,7 +259,7 @@ export function koppelBrug({
           signal: ctrl.signal,
         });
         const tekst = await res.text();
-        if (Buffer.byteLength(tekst, "utf8") > maxNetBytes) {
+        if (tekstBytes(tekst) > maxNetBytes) {
           throw new Error("Antwoord van server is te groot.");
         }
         return { waarde: { ok: Boolean(res.ok), status: Number(res.status), tekst } };
