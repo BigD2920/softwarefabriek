@@ -31,7 +31,7 @@ function eigenaarBereik_(blad, bereik = '') {
 function eigenaarSerialDatum_(waarde) {
   if (typeof waarde !== 'number' || !Number.isFinite(waarde)) return waarde;
   const datum = new Date(Date.UTC(1899, 11, 30) + Math.round(waarde * 86400000));
-  if (!Number.isFinite(datum.getTime())) return waarde;
+  if (!Number.isFinite(datum.getTime()) || datum.getUTCFullYear() < 2000) return 'Datum onbekend';
   const iso = datum.toISOString();
   if (!/^\d{4}-\d{2}-\d{2}T/.test(iso)) return waarde;
   if (iso.endsWith('T00:00:00.000Z')) return iso.slice(0, 10);
@@ -60,6 +60,9 @@ function jhLijstVoorEigenaar() {
     const cfg = logica.leesConfig(Object.assign({}, props, { SLEUTEL: 'alleen-lezen-intern' }));
     if (!cfg.ok) return { ok: false, code: 'CONFIG', alleen_lezen: true };
     const c = cfg.config;
+    // Existing tracker uses a 1–5 scale unless its owner specifies otherwise.
+    const scoreMax = props.SCORE_MAX === undefined ? 5 : Number(props.SCORE_MAX);
+    if (![5, 10, 100].includes(scoreMax)) return { ok:false, code:'CONFIG', alleen_lezen:true };
     const bladen = [c.bladen.goedkeuren, c.bladen.sollicitaties, c.bladen.logboek];
     const resultaat = Sheets.Spreadsheets.Values.batchGet(c.spreadsheetId, {
       ranges: [eigenaarBereik_(bladen[0]), eigenaarBereik_(bladen[1]), eigenaarBereik_(bladen[2], '1:1'), c.noodstopCel],
@@ -91,6 +94,7 @@ function jhLijstVoorEigenaar() {
     if (!lijst.ok) return { ok: false, code: 'LEZEN', alleen_lezen: true };
     // Ook wanneer de noodstop uit staat, is schrijven in deze app onmogelijk.
     lijst.alleen_lezen = true;
+    lijst.score_max = scoreMax;
     // Keep only what the canonical cards render; logbook and notes are not
     // exposed to the browser. The logbook read above needs just its headers.
     const velden = ['id','titel','bedrijf','gemeente','reistijd_min','loon_van','loon_tot',
