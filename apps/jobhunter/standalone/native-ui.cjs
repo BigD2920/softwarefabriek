@@ -3,7 +3,7 @@
 // tracking data in storage. Demo is explicit and session-only.
 function nativeUI(win,doc){
   const demo=win.location.hash==='#demo';let screen='jobs';
-  const favorites=new Set();let render=()=>{},restoreKey=null,openKey=null,tab='brief';
+  const favorites=new Set();let render=()=>{},restoreKey=null,openKey=null,tab='brief',authConfigured=false,authBusy=false;
   const get=id=>doc.getElementById(id);
   const api=()=>win.__TAURI__?.core?.invoke;
   const demoRecords=()=>[
@@ -16,6 +16,10 @@ function nativeUI(win,doc){
   ];
   function setStatus(s){
     get('jn-native-state').textContent=s;
+    const connected=!demo&&s.startsWith('Privé');
+    get('jn-mode-badge').textContent=demo?'DEMO · geen sync':connected?'Tracker gelezen':'Niet gekoppeld';
+    get('jn-mode-badge').setAttribute('aria-label',s);
+    doc.documentElement.setAttribute('data-jn-connected',String(connected));
     get('jn-demo-toggle').textContent=demo?'Stop demo':'Open demo';
     doc.documentElement.setAttribute('data-jn-demo',demo?'true':'false');
   }
@@ -29,6 +33,8 @@ function nativeUI(win,doc){
         setStatus('Privé · Alleen lezen · Tracker gelezen');
         return data;
       }
+      if(data?.code==='AUTH_REQUIRED'){setStatus('Niet aangemeld · open Instellingen');return {ok:false,code:'CONFIG'};}
+      if(data?.code==='GEEN_TOEGANG'){setStatus('Geen eigenaarstoegang · alleen lezen');return {ok:false,code:'GEEN_TOEGANG'};}
     }catch{}
     setStatus('Niet gekoppeld · geen echte trackerdata');
     return {ok:false,code:'CONFIG'};
@@ -46,7 +52,7 @@ function nativeUI(win,doc){
     if(next==='settings')get('jh-settings').open=true;
     if(next==='history')get('k-eigenaar-historie').open=true;
     get('jn-page-title').textContent={jobs:'Vacatures',favorites:'Favorieten',compare:'Vergelijken',history:'Geschiedenis',settings:'Instellingen'}[next];
-    get('jn-page-sub').textContent=next==='favorites'?'Tijdelijk bewaard · alleen deze sessie':next==='history'?'Afgehandelde trackerstatussen, geen logboek':next==='compare'?'Maximaal twee actuele vacatures · alleen deze sessie':'Privé werkbank · Alleen lezen';
+    get('jn-page-sub').textContent=next==='favorites'?'Tijdelijk bewaard · alleen deze sessie':next==='history'?'Afgehandelde trackerstatussen, geen logboek':next==='compare'?'Maximaal twee actuele vacatures · alleen deze sessie':'Jouw privéwerkbank';
     render();get('k-main').scrollTop=0;
     const target=next==='settings'?get('jh-settings').querySelector('summary'):next==='history'?get('k-eigenaar-historie').querySelector('summary'):next==='compare'?get('jh-vergelijk-kop'):get('k-vacatures');
     target?.focus({preventScroll:true});
@@ -95,7 +101,7 @@ function nativeUI(win,doc){
     get('jn-fav-count').textContent=String(favorites.size);
     get('jn-compare-count').textContent=(get('jh-vergelijk-kop').textContent.match(/\((\d)\/2\)/)||[])[1]||'0';
     get('jn-feedback').textContent=get('jh-vergelijk-melding').textContent;
-    if(restoreKey!==null){const b=[...doc.querySelectorAll('#k-vacatures .k-mail-knop')].find(x=>x._jnKey===restoreKey);if(b&&!b.disabled)b.focus();restoreKey=null;}
+    if(restoreKey!==null){const b=[...doc.querySelectorAll('#k-vacatures .k-mail-knop')].find(x=>x._jnKey===restoreKey);if(b&&!b.disabled)b.focus();else get('jn-page-title').focus?.();restoreKey=null;}
   }
   function setTab(next){
     tab=next==='data'?'data':'brief';
@@ -111,20 +117,67 @@ function nativeUI(win,doc){
     }
     setTab(tab);if(focus)get('k-detail-titel').focus({preventScroll:true});
   }
+  async function authStatus(){
+    const invoke=api(),note=get('jn-auth-status'),start=get('jn-auth-start'),logout=get('jn-auth-logout');
+    if(demo||typeof invoke!=='function'){
+      authConfigured=false;start.disabled=true;logout.disabled=true;
+      note.textContent=demo?'Sluit de fictieve demo voor echte aanmelding.':'Native aanmeldconfig nog niet beschikbaar.';
+      get('jn-remember-label').hidden=true;return;
+    }
+    try{
+      const a=await invoke('native_auth_status');authConfigured=a?.configured===true;
+      get('jn-remember-label').hidden=!authConfigured||a?.remember_supported!==true;
+      start.disabled=!authConfigured||authBusy;logout.disabled=!authConfigured||authBusy||a?.authorized!==true;
+      note.textContent=!authConfigured?'Private native OAuth-clientregistratie/config ontbreekt.':a?.authorized===true?(a.remembered?'Aangemeld · machtiging veilig onthouden.':'Aangemeld · alleen huidige sessie.'):'Gereed om met Google aan te melden.';
+    }catch{authConfigured=false;start.disabled=true;logout.disabled=true;note.textContent='Native aanmeldconfig nog niet beschikbaar.';}
+  }
+  async function authStart(){
+    if(demo||authBusy||!authConfigured)return;
+    const invoke=api();if(typeof invoke!=='function')return;
+    authBusy=true;get('jn-auth-start').disabled=true;get('jn-auth-logout').disabled=true;
+    get('jn-auth-status').textContent='Volg de Google-aanmelding buiten deze app.';
+    try{
+      const r=await invoke('native_auth_start',{remember:!get('jn-remember-label').hidden&&get('jn-remember').checked});
+      if(r?.ok===true){get('k-ververs-btn').click();authBusy=false;await authStatus();return;}
+      get('jn-auth-status').textContent=({OWNER:'Verkeerd Google-account geweigerd.',SCOPE:'Onverwachte Google-machtigingen geweigerd.',
+        CONFIG:'Private native OAuth-config ontbreekt.',CANCELLED:'Aanmelding geannuleerd.',TIMEOUT:'Aanmelding verlopen.',
+        LOCAL_CREDENTIAL_ERASE_FAILED:'Opgeslagen machtiging kon niet veilig worden gewist.',
+      })[r?.code]||'Aanmelding niet voltooid; niets gekoppeld.';
+    }catch{get('jn-auth-status').textContent='Aanmelding niet voltooid; niets gekoppeld.';}
+    finally{authBusy=false;get('jn-auth-start').disabled=!authConfigured;}
+  }
+  async function authLogout(){
+    if(demo||authBusy||!authConfigured)return;
+    const invoke=api();if(typeof invoke!=='function')return;
+    authBusy=true;get('jn-auth-start').disabled=true;get('jn-auth-logout').disabled=true;
+    try{
+      const r=await invoke('native_auth_logout');
+      if(r?.ok===true){doc.documentElement.setAttribute('data-jn-reloading','true');win.location.reload();return;}
+      get('jn-auth-status').textContent='Lokale machtiging kon niet volledig gewist worden.';
+    }catch{get('jn-auth-status').textContent='Lokale afmelding niet voltooid.';}
+    finally{authBusy=false;get('jn-auth-start').disabled=!authConfigured;}
+  }
   function install(){
     // Theme controls were initialized by the shared theme before this call.
     for(const id of ['jobs','favorites','compare','history','settings'])get('jh-nav-'+id).onclick=()=>show(id);
-    get('jn-settings-gear').onclick=()=>show('settings');
+    get('jn-settings-gear').onclick=()=>{show('settings');void authStatus();};
+    get('jh-nav-settings').onclick=()=>{show('settings');void authStatus();};
+    get('jn-auth-start').onclick=()=>void authStart();get('jn-auth-logout').onclick=()=>void authLogout();
     for(const id of ['brief','data']){
       const b=get('jn-tab-'+id);b.onclick=()=>setTab(id);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'brief':e.key==='End'?'data':id==='brief'?'data':'brief';setTab(next);get('jn-tab-'+next).focus();}};
     }
-    get('jh-nav-filters').onclick=()=>{show('jobs');get('k-filter-box').open=true;get('k-filter-box').querySelector('summary')?.focus();};
+    const filters=get('k-filter-box'),filterBtn=get('jn-filter-open');
+    const syncFilter=()=>filterBtn.setAttribute('aria-expanded',String(filters.open));
+    filterBtn.onclick=()=>{filters.open=!filters.open;syncFilter();if(filters.open)filters.querySelector('summary')?.focus();};
+    filters.addEventListener('toggle',syncFilter);
+    get('jh-nav-filters').onclick=()=>{show('jobs');filters.open=true;syncFilter();filters.querySelector('summary')?.focus();};
     get('jn-demo-toggle').onclick=()=>{
       // New local page lifecycle, not mixed data. Clear DOM while reloading
       // and use a harmless mode fragment (never credentials or record IDs).
       doc.documentElement.setAttribute('data-jn-reloading','true');
       win.location.hash=demo?'':'demo';win.location.reload();
     };
+    get('jn-demo-entry').onclick=()=>get('jn-demo-toggle').onclick();
     doc.addEventListener('click',event=>{
       const link=event.target?.closest?.('a.k-link');
       if(!link)return;
@@ -147,7 +200,7 @@ function nativeUI(win,doc){
       ob.observe(get('jh-vergelijk-melding'),{childList:true,subtree:true,characterData:true});
     }
     setStatus(demo?'DEMO · fictieve vacatures · geen sync':'Niet gekoppeld · geen echte trackerdata');
-    show('jobs');naKaarten();
+    show('jobs');naKaarten();void authStatus();
   }
   setStatus(demo?'DEMO · fictieve vacatures · geen sync':'Niet gekoppeld · geen echte trackerdata');
   return {lees,install,favoriteButton,herstelFavorieten,naKaarten,filterScreen,isUnique,markOpen,openen,sluiten,detail,setRender:fn=>{render=fn;}};
