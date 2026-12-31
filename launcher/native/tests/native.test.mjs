@@ -5,6 +5,7 @@ import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { bouwPakket } from "../scripts/pack.mjs";
+import { maakWerkploegRegister, maakWerkploegBeeld } from "../../werkploeg/kern.mjs";
 import { androidPreviewGradle } from "../scripts/android-target.mjs";
 import { SYNC_SOORT, SYNC_STATUS, leesVoorkeurProfiel, leesSyncSnapshot, planProfielSync } from "../web/sync-contract.mjs";
 
@@ -16,7 +17,9 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
   t.after(() => rm(map,{recursive:true,force:true}));
   // Use exact canonical source fixture; no users' storage.
   for (const pad of ["launcher/index.html","launcher/kern.mjs","launcher/scherm.mjs","apps/overzicht.json",
-    "launcher/native/web/native-entry.mjs","launcher/native/web/native-bridge.mjs","launcher/native/web/sync-contract.mjs"]) {
+    "launcher/native/web/native-entry.mjs","launcher/native/web/native-bridge.mjs","launcher/native/web/sync-contract.mjs",
+    "launcher/native/web/werkploeg-entry.mjs","launcher/native/web/werkploeg-entry.css","launcher/native/web/native-shell.mjs","launcher/native/web/native-shell.css",
+    "launcher/werkploeg-ui/dashboard.mjs","launcher/werkploeg-ui/dashboard.css"]) {
     await mkdir(dirname(join(map,pad)),{recursive:true}); await writeFile(join(map,pad),await bron(pad));
   }
   await writeFile(join(map,"launcher/private-placeholder.txt"),"synthetic unwanted");
@@ -31,6 +34,19 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
     assert.deepEqual(await readFile(join(dist,pad)),await bron(pad));
   }
   assert.equal(result.galleryMounted,false);
+  assert.equal(result.workforceManualAvailable,true);assert.equal(result.styleLibraryAvailable,false);assert.equal(result.ideasAvailable,false);assert.equal(result.sitrepAvailable,false);
+  assert.match(html,/native-shell\.css/);assert.match(html,/werkploeg-ui\/dashboard\.css/);
+  await assert.rejects(readFile(join(dist,'launcher/werkploeg-ui/fictieve-fixture.mjs')));
+  await assert.rejects(readFile(join(dist,'launcher/werkploeg/kern.mjs')));
+  const studio=await import(pathToFileURL(join(dist,'launcher/native-shell.mjs')).href);
+  const portfolio=studio.leesPortefeuille(JSON.parse(await readFile(join(dist,'apps/overzicht.json'),'utf8')));
+  assert.equal(portfolio.length,8);assert.equal(portfolio.some(x=>x.id==='launcher'),false);
+  assert.equal(studio.veiligeAppLink(portfolio.find(x=>x.id==='hey-lola'),{adressen:{}}),null);
+  assert.equal(studio.veiligeAppLink(portfolio[0],{adressen:{[portfolio[0].id]:'javascript:alert(1)'}}),null);
+  assert.equal(studio.leesPortefeuille([{id:'fake',naam:'fake'}]),null);
+  assert.equal(studio.veiligeAppLink(portfolio[0],{adressen:{[portfolio[0].id]:'https://example.invalid/app'}}).bron,'Bewaarde koppeling');
+  const w=await import(pathToFileURL(join(dist,'launcher/werkploeg-entry.mjs')).href);
+  testManualWorkbon(w);
   const manifest = JSON.parse(await readFile(join(dist,"native-build.json"),"utf8"));
   assert(manifest.entries.every(e=>/^[a-f0-9]{64}$/.test(e.sha256)));
   await assert.rejects(readFile(join(dist,"launcher/private-placeholder.txt")));
@@ -158,3 +174,30 @@ test("native manual export remains disabled until safe handler, even during or a
   succes(true);
   assert.equal(uit.disabled,false);
 });
+
+function testManualWorkbon(w){
+  const now=Date.parse("2026-12-31T18:10:00Z");
+  const h=n=>Number(n).toString(16).padStart(64,"0");
+  const r=maakWerkploegRegister("coordinator-1",{
+    observedAt:now,devices:[{id:"laptop",kind:"laptop",inventoryAt:now,inventoryProof:h(1),heartbeatAt:now,heartbeatProof:h(2),routeKind:"orchestrator-local",routeId:"route-laptop",routeAt:now,routeProof:h(3)}],
+    workers:[{id:"worker-1",deviceId:"laptop",family:"familie-a",poolId:"pool-a",roles:["worker"],projectIds:["jobhunter"],capabilities:[{skill:"code",status:"passed",evidenceCount:3,score:85,verifiedAt:now,evidenceHash:h(4)}],inventoryAt:now,inventoryProof:h(5),heartbeatAt:now,heartbeatProof:h(6),activity:"idle",activeTaskId:null}],
+    pools:[{id:"pool-a",unit:"dispatch-ticket",status:"available",observedAt:now,proof:h(7),remainingUnits:50,remainingPct:80,resetAt:null,hardFreeStop:true,extraCostMaxEur:0}],
+    tasks:[{id:"101",projectId:"jobhunter",requiredSkills:["code"],preferredDeviceId:null,dependsOn:[],priority:50,units:1,scopeHash:h(8),sourceState:"queued",claim:{ref:"refs/claims/101",state:"free",ownerId:null,sha:null,observedAt:now,proof:h(9)}}],
+    managerSeats:[{seat:1,workerId:null},{seat:2,workerId:null}]
+  },now);
+  assert.ok(r,"Exact merged core fixture should be valid");
+  const view=maakWerkploegBeeld(r,now),selection={device:"laptop",project:"jobhunter",worker:"worker-1",task:"101"};
+  const proposta=w.maakHandmatigeOpdracht(view,selection,now);
+  assert.ok(proposta);assert.equal(proposta.url,"https://github.com/BigD2920/softwarefabriek/issues/357");
+  assert.match(proposta.prompt,/Taak-ID uit lokale projectie: 101/);
+  assert.doesNotMatch(proposta.prompt,/worker-1|route-laptop|scopeHash|api.?key/i);
+  assert.equal(w.maakHandmatigeOpdracht(view,{...selection,task:"102"},now),null);
+  assert.equal(w.maakHandmatigeOpdracht(view,{...selection,worker:"worker-2"},now),null);
+  assert.equal(w.maakHandmatigeOpdracht(view,selection,now+180000),null);
+  assert.equal(w.maakHandmatigeOpdracht({...view,mode:"synthetic"},selection,now),null);
+  const unknown=structuredClone(view);unknown.workers[0].quotaStatus="unknown";
+  assert.equal(w.maakHandmatigeOpdracht(unknown,selection,now),null);
+  const blocked=structuredClone(view);blocked.tasks[0].state="reserved";
+  assert.equal(w.maakHandmatigeOpdracht(blocked,selection,now),null);
+  assert.equal(w.maakHandmatigeOpdracht(null,selection,now),null);
+}

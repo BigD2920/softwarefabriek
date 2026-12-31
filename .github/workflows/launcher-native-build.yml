@@ -10,6 +10,15 @@ on:
       - "launcher/ontwerpen/galerij.*"
       - "launcher/ontwerpen/kern.mjs"
       - "launcher/ontwerpen/assetregister.mjs"
+      - "launcher/ontwerpen/mount*.mjs"
+      - "launcher/ontwerpen/mount.css"
+      - "launcher/ontwerpen/http-adapter.mjs"
+      - "launcher/ontwerpen/kandidaat-pins.mjs"
+      - "launcher/werkploeg-ui/**"
+      - "launcher/werkploeg/**"
+      - "launcher/ideeen/**"
+      - "docs/denktank/ideas.json"
+      - "docs/sitrep/sitrep.json"
       - "apps/overzicht.json"
       - "studio-kit/studio-kit.*"
       - "docs/design/templates/**"
@@ -38,6 +47,22 @@ jobs:
         run: |
           npm test
           npm run pack
+      - name: Real local Chromium UI smoke and screenshots (public source only)
+        shell: pwsh
+        run: |
+          $candidates = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe")
+          $chrome = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $chrome) { throw 'Installed Chromium/Chrome not found' }
+          $env:CHROMIUM_PATH = $chrome
+          $env:NATIVE_SCREENSHOTS_DIR = 'test-screenshots'
+          node tests/studio.browser.mjs
+      - name: Retain native studio visual proof (not release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: softwarefabriek-native-studio-screenshots
+          path: launcher/native/test-screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
       - name: Generate native icons
         run: npm run tauri -- icon icon.svg
       - name: Test Rust URL and navigation boundaries

@@ -6,7 +6,8 @@ import { createHash } from "node:crypto";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const NATIVE = fileURLToPath(new URL("../", import.meta.url));
-const VAST = ["launcher/index.html", "launcher/kern.mjs", "launcher/scherm.mjs", "apps/overzicht.json"];
+const VAST = ["launcher/index.html", "launcher/kern.mjs", "launcher/scherm.mjs", "apps/overzicht.json",
+  "launcher/werkploeg-ui/dashboard.mjs", "launcher/werkploeg-ui/dashboard.css"];
 const EXTRA = ["launcher/werkstroom.mjs", "studio-kit/studio-kit.css", "studio-kit/studio-kit.js",
   "launcher/ontwerpen/kern.mjs", "launcher/ontwerpen/galerij.mjs", "launcher/ontwerpen/galerij.css"];
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
@@ -87,17 +88,62 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
       bestanden.set(JOBHUNTER_CATALOGUS_PAD + "/" + pad, item.bytes);
     }
   }
+  // Optional native tabs are compiled to literal imports only when their complete,
+  // reviewed module groups exist. Partial groups fail closed, never fake content.
+  let styleLibraryAvailable=false,ideasAvailable=false,sitrepAvailable=false;
+  const tabs=[];
+  if(await lees(root,"launcher/ontwerpen/mount.mjs",false)){
+    if(galerie)throw new Error("Dubbele galerijmount vereist reconciliatie");
+    for(const pad of ["launcher/ontwerpen/mount.mjs","launcher/ontwerpen/mount-contract.mjs","launcher/ontwerpen/mount.css","launcher/ontwerpen/galerij.mjs","launcher/ontwerpen/galerij.css","launcher/ontwerpen/kern.mjs"]){
+      bestanden.set(pad,await lees(root,pad));
+    }
+    await lees(root,"launcher/ontwerpen/http-adapter.mjs");
+    const {bouwOntwerpCatalogus}=await import(pathToFileURL(join(root,"launcher/ontwerpen/http-adapter.mjs")).href);
+    const reg=await bouwOntwerpCatalogus(root),corpus=reg.json(),data=JSON.parse(corpus.toString("utf8"));
+    const expected=[["jobhunter","selected-reference",13],["jobhunter","not-selected",7],["softwarefabriek","not-selected",17]];
+    if(reg.assetCount!==37||reg.paths.length!==37||new Set(reg.paths).size!==37||data.schemaVersion!==1||data.kind!=="static-design-corpus"||
+      !Array.isArray(data.sections)||data.sections.length!==3||!expected.every(([app,scope,n])=>data.sections.some(s=>s.appId===app&&s.scope===scope&&s.state==="ready"&&Array.isArray(s.items)&&s.items.length===n)))throw Error("Ontwerpcorpus niet volledig geverifieerd");
+    bestanden.set("launcher/ontwerpen/corpus.json",corpus);
+    for(const route of reg.paths){
+      if(!/^\/launcher\/ontwerpen\/assets\/(jobhunter|softwarefabriek)\/(selected-reference|not-selected)\/[a-z0-9]+(?:-[a-z0-9]+)*\/v1\/reference\.png$/.test(route))throw Error("Onveilig ontwerppad");
+      const item=reg.zoek(route);if(!item||item.mediaType!=="image/png"||HASH(item.bytes)!==item.sha256)throw Error("Ontwerpbeeld niet geverifieerd");
+      bestanden.set(route.slice(1),item.bytes);
+    }
+    tabs.push('export {monteerOntwerpbibliotheek} from "./ontwerpen/mount.mjs";');
+    styleLibraryAvailable=true;
+  }else tabs.push("export const monteerOntwerpbibliotheek=null;");
+  if(await lees(root,"launcher/ideeen/overzicht.mjs",false)){
+    for(const pad of ["launcher/ideeen/kern.mjs","launcher/ideeen/overzicht.mjs","launcher/ideeen/overzicht.css"])bestanden.set(pad,await lees(root,pad));
+    const bron=await lees(root,"docs/denktank/ideas.json"),data=JSON.parse(bron.toString("utf8"));
+    if(data.version!==1||!Array.isArray(data.ideas)||data.ideas.length>500)throw Error("Ideeënbron niet geverifieerd");
+    bestanden.set("docs/denktank/ideas.json",bron);
+    tabs.push('export {mountIdeeen} from "./ideeen/overzicht.mjs";');
+    ideasAvailable=true;
+  }else tabs.push("export const mountIdeeen=null;");
+  if(await lees(root,"launcher/werkploeg-ui/sitrep-weergave.mjs",false)){
+    for(const pad of ["launcher/werkploeg-ui/sitrep-kern.mjs","launcher/werkploeg-ui/sitrep-weergave.mjs","launcher/werkploeg-ui/sitrep.css"])bestanden.set(pad,await lees(root,pad));
+    const bron=await lees(root,"docs/sitrep/sitrep.json");
+    if(bron.length>512*1024)throw Error("Sitrep-bron te groot");
+    const {leesSitrep}=await import(pathToFileURL(join(root,"launcher/werkploeg-ui/sitrep-kern.mjs")).href);
+    if(!leesSitrep(bron.toString("utf8")))throw Error("Sitrep-bron niet geverifieerd");
+    bestanden.set("docs/sitrep/sitrep.json",bron);
+    tabs.push('export {monteerSitrep} from "./werkploeg-ui/sitrep-weergave.mjs";');
+    sitrepAvailable=true;
+  }else tabs.push("export const monteerSitrep=null;");
+  bestanden.set("launcher/native-tabs.mjs",Buffer.from(tabs.join("\n")));
   let html = vervangEen(basis, /<meta http-equiv="Content-Security-Policy" content="[^"]*">/g,
     '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">');
   html = vervangEen(html, new RegExp(HOOK, "g"), '<script type="module" src="native-entry.mjs"></script>');
   html = vervangEen(html, /<\/header>/g, '</header><p class="wacht" role="status">Geïnstalleerd programma · Lokaal op dit toestel · Synchronisatie nog niet gekoppeld</p>');
+  const styleLinks=['native-shell.css','werkploeg-ui/dashboard.css','werkploeg-entry.css',...(styleLibraryAvailable?['ontwerpen/galerij.css','ontwerpen/mount.css']:[]),...(ideasAvailable?['ideeen/overzicht.css']:[]),...(sitrepAvailable?['werkploeg-ui/sitrep.css']:[])];
+  html = vervangEen(html, /<\/head>/g, styleLinks.map(p=>'<link rel="stylesheet" href="'+p+'">').join("")+'</head>');
   bestanden.set("launcher/index.html", Buffer.from(html));
-  for (const naam of ["native-entry.mjs", "native-bridge.mjs"]) bestanden.set("launcher/" + naam, await lees(root, "launcher/native/web/" + naam));
+  for (const naam of ["native-entry.mjs", "native-bridge.mjs", "werkploeg-entry.mjs", "werkploeg-entry.css", "native-shell.mjs", "native-shell.css"]) bestanden.set("launcher/" + naam, await lees(root, "launcher/native/web/" + naam));
   // Root is één lokale entry; er is geen dev-/runtime-webserver, redirect of internet nodig.
   bestanden.set("index.html", Buffer.from('<!doctype html><html lang="nl"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=launcher/index.html"><title>De Softwarefabriek</title></html>'));
   controleerGebundeldeImports(bestanden);
   const manifest = [...bestanden.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([pad, bytes]) => ({ pad, sha256: HASH(bytes), bytes: bytes.length }));
-  bestanden.set("native-build.json", Buffer.from(JSON.stringify({ schemaVersion: 1, galleryMounted: galerie, entries: manifest }, null, 2)));
+  bestanden.set("native-build.json", Buffer.from(JSON.stringify({ schemaVersion: 1, galleryMounted: galerie, workforceManualAvailable: true, styleLibraryAvailable, ideasAvailable, sitrepAvailable, entries: manifest }, null, 2)));
   await rm(tmp, { recursive: true, force: true });
   await mkdir(tmp);
   try {
@@ -113,7 +159,7 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
     await rm(tmp, { recursive: true, force: true });
     throw e;
   }
-  return { galleryMounted: galerie, files: bestanden.size };
+  return { galleryMounted: galerie, workforceManualAvailable: true, styleLibraryAvailable, ideasAvailable, sitrepAvailable, files: bestanden.size };
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const result = await bouwPakket();

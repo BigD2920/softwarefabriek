@@ -1,0 +1,100 @@
+// Chromium smoke against exact locally packaged assets. No provider, account,
+// private data or real native IPC: the only command is a recorded open stub.
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile,mkdir } from "node:fs/promises";
+import { join,resolve,dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+import { bouwPakket } from "../scripts/pack.mjs";
+const root=fileURLToPath(new URL("../",import.meta.url));
+const packed=await bouwPakket();
+assert.equal(packed.workforceManualAvailable,true);
+assert.equal(packed.styleLibraryAvailable,true,"Actual reviewed styles module must be packaged before visual approval");
+assert.equal(packed.ideasAvailable,true,"Actual reviewed Ideas module must be packaged before visual approval");
+assert.equal(packed.sitrepAvailable,true,"Actual reviewed Sitrep evidence module must be packaged before visual approval");
+const dist=join(root,"dist");
+const manifest=JSON.parse(await readFile(join(dist,"native-build.json"),"utf8"));
+const paths=new Set(manifest.entries.map(e=>e.pad));
+const mime={html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",mjs:"text/javascript; charset=utf-8",js:"text/javascript; charset=utf-8",json:"application/json; charset=utf-8",png:"image/png"};
+const server=createServer(async(req,res)=>{
+  const path=(req.url??"").split("?")[0].replace(/^\//,"");
+  if(req.method!=="GET"||!paths.has(path)){res.writeHead(404).end();return;}
+  try{const b=await readFile(join(dist,path));res.writeHead(200,{"content-type":mime[path.split(".").at(-1)]??"application/octet-stream"});res.end(b);}
+  catch{res.writeHead(404).end();}
+});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+let browser;
+try{
+  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:["--no-sandbox"]});
+  const base="http://127.0.0.1:"+server.address().port;
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  const errors=[];const outbound=[];page.on("pageerror",e=>{errors.push(e.message);console.error("UI error:",e.message);});
+  await page.route("**/*",route=>{const url=route.request().url();if(url.startsWith(base+"/"))return route.continue();outbound.push(url);return route.abort();});
+  await page.addInitScript(()=>{window.__sfCalls=[];window.__TAURI__={core:{invoke:async(cmd,args)=>{window.__sfCalls.push({cmd,args});if(cmd!=="open_external")throw Error("Unexpected native effect");}}};});
+  const screenshot=async(name)=>{if(process.env.NATIVE_SCREENSHOTS_DIR){const dir=resolve(process.env.NATIVE_SCREENSHOTS_DIR);await mkdir(dir,{recursive:true});await page.screenshot({path:join(dir,name+".png"),fullPage:false});if(name.endsWith("-390"))await page.screenshot({path:join(dir,name+"-full.png"),fullPage:true});}};
+  const nav=page.locator(".sf-nav");
+  const widthCheck=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,"Horizontal page overflow");
+  const visible=(id)=>page.locator(id).isVisible();
+  await page.goto(base+"/launcher/index.html");
+  await page.locator(".sf-app-card").first().waitFor();
+  assert.equal(await page.locator(".sf-app-card").count(),8);
+  assert.equal(await visible("#uit"),false);assert.equal(await visible("#adres"),false);
+  assert.equal(await page.locator("body").innerText().then(s=>s.includes("http://localhost:3000")),false);
+  const links=await page.locator(".sf-app-card .sf-primary").all();for(const b of links)assert.equal(await b.isDisabled(),true);
+  assert.deepEqual(await page.evaluate(()=>window.__sfCalls),[]);
+  for(const width of [1440,390]){
+    await page.setViewportSize({width,height:900});
+    await nav.getByRole("button",{name:"Studio",exact:true}).click();
+    await widthCheck();await screenshot("studio-"+width);
+    await page.locator('.sf-app-card[data-app="jobhunter"]').getByRole("button",{name:"Dossier",exact:true}).click();
+    assert.match(await page.locator("#sf-view-appdetail h1").textContent(),/JobHunter/);
+    assert.equal(await page.locator("#sf-view-appdetail").getByRole("button",{name:"Open app",exact:true}).isDisabled(),true);
+    await widthCheck();await screenshot("jobhunter-dossier-"+width);
+    await page.getByRole("button",{name:"Bekijk JobHunter-ontwerpen",exact:true}).click();
+    await page.locator(".sl-status").filter({hasText:"7 geverifieerde beelden"}).waitFor();
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
+    assert.equal(await page.locator(".sl-app").count(),1);
+    await widthCheck();await screenshot("jobhunter-stijlen-"+width);
+    await nav.getByRole("button",{name:"Werkploeg / Porstok"}).click();
+    await page.locator("[data-werkploeg-ui]").waitFor();
+    assert.match(await page.locator(".wp-source").innerText(),/Geen bron verbonden/);
+    if(width===390)await page.locator('[data-wp-focus="managers-toggle"]').click();
+    assert.equal(await page.locator(".wp-manager").count(),2);
+    assert.equal(await page.locator(".wp-manager").first().isVisible(),true);
+    if(width===390)await page.locator('[data-wp-focus="porstok-toggle"]').click();
+    assert.equal(await page.locator(".wp-por-button").isDisabled(),true);
+    await page.getByRole("button",{name:"Ververs status",exact:true}).click();
+    assert.match(await page.locator(".native-werkploeg-status").first().innerText(),/Geen gekoppelde bron/);
+    assert.deepEqual(await page.evaluate(()=>window.__sfCalls),[]);
+    await page.locator(".sf-sitrep").waitFor();
+    assert.match(await page.locator("[data-sitrep-freshness]").innerText(),/Historische GitHub-feiten zijn verouderd/);
+    assert.ok(await page.locator(".sr-agent-list").count());
+    await widthCheck();await screenshot("werkploeg-"+width);
+    await nav.getByRole("button",{name:"Stijlbibliotheek"}).click();
+    await page.locator(".sl-status").filter({hasText:"24 geverifieerde beelden"}).waitFor();
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
+    await widthCheck();await screenshot("stijlbibliotheek-kandidaten-"+width);
+    await page.getByRole("button",{name:"Gekozen referenties",exact:true}).click();
+    await page.locator(".sl-status").filter({hasText:"13 geverifieerde beelden"}).waitFor();
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
+    await screenshot("stijlbibliotheek-referenties-"+width);
+    await nav.getByRole("button",{name:"Ideeën",exact:true}).click();
+    await page.locator(".sf-ideeen .i-card").first().waitFor();
+    assert.ok(await page.locator(".sf-ideeen .i-card").count()>0);
+    await widthCheck();await screenshot("ideeen-"+width);
+    await nav.getByRole("button",{name:"Instellingen",exact:true}).click();
+    assert.equal(await visible("#uit"),false);
+    await page.getByRole("button",{name:"Open oude bediening / koppelingen"}).click();
+    assert.equal(await visible("#uit"),true);
+    await page.getByRole("button",{name:"Sluit archief"}).click();assert.equal(await visible("#uit"),false);
+    await widthCheck();await screenshot("instellingen-"+width);
+    assert.equal(await page.locator(".sf-stijlbibliotheek").count(),0);
+    assert.equal(await page.locator("[data-werkploeg-ui]").count(),0);
+  }
+  await nav.getByRole("button",{name:"Werkploeg / Porstok"}).click();
+  await page.getByRole("button",{name:"Open takenlijst",exact:true}).click();
+  assert.deepEqual(await page.evaluate(()=>window.__sfCalls),[{cmd:"open_external",args:{url:"https://github.com/BigD2920/softwarefabriek/issues/357"}}]);
+  assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
+  console.log("Integrated native studio Chromium: 1440/390, 8 real registry apps and details, 2 unknown managers plus historical Sitrep, no dispatch, filtered 7 and full 24/13 verified gallery assets, real canonical Ideas snapshot, archived old controls, fixed manual repo link only.");
+}finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
