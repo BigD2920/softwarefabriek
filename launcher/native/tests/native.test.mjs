@@ -139,3 +139,22 @@ test("Android preview SDK adaptation is explicit and fails closed on unknown tem
   assert.throws(()=>androidPreviewGradle(template.replace("targetSdk = 37","targetSdk = 35")),/template gewijzigd/);
   assert.throws(()=>androidPreviewGradle(template+"\ncompileSdk = 37"),/template gewijzigd/);
 });
+
+test("native manual export remains disabled until safe handler, even during or after failed canonical import",async t=>{
+  const map=await mkdtemp(join(tmpdir(),"sf-backup-slot-"));t.after(()=>rm(map,{recursive:true,force:true}));
+  for(const [a,b] of [["launcher/kern.mjs","kern.mjs"],["launcher/native/web/native-bridge.mjs","native-bridge.mjs"]]) await writeFile(join(map,b),await bron(a));
+  const bridge=await import(pathToFileURL(join(map,"native-bridge.mjs")).href);
+  const uit={disabled:false,onclick:null,setAttribute(){},removeAttribute(){}};
+  const doc={getElementById:id=>id==="uit"?uit:null};
+  const fail=bridge.vergrendelPriveBackup(doc);
+  assert.equal(uit.disabled,true);
+  // Canonical module sets legacy handler before its awaited fetch; user cannot click.
+  uit.onclick=()=>{throw new Error("unsafe legacy full-state export");};
+  assert.equal(uit.disabled,true);
+  fail(false);
+  assert.equal(uit.disabled,true);assert.equal(uit.onclick,null);
+  const succes=bridge.vergrendelPriveBackup(doc);
+  uit.onclick=()=>{}; // placeholder for already-installed safe handler
+  succes(true);
+  assert.equal(uit.disabled,false);
+});

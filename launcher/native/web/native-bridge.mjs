@@ -93,3 +93,24 @@ export function beschermPriveBackup(win, doc) {
   };
   return true;
 }
+
+/** Sluit de exportknop vóór import van de canonical module: die zet zijn oude handler al vóór await fetch.
+ * Alleen een succesvol geïnstalleerde privacy-handler mag na import opnieuw inschakelen.
+ */
+export function vergrendelPriveBackup(doc) {
+  const uit=doc.getElementById("uit");
+  if(!uit) return () => {};
+  uit.disabled=true;
+  uit.onclick=null;
+  uit.setAttribute("aria-disabled","true");
+  return veilig => {
+    if(veilig===true && typeof uit.onclick==="function"){
+      uit.disabled=false;
+      uit.removeAttribute("aria-disabled");
+    } else {
+      uit.onclick=null;
+      uit.disabled=true;
+      uit.setAttribute("aria-disabled","true");
+    }
+  };
+}
