@@ -6,7 +6,7 @@ BigD praat met jou, jij stuurt de andere AI's aan. Manager 1 bouwt zelf niets, e
 
 ## Altijd twee managers
 - Manager 1 verdeelt het werk en voegt samen wat goedgekeurd is. Manager 2 kijkt na, neemt over als manager 1 stilvalt, en bouwt alleen als er niets na te kijken is.
-- Claude en Antigravity zijn de vaste managers. Is er een weg, dan kiest de knop "Por alle AI's" de volgende AI die echt antwoordt, tot de vaste terug is. Niemand keurt eigen werk goed.
+- Claude en Perplexity zijn de vaste managers (besluit eigenaar 30-12-2026, Antigravity is geen manager meer). Is er een weg, dan kiest de knop "Por alle AI's" de volgende AI die echt antwoordt, tot de vaste terug is. Niemand keurt eigen werk goed.
 
 ## Eerst
 1. Sta je in een werkmap van softwarefabriek? Haal de nieuwste versie op: `git fetch origin main`. Heb je er geen: `git clone https://github.com/BigD2920/softwarefabriek`.
@@ -41,10 +41,10 @@ Mag je een opdracht niet draaien, gebruik dan `opdracht` en `por`: die lopen via
 De laptop spreekt elk uur zelf de AI's aan die stilliggen. De stand van Hey Lola staat daar ook in `C:\Users\difig\council-bouw\fabriek\lola\verslag.md`.
 
 ## Volgorde en klaar
-Eerst Hey Lola, dan De Softwarefabriek, StudyBuddy, JobHunter, de rest. Een taak is klaar als `stand` dat zegt, niet als een AI dat zegt. De stappen van Hey Lola worden op de laptop vanzelf gebouwd, nagekeken en samengevoegd: daar hoef je alleen te kijken of het aantal stijgt.
+De vaste volgorde van BigD blijft gelden (README.md, LEES_DIT_EERST.md §3): 1) Drive en sollicitaties: de managers keuren vacatures goed of af, met toegang en volgens de regels in de Drive (noodstop eerst); 2) denktank; 3) apps. Binnen de apps: eerst Hey Lola, dan De Softwarefabriek, StudyBuddy, JobHunter, de rest. Hey Lola afmaken verdringt stap 1 en 2 niet. Een taak is klaar als `stand` dat zegt, niet als een AI dat zegt. De stappen van Hey Lola worden op de laptop vanzelf gebouwd, nagekeken en samengevoegd: daar hoef je alleen te kijken of het aantal stijgt.
 
 ## Mag niet
-- Iets naar `main` brengen. De werkversie heet `ploeg/samen`. Naar `main` gaat ze via BigD, Claude of Antigravity, en alleen nagekeken door een andere AI.
+- Iets naar `main` brengen. De werkversie heet `ploeg/samen`. Naar `main` gaat ze via BigD of Claude (Perplexity pas na aparte toestemming van BigD, zie [5-managers.md](../../werkwijze/5-managers.md)), en alleen nagekeken door een andere AI.
 - Toestemmingsvragen van andere AI's beantwoorden, een limiet omzeilen of een controle afzetten.
 - Privérepo's, Google Drive, mail of sollicitaties openen of versturen. Niets betalen, geen accounts maken.
 

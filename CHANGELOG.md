@@ -1,3 +1,13 @@
+## Unreleased - Afwijzen met een reden (#484 punt 3)
+- Op Verbeteringen vraagt *Afwijzen* nu naar een reden: te duur, te vaag, bestaat al of niet nodig (of eigen korte tekst). Annuleren breekt het afwijzen af.
+- `app/src/rejected-ideas.js`: `REJECT_REASONS` en `normalizeRejectReason`; `rememberRejected` bewaart de reden bij het afgewezen idee. `app/src/improvement.js` stuurt de reden mee in de volgende ronde.
+- `app/src/pages/verbeteringen.js`: toont de reden bij een afgewezen voorstel (ge-escaped). Nieuwe tests in `app/tests/rejected-ideas.test.js` en `app/tests/verbeteringen-page.test.js`. (buffy)
+
+## Unreleased - JobHunter J4: desktonscherm (#464)
+- Nieuw `apps/jobhunter/mobiel/desktop/desktop.html`, `desktop.css`, `desktop.js`, `scherm.js`: links de vacaturelijst, rechts het detail met volledige brief, notities, geschiedenis, waarom deze score en een veilige link. Bovenaan drie tellers (te beslissen, zelf nog te doen, wacht op antwoord), een weekoverzicht (beslist, verstuurd, antwoorden) en altijd de status van de bron (`gelijk`, `bezig`, `wachtrij` met aantal of `fout`). Werkt van 1024 tot 1920 px en met lange teksten en 200 vacatures (`desktop.html?aantal=200`).
+- Filteren op reistijd, loon, kanaal en status, zoeken op tekst, sorteren op score, reistijd, loon, deadline, kanaal en status; afgewezen vacatures staan standaard verborgen. Onbekende waarden tonen "onbekend".
+- Goedkeuren en Nee met muis en toetsenbord (`G`/`N`), met 10 seconden ongedaan maken (`U`) en pas daarna opslaan; `L` slaat niets op. De pagina praat met de nep-bron uit `apps/jobhunter/mobiel/sync/nep-bron.js`.
+- Nieuw `apps/jobhunter/mobiel/desktop/desktop.test.js`: 21 Node-tests met verzonnen gegevens (tellers, filters, zoeken, sorteren, formatteren, weekoverzicht, ongedaan maken, 200 vacatures). Nieuw `apps/jobhunter/mobiel/desktop/README.md`.
 ## Unreleased - De Softwarefabriek wordt een werkkamer
 - `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
 - Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).

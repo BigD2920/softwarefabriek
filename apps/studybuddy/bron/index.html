@@ -933,7 +933,7 @@ pre.hl .hlin { will-change: auto !important; }
       <a href="#bronnen" data-nav="bronnen">Bronnen</a>
     </nav>
     <span class="streak" id="streak" title="Dagen na elkaar gestudeerd">🔥 0</span>
-    <button class="fbbtn" id="fbbtn" type="button" title="Klopt er iets niet? Meld het hier: Claude kijkt het elke ochtend en avond na." aria-label="Melden">🐞<span class="fblbl"> Melden</span></button>
+    <button class="fbbtn" id="fbbtn" type="button" title="Klopt er iets niet? Meld het hier: het wordt bewaard bij je voortgang." aria-label="Melden">🐞<span class="fblbl"> Melden</span></button>
     <button class="fbbtn" id="voorleesBtn" type="button" title="Lees deze les voor met de stem van je toestel (werkt offline, zonder Claude)" aria-label="Lees voor">🔊<span class="fblbl"> Lees voor</span></button>
     <span id="studioGear"></span>
   </div>
@@ -1086,27 +1086,304 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
       await ref.set(body); S.remoteProg = body;
     }).catch(() => toast('Opslaan lukte niet'));
   }
-  // Voortgang bewaren: reservekopie maken en terugzetten (werkt ook zonder aanmelding).
-  function progressSnapshot() {
+  // Voortgang en gegevens bewaren: volledige reservekopie maken en terugzetten.
+  const VOORKEUR_SLEUTELS = ['sp-vak', 'sb-exnav', 'sp-gsm', 'sb-wrap', 'sb-slside', 'sp-proef-start', 'sb-app-url'];
+  const isVlakObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const legeProgress = () => ({ res: {}, zwak: {}, done: {}, days: {}, typed: {}, slides: {} });
+
+  async function maakUitvoer() {
+    try { await Promise.allSettled([saving, podSaving]); } catch (e) {}
     const meta = document.querySelector('meta[name="app-version"]');
-    return { app: 'StudyBuddy', versie: meta ? meta.content : '', geexporteerd: new Date().toISOString(), progress: S.progress };
-  }
-  function exportProgress() {
-    const data = JSON.stringify(progressSnapshot(), null, 2);
-    offerDownload('studybuddy-voortgang-' + today() + '.json', new Blob([data], { type: 'application/json' }));
-  }
-  async function importProgress(file) {
+    const saved = {};
+    Object.entries(S.saved || {}).forEach(([k, v]) => {
+      if (k === 'podcast' || !isVlakObject(v)) return;
+      saved[k] = JSON.parse(JSON.stringify(v));
+    });
+    const podcast = JSON.parse(JSON.stringify(podState()));
+    const voorkeuren = {};
+    VOORKEUR_SLEUTELS.forEach((k) => {
+      try { const v = localStorage.getItem(k); if (v !== null) voorkeuren[k] = v; } catch (e) {}
+    });
     try {
-      const data = JSON.parse(await file.text());
-      const incoming = data && typeof data === 'object' ? (data.progress || data) : null;
-      if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('geen StudyBuddy-voortgang in dit bestand');
-      S.progress = mergeProg(S.progress, incoming);
-      saveProgress();
-      toast('Voortgang samengevoegd');
-      setTimeout(() => location.reload(), 600);
-    } catch (e) {
-      alert('Importeren mislukt: ' + (e && e.message ? e.message : e));
+      const inst = JSON.parse(localStorage.getItem('studio-inst:studybuddy') || 'null');
+      if (isVlakObject(inst)) voorkeuren['studio-inst:studybuddy'] = inst;
+    } catch (e) {}
+    let studiepakket = {};
+    try {
+      const lsPak = JSON.parse(localStorage.getItem('studiepakket:studybuddy') || '{}');
+      if (isVlakObject(lsPak)) studiepakket = lsPak;
+    } catch (e) {}
+    if (window.StudioPakket && SBHost.claudeDb() && SBHost.claudeUser()) {
+      try {
+        const lijst = await window.StudioPakket.opslag({ sleutel: 'studybuddy', db: SBHost.claudeDb(), user: SBHost.claudeUser() }).lijst();
+        if (Array.isArray(lijst) && lijst.length) {
+          const map = Object.assign({}, studiepakket);
+          lijst.forEach((it) => { if (it && it._k) { const c = Object.assign({}, it); delete c._k; map[it._k] = c; } });
+          studiepakket = map;
+        }
+      } catch (e) {}
     }
+    return {
+      formaat: 'studybuddy-gegevens',
+      formaatVersie: 1,
+      app: 'StudyBuddy',
+      versie: meta ? meta.content : '',
+      geexporteerd: new Date().toISOString(),
+      progress: JSON.parse(JSON.stringify(S.progress || legeProgress())),
+      saved,
+      podcast,
+      voorkeuren,
+      studiepakket,
+    };
+  }
+
+  function leesInvoer(tekst) {
+    if (typeof tekst !== 'string' || !tekst.trim()) return { ok: false, fout: 'Het bestand is leeg.' };
+    if (tekst.length > 10000000) return { ok: false, fout: 'Het bestand is te groot (max 10 MB).' };
+    let o;
+    try { o = JSON.parse(tekst.replace(/^\uFEFF/, '')); } catch (e) { return { ok: false, fout: 'Dit bestand bevat geen geldige JSON.' }; }
+    if (!isVlakObject(o)) return { ok: false, fout: 'Dit is geen geldig StudyBuddy-bestand.' };
+    if (o.formaat === 'studio-studiepakket') return { ok: false, fout: 'Dit is een studiepakket uit een andere app. Kies het bij "Lessen en deadlines".' };
+    if (o.app && o.app !== 'StudyBuddy') return { ok: false, fout: 'Dit bestand hoort bij "' + String(o.app).slice(0, 40) + '", niet bij StudyBuddy.' };
+    const progVelden = ['res', 'zwak', 'done', 'days', 'typed', 'slides', 'lesOv', 'exams', 'rep', 'examDates', 'hist', 'ach', 'sol', 'zh'];
+    const isNieuw = o.formaat === 'studybuddy-gegevens';
+    const isOud = !o.formaat && isVlakObject(o.progress) && (o.app === 'StudyBuddy' || progVelden.some((k) => k in o.progress));
+    if (!isNieuw && !isOud) return { ok: false, fout: 'Geen StudyBuddy-gegevens gevonden in dit bestand.' };
+    if (!isVlakObject(o.progress)) return { ok: false, fout: 'De voortgang in dit bestand is beschadigd.' };
+    if (o.saved !== undefined && (!isVlakObject(o.saved) || Object.values(o.saved).some((v) => !isVlakObject(v)))) return { ok: false, fout: 'De bewaarde uitwerkingen in dit bestand zijn beschadigd.' };
+    if (o.podcast !== undefined && !isVlakObject(o.podcast)) return { ok: false, fout: 'De podcastgegevens in dit bestand zijn beschadigd.' };
+    if (o.voorkeuren !== undefined && !isVlakObject(o.voorkeuren)) return { ok: false, fout: 'De voorkeuren in dit bestand zijn beschadigd.' };
+    if (o.studiepakket !== undefined && !isVlakObject(o.studiepakket)) return { ok: false, fout: 'Het studiepakket in dit bestand is beschadigd.' };
+    const bundel = {
+      versie: typeof o.versie === 'string' ? o.versie : '',
+      geexporteerd: typeof o.geexporteerd === 'string' ? o.geexporteerd : '',
+      progress: JSON.parse(JSON.stringify(o.progress)),
+      saved: isVlakObject(o.saved) ? JSON.parse(JSON.stringify(o.saved)) : {},
+      podcast: isVlakObject(o.podcast) ? JSON.parse(JSON.stringify(o.podcast)) : null,
+      voorkeuren: isVlakObject(o.voorkeuren) ? JSON.parse(JSON.stringify(o.voorkeuren)) : null,
+      studiepakket: isVlakObject(o.studiepakket) ? JSON.parse(JSON.stringify(o.studiepakket)) : null,
+    };
+    const doneMap = isVlakObject(bundel.progress.done) ? bundel.progress.done : {};
+    const resMap = isVlakObject(bundel.progress.res) ? bundel.progress.res : {};
+    const podDone = bundel.podcast && isVlakObject(bundel.podcast.done) ? bundel.podcast.done : {};
+    const overzicht = {
+      oefeningenAf: Object.values(doneMap).filter((v) => !!v && (typeof v !== 'object' || !!v.v)).length,
+      quizOnderdelen: Object.values(resMap).filter((v) => String(v || '').length > 0).length,
+      uitwerkingen: Object.keys(bundel.saved).filter((k) => k !== 'feedback').length,
+      meldingen: Array.isArray((bundel.saved.feedback || {}).items) ? bundel.saved.feedback.items.length : 0,
+      podcastAf: Object.values(podDone).filter(Boolean).length,
+      pakketItems: bundel.studiepakket ? Object.keys(bundel.studiepakket).length : 0,
+    };
+    return { ok: true, bundel, overzicht };
+  }
+
+  async function voerIn(bron, opts) {
+    const modus = (opts && opts.modus === 'vervang') ? 'vervang' : 'samenvoegen';
+    const r = (bron && bron.ok === true && bron.bundel) ? bron : leesInvoer(bron);
+    if (!r.ok) return r;
+    const b = r.bundel;
+    const db = S.db || lokaleDb; const uid = S.uid || 'lokaal'; const pad = 'data/users/' + uid;
+
+    S.progress = modus === 'vervang'
+      ? Object.assign(legeProgress(), JSON.parse(JSON.stringify(b.progress)))
+      : mergeProg(S.progress, b.progress);
+    S.remoteProg = JSON.parse(JSON.stringify(S.progress));
+    try { await db.collection(pad).doc('progress').set(Object.assign({}, S.progress, { updated: new Date().toISOString() })); } catch (e) {}
+
+    if (modus === 'vervang') {
+      const bestaandeIds = new Set(Object.keys(S.saved || {}).filter((k) => k !== 'podcast'));
+      try { const sn = await db.collection(pad).get(); (sn.docs || []).forEach((d) => { if (d.id !== 'progress' && d.id !== 'podcast') bestaandeIds.add(d.id); }); } catch (e) {}
+      for (const oudId of bestaandeIds) {
+        if (!Object.prototype.hasOwnProperty.call(b.saved, oudId)) {
+          delete S.saved[oudId];
+          try { const ref = db.collection(pad).doc(oudId); if (typeof ref.delete === 'function') await ref.delete(); } catch (e) {}
+        }
+      }
+      for (const [k, v] of Object.entries(b.saved)) {
+        if (k === 'podcast') continue;
+        S.saved[k] = JSON.parse(JSON.stringify(v));
+        try { await db.collection(pad).doc(k).set(S.saved[k]); } catch (e) {}
+      }
+    } else {
+      for (const [k, v] of Object.entries(b.saved)) {
+        if (k === 'podcast') continue;
+        if (k === 'feedback' && isVlakObject(S.saved.feedback) && Array.isArray(S.saved.feedback.items) && Array.isArray(v.items)) {
+          const gezien = new Set(S.saved.feedback.items.map((i) => (i && i.t) + '|' + (i && i.tekst)));
+          const extra = v.items.filter((i) => i && !gezien.has(i.t + '|' + i.tekst));
+          S.saved.feedback = { items: S.saved.feedback.items.concat(extra).slice(-200) };
+        } else if (!S.saved[k] || String(v.at || '') >= String((S.saved[k] || {}).at || '')) {
+          S.saved[k] = JSON.parse(JSON.stringify(v));
+        }
+        try { await db.collection(pad).doc(k).set(S.saved[k]); } catch (e) {}
+      }
+    }
+
+    if (b.podcast) {
+      S.saved.podcast = modus === 'vervang' ? JSON.parse(JSON.stringify(b.podcast)) : podMerge(S.saved.podcast, b.podcast);
+      S.podLoaded = true;
+      try { localStorage.setItem('sb-podcast', JSON.stringify(S.saved.podcast)); } catch (e) {}
+      try { await db.collection(pad).doc('podcast').set(JSON.parse(JSON.stringify(S.saved.podcast))); } catch (e) {}
+    }
+
+    if (b.voorkeuren) {
+      if (modus === 'vervang') {
+        VOORKEUR_SLEUTELS.forEach((k) => {
+          if (!Object.prototype.hasOwnProperty.call(b.voorkeuren, k)) { try { localStorage.removeItem(k); } catch (e) {} }
+        });
+      }
+      VOORKEUR_SLEUTELS.forEach((k) => {
+        const w = b.voorkeuren[k];
+        if (typeof w !== 'string') return;
+        if (k === 'sb-app-url') { const g = geldigeAppUrl(w); if (g) { try { localStorage.setItem(k, g); } catch (e) {} } return; }
+        if (k === 'sp-vak') { if (w === 'csharp' || w === 'webtech') { S.vak = w; try { localStorage.setItem(k, w); } catch (e) {} } return; }
+        try { localStorage.setItem(k, w); } catch (e) {}
+      });
+      const stInst = b.voorkeuren['studio-inst:studybuddy'];
+      if (isVlakObject(stInst)) {
+        try { localStorage.setItem('studio-inst:studybuddy', JSON.stringify(stInst)); } catch (e) {}
+        if (window.studioMenu && window.studioMenu.inst) {
+          ['thema', 'palet', 'contrast', 'beweging', 'grootte', 'ruim'].forEach((veld) => {
+            if (stInst[veld] !== undefined) { try { window.studioMenu.inst.zet(veld, stInst[veld]); } catch (e) {} }
+          });
+        }
+      }
+    }
+
+    if (b.studiepakket) {
+      let curPak = {};
+      if (modus !== 'vervang') {
+        try { const p = JSON.parse(localStorage.getItem('studiepakket:studybuddy') || '{}'); if (isVlakObject(p)) curPak = p; } catch (e) {}
+      }
+      const samengevoegdPak = Object.assign({}, curPak, b.studiepakket);
+      try { localStorage.setItem('studiepakket:studybuddy', JSON.stringify(samengevoegdPak)); } catch (e) {}
+      if (window.StudioPakket && SBHost.claudeDb() && SBHost.claudeUser()) {
+        try {
+          const op = window.StudioPakket.opslag({ sleutel: 'studybuddy', db: SBHost.claudeDb(), user: SBHost.claudeUser() });
+          for (const [k, it] of Object.entries(b.studiepakket)) { if (isVlakObject(it)) await op.zet(k, it); }
+        } catch (e) {}
+      }
+    }
+
+    achBase = null; try { checkAch(); } catch (e) {}
+    try { $('streak').textContent = '🔥 ' + streak(); } catch (e) {}
+    try { route(); } catch (e) {}
+    return { ok: true, overzicht: r.overzicht, modus };
+  }
+
+  async function exportProgress() {
+    const bundel = await maakUitvoer();
+    const data = JSON.stringify(bundel, null, 2) + '\n';
+    await offerDownload('studybuddy-gegevens-' + today() + '.json', new Blob([data], { type: 'application/json' }));
+    return bundel;
+  }
+
+  function overzichtTekst(ov) {
+    const delen = [
+      ov.oefeningenAf + (ov.oefeningenAf === 1 ? ' oefening' : ' oefeningen') + ' afgevinkt',
+      ov.uitwerkingen + (ov.uitwerkingen === 1 ? ' uitwerking' : ' uitwerkingen'),
+      ov.quizOnderdelen + ' quiz-onderdelen',
+    ];
+    if (ov.podcastAf) delen.push(ov.podcastAf + ' podcast-afleveringen');
+    if (ov.pakketItems) delen.push(ov.pakketItems + ' gedeelde items');
+    return delen.join(', ');
+  }
+
+  function bouwBeheerPaneel(opt) {
+    const zonderRand = !!(opt && opt.zonderRand);
+    const wrap = el('div', 'sb-beheer' + (zonderRand ? ' sb-zonder-rand' : ''));
+
+    // 1. Uitvoer en invoer
+    const geg = el('div', 'sb-blok');
+    geg.appendChild(el('b', 'sb-kop', '💾 StudyBuddy-gegevens (uitvoer en invoer)'));
+    geg.appendChild(el('p', 'sb-sub', 'Bewaar al je voortgang, code en instellingen als één JSON-bestand of zet een bestand terug.'));
+    const rij = el('div', 'sb-beheer-rij');
+    const expB = el('button', 'sb-knop prim sb-exp-btn', '⬇ Uitvoeren'); expB.type = 'button';
+    const impLab = el('label', 'sb-knop sb-imp-lbl', '⬆ Invoeren');
+    const impIn = el('input', 'sb-imp-file'); impIn.type = 'file'; impIn.accept = '.json,application/json'; impIn.setAttribute('aria-label', 'StudyBuddy-gegevensbestand kiezen');
+    impLab.appendChild(impIn);
+    rij.append(expB, impLab);
+    const preview = el('div', 'sb-imp-preview'); preview.hidden = true;
+    const st = el('p', 'sb-status sb-imp-status', ''); st.setAttribute('role', 'status');
+    const zetStatus = (tekst, fout) => { st.textContent = tekst; st.classList.toggle('sb-fout', !!fout); };
+
+    expB.addEventListener('click', async () => {
+      try {
+        const b = await exportProgress();
+        const r = leesInvoer(JSON.stringify(b));
+        zetStatus('Uitgevoerd (' + (r.ok ? overzichtTekst(r.overzicht) : 'gereed') + ').', false);
+      } catch (e) { zetStatus('Uitvoeren lukte niet.', true); }
+    });
+
+    const toonVoorbeeld = (gelezen, bestandsnaam) => {
+      preview.replaceChildren();
+      if (!gelezen.ok) {
+        preview.hidden = true;
+        zetStatus(gelezen.fout, true);
+        return;
+      }
+      zetStatus('', false);
+      preview.hidden = false;
+      preview.appendChild(el('p', 'sb-sub', 'Gevonden' + (bestandsnaam ? ' in ' + bestandsnaam : '') + ': ' + overzichtTekst(gelezen.overzicht) + '.'));
+      const knoppen = el('div', 'sb-beheer-rij');
+      const bMerge = el('button', 'sb-knop prim sb-imp-merge', 'Invoeren (samenvoegen)'); bMerge.type = 'button';
+      const bVervang = el('button', 'sb-knop sb-imp-replace', 'Exact overnemen'); bVervang.type = 'button';
+      const bAnnuleer = el('button', 'sb-knop sb-imp-cancel', 'Annuleren'); bAnnuleer.type = 'button';
+      const voerUit = async (modus) => {
+        bMerge.disabled = bVervang.disabled = bAnnuleer.disabled = true;
+        const uit = await voerIn(gelezen, { modus });
+        preview.hidden = true; preview.replaceChildren();
+        if (!uit.ok) { zetStatus(uit.fout, true); return; }
+        const melding = (modus === 'vervang' ? 'Gegevens exact overgenomen: ' : 'Gegevens samengevoegd: ') + overzichtTekst(uit.overzicht) + '.';
+        zetStatus(melding, false);
+        toast(modus === 'vervang' ? 'Gegevens overgenomen' : 'Gegevens samengevoegd');
+      };
+      bMerge.addEventListener('click', () => voerUit('samenvoegen'));
+      bVervang.addEventListener('click', () => voerUit('vervang'));
+      bAnnuleer.addEventListener('click', () => { preview.hidden = true; preview.replaceChildren(); zetStatus('Invoeren geannuleerd.', false); });
+      knoppen.append(bMerge, bVervang, bAnnuleer);
+      preview.appendChild(knoppen);
+    };
+
+    impIn.addEventListener('change', async () => {
+      const f = impIn.files && impIn.files[0]; if (!f) return;
+      if (f.size > 10000000) { zetStatus('Het bestand is te groot (max 10 MB).', true); impIn.value = ''; return; }
+      try {
+        const tekst = await f.text();
+        toonVoorbeeld(leesInvoer(tekst), f.name);
+      } catch (e) { zetStatus('Het bestand kon niet gelezen worden.', true); }
+      impIn.value = '';
+    });
+    geg.append(rij, preview, st);
+
+    // 2. Adres van de app
+    const adr = el('div', 'sb-blok');
+    adr.appendChild(el('b', 'sb-kop', '🌐 Adres van StudyBuddy'));
+    adr.appendChild(el('p', 'sb-sub', 'Gebruikt voor "Open in browser". Leeg = het eigen adres van deze pagina.'));
+    const urlIn = el('input', 'sb-url-input'); urlIn.type = 'url'; urlIn.placeholder = standaardAppUrl();
+    urlIn.setAttribute('aria-label', 'Adres van StudyBuddy');
+    try { urlIn.value = localStorage.getItem(APP_URL_KEY) || ''; } catch (e) {}
+    const urlRij = el('div', 'sb-beheer-rij');
+    const urlBewaar = el('button', 'sb-knop prim sb-url-save', 'Adres bewaren'); urlBewaar.type = 'button';
+    const urlReset = el('button', 'sb-knop sb-url-reset', 'Standaard'); urlReset.type = 'button';
+    const urlSt = el('p', 'sb-status sb-url-status', ''); urlSt.setAttribute('role', 'status');
+    urlBewaar.addEventListener('click', () => {
+      const res = zetAppUrl(urlIn.value);
+      if (!res.ok) { urlSt.textContent = res.fout; urlSt.classList.add('sb-fout'); return; }
+      urlIn.value = res.eigen ? res.url : '';
+      urlSt.textContent = res.eigen ? ('Ingesteld op ' + res.url) : ('Standaardadres actief: ' + res.url);
+      urlSt.classList.remove('sb-fout');
+    });
+    urlReset.addEventListener('click', () => {
+      const res = zetAppUrl('');
+      urlIn.value = '';
+      urlSt.textContent = 'Standaardadres actief: ' + res.url;
+      urlSt.classList.remove('sb-fout');
+    });
+    urlRij.append(urlBewaar, urlReset);
+    adr.append(urlIn, urlRij, urlSt);
+
+    wrap.append(geg, adr);
+    return wrap;
   }
   // ===== achievements =====
   let achBase = null;
@@ -1200,15 +1477,151 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
   }
   const attemptKey = (x) => ('lab-' + x.id).replace(/[^A-Za-z0-9_-]/g, '_');
 
-  // ===== claude =====
+  // ===== tussenlaag (Claude of lokaal) =====
+  const APP_URL_KEY = 'sb-app-url';
+  const DB_PRE = 'sb-db:';
+  const dbSubs = new Map();
+  function dbNotify(pad, val) {
+    const subs = dbSubs.get(pad); if (!subs) return;
+    const snap = { id: pad.split('/').pop(), exists: val !== undefined, data: () => (val === undefined ? undefined : JSON.parse(JSON.stringify(val))) };
+    subs.forEach((fn) => { try { fn(snap); } catch (e) {} });
+  }
+  window.addEventListener('storage', (ev) => {
+    if (!ev || !ev.key || !ev.key.startsWith(DB_PRE)) return;
+    const pad = ev.key.slice(DB_PRE.length);
+    let val = undefined;
+    if (ev.newValue != null) { try { val = JSON.parse(ev.newValue); } catch (e) { return; } }
+    dbNotify(pad, val);
+  });
+  function maakLokaleDb() {
+    const mem = {};
+    const rawGet = (k) => { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {} return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; };
+    const rawSet = (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} };
+    const rawDel = (k) => { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} };
+    const listKeys = (prefix) => {
+      const keys = new Set(Object.keys(mem).filter((k) => k.startsWith(prefix)));
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(prefix)) keys.add(k); } } catch (e) {}
+      return [...keys];
+    };
+    const readSync = (pad) => {
+      const raw = rawGet(DB_PRE + pad); if (raw == null) return undefined;
+      try { return JSON.parse(raw); } catch (e) { return undefined; }
+    };
+    const listSync = (c) => {
+      const pre = DB_PRE + c + '/'; const out = [];
+      listKeys(pre).forEach((full) => {
+        const rest = full.slice(pre.length);
+        if (!rest || rest.includes('/')) return;
+        const v = readSync(c + '/' + rest);
+        if (v !== undefined) out.push({ id: rest, exists: true, data: () => v });
+      });
+      return out;
+    };
+    const doc = (pad) => ({
+      get: async () => { const v = readSync(pad); return v === undefined ? { id: pad.split('/').pop(), exists: false, data: () => undefined } : { id: pad.split('/').pop(), exists: true, data: () => v }; },
+      set: async (d) => { const copy = JSON.parse(JSON.stringify(d)); rawSet(DB_PRE + pad, JSON.stringify(copy)); },
+      delete: async () => { rawDel(DB_PRE + pad); },
+      onSnapshot: (cb) => { if (!dbSubs.has(pad)) dbSubs.set(pad, new Set()); dbSubs.get(pad).add(cb); return () => { const s = dbSubs.get(pad); if (s) s.delete(cb); }; },
+    });
+    const collection = (c) => ({ doc: (id) => doc(c + '/' + id), get: async () => ({ docs: listSync(c) }) });
+    return { doc, collection, _listSync: listSync, _rawDel: rawDel, _listKeys: listKeys };
+  }
+  const lokaleDb = maakLokaleDb();
+
+  function standaardAppUrl() {
+    try { return String(location.href || '').split('#')[0].split('?')[0] || 'http://localhost:8765/'; } catch (e) { return 'http://localhost:8765/'; }
+  }
+  function geldigeAppUrl(u) {
+    if (!u || typeof u !== 'string') return '';
+    const s = u.trim(); if (!s) return '';
+    try { const p = new URL(s); return (p.protocol === 'http:' || p.protocol === 'https:') ? p.href : ''; } catch (e) { return ''; }
+  }
+  function appUrl() {
+    try { const g = geldigeAppUrl(localStorage.getItem(APP_URL_KEY)); if (g) return g; } catch (e) {}
+    return standaardAppUrl();
+  }
+  function zetAppUrl(u) {
+    const s = String(u == null ? '' : u).trim();
+    if (!s) { try { localStorage.removeItem(APP_URL_KEY); } catch (e) {} return { ok: true, url: appUrl(), eigen: false }; }
+    const g = geldigeAppUrl(s);
+    if (!g) return { ok: false, fout: 'Gebruik een geldig http:// of https:// adres.' };
+    try { localStorage.setItem(APP_URL_KEY, g); } catch (e) {}
+    return { ok: true, url: g, eigen: true };
+  }
+
+  function parseJsonUitTekst(txt) {
+    const s = String(txt || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    return JSON.parse(s);
+  }
+  function maakAiLaag(bron) {
+    if (!bron) return null;
+    const fn = typeof bron === 'function' ? bron : (typeof bron.tekst === 'function' ? bron.tekst.bind(bron) : (typeof bron.sample === 'function' ? bron.sample.bind(bron) : null));
+    const jsonFn = typeof bron.json === 'function' ? bron.json.bind(bron) : null;
+    if (!fn && !jsonFn) return null;
+    const call = async (prompt, opts) => {
+      if (!fn) { const j = await jsonFn(prompt, opts || {}); const t = JSON.stringify(j); if (opts && typeof opts.onText === 'function') opts.onText({ text: t }); return { text: t }; }
+      const r = await fn(prompt, opts || {});
+      const text = typeof r === 'string' ? r : String((r && r.text != null) ? r.text : '');
+      if (opts && typeof opts.onText === 'function' && typeof r === 'string') opts.onText({ text });
+      return { text };
+    };
+    call.json = async (prompt, opts) => {
+      if (jsonFn) return jsonFn(prompt, opts || {});
+      const r = await call(prompt, opts || {});
+      return parseJsonUitTekst(r.text);
+    };
+    call.limits = typeof bron.limits === 'function' ? bron.limits.bind(bron) : async () => ({ images: !!bron.images });
+    return call;
+  }
+
+  const inClaudeHost = () => !!(window.claude && typeof window.claude.use === 'function');
+  let customAiSet = false;
+  const SBHost = {
+    inClaude: inClaudeHost,
+    claudeDb: () => (inClaudeHost() ? window.claude.use('db') : (window.studioOpslag && window.studioOpslag.db) || null),
+    claudeUser: () => (inClaudeHost() ? window.claude.use('user') : (window.studioOpslag && window.studioOpslag.user) || null),
+    lokaleDb,
+    appUrl,
+    zetAppUrl,
+    standaardAppUrl,
+    heeftAI: () => !!S.sample,
+    zetAI: (provider) => { customAiSet = provider !== undefined; S.sample = maakAiLaag(provider); return SBHost.heeftAI(); },
+    aiTekst: async (prompt, opts) => { if (!S.sample) { const err = new Error('Geen AI verbonden'); err.code = 'no_ai'; throw err; } return S.sample(prompt, opts); },
+    aiJson: async (prompt, opts) => { if (!S.sample) { const err = new Error('Geen AI verbonden'); err.code = 'no_ai'; throw err; } return S.sample.json(prompt, opts); },
+    download: (naam, blob) => offerDownload(naam, blob),
+    maakUitvoer,
+    leesInvoer,
+    voerIn,
+    uitvoeren: exportProgress,
+    instellingenPaneel: bouwBeheerPaneel,
+    _laatsteDownload: null,
+    status: () => ({ inClaude: inClaudeHost(), opslag: S.db === lokaleDb ? 'toestel' : (S.db ? 'extern' : 'geen'), uid: S.uid, ai: !!S.sample, appUrl: appUrl() }),
+  };
+  if (window.StudyBuddyAI) SBHost.zetAI(window.StudyBuddyAI);
+  window.StudyBuddyHost = SBHost;
+
   function errText(e) {
     const c = e && e.code;
-    if (c === 'not_granted') return 'Je gaf geen toestemming om Claude te gebruiken op deze pagina.';
-    if (c === 'rate_limited') return 'Even te veel vragen na elkaar. Wacht een minuutje.';
+    if (c === 'not_granted') return 'Geen toestemming om AI te gebruiken op deze pagina. De rest werkt gewoon.';
+    if (c === 'rate_limited') return 'AI-limiet bereikt. Wacht even of kijk zelf na met de modeloplossing.';
     if (c === 'cancelled') return 'Gestopt.';
-    return 'Claude kon niet antwoorden. Probeer straks opnieuw.';
+    if (c === 'no_ai') return 'Geen AI verbonden. De rest van StudyBuddy werkt gewoon offline.';
+    return 'AI kon niet antwoorden (geen verbinding of limiet bereikt). De rest blijft werken.';
   }
-  const needClaude = (st) => { if (!S.sample) { if (st) st.textContent = 'Dit werkt alleen als je het programma in Claude opent.'; return true; } if (S.busy) { if (Date.now() - Number(S.busy) < 120000) { if (st) st.textContent = 'Claude is nog bezig met iets anders. Even wachten…'; return true; } S.busy = false; } return false; };
+  const aiBusy = (st) => {
+    if (S.busy) {
+      if (Date.now() - Number(S.busy) < 120000) { if (st) st.textContent = 'AI is nog bezig met een vorige vraag. Even wachten…'; return true; }
+      S.busy = false;
+    }
+    return false;
+  };
+  const needAI = (st, melding) => {
+    if (!SBHost.heeftAI()) {
+      if (st) st.textContent = melding || 'Geen AI verbonden. Oefeningen, slides, quiz en proefexamen werken gewoon zonder AI.';
+      return true;
+    }
+    return aiBusy(st);
+  };
   function scopeText(o) {
     if (o.vak === 'csharp') { const i = CS_ORDER.indexOf(o.hoofdstuk); return [...new Set(ONDERDELEN.filter((x) => x.vak === 'csharp' && CS_ORDER.indexOf(x.hoofdstuk) <= i).map((x) => x.hoofdstuk + ' ' + x.hoofdstuktitel))].join(', '); }
     return [...new Set(ONDERDELEN.filter((x) => x.vak === 'webtech' && x.hoofdstuknr <= o.hoofdstuknr && (o.groep !== 'HTML' || x.groep === 'HTML')).map((x) => x.hoofdstuk + ' ' + x.hoofdstuktitel))].join(', ');
@@ -1292,15 +1705,20 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
   window.__sbDiag = () => podState().diag || []; // voor de tests en om te kijken
   // v1.0.11: de Claude-app op Android (WebView) laat geluid met het scherm op slot vaak niet doorspelen; Chrome wel
   const IN_APP = /; wv\)/.test(navigator.userAgent || '');
-  const SB_URL = 'https://claude.ai/artifact/CULoaf1MQCbCFkGRZft9Bq';
   function openInChrome() {
-    try { navigator.clipboard.writeText(SB_URL).catch(() => {}); } catch (e) {}
-    let w = null; try { w = window.open('intent://claude.ai/artifact/CULoaf1MQCbCFkGRZft9Bq#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(SB_URL) + ';end', '_blank'); } catch (e) {}
+    const url = appUrl();
+    try { navigator.clipboard.writeText(url).catch(() => {}); } catch (e) {}
+    let w = null;
+    const m = /^(https?):\/\/(.+)$/i.exec(url);
+    if (m) {
+      try { w = window.open('intent://' + m[2] + '#Intent;scheme=' + m[1].toLowerCase() + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end', '_blank'); } catch (e) {}
+    }
     toast(w ? '🌐 Chrome wordt geopend. Lukt dat niet: de link is gekopieerd, plak hem in Chrome.' : '📋 Link gekopieerd. Open Chrome en plak hem in de adresbalk.');
   }
   function chromeTip() {
+    const url = appUrl();
     const b = el('button', 'btn ghost', '🌐 Open StudyBuddy in Chrome'); b.type = 'button'; b.addEventListener('click', (ev) => { ev.stopPropagation(); openInChrome(); });
-    const t = el('p', 'small muted podtip', 'Stopt het geluid als je scherm op slot gaat? De Claude-app laat dat op Android vaak niet toe. In Chrome speelt het wel door, met knoppen op je vergrendelscherm. Zelfde account, je voortgang blijft. Link: ' + SB_URL);
+    const t = el('p', 'small muted podtip', 'Stopt het geluid als je scherm op slot gaat? Een ingebouwde app-browser laat dat op Android vaak niet toe. In Chrome speelt het wel door, met knoppen op je vergrendelscherm. Link: ' + url);
     return h('div', 'stack podtipbox', t, b);
   }
   // bijhouden of een pauze van StudyBuddy zelf kwam; een pauze terwijl het scherm uit is en die niet van ons kwam, melden we als je terugkomt
@@ -1798,7 +2216,7 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
     paint(); ov.appendChild(box); document.body.appendChild(ov);
   }
   function podBtn(o) { const k = POD_OID[o.id]; if (!k) return null; const b = el('a', 'btn ghost', '🎧 Luister: ' + PODK[k].title); b.href = '#podcast'; b.addEventListener('click', () => { podState().last = k; setTimeout(() => podPlay(k), 0); }); return b; }
-  function podQuiz(box, k) { const stt = el('span', 'status'); if (needClaude(stt)) { box.replaceChildren(stt); return; } box.replaceChildren(); const list = PODK[k].o.map((id) => OND[id]).filter(Boolean); if (!list.length) return; runQuiz(box, list, () => {}); }
+  function podQuiz(box, k) { const stt = el('span', 'status'); if (aiBusy(stt)) { box.replaceChildren(stt); return; } box.replaceChildren(); const list = PODK[k].o.map((id) => OND[id]).filter(Boolean); if (!list.length) return; runQuiz(box, list, () => {}); }
   function renderPodPanel(root, k) {
     const e = PODK[k]; const a = podAudio(); const p = podState(); root.replaceChildren();
     const play = el('button', 'btn primary', '▶ Afspelen'); play.addEventListener('click', () => { if (PA.k !== k) podPlay(k); else podToggle(); });
@@ -1872,10 +2290,10 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
     }
     { const st = el('span', 'status'); const r = el('div', 'row');
       ['csharp', 'webtech'].forEach((vak) => { const b = el('button', 'btn', '⬇️ Alle ' + (vak === 'csharp' ? 'C#' : 'Webtech') + '-afleveringen (zip)'); b.addEventListener('click', () => podDl(POD.filter((e) => e.vak === vak), 'StudyBuddy podcast ' + (vak === 'csharp' ? 'CSharp' : 'Webtech') + '.zip', st)); r.appendChild(b); });
-      const ob = link('🌐 Open StudyBuddy in je browser', 'https://claude.ai/artifact/CULoaf1MQCbCFkGRZft9Bq', 'btn ghost'); r.appendChild(ob); r.appendChild(st);
-      v.appendChild(h('section', 'card stack', el('span', 'eyebrow', '📲 Scherm uit of tijdens het chatten'), el('p', 'small', 'In de Claude-app stopt het geluid als je je scherm vergrendelt of naar de chat gaat: dat beslist de app, StudyBuddy kan dat niet tegenhouden. Twee oplossingen:'),
+      const ob = link('🌐 Open StudyBuddy in je browser', appUrl(), 'btn ghost'); r.appendChild(ob); r.appendChild(st);
+      v.appendChild(h('section', 'card stack', el('span', 'eyebrow', '📲 Scherm uit of op de achtergrond'), el('p', 'small', 'In een ingebouwde app-browser stopt het geluid soms als je je scherm vergrendelt. Twee oplossingen:'),
         el('p', 'small', '1) Download de afleveringen en speel ze af in je muziek- of video-app (bv. VLC). Die blijft spelen met je scherm uit, met knoppen op je vergrendelscherm.'),
-        el('p', 'small muted', '2) Of open StudyBuddy in Chrome/Safari op je gsm (niet in de Claude-app). Dan kun je ondertussen in de Claude-app chatten.'), r)); }
+        el('p', 'small muted', '2) Of open StudyBuddy rechtstreeks in Chrome/Safari op je gsm via het adres van de app.'), r)); }
     const panel = el('section', 'card podpanel'); v.appendChild(panel); renderPodPanel(panel, cur);
     ['csharp', 'webtech'].forEach((vak) => {
       const list = POD.filter((e) => e.vak === vak); const sec = h('section', 'card stack' + (vak === 'webtech' ? ' t-webtech' : ''), el('h3', '', VAKNAAM[vak] + ' · ' + list.filter((e) => p.done[e.k]).length + '/' + list.length + ' beluisterd'));
@@ -2051,20 +2469,22 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
   function cmBtn(k, cls) { if (!CODE[k]) return null; const b = el('button', cls || 'btn primary', '💻 Code-modus (stap voor stap)'); b.type = 'button'; b.addEventListener('click', () => cmStart(k)); return b; }
   window.SBCM = { start: (k) => cmStart(k), CM, CODE };
   window.addEventListener('hashchange', route);
-  // ===== v45: problemen melden (Claude leest dit bij de controle om 7.41 en 20.41 uur) =====
+  // ===== v45: problemen melden =====
   function openReport() {
     const ov = el('div', 'fbov'); const box = el('div', 'card fbbox'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Probleem melden');
     const ta = el('textarea'); ta.placeholder = 'Wat liep er mis of wat moet beter? (bv. "de preview toont mijn afbeelding niet bij labo 5 ecover")'; ta.rows = 5;
     const ok = el('button', 'btn primary', 'Bewaren'); const no = el('button', 'btn ghost', 'Annuleren'); const st = el('span', 'status');
-    box.append(el('span', 'eyebrow', '🐞 Probleem of verbetering melden'), el('p', 'small muted', 'Wordt bewaard bij je voortgang, met de pagina waar je nu bent. Claude leest alle meldingen elke ochtend en avond en stelt een oplossing voor; jij keurt die goed.'), ta, h('div', 'row', ok, no, st));
+    box.append(el('span', 'eyebrow', '🐞 Probleem of verbetering melden'), el('p', 'small muted', 'Wordt bewaard bij je voortgang, met de pagina waar je nu bent.'), ta, h('div', 'row', ok, no, st));
     ov.appendChild(box); document.body.appendChild(ov); ta.focus();
     const close = () => ov.remove(); no.addEventListener('click', close); ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
     ok.addEventListener('click', async () => {
       const txt = ta.value.trim(); if (!txt) { st.textContent = 'Typ eerst wat er mis is.'; return; }
-      if (!S.db || !S.uid) { st.textContent = 'Opslaan lukt enkel als StudyBuddy in Claude geopend is.'; return; }
+      const db = S.db || lokaleDb; const uid = S.uid || 'lokaal';
       ok.disabled = true; st.textContent = 'Bewaren…';
-      try { const ref = S.db.collection('data/users/' + S.uid).doc('feedback'); let items = []; try { const sn = await ref.get(); if (sn.exists) items = (sn.data() || {}).items || []; } catch (e) {}
-        items.push({ t: new Date().toISOString(), page: location.hash || '#home', tekst: txt.slice(0, 2000), status: 'open' }); await ref.set({ items: items.slice(-200) });
+      try { const ref = db.collection('data/users/' + uid).doc('feedback'); let items = []; try { const sn = await ref.get(); if (sn.exists) items = (sn.data() || {}).items || []; } catch (e) {}
+        const nieuw = items.concat([{ t: new Date().toISOString(), page: location.hash || '#home', tekst: txt.slice(0, 2000), status: 'open' }]).slice(-200);
+        S.saved.feedback = { items: nieuw };
+        await ref.set({ items: nieuw });
         close(); toast('Bewaard. Bedankt! 🐞'); } catch (e) { ok.disabled = false; st.textContent = 'Bewaren lukte niet.'; }
     });
   }
@@ -2238,14 +2658,23 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
     if (o.vak === 'csharp' && o.hoofdstuk === 'H6') { const b = h('a', 'card tcard', el('span', 'ic', '🧩'), el('b', '', 'Arrays-traject · ' + arrDone() + '/8'), el('span', 'small muted', '8 kleine stapjes met uitleg en een mini-oefening. Het volgende gaat open als je het vorige haalt.')); b.href = '#arrays'; cards.appendChild(b); }
     p.appendChild(cards);
     const ex = h('section', 'card stack', el('span', 'eyebrow', 'Uitleg op maat'), el('h3', '', 'Snap je het niet goed? Laat het simpel uitleggen'),
-      el('p', 'small muted', 'Claude legt dit onderdeel uit alsof je 8 bent, met een voorbeeld en de valkuilen die jij al tegenkwam. Je kunt er ook een eigen vraag bij typen.'));
+      el('p', 'small muted', 'Korte uitleg in gewone mensentaal, met een voorbeeld en de valkuilen die jij al tegenkwam. Je kunt er ook een eigen vraag bij typen.'));
     const ta = el('textarea', 'explain-in'); ta.placeholder = 'Optioneel: wat snap je niet? (bv. "waarom begint een array bij 0?")'; ta.setAttribute('aria-label', 'Je vraag');
     const b = el('button', 'btn primary', '🧠 Leg het me uit'); const stt = el('span', 'status'); const out = el('div', 'explain');
     b.addEventListener('click', async () => {
-      if (needClaude(stt)) return; S.busy = Date.now(); b.disabled = true; out.textContent = 'Thinking…';
+      if (!SBHost.heeftAI()) {
+        out.replaceChildren(
+          el('p', '', (o.hoofdstuk + ' · ' + o.onderdeel) + (o.uitleg ? ': ' + o.uitleg + '.' : '')),
+          S.progress.zwak[o.id] ? el('p', 'small muted', 'Jouw eerdere aandachtspunten hierbij: ' + S.progress.zwak[o.id]) : null,
+          el('p', 'small muted', 'Geen AI verbonden voor extra uitleg op maat. Gebruik de slides of de cursuspagina hierboven.')
+        );
+        stt.textContent = 'Offline samenvatting getoond.';
+        return;
+      }
+      if (aiBusy(stt)) return; S.busy = Date.now(); b.disabled = true; out.textContent = 'Even denken…';
       const prompt = 'Leg dit onderdeel uit aan een student Graduaat Programmeren (%%SCHOOL%%) die nog vrij nieuw is en het moeilijk heeft om te volgen. Uitleg alsof hij 8 jaar is: eenvoudige taal, een analogie uit het dagelijks leven, dan een klein codevoorbeeld, dan de 2-3 valkuilen op het examen. Nederlands, technische termen in het Engels. Geen markdown-koppen, korte alinea\'s.\nVAK: ' + VAKNAAM[o.vak] + '\nONDERDEEL: ' + o.hoofdstuk + ' ' + o.hoofdstuktitel + ' – ' + o.onderdeel + ' (' + (o.uitleg || '') + ')\nGEZIENE LEERSTOF: ' + scopeText(o) + '\n' + (S.progress.zwak[o.id] ? 'FOUTEN DIE HIJ AL MAAKTE: ' + S.progress.zwak[o.id] + '\n' : '') + (ta.value.trim() ? 'ZIJN VRAAG: ' + ta.value.trim() + '\n' : '') + (o.vak === 'csharp' ? 'Gebruik Engelse namen en camelCase in de code, geen break/continue buiten switch.' : 'Volg de coding guidelines: semantische HTML, geen inline CSS/JS, === in JS.');
-      try { await S.sample(prompt, { modelTier: 'default', cache: false, onText: ({ text }) => { out.textContent = text; } }); activity(); saveProgress(); stt.textContent = ''; }
-      catch (e) { out.textContent = e.text || ''; stt.textContent = errText(e); }
+      try { const r = await SBHost.aiTekst(prompt, { modelTier: 'default', cache: false, onText: ({ text }) => { out.textContent = text; } }); if (!out.textContent && r && r.text) out.textContent = r.text; activity(); saveProgress(); stt.textContent = ''; }
+      catch (e) { out.textContent = (e && e.text) || ''; stt.textContent = errText(e); }
       finally { S.busy = false; b.disabled = false; }
     });
     ex.append(ta, h('div', 'row', b, stt), out); p.appendChild(ex);
@@ -2353,36 +2782,78 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
     const exText = () => x.titel + (x.methode ? '\nMethode: ' + x.methode : '') + '\n' + (x.samenvatting || x.opgave) + (x.voorbeeld ? '\nVoorbeeld:\n' + x.voorbeeld : '') + ((x.images || []).length ? '\n(Er hoort een afbeelding van het gewenste resultaat bij.)' : '');
     const imgs = async () => { if (!S.imgOk || !(x.images || []).length) return undefined; try { return await Promise.all(x.images.slice(0, 2).map((s) => resolveImg(s).then((u) => fetch(u)).then((r) => r.blob()))); } catch (e) { return undefined; } };
 
+    const toonZelfNakijken = (reden) => {
+      fb.hidden = false; fb.replaceChildren();
+      fb.appendChild(h('div', 'row', el('span', 'eyebrow', 'Zelf nakijken'), el('span', 'pill warn', reden || 'Geen AI verbonden')));
+      fb.appendChild(el('p', 'small muted', 'Vergelijk je eigen code met de modeloplossing of het voorbeeld hieronder en geef eerlijk aan of je oplossing helemaal klopt.'));
+      const solHolder = el('div', 'stack');
+      if (!showOfficialSol(x, solHolder, stt)) {
+        solHolder.hidden = false;
+        if (x.voorbeeld) solHolder.append(el('p', 'small muted', 'Verwachte voorbeeldinteractie:'), el('pre', 'box', x.voorbeeld));
+        else solHolder.appendChild(el('p', 'small muted', 'Voor deze oefening is geen officiële modeloplossing ingebouwd. Controleer of je code aan alle punten van de opgave voldoet.'));
+      }
+      solHolder.hidden = false;
+      const okZelf = el('button', 'btn ok', '✅ Mijn code klopt (afvinken)'); okZelf.type = 'button';
+      const nogNiet = el('button', 'btn ghost', '🔧 Nog aanpassen'); nogNiet.type = 'button';
+      okZelf.addEventListener('click', () => {
+        S.progress.done[exId(x)] = { v: true, t: Date.now(), d: today(), zelf: true };
+        persist({ score: 10, checkedAt: new Date().toISOString(), zelf: true });
+        try { db.className = 'donebar on'; dtxt.textContent = '✅ Afgevinkt na zelf nakijken.'; dbtn.className = 'btn '; dbtn.textContent = 'Toch nog niet'; } catch (e) {}
+        const ck = document.querySelector('.exbtn[data-id="' + CSS.escape(x.id) + '"] .check'); if (ck) { ck.className = 'check full'; ck.textContent = '✓'; }
+        activity(); saveProgress(); if (x.onScore) x.onScore();
+        stt.textContent = 'Zelf nagekeken en afgevinkt.'; toast('Afgevinkt! 💪');
+      });
+      nogNiet.addEventListener('click', () => {
+        persist({ checkedAt: new Date().toISOString(), zelf: false });
+        stt.textContent = 'Code bewaard. Pas gerust verder aan.';
+      });
+      fb.append(solHolder, h('div', 'row', okZelf, nogNiet));
+      stt.textContent = 'Vergelijk je code met de modeloplossing.';
+    };
+
     // uitvoeren
     runB.addEventListener('click', async () => {
       if (web) { ed.run(); return; }
       if (ed.prepRun) ed.prepRun();
-      if (needClaude(stt)) return; busy(true); ed.out('$ dotnet run\n…');
+      if (needAI(stt, 'Geen AI verbonden voor C#-simulatie. Download met "⬇ Project" voor Visual Studio / dotnet run, of gebruik "✅ Nakijken".')) return;
+      busy(true); ed.out('$ dotnet run\n…');
       const prompt = 'Simuleer zo exact mogelijk de .NET 8-console bij het uitvoeren van deze C#-methode (aangeroepen vanuit Main, met using System; bovenaan). Gebruik de invoerregels in volgorde voor Console.ReadLine(); toon invoer na de vraag zoals een echte console (de getypte waarde op dezelfde regel na Write, of op een nieuwe regel na WriteLine). Compileert de code niet, geef dan de compilerfouten zoals Visual Studio (code, regel, korte melding) en geen output. Is de invoer op, stop dan en meld "(wacht op invoer)". Gebruikt de code Console.ForegroundColor, Console.BackgroundColor, Console.ResetColor of Console.Clear, zet dan op die exacte plek in de output een marker: ⟦fg:Kleur⟧, ⟦bg:Kleur⟧, ⟦reset⟧ of ⟦clear⟧ (Kleur = de ConsoleColor-naam, bv. ⟦fg:DarkGreen⟧). Antwoord met ENKEL de console-tekst, niets anders.\n\nCODE:\n' + ed.code() + '\n\nINVOER:\n' + (ed.stdin() || '(geen)');
-      try { const r = await S.sample(prompt, { modelTier: 'quick', cache: false, onText: ({ text }) => { ed.out('$ dotnet run\n' + text); } }); ed.out('$ dotnet run\n' + r.text); stt.textContent = ''; if (/\(wacht op invoer\)\s*$/.test(r.text)) setTimeout(() => ed.waitInput(() => runB.click()), 0); else if (ed.finish) ed.finish(); }
+      try { const r = await SBHost.aiTekst(prompt, { modelTier: 'quick', cache: false, onText: ({ text }) => { ed.out('$ dotnet run\n' + text); } }); ed.out('$ dotnet run\n' + r.text); stt.textContent = ''; if (/\(wacht op invoer\)\s*$/.test(r.text)) setTimeout(() => ed.waitInput(() => runB.click()), 0); else if (ed.finish) ed.finish(); }
       catch (e) { stt.textContent = errText(e); }
       finally { busy(false); }
     });
     // nakijken
     chkB.addEventListener('click', async () => {
-      if (needClaude(stt)) return; const ct = ed.numbered(); if (ct.replace(/\d+: /g, '').trim().length < 20) { stt.textContent = 'Typ eerst je code.'; return; }
-      busy(true); stt.textContent = 'Claude kijkt na… (± 20–60 s)'; const im = await imgs();
+      const ct = ed.numbered(); if (ct.replace(/\d+: /g, '').trim().length < 10) { stt.textContent = 'Typ eerst je code.'; return; }
+      persist();
+      if (!SBHost.heeftAI()) { toonZelfNakijken('Geen AI verbonden'); return; }
+      if (aiBusy(stt)) return;
+      busy(true); stt.textContent = 'Bezig met nakijken… (± 20–60 s)'; const im = await imgs();
       const prompt = 'Je bent een strenge maar motiverende lector ' + (web ? 'Webtechnologie' : 'Basis Programmeren (C#, .NET 8 console)') + ' aan %%SCHOOL%%. Kijk het werk na van een student die nog vrij nieuw is.\n\nOPGAVE:\n' + exText() + '\nGEZIENE LEERSTOF: ' + scopeText(o) + '\nREGELS (examenregels; pas ze alleen toe op wat deze oefening vraagt): ' + RULES[x.vak] + '\n' + solRef(x) + NIVEAU + (im ? 'De afbeelding(en) tonen het gewenste resultaat: vergelijk de code daarmee.\n' : '') + '\nCODE (met regelnummers' + (web ? ', per bestand met zijn pad' : '') + '):\n' + ct + '\n\n'
         + (web ? 'Controleer ook de mappenstructuur (de projectmap mag zelf een submap met de naam van de oefening zijn; index.html daarin; css/, js/, images/ of assets/ zijn allemaal goed), relatieve paden. Lege bestanden, lege mappen, een gelinkte maar lege style.css of script.js en de standaard-HEAD (charset, viewport, title, link naar css, script type=module) rekent je NIET aan en vermeld je niet: die maakt StudyBuddy of de student vooraf aan. Controleer verder of de pagina toont en doet wat de opgave (en de afbeelding) vraagt en, als er JS is, of het werkt. ' : 'BELANGRIJK: de student schrijft ALLEEN de methode; de klasse en de aanroep vanuit Main staan al in zijn eigen project. Beoordeel die dus NIET en maak er geen opmerking over. Controleer: compileert het als methode in een klasse, doet het wat gevraagd is (simuleer met de voorbeeldinvoer), naamgeving, casing, bladspiegel, verboden constructies. ')
         + 'Streng maar eerlijk, zoals de lector (niet superstreng): trek punten af voor echte fouten en minpunten, niet voor details. GEEN volledige oplossing of verbeterde code, alleen uitleg en hints. Nederlands, technische termen in het Engels, kort.\n\nAntwoord met enkel JSON: {"compileert": true|false, "score": 0-10 (10 = examenklaar), "samenvatting": "1-2 zinnen", "output": "' + (web ? 'wat de pagina toont' : 'gesimuleerde console-output') + '", "fouten": [{"bestand": "", "regel": nummer of null, "probleem": "...", "waarom": "...", "hint": "..."}], "minpunten": ["..."], "goed": ["..."]}';
-      try { const f = await S.sample.json(prompt, { modelTier: 'default', cache: false, images: im }); renderFb(fb, f, web); persist({ feedback: f, score: Number(f.score), checkedAt: new Date().toISOString() }); if (Number(f.score) >= 8 && !(S.progress.sol || {})[exId(x)]) { S.progress.zh = S.progress.zh || {}; if (!S.progress.zh[exId(x)]) S.progress.zh[exId(x)] = Date.now(); } let autoDone = false; if (Number(f.score) >= 10 && !isDone(x)) { S.progress.done[exId(x)] = { v: true, t: Date.now(), d: today(), auto: 10 }; autoDone = true; try { db.className = 'donebar on'; dtxt.textContent = '✅ Automatisch afgevinkt: 10/10 bij het nakijken.'; dbtn.className = 'btn '; dbtn.textContent = 'Toch nog niet'; } catch (e) {} const ck = document.querySelector('.exbtn[data-id="' + CSS.escape(x.id) + '"] .check'); if (ck) { ck.className = 'check full'; ck.textContent = '✓'; } toast('10/10! Automatisch afgevinkt 💪'); } activity(); saveProgress(); if (x.onScore) x.onScore(); stt.textContent = autoDone ? '10/10: oefening automatisch afgevinkt.' : Number(f.score) >= 8 && !isDone(x) ? 'Mooi! Kun je het alleen? Vink het dan af hierboven.' : ''; }
-      catch (e) { stt.textContent = errText(e); }
+      try { const f = await SBHost.aiJson(prompt, { modelTier: 'default', cache: false, images: im }); renderFb(fb, f, web); persist({ feedback: f, score: Number(f.score), checkedAt: new Date().toISOString() }); if (Number(f.score) >= 8 && !(S.progress.sol || {})[exId(x)]) { S.progress.zh = S.progress.zh || {}; if (!S.progress.zh[exId(x)]) S.progress.zh[exId(x)] = Date.now(); } let autoDone = false; if (Number(f.score) >= 10 && !isDone(x)) { S.progress.done[exId(x)] = { v: true, t: Date.now(), d: today(), auto: 10 }; autoDone = true; try { db.className = 'donebar on'; dtxt.textContent = '✅ Automatisch afgevinkt: 10/10 bij het nakijken.'; dbtn.className = 'btn '; dbtn.textContent = 'Toch nog niet'; } catch (e) {} const ck = document.querySelector('.exbtn[data-id="' + CSS.escape(x.id) + '"] .check'); if (ck) { ck.className = 'check full'; ck.textContent = '✓'; } toast('10/10! Automatisch afgevinkt 💪'); } activity(); saveProgress(); if (x.onScore) x.onScore(); stt.textContent = autoDone ? '10/10: oefening automatisch afgevinkt.' : Number(f.score) >= 8 && !isDone(x) ? 'Mooi! Kun je het alleen? Vink het dan af hierboven.' : ''; }
+      catch (e) {
+        stt.textContent = errText(e);
+        fb.hidden = false; fb.replaceChildren(el('p', 'small muted', errText(e)), (() => { const zb = el('button', 'btn', '💡 Zelf nakijken met modeloplossing'); zb.type = 'button'; zb.addEventListener('click', () => toonZelfNakijken('AI niet bereikbaar')); return zb; })());
+      }
       finally { busy(false); }
     });
     // modeloplossing
     let armed = false;
     solB.addEventListener('click', async () => {
       if (!armed) { armed = true; solB.textContent = '💡 Zeker? Probeer eerst 15 min zelf'; setTimeout(() => { armed = false; solB.textContent = '💡 Modeloplossing'; }, 6000); return; }
-      armed = false; solB.textContent = '💡 Modeloplossing'; S.progress.sol = S.progress.sol || {}; if (!S.progress.sol[exId(x)]) { S.progress.sol[exId(x)] = Date.now(); saveProgress(); } if (showOfficialSol(x, fb, stt)) return; if (needClaude(stt)) return; busy(true);
-      fb.hidden = false; fb.replaceChildren(); fb.appendChild(el('p', 'solwarn', '⚠️ Voor deze oefening is er geen officiële modeloplossing van de lector. Dit is een voorbeeld van Claude en kan afwijken van wat de lector verwacht.')); const pre = el('pre', 'box', 'Thinking…'); fb.appendChild(pre); const im = await imgs();
+      armed = false; solB.textContent = '💡 Modeloplossing'; S.progress.sol = S.progress.sol || {}; if (!S.progress.sol[exId(x)]) { S.progress.sol[exId(x)] = Date.now(); saveProgress(); } if (showOfficialSol(x, fb, stt)) return;
+      if (!SBHost.heeftAI()) {
+        fb.hidden = false; fb.replaceChildren(el('p', 'solwarn', 'Voor deze oefening is geen officiële modeloplossing ingebouwd en er is nu geen AI verbonden.'));
+        if (x.voorbeeld) fb.append(el('p', 'small muted', 'Verwachte voorbeeldinteractie:'), el('pre', 'box', x.voorbeeld));
+        stt.textContent = 'Geen modeloplossing beschikbaar.'; return;
+      }
+      if (aiBusy(stt)) return; busy(true);
+      fb.hidden = false; fb.replaceChildren(); fb.appendChild(el('p', 'solwarn', '⚠️ Voor deze oefening is er geen officiële modeloplossing van de lector. Dit is een AI-voorbeeld en kan afwijken van wat de lector verwacht.')); const pre = el('pre', 'box', 'Even denken…'); fb.appendChild(pre); const im = await imgs();
       const prompt = 'Schrijf een modeloplossing voor deze ' + (web ? 'webtechnologie-oefening (aparte bestanden met hun pad: index.html, css/style.css en eventueel js/script.js)' : 'C#-oefening (.NET 8 console, static methodes)') + '. Alleen leerstof uit: ' + scopeText(o) + '. Regels: ' + RULES[x.vak] + '\n\nOPGAVE:\n' + exText() + '\n\nGeef eerst de volledige code per bestand, daarna in het Nederlands 3 tot 6 korte punten waarom het zo werkt. Geen markdown-koppen.';
-      try { await S.sample(prompt, { modelTier: 'default', cache: false, images: im, onText: ({ text }) => { pre.textContent = text; } }); stt.textContent = 'Typ het daarna zelf opnieuw zonder te kijken.'; }
-      catch (e) { pre.textContent = e.text || ''; stt.textContent = errText(e); }
+      try { const r = await SBHost.aiTekst(prompt, { modelTier: 'default', cache: false, images: im, onText: ({ text }) => { pre.textContent = text; } }); if (r && r.text) pre.textContent = r.text; stt.textContent = 'Typ het daarna zelf opnieuw zonder te kijken.'; }
+      catch (e) { pre.textContent = (e && e.text) || ''; stt.textContent = errText(e); }
       finally { busy(false); }
     });
   }
@@ -2511,12 +2982,12 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
     };
     dbgBtn.addEventListener('click', async () => {
       if (dbg) { dbgStop(); return; }
-      if (!S.sample) { toast('Dit werkt alleen als je StudyBuddy in Claude opent.'); return; }
-      if (S.busy && Date.now() - Number(S.busy) < 120000) { toast('Claude is nog bezig. Even wachten…'); return; }
+      if (!SBHost.heeftAI()) { toast('Geen AI verbonden voor stap-voor-stap simulatie. Download met "⬇ Project" voor Visual Studio (F10).'); return; }
+      if (S.busy && Date.now() - Number(S.busy) < 120000) { toast('AI is nog bezig. Even wachten…'); return; }
       S.busy = Date.now(); dbgBtn.textContent = '⏳ Bezig…'; statusMode = 'run'; drawStat();
       const prompt = 'Simuleer stap voor stap de uitvoering van deze C#-methode (.NET 8 console, aangeroepen vanuit Main, using System;), zoals de debugger van Visual Studio met F10. Eén stap per uitgevoerde regel; bij een loop komen de regels opnieuw. Tel regels vanaf 1 = de eerste regel van de code hieronder. Gebruik de invoerregels in volgorde voor Console.ReadLine(); ontbreekt invoer, verzin dan een realistische waarde en zeg dat in note. Maximaal 80 stappen. vars = alle lokale variabelen die op dat moment bestaan, met hun waarde NA het uitvoeren van die regel (arrays als [1, 2, 3], strings tussen aanhalingstekens). output = de VOLLEDIGE console-uitvoer tot en met die stap. note = max 12 woorden in het Nederlands: wat deze regel doet. Compileert de code niet, antwoord dan {"error": "korte compilerfout met regelnummer"}.\nAntwoord met enkel JSON: {"steps": [{"line": 3, "vars": {"name": {"value": "\"%%NAAM%%\"", "type": "string"}}, "output": "...", "note": "..."}]}\n\nCODE:\n' + ca.ta.value + '\n\nINVOER:\n' + (stdin.value || '(geen)');
       try {
-        const r = await S.sample.json(prompt, { modelTier: 'default', cache: false });
+        const r = await SBHost.aiJson(prompt, { modelTier: 'default', cache: false });
         if (r.error || !Array.isArray(r.steps) || !r.steps.length) { toast(r.error ? 'Compileert niet: ' + r.error : 'Geen stappen ontvangen. Probeer opnieuw.'); statusMode = 'klaar'; drawStat(); dbgBtn.textContent = '⤵ Stap voor stap'; return; }
         dbg = { steps: r.steps.map((st) => ({ line: Number(st.line) || 1, vars: st.vars || {}, output: st.output || '', note: st.note || '' })), i: 0 };
         errWin.hidden = true; dbgWin.hidden = false; dbgBtn.textContent = '⏹ Stop foutopsporing'; statusMode = 'run'; drawStat(); dbgShow(); activity(); saveProgress();
@@ -3419,38 +3890,33 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
       h('div', 'links',
         /*INHOUD:BRONNEN_LINKS*/),
       el('p', 'small muted', /*INHOUD:BRONNEN_BOEK*/)));
-    const prog = h('section', 'card stack', el('span', 'eyebrow', 'Jouw gegevens'), el('h2', '', 'Voortgang bewaren'),
-      el('p', 'muted', 'Je voortgang staat op dit toestel (en in je privé-repo als je bent aangemeld). Maak hier een reservekopie of zet ze terug op een ander toestel.'));
-    const exp = el('button', 'btn primary', '⬇ Voortgang exporteren');
-    exp.addEventListener('click', exportProgress);
-    const imp = el('button', 'btn ghost', '⬆ Voortgang importeren');
-    const pick = el('input'); pick.type = 'file'; pick.accept = 'application/json,.json'; pick.hidden = true;
-    pick.addEventListener('change', () => { const f = pick.files && pick.files[0]; if (f) importProgress(f); pick.value = ''; });
-    imp.addEventListener('click', () => pick.click());
-    prog.append(h('div', 'row', exp, imp, pick));
+    const prog = h('section', 'card stack', el('span', 'eyebrow', 'Jouw gegevens'), el('h2', '', 'Voortgang en instellingen bewaren'),
+      el('p', 'muted', 'Je voortgang en oefencode staan op dit toestel (en in je online opslag als die gekoppeld is). Maak hier of via ⚙ bovenaan een volledige reservekopie of zet ze terug.'));
+    prog.appendChild(bouwBeheerPaneel({ zonderRand: true }));
     v.appendChild(prog);
     v.appendChild(el('p', 'small muted', 'StudyBuddy versie 1.0.11 (2026-12-10)'));
   }
   function ul(items) { const u = el('ul', 'blist'); items.forEach((t) => u.appendChild(el('li', '', t))); return u; }
   function drill(vak) {
     const cs = vak === 'csharp';
-    const box = h('div', 'drill', el('b', '', cs ? '🧾 Cheatsheet-zoektocht' : '🔎 MDN-zoektocht'), el('p', 'small muted', cs ? 'Claude vraagt iets. Zoek het op in de cheatsheet (niet uit je hoofd) en antwoord.' : 'Claude geeft een opdracht. Zoek het op MDN, plak de link van de MDN-pagina en je antwoord.'));
+    const box = h('div', 'drill', el('b', '', cs ? '🧾 Cheatsheet-zoektocht' : '🔎 MDN-zoektocht'), el('p', 'small muted', cs ? 'Krijg een zoekvraag, zoek het op in de cheatsheet (niet uit je hoofd) en antwoord.' : 'Krijg een opdracht, zoek het op MDN, plak de link van de MDN-pagina en je antwoord.'));
     const go = el('button', 'btn', '▶ Geef me een opdracht'); const stt = el('span', 'status'); const area = el('div', 'stack');
     go.addEventListener('click', async () => {
-      if (needClaude(stt)) return; S.busy = Date.now(); go.disabled = true; stt.textContent = 'Even denken…';
+      if (needAI(stt, 'Geen AI verbonden voor nieuwe zoekopdrachten. Open de cheatsheet of MDN hierboven om zelf te oefenen.')) return;
+      S.busy = Date.now(); go.disabled = true; stt.textContent = 'Even denken…';
       const scope = cs ? scopeText({ vak: 'csharp', hoofdstuk: lesNu() || 'H5' }) : scopeText(vakStats('webtech').here.items[0]);
       const prompt = cs ? 'Je traint een student om de C#-cheatsheet snel te gebruiken op het examen. Hier is de tekst van de cheatsheet:\n' + CHEAT_TXT + '\n\nMaak één korte opdracht die hij kan oplossen door iets op te zoeken op de cheatsheet (bv. "hoe schrijf je een do while die 5 keer loopt?" of "wat is het verschil tussen getal++ en getal += 7?"). Alleen leerstof uit: ' + scope + '. Nederlands. Antwoord met enkel JSON: {"opdracht": "...", "waar": "blad 1 of 2 en welk vak"}'
         : 'Je traint een student Webtechnologie om MDN Web Docs snel te gebruiken (het enige toegestane hulpmiddel op de toets). Maak één concrete opzoekopdracht over leerstof uit: ' + scope + ' (bv. "Welke waarde van justify-content zet de items met gelijke ruimte ertussen, maar niet aan de randen?"). Nederlands. Antwoord met enkel JSON: {"opdracht": "...", "zoekterm": "Engelse zoekterm die op MDN werkt"}';
       try {
-        const q = await S.sample.json(prompt, { modelTier: 'quick', cache: false }); stt.textContent = '';
+        const q = await SBHost.aiJson(prompt, { modelTier: 'quick', cache: false }); stt.textContent = '';
         area.replaceChildren();
         const ta = el('textarea', 'explain-in'); ta.placeholder = cs ? 'Je antwoord (en waar je het vond)' : 'Plak de MDN-link en je antwoord'; ta.setAttribute('aria-label', 'Je antwoord');
         const ok = el('button', 'btn primary', 'Nakijken'); const out = el('div', 'explain'); const hint = el('button', 'btn ghost', '💡 Hint');
         hint.addEventListener('click', () => { out.textContent = cs ? 'Kijk op ' + (q.waar || 'de cheatsheet') + '.' : 'Zoek op MDN naar: ' + (q.zoekterm || ''); });
         ok.addEventListener('click', async () => {
-          if (needClaude(stt) || !ta.value.trim()) return; S.busy = Date.now(); ok.disabled = true; out.textContent = 'Nakijken…';
+          if (needAI(stt) || !ta.value.trim()) return; S.busy = Date.now(); ok.disabled = true; out.textContent = 'Nakijken…';
           const p2 = 'Kijk dit antwoord streng na. ' + (cs ? 'Het antwoord moet kloppen met de C#-cheatsheet en met correcte C#.' : 'Er moet een link naar developer.mozilla.org bij staan die echt over dit onderwerp gaat, en het antwoord moet kloppen.') + '\nOPDRACHT: ' + q.opdracht + '\nANTWOORD: ' + ta.value + '\nAntwoord met enkel JSON: {"juist": true|false, "uitleg": "max 3 zinnen in het Nederlands", "mdn": "de beste MDN-url of leeg"}';
-          try { const r = await S.sample.json(p2, { modelTier: 'quick', cache: false }); out.replaceChildren(el('b', 'verdict ' + (r.juist ? 'ok' : 'bad'), r.juist ? '✅ Juist' : '❌ Nog niet'), el('p', '', r.uitleg || '')); if (r.mdn && /^https:\/\/developer\.mozilla\.org\//.test(r.mdn)) out.appendChild(link('MDN-pagina ↗', r.mdn, 'small')); activity(); saveProgress(); }
+          try { const r = await SBHost.aiJson(p2, { modelTier: 'quick', cache: false }); out.replaceChildren(el('b', 'verdict ' + (r.juist ? 'ok' : 'bad'), r.juist ? '✅ Juist' : '❌ Nog niet'), el('p', '', r.uitleg || '')); if (r.mdn && /^https:\/\/developer\.mozilla\.org\//.test(r.mdn)) out.appendChild(link('MDN-pagina ↗', r.mdn, 'small')); activity(); saveProgress(); }
           catch (e) { out.textContent = errText(e); } finally { S.busy = false; ok.disabled = false; }
         });
         area.append(el('p', 'qtext', q.opdracht || ''), ta, h('div', 'row', ok, hint), out);
@@ -3559,13 +4025,14 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
     const intro = h('section', 'card stack', el('span', 'eyebrow', 'C# · examenmodus'), el('h1', '', '📝 Oefen het examen, onder echte omstandigheden'),
       ul(['2 uur, 3 vragen. De klok loopt door, ook als je de pagina sluit.', 'Zoals in Visual Studio: kleuren, rode kronkels en suggesties (IntelliSense) werken, ▶ Uitvoeren mag. Geen 💡-knop en geen Nakijken tot je inlevert.', 'Gebruik alleen de cheatsheet (knop bovenaan).', 'Na het inleveren krijg je een score op 20, per vraag uitgelegd.']));
     const stt = el('span', 'status');
-    const b1 = el('button', 'btn primary', '▶ Voorbeeldtoets (3 vragen)'); const b2 = el('button', 'btn', '✨ Nieuw examen door Claude');
-    b1.addEventListener('click', () => examStart('Voorbeeldtoets', PROEF.map((q) => ({ titel: q.titel, methode: q.methode, samenvatting: q.samenvatting, voorbeeld: q.voorbeeld }))));
+    const b1 = el('button', 'btn primary', '▶ Voorbeeldtoets (3 vragen)'); const b2 = el('button', 'btn', '✨ Nieuw examen (AI)');
+    b1.addEventListener('click', () => examStart('Voorbeeldtoets', PROEF.map((q) => ({ id: q.id, titel: q.titel, methode: q.methode, samenvatting: q.samenvatting, voorbeeld: q.voorbeeld }))));
     b2.addEventListener('click', async () => {
-      if (needClaude(stt)) return; S.busy = Date.now(); b2.disabled = true; stt.textContent = 'Claude stelt een examen op… (± 30–60 s)';
+      if (needAI(stt, 'Geen AI verbonden. Gebruik de Voorbeeldtoets hiernaast.')) return;
+      S.busy = Date.now(); b2.disabled = true; stt.textContent = 'Examen opstellen… (± 30–60 s)';
       const hh = lesNu('csharp') || 'H5'; const scope = scopeText({ vak: 'csharp', hoofdstuk: hh });
       const prompt = 'Stel een nieuw C#-examen op voor Basis Programmeren (%%SCHOOL%%, .NET 8 console), in exact dezelfde stijl en moeilijkheid als deze voorbeeldtoets:\n' + PROEF.map((q) => '- ' + q.titel + ': ' + q.samenvatting).join('\n') + '\n\n3 grote vragen; samen komen alle onderdelen minstens één keer aan bod. ALLEEN leerstof uit: ' + scope + '. Elke vraag is één static method met een Engelse naam in PascalCase. Tekst voor de gebruiker in het Nederlands. Geen break/continue in loops, geen while(true).\nAntwoord met enkel JSON: {"vragen": [{"titel": "Vraag 1 · MethodName", "methode": "MethodName", "samenvatting": "volledige opgave met genummerde eisen", "voorbeeld": "voorbeeldinteractie, regels met > zijn invoer"}]}';
-      try { const r = await S.sample.json(prompt, { modelTier: 'default', cache: false }); const qs = (r.vragen || []).slice(0, 3).map((q) => ({ titel: String(q.titel || ''), methode: String(q.methode || 'MethodName'), samenvatting: String(q.samenvatting || ''), voorbeeld: String(q.voorbeeld || '') })); if (qs.length < 3) throw new Error('kort'); examStart('Claude-examen (t.e.m. ' + hh + ')', qs); }
+      try { const r = await SBHost.aiJson(prompt, { modelTier: 'default', cache: false }); const qs = (r.vragen || []).slice(0, 3).map((q) => ({ titel: String(q.titel || ''), methode: String(q.methode || 'MethodName'), samenvatting: String(q.samenvatting || ''), voorbeeld: String(q.voorbeeld || '') })); if (qs.length < 3) throw new Error('kort'); examStart('AI-examen (t.e.m. ' + hh + ')', qs); }
       catch (e) { stt.textContent = e && e.code ? errText(e) : 'Het examen kwam niet goed door. Probeer opnieuw.'; }
       finally { S.busy = false; b2.disabled = false; }
     });
@@ -3605,21 +4072,53 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
       ed.onBlur(() => { ex.code[qi] = ed.code(); save(); });
       const runB = el('button', 'btn', '▶ Uitvoeren'); const stt = el('span', 'status'); if (ed.setRun) ed.setRun(() => runB.click());
       runB.addEventListener('click', async () => {
-        if (needClaude(stt)) return; S.busy = Date.now(); runB.disabled = true; ed.out('$ dotnet run\n…');
+        if (needAI(stt, 'Geen AI verbonden voor C#-simulatie.')) return;
+        S.busy = Date.now(); runB.disabled = true; ed.out('$ dotnet run\n…');
         const prompt = 'Simuleer zo exact mogelijk de .NET 8-console bij het uitvoeren van deze C#-methode (aangeroepen vanuit Main, met using System; bovenaan). Gebruik de invoerregels in volgorde voor Console.ReadLine(). Compileert de code niet, geef dan alleen de compilerfouten zoals Visual Studio (code, regel, korte melding). Geef GEEN tips of verbeteringen. Is de invoer op, stop dan en meld "(wacht op invoer)". Gebruikt de code Console.ForegroundColor, Console.BackgroundColor, Console.ResetColor of Console.Clear, zet dan op die exacte plek in de output een marker: ⟦fg:Kleur⟧, ⟦bg:Kleur⟧, ⟦reset⟧ of ⟦clear⟧ (Kleur = de ConsoleColor-naam, bv. ⟦fg:DarkGreen⟧). Antwoord met ENKEL de console-tekst.\n\nCODE:\n' + ed.code() + '\n\nINVOER:\n' + (ed.stdin() || '(geen)');
-        try { const r = await S.sample(prompt, { modelTier: 'quick', cache: false, onText: ({ text }) => ed.out('$ dotnet run\n' + text) }); ed.out('$ dotnet run\n' + r.text); stt.textContent = ''; if (/\(wacht op invoer\)\s*$/.test(r.text)) setTimeout(() => ed.waitInput(() => runB.click()), 0); else if (ed.finish) ed.finish(); }
+        try { const r = await SBHost.aiTekst(prompt, { modelTier: 'quick', cache: false, onText: ({ text }) => ed.out('$ dotnet run\n' + text) }); ed.out('$ dotnet run\n' + r.text); stt.textContent = ''; if (/\(wacht op invoer\)\s*$/.test(r.text)) setTimeout(() => ed.waitInput(() => runB.click()), 0); else if (ed.finish) ed.finish(); }
         catch (e) { stt.textContent = errText(e); } finally { S.busy = false; runB.disabled = false; }
       });
       body.append(ed.root, h('div', 'row', runB, stt, el('span', 'small muted', 'Je code wordt bewaard. Je kunt de pagina sluiten en later verder doen.')));
     };
+    const zelfExamenInleveren = () => {
+      save();
+      ex.min = Math.min(120, Math.round((Date.now() - ex.start) / 60000));
+      const kaart = h('section', 'card stack', el('span', 'eyebrow', 'Zelf verbeteren (geen AI verbonden)'), el('h2', '', '📤 Vergelijk je antwoorden en bewaar je score'),
+        el('p', 'small muted', 'Er is nu geen AI verbonden. Vergelijk elke vraag met het voorbeeld of de modeloplossing en vul je score op 20 in.'));
+      const inputs = ex.vragen.map((q, k) => {
+        const sec = el('div', 'card stack');
+        sec.append(el('b', '', 'Vraag ' + (k + 1) + ' · ' + q.titel), el('pre', 'box', ex.code[k] || ''));
+        const solHolder = el('div', 'stack');
+        if (!showOfficialSol(Object.assign({ vak: 'csharp' }, q), solHolder, el('span'))) {
+          if (q.voorbeeld) sec.append(el('p', 'small muted', 'Voorbeeldinteractie:'), el('pre', 'box', q.voorbeeld));
+        } else { solHolder.hidden = false; sec.appendChild(solHolder); }
+        const inp = el('input'); inp.type = 'number'; inp.min = '0'; inp.max = '20'; inp.value = '10'; inp.setAttribute('aria-label', 'Score vraag ' + (k + 1) + ' op 20');
+        sec.appendChild(h('label', 'row small', el('span', '', 'Jouw score op 20:'), inp));
+        kaart.appendChild(sec);
+        return inp;
+      });
+      const ok = el('button', 'btn primary', 'Score bewaren');
+      ok.addEventListener('click', async () => {
+        const vragenRes = inputs.map((inp) => { const p = Math.max(0, Math.min(20, Number(inp.value) || 0)); return { punten: p, compileert: p >= 10, samenvatting: 'Zelf nagekeken.', fouten: [], goed: [] }; });
+        const tot = Math.round(vragenRes.reduce((a, q) => a + q.punten, 0) / Math.max(1, vragenRes.length) * 10) / 10;
+        const key = 'exam-' + Date.now();
+        const res = Object.assign({}, ex, { done: true, result: { vragen: vragenRes, totaal: tot, advies: 'Zelf nagekeken zonder AI.' }, punten: tot });
+        await saveAttempt(key, res);
+        S.progress.exams = (S.progress.exams || []).concat([{ at: today(), soort: ex.soort, punten: tot, min: ex.min, key }]);
+        ex.done = true; await saveAttempt('exam-current', { done: true }); activity(); saveProgress();
+        v.replaceChildren(link('← Examenmodus', '#examen', 'back')); examResult(v, res);
+      });
+      kaart.appendChild(h('div', 'row', ok));
+      body.replaceChildren(kaart);
+    };
     const handIn = async () => {
       if (ed) ex.code[qi] = ed.code(); clearInterval(iv);
-      if (!S.sample) { save(); hand.disabled = false; toast('Inleveren kan alleen in Claude'); return; }
-      hand.disabled = true; body.replaceChildren(h('section', 'card stack', el('h2', '', '📤 Ingeleverd. Claude verbetert…'), el('p', 'muted', 'Dit duurt ± 1 minuut. Laat de pagina open.')));
+      if (!SBHost.heeftAI()) { hand.disabled = true; zelfExamenInleveren(); return; }
+      hand.disabled = true; body.replaceChildren(h('section', 'card stack', el('h2', '', '📤 Ingeleverd. Bezig met verbeteren…'), el('p', 'muted', 'Dit duurt ± 1 minuut. Laat de pagina open.')));
       ex.min = Math.min(120, Math.round((Date.now() - ex.start) / 60000));
       const prompt = 'Je bent de examinator van Basis Programmeren (C#, .NET 8 console) aan %%SCHOOL%%. Verbeter dit examen streng zoals op het echte examen: 3 vragen, elk een static method. Simuleer de code met de voorbeeldinvoer. Code die niet compileert krijgt hooguit de helft. Minpunten: Nederlandse namen in code, foute casing, break/continue in loops, while(true), slechte bladspiegel. Geef GEEN volledige oplossing.\nREGELS: ' + RULES.csharp + '\n\n' + ex.vragen.map((q, k) => 'VRAAG ' + (k + 1) + ': ' + q.titel + '\n' + q.samenvatting + (q.voorbeeld ? '\nVoorbeeld:\n' + q.voorbeeld : '') + solRef(q) + '\n\nCODE VAN DE STUDENT:\n' + ex.code[k].split('\n').map((l, j) => (j + 1) + ': ' + l).join('\n')).join('\n\n-----\n\n') + '\n\nAntwoord met enkel JSON: {"vragen": [{"punten": 0-20 (op 20 voor deze vraag), "compileert": true|false, "samenvatting": "1-2 zinnen", "fouten": [{"regel": nummer of null, "probleem": "...", "waarom": "..."}], "goed": ["..."]}], "totaal": 0-20 (gemiddelde van de 3, afgerond op 1 decimaal), "advies": "2-3 zinnen: wat eerst oefenen"}';
       try {
-        const r = await S.sample.json(prompt, { modelTier: 'default', cache: false });
+        const r = await SBHost.aiJson(prompt, { modelTier: 'default', cache: false });
         const tot = Math.round(Number(r.totaal) * 10) / 10 || Math.round((r.vragen || []).reduce((a, q) => a + (Number(q.punten) || 0), 0) / 3 * 10) / 10;
         const key = 'exam-' + Date.now(); const res = Object.assign({}, ex, { done: true, result: r, punten: tot });
         await saveAttempt(key, res);
@@ -3653,6 +4152,52 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
   }
 
 
+  const normQuizAntwoord = (s) => String(s || '').toLowerCase().replace(/\s+/g, '').replace(/[.;,!?]+$/g, '');
+  function lokaleQuizVraag(o, idx, gsmMode) {
+    const zelfdeVak = ONDERDELEN.filter((y) => y.vak === o.vak && y.id !== o.id && y.uitleg && y.uitleg !== o.uitleg);
+    const andere = zelfdeVak.length >= 3 ? zelfdeVak : ONDERDELEN.filter((y) => y.id !== o.id && y.uitleg && y.uitleg !== o.uitleg);
+    const soort = !o.uitleg ? (gsmMode ? 'mc-titel' : 'open') : (gsmMode ? (idx % 3 === 1 ? 'kort' : 'mc') : (idx % 4 === 2 ? 'kort' : idx % 4 === 3 ? 'open' : 'mc'));
+    if (soort === 'kort') {
+      return {
+        o,
+        typed: true,
+        kort: true,
+        vraag: 'Hoe heet het onderdeel uit ' + o.hoofdstuk + ' (' + o.hoofdstuktitel + ') waarbij geldt: "' + o.uitleg + '"?',
+        code: '',
+        antwoord: o.onderdeel,
+        uitleg: o.hoofdstuk + ' · ' + o.onderdeel + ': ' + o.uitleg,
+      };
+    }
+    if (soort === 'open') {
+      return {
+        o,
+        open: true,
+        vraag: 'Leg kort in je eigen woorden uit waarvoor "' + o.onderdeel + '" (' + o.hoofdstuk + ' · ' + o.hoofdstuktitel + ') dient.',
+        code: '',
+        referentie: o.uitleg || (o.hoofdstuk + ' · ' + o.hoofdstuktitel + ' · ' + o.onderdeel),
+        uitleg: o.uitleg || '',
+      };
+    }
+    const fouten = andere.slice().sort((a, b) => ((a.hoofdstuk === o.hoofdstuk ? 0 : 1) - (b.hoofdstuk === o.hoofdstuk ? 0 : 1)) || a.id.localeCompare(b.id)).slice(0, 3);
+    const tekst = (y) => soort === 'mc-titel' ? (y.hoofdstuk + ' · ' + y.hoofdstuktitel) : y.uitleg;
+    const goedTekst = tekst(o);
+    const ruw = [goedTekst, ...fouten.map(tekst)];
+    while (ruw.length < 4) ruw.push('Geen van de andere antwoorden');
+    const shift = idx % ruw.length;
+    const opties = ruw.map((_, k) => ruw[(k + shift) % ruw.length]);
+    return {
+      o,
+      typed: false,
+      vraag: soort === 'mc-titel' ? ('Bij welk hoofdstuk hoort het onderdeel "' + o.onderdeel + '"?') : ('Welke beschrijving hoort bij "' + o.onderdeel + '" (' + o.hoofdstuk + ')?'),
+      code: '',
+      opties,
+      juist: opties.indexOf(goedTekst),
+      uitleg: o.hoofdstuk + ' · ' + o.onderdeel + (o.uitleg ? ': ' + o.uitleg : ''),
+      waarom_fout: opties.map((t) => t === goedTekst ? '' : 'Dit hoort bij een ander onderdeel uit de cursus.'),
+      fout_kort: 'onderdeel en betekenis verwisseld',
+    };
+  }
+
   // ===== gsm-modus: snelle quiz zonder afleiding =====
   function renderGsm(v) {
     let mode = 'mix'; try { mode = localStorage.getItem('sp-gsm') || 'mix'; } catch (e) {}
@@ -3671,19 +4216,20 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
       return G.pool[vak].shift();
     };
     const ask = async (o) => {
+      if (!SBHost.heeftAI()) return lokaleQuizVraag(o, G.n + G.turn, true);
       const typed = Math.random() < 0.3;
       const prompt = 'Maak één korte quizvraag in GSM-STIJL (leesbaar op een telefoon: vraag max 2 korte zinnen, code max 6 korte regels) voor ' + VAKNAAM[o.vak] + ' (%%SCHOOL%%).\nONDERDEEL: ' + o.hoofdstuk + ' – ' + o.onderdeel + ' (' + (o.uitleg || '') + ').\nAlleen leerstof uit: ' + scopeText(o) + '.\n' + (S.progress.zwak[o.id] ? 'Eerdere fouten (kies een ANDERE invalshoek): ' + S.progress.zwak[o.id] + '\n' : '') + (o.vak === 'csharp' ? 'C#-code: Engelse namen, camelCase, geen break/continue in loops.\n' : '') + 'Nederlands, technische termen in het Engels.\n'
         + (typed ? 'SOORT: kort typ-antwoord (1 woord, 1 getal of 1 regel code). Antwoord met enkel JSON: {"vraag": "...", "code": "" of korte code, "antwoord": "het juiste antwoord", "uitleg": "max 2 zinnen waarom"}'
           : 'SOORT: meerkeuze met 4 korte opties (max 8 woorden of 1 korte regel code per optie), precies 1 juist, de foute opties zijn typische studentenfouten. Antwoord met enkel JSON: {"vraag": "...", "code": "" of korte code, "opties": ["...", "...", "...", "..."], "juist": 0-3, "uitleg": "max 2 zinnen waarom"}');
-      const q = await S.sample.json(prompt, { modelTier: 'default', cache: false });
+      const q = await SBHost.aiJson(prompt, { modelTier: 'default', cache: false });
       q.o = o; q.typed = typed || !Array.isArray(q.opties) || q.opties.length < 2; return q;
     };
-    const prefetch = () => { const gen = G.gen; G.pre = ask(pickO()).then((q) => (gen === G.gen ? q : null)).catch(() => null); };
+    const prefetch = () => { if (!SBHost.heeftAI()) return; const gen = G.gen; G.pre = ask(pickO()).then((q) => (gen === G.gen ? q : null)).catch(() => null); };
     const load = async () => {
-      if (!S.sample) { card.replaceChildren(el('p', 'gq', 'De gsm-modus werkt alleen als je StudyBuddy in Claude opent.')); foot.replaceChildren(); return; }
-      card.replaceChildren(el('p', 'gwait', 'Claude bedenkt een vraag…')); foot.replaceChildren();
+      card.replaceChildren(el('p', 'gwait', SBHost.heeftAI() ? 'Vraag laden…' : 'Offline-quiz laden…')); foot.replaceChildren();
       const gen = G.gen; let q = G.pre ? await G.pre : null; G.pre = null;
-      try { if (!q) q = await ask(pickO()); } catch (e) { if (gen !== G.gen) return; card.replaceChildren(el('p', 'gq', errText(e))); const r = el('button', 'gbig', 'Opnieuw'); r.addEventListener('click', load); foot.replaceChildren(r); return; }
+      const gekozen = q ? q.o : pickO();
+      try { if (!q) q = await ask(gekozen); } catch (e) { if (gen !== G.gen) return; q = lokaleQuizVraag(gekozen, G.n + G.turn, true); }
       if (gen !== G.gen) return;
       G.q = q; show(q); prefetch();
     };
@@ -3718,9 +4264,8 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
         const go = el('button', 'gbig primary', 'Controleer');
         const check = async () => {
           const a = inp.value.trim(); if (!a || go.disabled) return; go.disabled = true; inp.disabled = true; go.textContent = 'Even kijken…';
-          const norm = (s) => String(s).toLowerCase().replace(/\s+/g, '').replace(/;$/, '');
-          let ok = norm(a) === norm(q.antwoord);
-          if (!ok) { try { const g = await S.sample.json('Is dit antwoord inhoudelijk hetzelfde als het juiste antwoord? Wees streng: code moet correct zijn (C#: juiste casing), maar spaties, aanhalingstekens-stijl en een puntkomma op het einde maken niet uit.\nVRAAG: ' + q.vraag + (q.code ? '\nCODE:\n' + q.code : '') + '\nJUIST: ' + q.antwoord + '\nSTUDENT: ' + a + '\nAntwoord met enkel JSON: {"juist": true|false}', { modelTier: 'quick', cache: false }); ok = !!g.juist; } catch (e) { ok = false; } }
+          let ok = normQuizAntwoord(a) === normQuizAntwoord(q.antwoord);
+          if (!ok && SBHost.heeftAI()) { try { const g = await SBHost.aiJson('Is dit antwoord inhoudelijk hetzelfde als het juiste antwoord? Wees streng: code moet correct zijn (C#: juiste casing), maar spaties, aanhalingstekens-stijl en een puntkomma op het einde maken niet uit.\nVRAAG: ' + q.vraag + (q.code ? '\nCODE:\n' + q.code : '') + '\nJUIST: ' + q.antwoord + '\nSTUDENT: ' + a + '\nAntwoord met enkel JSON: {"juist": true|false}', { modelTier: 'quick', cache: false }); ok = !!g.juist; } catch (e) { ok = false; } }
           result(q, ok, a);
         };
         go.addEventListener('click', check); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
@@ -4519,7 +5064,7 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
     v.appendChild(link('← Roadmap', '#home', 'back'));
     const items = foutItems(); const due = dueList();
     const stt = el('span', 'status'); const box = el('div', 'stack');
-    const start = (list) => { if (needClaude(stt)) return; box.replaceChildren(); runQuiz(box, list, () => {}, 'fouten'); box.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+    const start = (list) => { if (aiBusy(stt)) return; box.replaceChildren(); runQuiz(box, list, () => {}, 'fouten'); box.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
     const all = el('button', 'btn primary', '🎯 Oefen al mijn fouten'); all.disabled = !items.length; all.addEventListener('click', () => start(items.slice()));
     const rb = el('button', 'btn', '🔁 Herhaal vandaag (' + due.length + ')'); rb.disabled = !due.length; rb.addEventListener('click', () => start(due.slice()));
     v.appendChild(h('section', 'card stack', el('span', 'eyebrow', 'Foutenboek'), el('h1', '', '📕 Al je fouten op één plek'),
@@ -4591,8 +5136,10 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
     return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
   }
   async function offerDownload(filename, blob) {
-    if (S.dl) { try { await S.dl.save({ filename, data: blob }); toast('Gedownload: ' + filename); } catch (e) { toast(e && e.code === 'declined' ? 'Downloaden geannuleerd' : 'Downloaden lukte niet hier'); } return; }
-    try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { toast('Downloaden lukte niet hier'); }
+    const b = blob instanceof Blob ? blob : new Blob([blob], { type: 'application/octet-stream' });
+    SBHost._laatsteDownload = { filename, size: b.size, type: b.type };
+    if (S.dl) { try { await S.dl.save({ filename, data: b }); toast('Gedownload: ' + filename); } catch (e) { toast(e && e.code === 'declined' ? 'Downloaden geannuleerd' : 'Downloaden lukte niet hier'); } return; }
+    try { const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => { try { URL.revokeObjectURL(u); } catch (e) {} }, 2000); toast('Gedownload: ' + filename); } catch (e) { toast('Downloaden lukte niet hier'); }
   }
   function exportCs(code, meth, klasse, progMain) { klasse = klasse || 'EenProgrammaSchrijvenInCSharp';
     const m = /static\s+[\w<>\[\],\s]+?\s+([A-Z]\w*)\s*\(/.exec(code); const name = (m && m[1]) || meth || 'MethodName';
@@ -4618,15 +5165,16 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
   // ----- AI-oefening (niet bijgehouden) -----
   function aiExercise(o) {
     const box = el('section', 'card aiwrap');
-    box.append(el('span', 'eyebrow', 'Extra oefening · telt niet mee'), el('h3', '', 'Nog meer oefenen op dit onderdeel?'), el('p', 'small muted', 'Claude maakt een nieuwe oefening in de stijl van de labo\'s van ' + o.hoofdstuk + '. Je kunt ze maken en laten nakijken, maar ze worden niet bijgehouden in je roadmap.'));
+    box.append(el('span', 'eyebrow', 'Extra oefening · telt niet mee'), el('h3', '', 'Nog meer oefenen op dit onderdeel?'), el('p', 'small muted', 'Maakt met AI een nieuwe oefening in de stijl van de labo\'s van ' + o.hoofdstuk + '. Je kunt ze maken en laten nakijken, maar ze worden niet bijgehouden in je roadmap.'));
     const b = el('button', 'btn primary', '✨ Maak een AI-oefening'); const stt = el('span', 'status'); const area = el('div', 'stack');
     b.addEventListener('click', async () => {
-      if (needClaude(stt)) return; S.busy = Date.now(); b.disabled = true; stt.textContent = 'Claude bedenkt een oefening… (± 20–40 s)';
+      if (needAI(stt, 'Geen AI verbonden voor extra oefeningen. De gewone labo-oefeningen hierboven werken wel gewoon.')) return;
+      S.busy = Date.now(); b.disabled = true; stt.textContent = 'Oefening bedenken… (± 20–40 s)';
       const ex = chapterExercises(o).slice(0, 3).map((x) => '- ' + x.titel + ': ' + (x.samenvatting || x.opgave || '').slice(0, 400)).join('\n');
       const web = o.vak === 'webtech';
       const prompt = 'Maak één nieuwe labo-oefening voor ' + VAKNAAM[o.vak] + ' (%%SCHOOL%%), in exact dezelfde stijl als deze bestaande labo-oefeningen:\n' + (ex || '(geen voorbeelden)') + '\n\nFOCUS: ' + o.hoofdstuk + ' – ' + o.onderdeel + ' (' + (o.uitleg || '') + '). Alleen leerstof uit: ' + scopeText(o) + '. Regels: ' + RULES[o.vak] + '\nRealistische context. Tekst voor de gebruiker in het Nederlands.\nAntwoord met enkel JSON: {"titel": "' + (web ? 'korte-slug zoals de labo\'s' : 'H?-NaamInPascalCase') + '", ' + (web ? '' : '"methode": "MethodName", ') + '"leerdoelen": ["..."], "opgave": "functionele en technische analyse in 4-10 zinnen of puntjes, met alle eisen", "voorbeeld": "' + (web ? 'beschrijving van het verwachte resultaat' : 'voorbeeldinteractie, regels met > voor invoer') + '"}';
       try {
-        const q = await S.sample.json(prompt, { modelTier: 'default', cache: false });
+        const q = await SBHost.aiJson(prompt, { modelTier: 'default', cache: false });
         const x = { id: 'ai-' + o.id, vak: o.vak, titel: '✨ ' + String(q.titel || 'AI-oefening'), methode: web ? '' : String(q.methode || 'MethodName'), opgave: String(q.opgave || '') + (Array.isArray(q.leerdoelen) && q.leerdoelen.length ? '\n\nLeerdoelen: ' + q.leerdoelen.join(', ') : ''), voorbeeld: String(q.voorbeeld || ''), onderdelen: [], images: [], link: '' };
         area.replaceChildren(); renderAi(area, o, x); stt.textContent = '';
       } catch (e) { stt.textContent = errText(e); }
@@ -4669,7 +5217,7 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
     const intro = h('section', 'card stack', el('span', 'eyebrow', 'Quiz · streng'), el('h3', '', 'Quiz over ' + o.onderdeel),
       el('p', 'small muted', 'Streng maar eerlijk: de kern moet kloppen en elk gevraagd deel moet erin. Kleine details tellen niet als fout. Na 3 juiste antwoorden na elkaar beheers je dit onderdeel. De vragen blijven komen tot jij op Stoppen klikt.'));
     const box = el('div', 'stack'); const b = el('button', 'btn primary', 'Start de quiz'); const stt = el('span', 'status');
-    b.addEventListener('click', () => { if (needClaude(stt)) return; runQuiz(box, [o], () => {}); });
+    b.addEventListener('click', () => { if (aiBusy(stt)) return; runQuiz(box, [o], () => {}); });
     intro.appendChild(h('div', 'row', b, stt)); p.append(intro, box);
     if (pendingQuiz) { pendingQuiz = false; setTimeout(() => b.click(), 0); }
   }
@@ -4678,7 +5226,7 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
       el('p', 'muted', 'Vragen volgens je roadmap, tot jij op Stoppen klikt: eerst wat je nog niet beheerst in je huidige hoofdstuk (hoogste examenbelang eerst), daarna wat je nog niet gezien hebt. Nooit twee keer dezelfde vraag.')));
     const seg = el('div', 'seg'); const box = el('div', 'stack'); const stt = el('span', 'status');
     ['csharp', 'webtech'].forEach((vak) => { const b = el('button', '', VAKNAAM[vak]); b.setAttribute('aria-pressed', String(S.vak === vak)); b.addEventListener('click', () => { S.vak = vak; setTheme(vak); seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }); seg.appendChild(b); });
-    const go = el('button', 'btn primary', '🎯 Start de quiz'); go.addEventListener('click', () => { if (needClaude(stt)) return; box.replaceChildren(); runQuiz(box, roadmapPick(S.vak), () => {}); });
+    const go = el('button', 'btn primary', '🎯 Start de quiz'); go.addEventListener('click', () => { if (aiBusy(stt)) return; box.replaceChildren(); runQuiz(box, roadmapPick(S.vak), () => {}); });
     v.append(h('div', 'row', seg, go, stt), box);
   }
   function runQuiz(box, list, done, mode) {
@@ -4689,12 +5237,21 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
       const o = list[qz.i]; const st = quiz(o.id);
       const card = el('section', 'qcard' + (o.vak === 'webtech' ? ' t-webtech' : ''));
       card.appendChild(h('div', 'qmeta', el('span', 'pill acc', 'Vraag ' + (qz.i + 1) + (qz.n ? ' · ' + qz.score + '/' + qz.n + ' juist' : '')), el('span', '', o.hoofdstuk + ' · ' + o.onderdeel), stars(Number(o.belang) || 1)));
-      const qt = el('p', 'muted', 'Claude bedenkt een vraag…'); card.appendChild(qt); box.prepend(card);
+      const qt = el('p', 'muted', SBHost.heeftAI() ? 'Vraag bedenken…' : 'Offline-vraag laden…'); card.appendChild(qt); box.prepend(card);
       const vorm = nextForm(); const thema = THEMES[Math.floor(Math.random() * THEMES.length)];
       const prompt = 'Stel één examenvraag over ' + VAKNAAM[o.vak] + ' (%%SCHOOL%%).\nONDERDEEL: ' + o.hoofdstuk + ' – ' + o.onderdeel + ' (' + (o.uitleg || '') + ').\nVORM: ' + vorm + '.\nCONTEXT voor voorbeelden en namen (voor afwisseling, mag je negeren als het niet past): ' + thema + '.\n' + (qz.prev.length ? 'Stel een ANDERE vraag dan deze recente (andere invalshoek, ander voorbeeld): ' + qz.prev.join(' | ') + '\n' : '') + 'Alleen leerstof uit: ' + scopeText(o) + '.\n' + (S.progress.zwak[o.id] ? (mode === 'fouten' ? 'FOUTEN DIE HIJ EERDER MAAKTE (stel een NIEUWE vraag die test of hij precies deze fout nu niet meer maakt): ' : 'Eerdere fouten (stel bewust een ANDERE vraag, andere invalshoek): ') + S.progress.zwak[o.id] + '\n' : '') + (o.vak === 'webtech' ? 'De student mag Emmet gebruiken zoals in VSCodium (! , link:css, script:module); laat hem dus geen lange boilerplate letterlijk overtypen. ' : '') + 'Kort, leesbaar op een gsm, Nederlands met technische termen in het Engels. Vraag waar nodig expliciet naar het "waarom".\nSOORT: MEERKEUZE met precies 4 korte opties (max 12 woorden of 1-3 korte regels code per optie), precies 1 juist. Foute opties = typische studentenfouten (geen onzin, geen "alle bovenstaande"). Zet de opties NIET in de vraagtekst. Antwoord met enkel JSON: {"vraag": "de vraag", "code": "codefragment of lege string", "opties": ["...", "...", "...", "..."], "juist": index 0-3 van de juiste optie, "uitleg": "max 2 korte zinnen waarom de juiste optie juist is", "waarom_fout": ["per optie 1 korte zin waarom ze fout is; lege string bij de juiste"], "fout_kort": "welke misvatting de foute opties testen, max 10 woorden"}';
       try {
-        S.busy = Date.now(); const q = await S.sample.json(prompt, { modelTier: 'default', cache: false }); S.busy = false;
-        qt.className = ''; qt.textContent = String(q.vraag || ''); qz.prev = qz.prev.concat(String(q.vraag || '').slice(0, 90)).slice(-6); card.querySelector('.qmeta').appendChild(el('span', 'pill', vorm.split(':')[0].replace(/"/g, '').slice(0, 24)));
+        let q;
+        if (SBHost.heeftAI()) {
+          try { S.busy = Date.now(); q = await SBHost.aiJson(prompt, { modelTier: 'default', cache: false }); }
+          catch (e) { q = lokaleQuizVraag(o, qz.i, false); q._offlineReden = errText(e); }
+          finally { S.busy = false; }
+        } else {
+          q = lokaleQuizVraag(o, qz.i, false);
+        }
+        qt.className = ''; qt.textContent = String(q.vraag || ''); qz.prev = qz.prev.concat(String(q.vraag || '').slice(0, 90)).slice(-6);
+        card.querySelector('.qmeta').appendChild(el('span', 'pill', q.kort ? 'kort antwoord' : q.open ? 'open vraag' : (!SBHost.heeftAI() || q._offlineReden ? 'offline quiz' : vorm.split(':')[0].replace(/"/g, '').slice(0, 24))));
+        if (q._offlineReden) card.appendChild(el('p', 'small muted', q._offlineReden));
         if (q.code) card.appendChild(el('pre', 'box', String(q.code)));
         if (Array.isArray(q.opties) && q.opties.length >= 2) {
           const n0 = q.opties.length; const goed0 = Math.max(0, Math.min(n0 - 1, Number(q.juist) || 0)); const perm = q.opties.map((_, k) => k).sort(() => Math.random() - .5); const goed = perm.indexOf(goed0);
@@ -4727,11 +5284,57 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
         const row = el('div', 'row'); const send = el('button', 'btn primary', 'Antwoord indienen'); const stop = el('button', 'btn ghost', 'Stoppen'); row.append(send, stop); card.appendChild(row);
         const fbx = el('div', 'stack'); card.appendChild(fbx); ta.focus({ preventScroll: true });
         stop.addEventListener('click', () => { qz.stop = true; row.remove(); next(); });
+        const toonOpenZelfControle = (reden) => {
+          ta.disabled = true;
+          const ref = q.referentie || q.antwoord || q.juiste_antwoord || o.uitleg || (o.hoofdstuk + ' · ' + o.onderdeel);
+          fbx.replaceChildren(
+            el('p', 'small muted', reden || 'Geen AI verbonden — vergelijk je antwoord zelf met de kern hieronder:'),
+            el('pre', 'box', String(ref))
+          );
+          const goedB = el('button', 'btn ok', '✅ Mijn antwoord klopt'); goedB.type = 'button';
+          const foutB = el('button', 'btn ghost', '❌ Nog herhalen'); foutB.type = 'button';
+          const afronden = (ok) => {
+            qz.n++; if (ok) qz.score++;
+            const qnote = ok ? '' : ('zelfcontrole: ' + o.onderdeel).slice(0, 160);
+            recordQuiz(o.id, ok, qnote);
+            fbx.prepend(el('p', 'verdict ' + (ok ? 'ok' : 'bad'), ok ? '✅ Juist gerekend' : '❌ Gemarkeerd om te herhalen'));
+            const nx = el('button', 'btn primary', 'Volgende vraag'); const sx = el('button', 'btn ghost', 'Stoppen');
+            sx.addEventListener('click', () => { qz.stop = true; row.remove(); next(); });
+            nx.addEventListener('click', () => { qz.i++; row.remove(); next(); });
+            row.replaceChildren(nx, sx);
+          };
+          goedB.addEventListener('click', () => afronden(true));
+          foutB.addEventListener('click', () => afronden(false));
+          row.replaceChildren(goedB, foutB, stop);
+          stop.disabled = false;
+        };
         send.addEventListener('click', async () => {
-          if (!ta.value.trim()) { fbx.replaceChildren(el('p', 'small muted', 'Typ eerst je antwoord in het vak hierboven.')); return; } if (send.dataset.busy) return; send.dataset.busy = '1'; send.disabled = true; stop.disabled = true; fbx.replaceChildren(el('p', 'muted', 'Claude beoordeelt… (± 10–30 s)')); const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 120000);
+          if (!ta.value.trim()) { fbx.replaceChildren(el('p', 'small muted', 'Typ eerst je antwoord in het vak hierboven.')); return; }
+          if (send.dataset.busy) return;
+          // Kort antwoord: zonder AI nakijken als het overeenkomt (of helemaal lokaal als er geen AI is).
+          if (typeof q.antwoord === 'string' && q.antwoord.trim() && !q.open) {
+            const exact = normQuizAntwoord(ta.value) === normQuizAntwoord(q.antwoord);
+            if (exact || !SBHost.heeftAI()) {
+              ta.disabled = true; send.disabled = true;
+              qz.n++; if (exact) qz.score++;
+              const qnote = exact ? '' : ('kort antwoord bij ' + o.onderdeel + ': "' + ta.value.trim().slice(0, 40) + '" i.p.v. "' + q.antwoord.slice(0, 40) + '"').slice(0, 160);
+              recordQuiz(o.id, exact, qnote);
+              fbx.replaceChildren(el('p', 'verdict ' + (exact ? 'ok' : 'bad'), exact ? '✅ Juist' : '❌ Niet helemaal'));
+              fbx.append(el('p', 'small muted', 'Juiste antwoord:'), el('pre', 'box', String(q.antwoord)));
+              if (q.uitleg) fbx.appendChild(el('p', '', String(q.uitleg)));
+              const nx = el('button', 'btn primary', 'Volgende vraag'); const sx = el('button', 'btn ghost', 'Stoppen');
+              sx.addEventListener('click', () => { qz.stop = true; row.remove(); next(); });
+              nx.addEventListener('click', () => { qz.i++; row.remove(); next(); });
+              row.replaceChildren(nx, sx);
+              if (!exact) { const gb = el('button', 'btn ghost', '👍 Reken dit goed'); gb.addEventListener('click', () => { overrideLast(o.id, qnote); qz.score++; gb.remove(); const v = fbx.querySelector('.verdict'); if (v) { v.className = 'verdict ok'; v.textContent = '✅ Goedgerekend (door jou)'; } toast('Telt nu als juist 👍'); }); row.appendChild(gb); }
+              return;
+            }
+          }
+          if (!SBHost.heeftAI()) { toonOpenZelfControle(); return; }
+          send.dataset.busy = '1'; send.disabled = true; stop.disabled = true; fbx.replaceChildren(el('p', 'muted', 'Antwoord nakijken… (± 10–30 s)')); const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 120000);
           const gp = 'Beoordeel STRENG maar eerlijk (niet superstreng), zoals een lector een toets verbetert. JUIST: de kern klopt en de gevraagde delen zijn beantwoord, ook in eigen woorden, met een synoniem, een kleine schrijffout in de uitleg, een klein ontbrekend detail (noem dat dan in waarom) of een andere juiste oplossing. FOUT: een inhoudelijke fout, de kern of een gevraagd deel (bv. het waarom als dat expliciet gevraagd is) ontbreekt, of code die niet werkt. ' + (o.vak === 'csharp' ? 'Bij C#-code fout: code die niet compileert (ook foute casing zoals Writeline) of break/continue/while(true) in een loop. Nederlandse namen: vermelden als minpunt, maar niet fout rekenen. ' : 'Bij code fout: ongeldige code die niet werkt. == i.p.v. ===, inline CSS/JS of niet-Engelse namen: vermelden als minpunt, maar niet fout rekenen. ') + '\nONDERDEEL: ' + o.hoofdstuk + ' – ' + o.onderdeel + '\nVRAAG: ' + q.vraag + (q.code ? '\nCODE BIJ DE VRAAG:\n' + q.code : '') + '\nANTWOORD:\n' + ta.value + '\n\nAntwoord met enkel JSON: {"juist": true|false, "waarom": "waarom fout of juist", "juiste_antwoord": "het correcte antwoord", "voorbeeld": "eenvoudig voorbeeld of analogie (bij fout)", "geheugensteun": "kort ezelsbruggetje (bij fout)", "fout_kort": "max 15 woorden: wat de student concreet fout deed, of lege string"}. Nederlands, kort, motiverend.';
           try {
-            const g = await S.sample.json(gp, { modelTier: 'default', cache: false, signal: ac.signal }); const ok = !!g.juist; qz.n++; if (ok) qz.score++;
+            const g = await SBHost.aiJson(gp, { modelTier: 'default', cache: false, signal: ac.signal }); const ok = !!g.juist; qz.n++; if (ok) qz.score++;
             fbx.replaceChildren(el('p', 'verdict ' + (ok ? 'ok' : 'bad'), ok ? '✅ Juist' : '❌ Fout'));
             if (g.waarom) fbx.appendChild(el('p', '', g.waarom));
             if (g.juiste_antwoord) fbx.append(el('p', 'small muted', 'Juiste antwoord:'), el('pre', 'box', String(g.juiste_antwoord)));
@@ -4740,7 +5343,10 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
             const nx = el('button', 'btn primary', 'Volgende vraag'); const sx = el('button', 'btn ghost', 'Stoppen'); sx.addEventListener('click', () => { qz.stop = true; row.remove(); next(); }); row.replaceChildren(nx, sx);
             if (!ok) { const gb = el('button', 'btn ghost', '👍 Reken dit goed'); gb.title = 'Was je antwoord toch juist (zoals de lector het zou rekenen)? Dan telt het als juist.'; gb.addEventListener('click', () => { overrideLast(o.id, qnote); qz.score++; gb.remove(); const v = fbx.querySelector('.verdict'); if (v) { v.className = 'verdict ok'; v.textContent = '✅ Goedgerekend (door jou)'; } toast('Telt nu als juist 👍'); }); row.appendChild(gb); }
             nx.addEventListener('click', () => { qz.i++; row.remove(); next(); });
-          } catch (e) { fbx.replaceChildren(el('p', 'small muted', e && e.code === 'cancelled' ? 'Claude antwoordde niet binnen 2 minuten. Je antwoord staat er nog: klik opnieuw op Antwoord indienen.' : errText(e) + ' Je antwoord staat er nog: klik opnieuw op Antwoord indienen.')); send.disabled = false; stop.disabled = false; }
+          } catch (e) {
+            if (e && e.code !== 'cancelled') { toonOpenZelfControle(errText(e) + ' Vergelijk je antwoord zelf met de kern:'); }
+            else { fbx.replaceChildren(el('p', 'small muted', 'Geen antwoord ontvangen binnen 2 minuten. Je antwoord staat er nog: klik opnieuw op Antwoord indienen.')); send.disabled = false; stop.disabled = false; }
+          }
           finally { clearTimeout(to); delete send.dataset.busy; S.busy = false; }
         });
       } catch (e) { S.busy = false; qt.textContent = errText(e); }
@@ -4777,25 +5383,58 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
   const voorleesBtn = document.getElementById('voorleesBtn');
   if (voorleesBtn) voorleesBtn.addEventListener('click', () => { if (VOORLEES.speaking) stopVoorlezen(); else startVoorlezen(); });
   // ===== start =====
+  function laadUitDocs(docs) {
+    let remoteProg = null, podRem = undefined;
+    docs.forEach((d) => {
+      const v = d.data(); if (!v) return;
+      if (d.id === 'progress') {
+        remoteProg = v;
+        S.progress = mergeProg(S.progress, { res: v.res || {}, zwak: v.zwak || {}, done: v.done || {}, days: v.days || {}, typed: v.typed || {}, slides: v.slides || {}, lesOv: v.lesOv || {}, exams: v.exams || [], rep: v.rep || {}, zt: v.zt || {}, examDates: v.examDates || {}, hist: v.hist || {}, ach: v.ach || {}, sol: v.sol || {}, zh: v.zh || {} });
+      } else if (d.id === 'podcast') podRem = v;
+      else S.saved[d.id] = v;
+    });
+    if (remoteProg) S.remoteProg = remoteProg;
+    podState();
+    if (podRem !== undefined || !S.podLoaded) { S.podRemote = podRem; try { podLoaded(S.podRemote); } catch (e) { S.podLoaded = true; } }
+  }
+  if (!inClaudeHost() && !(window.studioOpslag && window.studioOpslag.db)) {
+    S.uid = 'lokaal'; S.db = lokaleDb;
+    try { laadUitDocs(lokaleDb._listSync('data/users/lokaal')); } catch (e) {}
+  }
   route();
   (async () => {
-    if (!window.claude || !window.claude.use) return;
-    const [sample, db, user, dl] = await Promise.all([claude.use('sample'), claude.use('db'), claude.use('user'), claude.use('downloads')]); S.dl = dl;
-    S.sample = sample;
-    if (sample) { try { const l = await sample.limits(); S.imgOk = !!(l && l.images); } catch (e) {} }
+    let sample = null, db = null, user = null, dl = null;
+    if (inClaudeHost()) {
+      [sample, db, user, dl] = await Promise.all([window.claude.use('sample'), window.claude.use('db'), window.claude.use('user'), window.claude.use('downloads')]);
+    } else if (window.studioOpslag) {
+      db = await window.studioOpslag.db; user = await window.studioOpslag.user; dl = window.studioOpslag.downloads ? await window.studioOpslag.downloads : null;
+    }
+    if (dl) S.dl = dl;
+    if (sample && !customAiSet) {
+      S.sample = maakAiLaag(sample);
+      try { const l = await S.sample.limits(); S.imgOk = !!(l && l.images); } catch (e) {}
+    } else if (S.sample) {
+      try { const l = await S.sample.limits(); S.imgOk = !!(l && l.images); } catch (e) {}
+    }
+    let gekoppeld = false;
     if (db && user) {
       try {
-        S.uid = await user.id();
-        if (S.uid) {
-          S.db = db;
+        const uid = await user.id();
+        if (uid) {
+          S.uid = uid; S.db = db; gekoppeld = true;
           const snap = await db.collection('data/users/' + S.uid).get();
-          snap.docs.forEach((d) => { const v = d.data(); if (!v) return; if (d.id === 'progress') S.progress = { res: v.res || {}, zwak: v.zwak || {}, done: v.done || {}, days: v.days || {}, typed: v.typed || {}, slides: v.slides || {}, lesOv: v.lesOv || {}, exams: v.exams || [], rep: v.rep || {}, zt: v.zt || {}, examDates: v.examDates || {}, hist: v.hist || {}, ach: v.ach || {}, sol: v.sol || {}, zh: v.zh || {} }; else if (d.id === 'podcast') S.podRemote = v; else S.saved[d.id] = v; }); try { podLoaded(S.podRemote); } catch (e) { S.podLoaded = true; }
-          S.remoteProg = (snap.docs.find((d) => d.id === 'progress') || { data: () => null }).data();
-          achBase = null; try { checkAch(); } catch (e) {}
-          if (!document.activeElement || !/TEXTAREA|INPUT/.test(document.activeElement.tagName)) route(); else $('streak').textContent = '🔥 ' + streak();
-          try { db.collection('data/users/' + S.uid).doc('progress').onSnapshot((d) => { if (!d.exists) return; const v = d.data(); S.remoteProg = v; Object.assign(S.progress, mergeProg(S.progress, v)); $('streak').textContent = '🔥 ' + streak(); }, () => {}); } catch (e) {}
+          laadUitDocs(snap.docs || []);
         }
-      } catch (e) { /* zonder opslag verder */ }
+      } catch (e) { /* valt terug op lokale opslag */ }
+    }
+    if (!gekoppeld && S.db !== lokaleDb) {
+      S.uid = 'lokaal'; S.db = lokaleDb;
+      try { const snap = await lokaleDb.collection('data/users/lokaal').get(); laadUitDocs(snap.docs || []); } catch (e) {}
+    }
+    achBase = null; try { checkAch(); } catch (e) {}
+    if (!document.activeElement || !/TEXTAREA|INPUT/.test(document.activeElement.tagName)) route(); else $('streak').textContent = '🔥 ' + streak();
+    if (S.db && S.uid) {
+      try { S.db.collection('data/users/' + S.uid).doc('progress').onSnapshot((d) => { if (!d.exists) return; const v = d.data(); S.remoteProg = v; Object.assign(S.progress, mergeProg(S.progress, v)); $('streak').textContent = '🔥 ' + streak(); }, () => {}); } catch (e) {}
     }
   })();
 })();
@@ -4811,6 +5450,20 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
 #studioGear .sgm-panels{position:absolute;right:0;top:calc(100% + 62px);z-index:60;width:min(calc(100vw - 24px),26rem)}
 #studioGear .sgm-panel:not([hidden]){background:var(--surface,#fff);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px #0003}
 .sup-balk{z-index:200}
+.sb-beheer{display:grid;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line,#d0d0d0);max-width:100%;box-sizing:border-box}
+.sb-beheer.sb-zonder-rand{margin-top:0;padding-top:0;border-top:0}
+.sb-blok{display:grid;gap:6px;min-width:0}
+.sb-kop{font-size:.95em}
+.sb-sub{margin:0;font-size:.85em;color:var(--muted,#666);overflow-wrap:anywhere}
+.sb-beheer-rij{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sb-knop{cursor:pointer;padding:6px 10px;border-radius:8px;border:1px solid var(--line,#d0d0d0);background:var(--surface-2,#f3f4f8);color:inherit;font:inherit;font-size:.88em;line-height:1.2}
+.sb-knop.prim{background:var(--acc,#5a3fc0);color:#fff;border-color:transparent}
+.sb-imp-file{display:none}
+.sb-imp-preview{display:grid;gap:6px;padding:8px;border:1px solid var(--line,#d0d0d0);border-radius:8px;background:var(--surface-2,#f3f4f8)}
+.sb-url-input{width:100%;max-width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid var(--line,#d0d0d0);background:var(--surface,#fff);color:inherit;font:inherit;font-size:.9em}
+.sb-status{margin:0;font-size:.85em;overflow-wrap:anywhere}
+.sb-status:empty{display:none}
+.sb-status.sb-fout{color:#c51f1a;font-weight:600}
 @media (max-width:600px){#studioGear .sgm-panels{position:fixed;left:12px;right:12px;top:112px;width:auto}}
 @media (max-width:440px){html.studio-tekst-112 .brand>span:last-child,html.studio-tekst-125 .brand>span:last-child{display:none}}
 @media (max-width:440px){#studioGear{margin-left:2px}#studioGear .sgm-btn{min-width:30px;padding:0 5px}}
@@ -5753,7 +6406,8 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
 /* ---- studio: universeel ⚙-menu in de kop (🎨 🔠 ♿ 📥 🔄) ---- */
 {
   try {
-    const DB = () => (window.claude && window.claude.use ? window.claude.use('db') : null);
+    const H = window.StudyBuddyHost;
+    const DB = () => (H ? H.claudeDb() : null);
     window.studioMenu = StudioMenu.create({
       plek: document.getElementById('studioGear'), label: 'App-instellingen',
       app: 'StudyBuddy', versie: '1.0.11', datum: '2026-12-10', sleutel: 'studybuddy', basisTekst: '15px',
@@ -5774,9 +6428,14 @@ const WT_SOL=/*INHOUD:WT_SOL*/;
       ],
       contrast: { licht: { '--muted': '#363d4d', '--line': '#9aa2b5' }, donker: { '--muted': '#d6dbe6', '--line': '#5a6275' } },
       extra: [
-        { id: 'pakket', icon: '📥', label: 'Lessen en deadlines uit je andere apps', build: () => StudioPakket.importPaneel({
-          opslag: StudioPakket.opslag({ sleutel: 'studybuddy', db: DB(), user: window.claude && window.claude.use ? window.claude.use('user') : null }),
-        }) },
+        { id: 'pakket', icon: '📥', label: 'Lessen en deadlines uit je andere apps', build: () => {
+          const houder = document.createElement('div');
+          houder.appendChild(StudioPakket.importPaneel({
+            opslag: StudioPakket.opslag({ sleutel: 'studybuddy', db: DB(), user: H ? H.claudeUser() : null }),
+          }));
+          if (H && typeof H.instellingenPaneel === 'function') houder.appendChild(H.instellingenPaneel());
+          return houder;
+        } },
       ],
       db: DB(),
     });

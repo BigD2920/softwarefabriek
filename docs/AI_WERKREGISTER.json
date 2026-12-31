@@ -1,6 +1,6 @@
 {
   "_doc": "AI-werkregister: bron van waarheid voor wie waaraan werkt. Beheer met node scripts/ai-work.mjs (start|ping|klaar). Zie docs/AI_WERKAFSPRAKEN.md. Alleen publieke repo-informatie; nooit persoonlijke gegevens of geheimen.",
-  "bijgewerkt": "2026-12-27T23:31:24.754Z",
+  "bijgewerkt": "2026-12-29T01:55:36.300Z",
   "werk": [
     {
       "agent": "opencode-v2",
@@ -22,9 +22,9 @@
       "pr": 299,
       "status": "klaar",
       "gestart": "2026-12-21T10:46:36.082Z",
-      "laatsteSignaal": "2026-12-21T10:46:36.150Z",
+      "laatsteSignaal": "2026-12-21T10:46:36.15Z",
       "volgendeStap": "Rust lokaal niet compileerbaar; CI moet compileren; alleen eigenaar merget.",
-      "afgerond": "2026-12-21T10:46:36.150Z"
+      "afgerond": "2026-12-21T10:46:36.15Z"
     },
     {
       "agent": "opencode-v2",
@@ -46,9 +46,9 @@
       "pr": 287,
       "status": "klaar",
       "gestart": "2026-12-21T10:46:36.347Z",
-      "laatsteSignaal": "2026-12-21T10:46:36.410Z",
+      "laatsteSignaal": "2026-12-21T10:46:36.41Z",
       "volgendeStap": "CI groen (build, build-android, guard, scripts); wacht op review; alleen eigenaar merget.",
-      "afgerond": "2026-12-21T10:46:36.410Z"
+      "afgerond": "2026-12-21T10:46:36.41Z"
     },
     {
       "agent": "opencode-v2",
@@ -93,10 +93,10 @@
       "branch": "ai/opencode-v2/claim-bron",
       "pr": 318,
       "status": "klaar",
-      "gestart": "2026-12-21T10:50:00.000Z",
-      "laatsteSignaal": "2026-12-21T12:50:00.000Z",
+      "gestart": "2026-12-21T10:50:00Z",
+      "laatsteSignaal": "2026-12-21T12:50:00Z",
       "volgendeStap": "Gemerged.",
-      "afgerond": "2026-12-21T12:50:00.000Z"
+      "afgerond": "2026-12-21T12:50:00Z"
     },
     {
       "agent": "opencode-v2",
@@ -149,8 +149,8 @@
       "branch": "ai/code/loose-chat-browser",
       "pr": null,
       "status": "klaar (lokaal, niet gemerged)",
-      "gestart": "2026-12-21T14:10:00.000Z",
-      "laatsteSignaal": "2026-12-21T14:40:00.000Z",
+      "gestart": "2026-12-21T14:10:00Z",
+      "laatsteSignaal": "2026-12-21T14:40:00Z",
       "volgendeStap": "502/502 tests en build groen; Rust niet lokaal gecompileerd (geen linker) — Windows-build/CI nodig; eigenaar beslist over branch/PR/merge",
       "afgerond": null
     },
@@ -162,7 +162,7 @@
       "pr": 383,
       "status": "klaar",
       "gestart": "2026-12-23T23:57:56.474Z",
-      "laatsteSignaal": "2026-12-24T00:02:13.870Z",
+      "laatsteSignaal": "2026-12-24T00:02:13.87Z",
       "volgendeStap": "PR #383 geopend; 8/8 a11y-tests + 539/539 app-tests + vite build groen; wacht op CI"
     },
     {
@@ -184,7 +184,7 @@
       "pr": 387,
       "status": "klaar",
       "gestart": "2026-12-24T00:43:54.979Z",
-      "laatsteSignaal": "2026-12-24T00:46:21.110Z",
+      "laatsteSignaal": "2026-12-24T00:46:21.11Z",
       "volgendeStap": "PR #387 geopend; lokaal 12/12 i18n-tests, 543/543 app-tests en vite build groen; wacht op CI"
     },
     {
@@ -228,7 +228,7 @@
       "pr": 392,
       "status": "klaar",
       "gestart": "2026-12-24T01:04:36.372Z",
-      "laatsteSignaal": "2026-12-24T01:07:58.840Z",
+      "laatsteSignaal": "2026-12-24T01:07:58.84Z",
       "volgendeStap": "PR #392 geopend; lokaal 13/13 cost-tracker-tests, 544/544 app-tests en vite build groen; wacht op CI"
     },
     {
@@ -286,6 +286,17 @@
       "gestart": "2026-12-27T23:28:44.737Z",
       "laatsteSignaal": "2026-12-27T23:31:24.754Z",
       "volgendeStap": "Lokaal 14/14 Node-tests groen; nog niet in echte app/browser of tegen echte spreadsheet getest; wacht op CI en review."
+    },
+    {
+      "agent": "opencode-v2",
+      "taak": "JobHunter J4 (#464): scherm voor de desktop",
+      "claim": "changelog",
+      "branch": "ai/opencode-v2/jobhunter-j4",
+      "pr": 571,
+      "status": "klaar",
+      "gestart": "2026-12-27T23:41:50.759Z",
+      "laatsteSignaal": "2026-12-29T01:55:36.300Z",
+      "volgendeStap": "Lokaal 21/21 Node-tests groen (samen met sync/server 74/74); handmatige browserproef met nep-bron (1280x720, 200 vacatures) ok; nog niet in echte desktop-app of tegen echte bron getest; wacht op CI en review."
     }
   ]
 }

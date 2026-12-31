@@ -3,6 +3,12 @@
 Formaat: Keep a Changelog; versies volgens Semantic Versioning.
 
 ## [Nog niet uitgebracht]
+### Toegevoegd (#544 deel A: StudyBuddy los van Claude)
+- **Tussenlaag `window.StudyBuddyHost`** in `bron/index.html`: gebruikt binnen Claude ongewijzigd `window.claude` (`db`, `user`, `sample`, `downloads`), en valt daarbuiten automatisch terug op lokale opslag (`data/users/lokaal/...`), gewone browserdownloads en een vervangbare AI-functie (`StudyBuddyHost.zetAI`).
+- **Zonder AI doorwerken:** `✅ Nakijken` toont zonder gekoppelde AI de modeloplossing met zelf-nakijkknoppen; de quiz en gsm-modus werken offline met lokale controle van meerkeuze- en korte antwoorden en zelfcontrole voor open vragen; problemen melden (`🐞`) bewaart ook lokaal.
+- **Volledige uitvoer en invoer + instelbaar app-adres** in `⚙ → 📥` en op `#bronnen`: exporteert en herstelt `progress`, bewaarde oefencode/examens/meldingen, `podcast`, voorkeuren en `studiepakket`, toont eerst voorbeeldaantallen en weigert beschadigde bestanden zonder iets te overschrijven. Vaste `claude.ai`-links zijn vervangen door een instelling (`sb-app-url`) met als standaard het eigen adres van de app.
+- **Lokaal starten en testen:** `start.mjs` serveert de gebouwde voorbeeldversie op `http://localhost:8765`; nieuwe tests `tests/los.test.mjs` (`node --test`, zonder externe pakketten) en `tests/v112.js` (Playwright in Chromium) testen zowel zonder `window.claude` als met een nagemaakte `window.claude`.
+
 ### Gewijzigd
 - **Code en lesinhoud gesplitst.** De code staat in `bron/index.html`; lessen, oefeningen, oplossingen en namen komen uit een inhoudsmap. `bouw.mjs` maakt er één pagina van. Met de privé-inhoud is het resultaat byte voor byte gelijk aan de app van vóór de splitsing.
 - Tests `v108.js` en `v109.js` lezen de versie uit de pagina. `v107.js` is weg: `v109.js` deed dezelfde controles.

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bouw } from '../bouw.mjs';
+import { startServer } from '../start.mjs';
 
 const VOORBEELD = fileURLToPath(new URL('../voorbeeld', import.meta.url));
 const kopie = (t) => { const d = mkdtempSync(join(tmpdir(), 'sb-inhoud-')); t.after(() => rmSync(d, { recursive: true, force: true })); cpSync(VOORBEELD, d, { recursive: true }); return d; };
@@ -30,4 +31,20 @@ test('een ontbrekende sleutel in tekst.json geeft een duidelijke fout', (t) => {
   delete tekst.NAAM;
   writeFileSync(join(d, 'tekst.json'), JSON.stringify(tekst));
   assert.throws(() => bouw(d), /Tekst ontbreekt in tekst\.json: NAAM/);
+});
+
+test('startServer bouwt indien nodig en serveert StudyBuddy lokaal zonder pad-traversal', async (t) => {
+  const uitMap = mkdtempSync(join(tmpdir(), 'sb-dist-'));
+  t.after(() => rmSync(uitMap, { recursive: true, force: true }));
+  const srv = await startServer({ map: uitMap, poort: 0 });
+  t.after(() => srv.sluit());
+
+  const r1 = await fetch(srv.url);
+  assert.equal(r1.status, 200);
+  assert.match(r1.headers.get('content-type') || '', /text\/html/);
+  const html = await r1.text();
+  assert.match(html, /StudyBuddy/);
+
+  const r2 = await fetch(`http://127.0.0.1:${srv.poort}/..%2fbouw.mjs`);
+  assert.ok(r2.status === 403 || r2.status === 404);
 });
