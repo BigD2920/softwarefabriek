@@ -107,7 +107,7 @@ export async function bouwOntwerpCatalogus(projectRoot){
  }
  const body=Buffer.from(JSON.stringify({schemaVersion:1,kind:"static-design-corpus",sections}));
  if(body.length>LIMIET.json)throw Error();
- return Object.freeze({json(){return Buffer.from(body);},zoek(route){const x=assets.get(route);return x?{mediaType:x.mediaType,bytes:Buffer.from(x.bytes)}:null;},assetCount:assets.size});
+ return Object.freeze({json(){return Buffer.from(body);},zoek(route){const x=assets.get(route);return x?{mediaType:x.mediaType,bytes:Buffer.from(x.bytes)}:null;},assetCount:assets.size,paths:Object.freeze([...assets.keys()])});
 }
 /** Lazily serve only this launcher section. Caller must leave existing routes
  * untouched. Static file snapshot and corpus snapshot are independently lazy.
