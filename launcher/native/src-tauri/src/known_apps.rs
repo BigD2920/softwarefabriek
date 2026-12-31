@@ -22,10 +22,11 @@ impl TicketBook {
         }else{None};
         AppObservation{app_id:APP_ID,status:label,observation_id}
     }
-    fn consume(&mut self, app:&str, ticket:&str, now:Instant)->bool{
-        if app!=APP_ID || ticket.len()>20 || ticket.is_empty() || !ticket.bytes().all(|b|b.is_ascii_digit()){return false;}
-        let Some((id,at))=self.active.take() else{return false;};
-        ticket==id.to_string() && now.checked_duration_since(at).is_some_and(|age|age<=TTL)
+    fn consume(&mut self, app:&str, ticket:&str, now:Instant)->Option<Instant>{
+        if app!=APP_ID || ticket.len()>20 || ticket.is_empty() || !ticket.bytes().all(|b|b.is_ascii_digit()){return None;}
+        let (id,at)=self.active.take()?;
+        let deadline=at.checked_add(TTL)?;
+        (ticket==id.to_string() && now>=at && now<=deadline).then_some(deadline)
     }
 }
 pub type Book=std::sync::Mutex<TicketBook>;
@@ -84,33 +85,43 @@ mod windows {
             total+=n as u64;if total>pin.bytes{return false;}hasher.update(&buf[..n]);}
         total==pin.bytes && hasher.finalize().iter().map(|b|format!("{:02x}",b)).collect::<String>()==pin.sha256
     }
-    struct VerifiedExecutable{ path:PathBuf, install:PathBuf, _root:File, _dir:File, _file:File }
+    // This is a separate activation gate, NOT an editable boolean or an exe hash.
+    // Future implementation must hold actual package tree/ACL, local volume and
+    // DLL/resource integrity proof until OS process creation, and enforce a clean
+    // launch environment. A pinned executable alone CANNOT satisfy this gate.
+    struct PackageTrust { _proof: () }
+    fn verified_package_trust(_root:&Path,_pin:&ReleasePin)->Option<PackageTrust>{None}
+    struct VerifiedExecutable{ path:PathBuf, install:PathBuf, _package:PackageTrust, _root:File, _dir:File, _file:File }
     fn verified_at(root:PathBuf,pin:&ReleasePin)->Option<VerifiedExecutable>{
         if !standard_root(&root){return None;}
+        let package=verified_package_trust(&root,pin)?;
         let root_guard=lock(&root,true).ok()?;
         let install=root.join("JobHunter");let dir_guard=lock(&install,true).ok()?;
         let path=install.join("jobhunter.exe");let mut exe_guard=lock(&path,false).ok()?;
         if exe_guard.metadata().ok()?.len()!=pin.bytes || !hash_matches(&mut exe_guard,pin){return None;}
-        Some(VerifiedExecutable{path,install,_root:root_guard,_dir:dir_guard,_file:exe_guard})
+        Some(VerifiedExecutable{path,install,_package:package,_root:root_guard,_dir:dir_guard,_file:exe_guard})
     }
     pub fn observe()->NativeStatus{
         let Some(pin)=JOBHUNTER_PIN.as_ref()else{return NativeStatus::Unverified;};
         match program_files().and_then(|root|verified_at(root,pin)){Some(_)=>NativeStatus::Verified,None=>NativeStatus::Unverified}
     }
-    pub fn launch()->bool{
+    pub fn launch(deadline:std::time::Instant)->bool{
+        if std::time::Instant::now()>deadline{return false;}
         let Some(pin)=JOBHUNTER_PIN.as_ref()else{return false;};
         let Some(exe)=program_files().and_then(|root|verified_at(root,pin))else{return false;};
         // Handles remain open through process creation. No shell, URI, user-supplied
         // arguments or elevation; launch request is not a running-app/health proof.
+        if std::time::Instant::now()>deadline{return false;}
         Command::new(&exe.path).current_dir(&exe.install).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().is_ok()
     }
     #[cfg(test)]mod tests{
         use super::*;
-        #[test]fn no_pin_no_scan_or_launch(){assert_eq!(observe(),NativeStatus::Unverified);assert!(!launch());}
+        #[test]fn no_pin_no_scan_or_launch(){assert_eq!(observe(),NativeStatus::Unverified);assert!(!launch(std::time::Instant::now()+std::time::Duration::from_secs(1)));}
         #[test]fn exact_root_and_hash(){
             assert!(standard_root(Path::new(r"C:\Program Files")));
             for path in [r"C:Program Files",r"C:\Users\Me\Program Files",r"\\server\share\Program Files",r"C:\Program Files\other"]{assert!(!standard_root(Path::new(path)));}
             let pin=ReleasePin{bytes:3,sha256:"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"};
+            assert!(verified_package_trust(Path::new(r"C:\Program Files"),&pin).is_none());assert!(verified_at(PathBuf::from(r"C:\Program Files"),&pin).is_none());
             assert!(hash_matches(&b"abc"[..],&pin));for bad in [&b"ab"[..],&b"abcd"[..],&b"abd"[..]]{assert!(!hash_matches(bad,&pin));}
         }
     }
@@ -121,8 +132,9 @@ async fn platform_observe(window:&tauri::Webview)->NativeStatus{
     #[cfg(target_os="android")] {use jobhunter_known_apps_android::ObservationStatus as S;return match jobhunter_known_apps_android::observe(window).await{S::InstalledVerified=>NativeStatus::Verified,S::NotInstalled|S::InstalledUnverified=>NativeStatus::Unverified,_=>NativeStatus::Unavailable};}
     #[cfg(not(any(target_os="windows",target_os="android")))] {let _=window;NativeStatus::Unavailable}
 }
-async fn platform_launch(window:&tauri::Webview)->bool{
-    #[cfg(target_os="windows")] {let _=window;return tauri::async_runtime::spawn_blocking(windows::launch).await.unwrap_or(false);}
+async fn platform_launch(window:&tauri::Webview,deadline:Instant)->bool{
+    if Instant::now()>deadline{return false;}
+    #[cfg(target_os="windows")] {let _=window;return tauri::async_runtime::spawn_blocking(move||windows::launch(deadline)).await.unwrap_or(false);}
     #[cfg(target_os="android")] {return jobhunter_known_apps_android::launch(window).await==jobhunter_known_apps_android::LaunchStatus::LaunchRequested;}
     #[cfg(not(any(target_os="windows",target_os="android")))] {let _=window;false}
 }
@@ -134,22 +146,21 @@ pub async fn discover_known_apps(window:tauri::Webview,book:tauri::State<'_,Book
 }
 #[tauri::command]
 pub async fn open_known_app(window:tauri::Webview,book:tauri::State<'_,Book>,app_id:String,observation_id:String)->Result<(),String>{
-    let allowed=book.lock().map_err(|_|"Appwaarneming niet beschikbaar.")?.consume(&app_id,&observation_id,Instant::now());
-    if !allowed{return Err("App niet (meer) geverifieerd; vernieuw de waarneming.".into());}
-    if platform_launch(&window).await{Ok(())}else{Err("Geïnstalleerde app kon niet veilig worden geopend.".into())}
+    let deadline=book.lock().map_err(|_|"Appwaarneming niet beschikbaar.")?.consume(&app_id,&observation_id,Instant::now()).ok_or("App niet (meer) geverifieerd; vernieuw de waarneming.")?;
+    if platform_launch(&window,deadline).await{Ok(())}else{Err("Geïnstalleerde app kon niet veilig worden geopend.".into())}
 }
 #[cfg(test)]mod tests{
     use super::*;
     #[test]fn only_fresh_exact_single_use_ticket(){
         let mut b=TicketBook::default();let n=Instant::now();
-        for status in [NativeStatus::Unverified,NativeStatus::Unavailable]{assert!(b.observe(status,n).observation_id.is_none());assert!(!b.consume(APP_ID,"1",n));}
+        for status in [NativeStatus::Unverified,NativeStatus::Unavailable]{assert!(b.observe(status,n).observation_id.is_none());assert!(b.consume(APP_ID,"1",n).is_none());}
         let first=b.observe(NativeStatus::Verified,n).observation_id.unwrap();
-        assert!(!b.consume("other",&first,n));assert!(b.consume(APP_ID,&first,n));assert!(!b.consume(APP_ID,&first,n));
+        assert!(b.consume("other",&first,n).is_none());assert!(b.consume(APP_ID,&first,n).is_some());assert!(b.consume(APP_ID,&first,n).is_none());
         let next=b.observe(NativeStatus::Verified,n).observation_id.unwrap();
-        assert_ne!(first,next);assert!(!b.consume(APP_ID,&next,n+TTL+Duration::from_millis(1)));
+        assert_ne!(first,next);assert!(b.consume(APP_ID,&next,n+TTL+Duration::from_millis(1)).is_none());
         let old=b.observe(NativeStatus::Verified,n).observation_id.unwrap();
         let fresh=b.observe(NativeStatus::Verified,n).observation_id.unwrap();
-        assert!(!b.consume(APP_ID,&old,n));assert!(!b.consume(APP_ID,&fresh,n)); // wrong ticket invalidates current
-        let now=b.observe(NativeStatus::Verified,n).observation_id.unwrap();assert!(b.consume(APP_ID,&now,n+TTL));
+        assert!(b.consume(APP_ID,&old,n).is_none());assert!(b.consume(APP_ID,&fresh,n).is_none()); // wrong ticket invalidates current
+        let now=b.observe(NativeStatus::Verified,n).observation_id.unwrap();assert_eq!(b.consume(APP_ID,&now,n+TTL),Some(n+TTL));
     }
 }

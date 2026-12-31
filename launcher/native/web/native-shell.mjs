@@ -95,8 +95,8 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   async function ontdekBekendeApp({render=true}={}){const serial=++knownRead;let next=null;try{next=await bridge?.discoverKnown?.();}catch{}if(closed||serial!==knownRead)return null;knownApp=next;if(render){if(current==="apps")appsView();else if(current==="appdetail")appDetail();}return next;}
   async function openBekendeApp(appId){
     if(closed||knownBusy||appId!=="jobhunter"||knownApp?.status!=="verified"||typeof bridge?.openKnown!=="function")return;
-    const view=current,selected=selectedApp;knownBusy=true;
-    try{const actual=await ontdekBekendeApp({render:false});if(closed||current!==view||(view==="appdetail"&&selectedApp!==selected))return;
+    const view=current,selected=selectedApp,viewGeneration=token;knownBusy=true;
+    try{const actual=await ontdekBekendeApp({render:false});if(closed||token!==viewGeneration||current!==view||(view==="appdetail"&&selectedApp!==selected))return;
       if(actual?.status!=="verified"){if(view==="apps")appsView();else appDetail();feedback.textContent="Native koppeling niet meer geverifieerd. Niets geopend.";return;}
       const ok=await bridge.openKnown(appId,actual.observationId);if(!closed)feedback.textContent=ok?"Openaanvraag voor geverifieerde app verstuurd; werking nog niet bevestigd.":"Native app kon niet veilig worden geopend. Geen automatische uitwijkroute.";
     }catch{if(!closed)feedback.textContent="Native app kon niet veilig worden geopend.";}finally{knownBusy=false;}
@@ -133,7 +133,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
         const icon=el("span","sf-app-icon");icon.dataset.tone=info.tone;icon.append(svg(info.icon));
         card.append(add(el("div","sf-cardhead"),icon,el("span","sf-pill","Project · "+app.stand)));
         card.append(el("span","sf-group",app.groep),add(el("h2",""),btn(app.naam,()=>openAppDossier(app.id),"sf-card-title")),el("p","sf-card-copy",app.wat));
-        const source=el("p","sf-link-state",nativeKnown(app)?"Native app geverifieerd op dit toestel":link?link.bron+" · geen installatiebewijs":app.id==="jobhunter"?"Native installatie niet geverifieerd":"Nog geen geverifieerde koppeling");
+        const source=el("p","sf-link-state",nativeKnown(app)?"Laatst geverifieerde native app · geen live status":link?link.bron+" · geen installatiebewijs":app.id==="jobhunter"?"Native installatie niet geverifieerd":"Nog geen geverifieerde koppeling");
         card.append(source);
         const row=el("div","sf-card-actions");
         if(nativeKnown(app))row.append(btn("Open app",()=>void openBekendeApp(app.id),"sf-btn sf-primary"));
@@ -158,7 +158,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     const start=el("article","sf-detail-card sf-detail-start");
     const icon=el("span","sf-app-icon");icon.dataset.tone=info.tone;icon.append(svg(info.icon));
     start.append(icon,el("h2","","Openen"),el("span","sf-pill","Repo · "+app.stand),
-      el("p","",nativeKnown(app)?"Native app geverifieerd op dit toestel. Openen vereist je klik.":link?link.bron+" · bereikbaarheid en installatie nog niet bevestigd.":"Geen geverifieerde koppeling. We starten of installeren niets op de achtergrond."));
+      el("p","",nativeKnown(app)?"Laatst geverifieerde native app · geen live status. Openen vereist je klik.":link?link.bron+" · bereikbaarheid en installatie nog niet bevestigd.":"Geen geverifieerde koppeling. We starten of installeren niets op de achtergrond."));
     const openButton=btn("Open app",()=>{if(nativeKnown(app)){void openBekendeApp(app.id);return;}const l=veiligeAppLink(app,stand());if(l)void open(l.url);},"sf-btn sf-primary");openButton.disabled=!link&&!nativeKnown(app);start.append(openButton);
     const bron=el("article","sf-detail-card");bron.append(el("h2","","Werkdossier"),el("p","","De bestaande repository en taakbron blijven leidend. Status is een momentopname, geen live installatiecontrole."));
     if(info.doc)bron.append(btn("Open documentatie",()=>void open(info.doc)));

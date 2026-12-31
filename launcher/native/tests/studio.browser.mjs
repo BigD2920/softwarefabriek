@@ -124,12 +124,23 @@ try{
   await verified.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort());
   await verified.addInitScript(()=>{window.__sfCalls=[];let serial=0;window.__TAURI__={core:{invoke:async(cmd,args)=>{window.__sfCalls.push({cmd,args});if(cmd==="discover_known_apps")return [{appId:"jobhunter",status:"verified",observationId:String(++serial)}];if(cmd==="open_known_app")return;throw Error("Unexpected native effect");}}};});
   await verified.goto(base+"/launcher/index.html");const nativeCard=verified.locator('.sf-app-card[data-app="jobhunter"]');
-  await nativeCard.getByText("Native app geverifieerd op dit toestel",{exact:true}).waitFor();
+  await nativeCard.getByText("Laatst geverifieerde native app · geen live status",{exact:true}).waitFor();
   assert.deepEqual(await verified.evaluate(()=>window.__sfCalls.map(x=>x.cmd)),["discover_known_apps"]);
   await nativeCard.getByRole("button",{name:"Open app",exact:true}).click();
   await verified.waitForFunction(()=>window.__sfCalls.some(x=>x.cmd==="open_known_app"));
   assert.deepEqual(await verified.evaluate(()=>window.__sfCalls.map(c=>c.args===undefined?{cmd:c.cmd}:c)),[{cmd:"discover_known_apps"},{cmd:"discover_known_apps"},{cmd:"open_known_app",args:{appId:"jobhunter",observationId:"2"}}]);
   await verified.close();
+  const race=await browser.newPage({viewport:{width:1440,height:900}});
+  await race.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort());
+  await race.addInitScript(()=>{window.__sfCalls=[];let serial=0;window.__TAURI__={core:{invoke:async(cmd,args)=>{window.__sfCalls.push({cmd,args});if(cmd==="discover_known_apps"){const id=String(++serial);if(serial===2)await new Promise(r=>{window.__releaseObservation=r;});return [{appId:"jobhunter",status:"verified",observationId:id}];}if(cmd==="open_known_app")return;throw Error("Unexpected native effect");}}};});
+  await race.goto(base+"/launcher/index.html");const raceCard=race.locator('.sf-app-card[data-app="jobhunter"]');
+  await raceCard.getByText("Laatst geverifieerde native app · geen live status",{exact:true}).waitFor();await raceCard.getByRole("button",{name:"Open app",exact:true}).click();
+  await race.waitForFunction(()=>typeof window.__releaseObservation==="function");
+  await race.locator(".sf-nav").getByRole("button",{name:"Ideeën",exact:true}).click();
+  await race.locator(".sf-nav").getByRole("button",{name:"Studio",exact:true}).click();
+  await race.evaluate(async()=>{window.__releaseObservation();await new Promise(r=>setTimeout(r,0));});
+  assert.equal(await race.evaluate(()=>window.__sfCalls.some(c=>c.cmd==="open_known_app")),false,"No launch after view left and returned");
+  await race.close();
   assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
   console.log("Integrated native studio Chromium: 1440/390, 8 real registry apps and details, 2 unknown managers plus historical Sitrep, no dispatch, filtered "+jhNew+" and full "+allNew+"/"+allChosen+" verified gallery assets, real canonical Ideas snapshot, archived old controls, fixed manual repo link only.");
 }catch(e){if(browser){for(const context of browser.contexts())for(const p of context.pages()){try{console.error("Page state on failure:",(await p.locator("body").innerText()).slice(0,3500));}catch{}}}throw e;}finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}

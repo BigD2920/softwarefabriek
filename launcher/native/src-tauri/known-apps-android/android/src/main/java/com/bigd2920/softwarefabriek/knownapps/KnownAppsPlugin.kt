@@ -8,6 +8,7 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.os.Build
+import android.os.SystemClock
 import app.tauri.annotation.Command
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
@@ -52,6 +53,7 @@ class KnownAppsPlugin(activity: Activity) : Plugin(activity) {
 
     @Command
     fun launch(invoke: Invoke) {
+        val startedAt=SystemClock.elapsedRealtime()
         val origin = presentingActivity(invoke)
         if (!invoke.isContextual || origin == null ||
             origin.isFinishing || origin.isDestroyed || !origin.hasWindowFocus()
@@ -80,7 +82,8 @@ class KnownAppsPlugin(activity: Activity) : Plugin(activity) {
 
         try {
             if (presentingActivity(invoke) !== origin || origin.isFinishing ||
-                origin.isDestroyed || !origin.hasWindowFocus()
+                origin.isDestroyed || !origin.hasWindowFocus() ||
+                SystemClock.elapsedRealtime()-startedAt > 2000L
             ) {
                 respond(invoke, "unavailable")
                 return
@@ -174,7 +177,7 @@ class KnownAppsPlugin(activity: Activity) : Plugin(activity) {
         val activity = results[0].activityInfo ?: return null
         if (!validActivity(activity)) return null
         val component = ComponentName(JOBHUNTER_PACKAGE, activity.name)
-        val exact = activityInfo(pm, component)
+        val exact = try { activityInfo(pm, component) } catch (_: PackageManager.NameNotFoundException) { return null }
         if (!validActivity(exact) || exact.name != component.className) return null
         return component
     }
