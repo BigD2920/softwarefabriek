@@ -259,6 +259,7 @@ test('vier thema’s, veilige style-only opslag en sessiefallback, werkende navi
   assert.equal((html.match(/class="jh-lola"/g)||[]).length,1);
   assert.equal((html.match(/name="jh-theme"/g)||[]).length,4);
   assert.match(html,/@media\(max-width:700px\)/);
+  assert.match(html,/\.k-filter-box summary\{min-height:44px;/);
   assert.doesNotMatch(html,/https?:\/\/[^\s'"]+\.(?:woff2?|ttf|css|js)/i);
 });
 test('thematische tekst-, status-, actie- en focuskleuren voldoen aan WCAG AA',()=>{
