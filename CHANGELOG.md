@@ -1,3 +1,6 @@
+## Unreleased - Launcher: volledige testdekking in Scripttests
+- De bestaande read-only CI-workflow draait alle `launcher/tests/*.test.mjs` in plaats van alleen `kern.test.mjs`; geen nieuwe rechten of gewijzigde veiligheidscontroles.
+
 ## Unreleased - Afwijzen met een reden (#484 punt 3)
 - Op Verbeteringen vraagt *Afwijzen* nu naar een reden: te duur, te vaag, bestaat al of niet nodig (of eigen korte tekst). Annuleren breekt het afwijzen af.
 - `app/src/rejected-ideas.js`: `REJECT_REASONS` en `normalizeRejectReason`; `rememberRejected` bewaart de reden bij het afgewezen idee. `app/src/improvement.js` stuurt de reden mee in de volgende ronde.
