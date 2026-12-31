@@ -27,7 +27,7 @@ class El{
   setAttribute(k,v){this.attrs[k]=String(v);}
   getAttribute(k){return this.attrs[k]??null;}
   addEventListener(k,f){(this.handlers[k]??=[]).push(f);}
-  trigger(k){for(const fn of this.handlers[k]||[])fn({target:this});}
+  trigger(k,ev={}){for(const fn of this.handlers[k]||[])fn({target:this,...ev});}
   click(){if(!this.disabled)this.trigger("click");}
   focus(){this.ownerDocument.activeElement=this;}
   select(){this.selected=true;}
@@ -196,4 +196,29 @@ test("aggregate decoded-pixel budget: first compare gets priority, skip excess b
   assert.deepEqual(calls,[big(1).candidateId,big(3).candidateId]);
   assert.match(by(h,"og-card og-card-mini")[0].textContent,/Beeld laden/);
   assert.match(h.container.textContent,/Beeldbudget bereikt/);
+});
+
+test("rejection reason is explicit local preference, never exported or saved before reason",()=>{
+ const h=harness(),o=storage();maakGalerij(h.container,{catalogus:[ref()],opslag:o,opslagSoort:"pagina"});
+ assert.match(h.container.textContent,/alleen in deze open pagina/);
+ const choice=labeled(h,"SELECT","Voorkeur voor Voorbeeld · demo · ronde-01 · r01-01-voorbeeld · v1")[0];
+ const reason=labeled(h,"SELECT","Reden voor Voorbeeld · demo · ronde-01 · r01-01-voorbeeld · v1")[0];
+ assert.equal(by(h,"og-reason")[0].hidden,true);
+ choice.value="afwijzen";choice.trigger("change");
+ assert.equal(o.writes.length,0);assert.equal(by(h,"og-reason")[0].hidden,false);assert.equal(h.doc.activeElement,reason);
+ reason.value="te-druk";reason.trigger("change");
+ const saved=leesVoorkeuren(o.value());assert.equal(saved.entries[0].keuze,"afwijzen");assert.equal(saved.entries[0].afwijzingsreden,"te-druk");
+ buttons(h,"Voorkeuren exporteren")[0].click();const output=by(h,"og-export")[0];assert.doesNotMatch(output.value,/te-druk|afwijzingsreden/);
+ choice.value="bewaren";choice.trigger("change");
+ assert.equal(by(h,"og-reason")[0].hidden,true);assert.equal(leesVoorkeuren(o.value()).entries[0].afwijzingsreden,"");
+});
+test("clear horizontal swipe pages, not approvals or rejection; buttons remain accessible",()=>{
+ const h=harness(),o=storage();maakGalerij(h.container,{catalogus:Array.from({length:10},(_,i)=>ref(i+1)),opslag:o});
+ const list=by(h,"og-grid")[0];assert.equal(by(h,"og-card").length,8);
+ list.trigger("touchstart",{touches:[{clientX:240,clientY:100}]});
+ list.trigger("touchend",{changedTouches:[{clientX:80,clientY:120}]});
+ assert.equal(by(h,"og-card").length,2);assert.equal(o.writes.length,0);
+ const current=by(h,"og-grid")[0];current.trigger("touchstart",{touches:[{clientX:80,clientY:100}]});
+ current.trigger("touchend",{changedTouches:[{clientX:200,clientY:280}]});
+ assert.equal(by(h,"og-card").length,2);buttons(h,"Vorige")[0].click();assert.equal(by(h,"og-card").length,8);
 });
