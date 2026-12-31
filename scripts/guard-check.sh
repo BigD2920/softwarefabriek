@@ -126,5 +126,43 @@ if git diff "$BASE_SHA...$HEAD_SHA" -- app/src-tauri/tauri.conf.json app/package
   fail=1
 fi
 
+# WIP-limiet (#590): hoogstens 1 open niet-draft code-PR zonder review per AI-familie.
+# Uitgezonderd: draft-PR's, pure docs-PR's, directe child-PR's en vaste managers (claude, antigravity).
+is_docs_only=1
+while IFS= read -r pad; do
+  [ -z "$pad" ] && continue
+  if ! printf '%s\n' "$pad" | grep -qE '(^docs/|^ideas/|\.md$)'; then
+    is_docs_only=0
+    break
+  fi
+done <<< "$changed"
+
+if [ "${PR_DRAFT:-false}" != "true" ] && [ "$is_docs_only" = 0 ] && printf '%s\n' "$head_ref" | grep -qE '^ai/[a-z0-9-]+/'; then
+  ai_raw=$(printf '%s\n' "$head_ref" | sed -E 's|^ai/([^/]+)/.*|\1|' | tr 'A-Z' 'a-z')
+  ai_fam=$(printf '%s\n' "$ai_raw" | sed -E 's/-(laptop|thuis|v[0-9]+|cli|web|pro|fast|mini|lite|local|lokaal)$//')
+  if [ "$ai_fam" != "claude" ] && [ "$ai_fam" != "antigravity" ]; then
+    if [ -z "${others:-}" ]; then
+      others=$(gh api "repos/$REPO/pulls?state=open&per_page=100" 2>/dev/null || echo '[]')
+    fi
+    wip_blockers=$(printf '%s' "$others" | jq -r \
+      --argjson pr "$PR_NUMBER" \
+      --arg fam "$ai_fam" \
+      --arg base "${PR_BASE_REF:-}" \
+      --arg repo "$REPO" \
+      '[.[] | select(.number != $pr)
+        | select((.draft // false) == false)
+        | select(.head.ref != $base or (.head.repo.full_name // $repo) != $repo)
+        | select((.title // "") | test("^docs(\\(|:)"; "i") | not)
+        | select((.reviewed // false) == false)
+        | select((.head.ref // "") | test("^ai/[^/]+/"))
+        | select((((.head.ref | split("/")[1]) | ascii_downcase) | sub("-(laptop|thuis|v[0-9]+|cli|web|pro|fast|mini|lite|local|lokaal)$"; "")) == $fam)
+        | "#\(.number)"] | join(" ")')
+    if [ -n "$wip_blockers" ]; then
+      echo "::error::WIP-limiet (#590): familie '$ai_fam' heeft al een open code-PR zonder review ($wip_blockers). Maak eerst je vorige PR reviewklaar of kijk een PR van een andere AI na."
+      fail=1
+    fi
+  fi
+fi
+
 [ "$fail" = 0 ] && echo "Samenwerkingsbewaker: alles in orde."
 exit $fail

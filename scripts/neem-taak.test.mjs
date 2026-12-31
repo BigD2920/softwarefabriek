@@ -28,3 +28,32 @@ test('Hey Lola: alleen taken waarvan alles ervoor klaar is en die niemand heeft'
 | x-1-a | jacht | 1-a | x |`;
   assert.deepEqual(leesLola(tabel, new Set(['1-a']), ['refs/heads/ai/kiro/x-1-a']), [{ t: '2-b', wat: 'twee' }]);
 });
+
+test('WIP-limiet (#590): hoogstens 1 actief bouw/aanpas-werk per familie en max 2 open claims totaal', async () => {
+  const { controleerWipLimiet } = await import('./ploeg/neem-taak.mjs');
+
+  // Geen eigen claims -> mag
+  assert.equal(controleerWipLimiet('kilo', []).toegestaan, true);
+
+  // Andere familie bezig -> mag
+  assert.equal(controleerWipLimiet('kilo', [{ taak: '501', bouwer: 'deepseek', fase: 'bezig' }]).toegestaan, true);
+
+  // Zelfde familie (kilo-laptop vs kilo) bezig of aanpassen -> geblokkeerd
+  const blokBezig = controleerWipLimiet('kilo', [{ taak: '502', bouwer: 'kilo-laptop', fase: 'bezig' }]);
+  assert.equal(blokBezig.toegestaan, false);
+  assert.match(blokBezig.reden, /WIP-limiet/);
+
+  const blokAanpas = controleerWipLimiet('kilo-laptop', [{ taak: '503', bouwer: 'kilo', fase: 'aanpassen' }]);
+  assert.equal(blokAanpas.toegestaan, false);
+
+  // 1 eigen claim in fase 'nakijken' -> 1 extra taak mag nog (totaal < 2)
+  assert.equal(controleerWipLimiet('kilo', [{ taak: '504', bouwer: 'kilo', fase: 'nakijken' }]).toegestaan, true);
+
+  // 2 eigen claims in fase 'nakijken'/'goed' -> geblokkeerd (max 2 totaal)
+  const blokTwee = controleerWipLimiet('kilo', [
+    { taak: '504', bouwer: 'kilo', fase: 'nakijken' },
+    { taak: '505', bouwer: 'kilo-laptop', fase: 'goed' },
+  ]);
+  assert.equal(blokTwee.toegestaan, false);
+  assert.match(blokTwee.reden, /maximum 2/);
+});

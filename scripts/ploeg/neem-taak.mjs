@@ -125,6 +125,39 @@ function vernieuw() {
 // Licht werk eerst voor zwakkere modellen: foutenjachten en issues over tests, teksten of uitleg.
 export const lichtEerst = (lijst, tekst) => [...lijst].sort((a, b) => isLicht(tekst(b)) - isLicht(tekst(a)));
 const isLicht = (t) => /^x-|\b(tests?|testen|tekst(en)?|uitleg|docs?|documentatie|readme|vertaal\w*|typfout\w*)\b/i.test(t);
+// WIP-limiet (#590): hoogstens 1 actief bouw/aanpas-werk per familie, en hoogstens 2 open claims totaal.
+export function controleerWipLimiet(naam, claimsLijst) {
+  const fam = familie(naam);
+  const eigen = (claimsLijst || []).filter(c => c && familie(c.bouwer) === fam);
+  const actief = eigen.filter(c => c.fase === 'bezig' || c.fase === 'aanpassen');
+  if (actief.length > 0) {
+    const lijst = actief.map(c => `${c.taak} (${c.fase})`).join(', ');
+    return {
+      toegestaan: false,
+      reden: `WIP-limiet: familie '${fam}' heeft al actief werk op ${lijst}. Maak eerst je huidige taak af en meld klaar (of geef ze vrij met 'vrij') voor je een nieuwe bouwtaak neemt.`,
+    };
+  }
+  if (eigen.length >= 2) {
+    const lijst = eigen.map(c => `${c.taak} (${c.fase})`).join(', ');
+    return {
+      toegestaan: false,
+      reden: `WIP-limiet: familie '${fam}' heeft al ${eigen.length} open claims (${lijst}, maximum 2). Wacht tot er een is afgerond of kijk eerst een taak van een andere familie na.`,
+    };
+  }
+  return { toegestaan: true, reden: '' };
+}
+
+function verzamelClaims(bezet) {
+  const lijst = [];
+  for (const ref of bezet.keys()) {
+    const t = ref.slice(12);
+    const s = fase(t);
+    const bouwer = s.bouwer || eigenaar(t);
+    if (bouwer) lijst.push({ taak: t, bouwer, fase: s.fase || 'bezig' });
+  }
+  return lijst;
+}
+
 async function main() {
 vernieuw();
 const licht = process.argv.includes('--licht'), [naam, actie, taak, ...rest] = process.argv.slice(2).filter(a => a !== '--licht');
@@ -150,6 +183,8 @@ try { const weg = ruimOud(); if (weg.length) console.log(`Vrijgemaakt, 12 uur st
 const bezet = refs(SF_URL, 'refs/claims/*'), over = overslaan(naam);
 const eerst = voorrang(naam, bezet, !licht);
 if (eerst) { console.log(eerst); process.exit(0); }
+const wip = controleerWipLimiet(naam, verzamelClaims(bezet));
+if (!wip.toegestaan) { console.log(wip.reden); process.exit(0); }
 const isVrij = t => !bezet.has(`refs/claims/${t}`) && !over.has(String(t));
 const lola = (await lolaTaken()).filter(x => isVrij(x.t));
 for (const { t, wat } of licht ? lichtEerst(lola, x => x.t) : lola) if (claim(t, naam)) {

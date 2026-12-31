@@ -257,3 +257,38 @@ test("gedeelde gebieden blokkeren andere open PR's niet; rules blijft exclusief"
   assert.equal(clash.status, 1, clash.out);
   assert.match(clash.out, /gebied 'rules' is al geclaimd door open PR #123/);
 });
+
+test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt; andere familie, docs-PR en vaste managers mogen wel", t => {
+  const repo = maakRepo({ "app/src/nieuw.js": "// code\n" });
+  t.after(() => rmSync(repo.dir, { recursive: true, force: true }));
+
+  const openKilo = [{
+    number: 501,
+    draft: false,
+    title: "feat: eerste taak",
+    head: { ref: "ai/kilo-laptop/eerste", repo: { full_name: "BigD2920/the-council" } },
+  }];
+
+  // 1. Tweede ongereviewde code-PR van zelfde familie (kilo vs kilo-laptop) faalt
+  const blok = draai(repo, { headRef: "ai/kilo/tweede", openPrs: openKilo });
+  assert.equal(blok.status, 1, blok.out);
+  assert.match(blok.out, /WIP-limiet \(#590\)/);
+
+  // 2. Andere familie (deepseek) mag wel
+  const ander = draai(repo, { headRef: "ai/deepseek/taak", openPrs: openKilo });
+  assert.equal(ander.status, 0, ander.out);
+
+  // 3. Vaste managers (antigravity, claude) zijn uitgezonderd
+  const openManager = [{
+    number: 502,
+    draft: false,
+    title: "feat: manager taak",
+    head: { ref: "ai/antigravity/een", repo: { full_name: "BigD2920/the-council" } },
+  }];
+  assert.equal(draai(repo, { headRef: "ai/antigravity/twee", openPrs: openManager }).status, 0);
+
+  // 4. Pure docs-PR is uitgezonderd
+  const docsRepo = maakRepo({ "docs/uitleg.md": "# Uitleg\n" });
+  t.after(() => rmSync(docsRepo.dir, { recursive: true, force: true }));
+  assert.equal(draai(docsRepo, { headRef: "ai/kilo/docs-update", openPrs: openKilo }).status, 0);
+});
