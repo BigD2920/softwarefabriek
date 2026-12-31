@@ -1,0 +1,38 @@
+# Ploegen: welke AI werkt op welk toestel
+
+Voorstel van Perplexity (manager), op vraag van de eigenaar, 30-12-2026. Een manager kijkt hier eerst voor hij een taak uitdeelt. De eigenaar start de AI's zelf; dit overzicht geeft een manager geen directe toegang tot een toestel.
+
+Regels voor dit document:
+- Vul alleen in wat de eigenaar bevestigd heeft, of wat met bron in de repo staat.
+- Onbekend = **te inventariseren**. Nooit gokken.
+- Bron per toestel: een screenshot of gekopieerde lijst van de eigenaar (bijvoorbeeld uit Orchestrator). De lijst in `scripts/ploeg/porren.cjs` dient alleen om te vergelijken, niet als bewijs van wat geïnstalleerd is.
+- Een wijziging gaat via een kleine PR met alleen documentatie.
+
+Kolommen: **AI**, **Starten** (hoe de eigenaar haar opstart), **Sterk in**, **Limiet** (eigen of gedeeld, bv. alle modellen van Kilo delen er één), **Nagekeken** (datum en bron).
+
+## Laptopploeg
+
+| AI | Starten | Sterk in | Limiet | Nagekeken |
+|---|---|---|---|---|
+| Orchestrator | `%LOCALAPPDATA%\Programs\agent-orchestrator\resources\daemon\ao.exe` | AI's starten en elkaar berichten laten sturen | n.v.t. | Pad volgens `skills/manager/STARTEN.md`; welke AI's erin zitten: te inventariseren |
+| Overige AI's | te inventariseren | te inventariseren | te inventariseren | te inventariseren |
+
+## Huis-pc-ploeg
+
+| AI | Starten | Sterk in | Limiet | Nagekeken |
+|---|---|---|---|---|
+| Orchestrator | `C:\Program Files\agent-orchestrator\resources\daemon\ao.exe` | AI's starten en elkaar berichten laten sturen | n.v.t. | Pad volgens `skills/manager/STARTEN.md`; welke AI's erin zitten: te inventariseren |
+| Overige AI's | te inventariseren | te inventariseren | te inventariseren | te inventariseren |
+
+## Gsm-ploeg
+
+| AI | Starten | Sterk in | Limiet | Nagekeken |
+|---|---|---|---|---|
+| AI's op de gsm | te inventariseren | te inventariseren | te inventariseren | te inventariseren |
+
+De gsm-app van Hey Lola is nog niet gebouwd; aansturing via de gsm is dus nog niet beschikbaar.
+
+## Nog te doen
+1. Eigenaar stuurt per toestel een screenshot of lijst (laptop, huis-pc, gsm).
+2. Een manager vult de tabellen in en zet de datum bij **Nagekeken**.
+3. Online diensten die op elk toestel werken (bv. Google AI Studio) zet je bij het toestel waar de eigenaar ze gebruikt.
