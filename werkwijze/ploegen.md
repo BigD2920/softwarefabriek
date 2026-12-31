@@ -31,6 +31,20 @@ Geïnventariseerd door Perplexity op 30-12-2026 via de gekoppelde laptop: alleen
 
 Snelkoppelingen: map `Mijn AI-apps` op het bureaublad van de laptop (30-12-2026 aangevuld met Aider, Qwen Code, Goose en Copilot CLI). Elke terminal-snelkoppeling start een PowerShell-venster met die AI; alle opdrachten bestaan op de laptop.
 
+### In Orchestrator (laptop)
+
+Orchestrator = **Orchestrator.inc 0.16.3** ([aoagents/agent-orchestrator](https://github.com/aoagents/agent-orchestrator)), een programma dat parallelle sessies van coding-agents opstart en bewaakt. Bron: `ao agent ls` op 30-12-2026 (alleen gelezen, niets gestart). "Authorized" is wat Orchestrator zelf meldt; **niemand heeft een taak gedraaid**, dus aantoonbaar bruikbaar is nog geen enkele.
+
+| Status volgens Orchestrator | AI's |
+|---|---|
+| Geïnstalleerd, aangemeld (authorized) | Agy (Antigravity), Autohand, Codex, Continue, Crush, Goose, Kilo Code, Kimi, Kiro, OpenHands, Pi, Qwen Code |
+| Geïnstalleerd, ingesteld maar niet nagekeken | Aider, Claude Code, Gemini CLI, MiMo Code, Tau |
+| Geïnstalleerd, aanmelding onbekend | Amp, Auggie, Cline, GitHub Copilot, Cursor, DeepSeek, Droid, Kimchi, MiniMax Code, OMP, Open Interpreter, OpenCode, Mistral Vibe |
+| Geïnstalleerd, moet nog aanmelden | Command Code |
+| Niet geïnstalleerd voor Orchestrator | Freebuff (wel als losse app), Perplexity, en andere uit de catalogus |
+
+Te inventariseren: welke AI's echt een taak afwerken (proefopdracht zonder kosten, door de eigenaar gestart).
+
 ## Huis-pc-ploeg
 
 | AI | Starten | Sterk in | Limiet | Nagekeken |
