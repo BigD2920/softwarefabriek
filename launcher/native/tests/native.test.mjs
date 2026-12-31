@@ -5,6 +5,7 @@ import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { bouwPakket } from "../scripts/pack.mjs";
+import { androidPreviewGradle } from "../scripts/android-target.mjs";
 import { SYNC_SOORT, SYNC_STATUS, leesVoorkeurProfiel, leesSyncSnapshot, planProfielSync } from "../web/sync-contract.mjs";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -38,7 +39,7 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
   const bridge = await import(pathToFileURL(join(dist,"launcher/native-bridge.mjs")).href);
   assert.equal(bridge.veiligNativeAdres("https://example.test/a"),"https://example.test/a");
   assert.equal(bridge.veiligNativeAdres("http://localhost:3000"),"http://localhost:3000/");
-  for(const bad of ["javascript:alert(1)","https://user:pass@example.test","http://example.test","https://tauri.localhost/","https://ipc.localhost","file:///tmp/x","https://example.test/a b","https://example.test/\\a"]) assert.equal(bridge.veiligNativeAdres(bad),null,bad);
+  for(const bad of ["javascript:alert(1)","https://user:pass@example.test","http://example.test","https://tauri.localhost/","https://ipc.localhost","https://TAURI.localhost./","https://ipc.localhost./","file:///tmp/x","https://example.test/a b","https://example.test/\\a"]) assert.equal(bridge.veiligNativeAdres(bad),null,bad);
   const calls=[],status={textContent:""},win={__TAURI__:{core:{invoke:async (...args)=>calls.push(args)}}};
   const doc={getElementById:()=>status,addEventListener:()=>{}};
   const b=bridge.installeerBridge(win,doc);
@@ -47,12 +48,18 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
   assert.deepEqual(calls,[["open_external",{url:"https://example.test/"}]]);
   assert.equal(await b.open("file:///x"),false);
   assert.equal(calls.length,1);
+  const backup=JSON.parse(bridge.maakAdresBackup(JSON.stringify({soort:"softwarefabriek-launcher-v1",adressen:{jobhunter:"https://example.test/privaat"},testadressen:{jobhunter:"https://example.test/demo"},wacht:[{app:"jobhunter",tekst:"synthetische privénotitie"}],tellers:{jobhunter:22},volgorde:["jobhunter"],laatst:["jobhunter"]})));
+  assert.deepEqual(Object.keys(backup),["soort","adressen","testadressen"]);
+  assert(!JSON.stringify(backup).includes("privénotitie"));
+  assert.equal(bridge.maakAdresBackup("invalid"),null);
   // A mounted catalog is not silently packaged without a reviewed assetregister.
   const canonical = await bron("launcher/scherm.mjs");
   await writeFile(join(map,"launcher/scherm.mjs"),canonical.toString()+"\nimport './ontwerpen/galerij.mjs';");
   await assert.rejects(bouwPakket(map,join(map,"launcher/native")),/Galerijruntime ontbreekt/);
   // Old successful dist stays present after a failed validation.
   assert.equal(await readFile(join(dist,"launcher/index.html"),"utf8"),html);
+  await writeFile(join(map,"launcher/scherm.mjs"),canonical.toString()+"\nimport \"./later-module.mjs\";");
+  await assert.rejects(bouwPakket(map,join(map,"launcher/native")),/Runtime-import ontbreekt/);
   await writeFile(join(map,"launcher/scherm.mjs"),canonical);
   await writeFile(join(map,"launcher/index.html"),"no canonical hook");
   await assert.rejects(bouwPakket(map,join(map,"launcher/native")),/Canonical launcher-hook/);
@@ -117,4 +124,18 @@ test("native config and ACL are isolated, no remote capability, no sync endpoint
   assert.equal(acl.local,true);
   assert.equal(config.plugins,undefined);
   assert.equal(planProfielSync(null).actie,"geblokkeerd");
+});
+
+test("native profile registry accepts all canonical app IDs, own launcher may be filtered by UI",async()=>{
+  const ids=JSON.parse(await bron("apps/overzicht.json")).map(a=>a.id);
+  assert(ids.includes("launcher"));
+  assert.equal(leesVoorkeurProfiel({...prefs,appVolgorde:ids}).appVolgorde.length,ids.length);
+});
+test("Android preview SDK adaptation is explicit and fails closed on unknown template",()=>{
+  const template="android {\n    compileSdk = 37\n    defaultConfig {\n        minSdk = 21\n        targetSdk = 37\n    }\n}";
+  const a=androidPreviewGradle(template);
+  assert.match(a,/compileSdk = 36/); assert.match(a,/targetSdk = 36/); assert.match(a,/minSdk = 21/);
+  assert.equal(androidPreviewGradle(a),a);
+  assert.throws(()=>androidPreviewGradle(template.replace("targetSdk = 37","targetSdk = 35")),/template gewijzigd/);
+  assert.throws(()=>androidPreviewGradle(template+"\ncompileSdk = 37"),/template gewijzigd/);
 });

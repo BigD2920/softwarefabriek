@@ -1,7 +1,7 @@
 // Fase 1 sync-contract: uitsluitend niet-gevoelige voorkeuren; geen netwerk, accountlogin of token.
 export const SYNC_SOORT = "softwarefabriek-native-profiel-v1";
 export const SYNC_STATUS = "niet-gekoppeld";
-const APP_IDS = ["hey-lola", "the-council", "jobhunter", "teampulse", "studybuddy", "sneakpeak", "webshop-projectplanner", "tradebot"];
+const APP_IDS = ["hey-lola", "the-council", "launcher", "jobhunter", "teampulse", "studybuddy", "sneakpeak", "webshop-projectplanner", "tradebot"];
 const VELDEN = ["thema", "taal", "tekstgrootte", "minderBeweging", "appVolgorde"];
 const record = x => x !== null && typeof x === "object" && (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null);
 const exact = (x, keys) => record(x) && Object.keys(x).length === keys.length && keys.every(k => Object.hasOwn(x,k));

@@ -9,7 +9,8 @@ fn external_url(raw: &str) -> Option<Url> {
     let url = Url::parse(raw).ok()?;
     if !url.username().is_empty() || url.password().is_some() { return None; }
     let host = url.host_str()?;
-    if host == "tauri.localhost" || host == "ipc.localhost" { return None; }
+    let normalized_host = host.trim_end_matches('.').to_ascii_lowercase();
+    if matches!(normalized_host.as_str(), "tauri.localhost" | "ipc.localhost") { return None; }
     if url.scheme() == "https" && raw.starts_with("https://") {
         return Some(url);
     }
@@ -40,7 +41,7 @@ fn open_external(app: tauri::AppHandle, url: String) -> Result<(), String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
         .invoke_handler(tauri::generate_handler![open_external])
         .setup(|app| {
             let config = app.config().app.windows.iter().find(|c| c.label == "main")
@@ -67,7 +68,7 @@ mod tests {
         }
         for bad in ["javascript:alert(1)", "file:///tmp/test", "mailto:a@example.test",
             "http://example.test", "https://name:secret@example.test", "https://tauri.localhost",
-            "https://ipc.localhost", "https://example.test/a b", "https://example.test/\\a"] {
+            "https://ipc.localhost", "https://TAURI.localhost.", "https://ipc.localhost./", "https://example.test/a b", "https://example.test/\\a"] {
             assert!(external_url(bad).is_none(), "{bad}");
         }
     }

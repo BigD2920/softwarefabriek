@@ -41,9 +41,11 @@ jobs:
       - name: Generate native icons
         run: npm run tauri -- icon icon.svg
       - name: Test Rust URL and navigation boundaries
-        run: cargo test --manifest-path src-tauri/Cargo.toml
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
       - name: Build unsigned Windows preview installers
         run: npm run tauri -- build
+      - name: Check committed Rust lockfile unchanged
+        run: git diff --exit-code -- src-tauri/Cargo.lock
       - name: Retain Windows preview installers (not release)
         uses: actions/upload-artifact@v4
         with:
@@ -76,7 +78,7 @@ jobs:
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0" "ndk;28.2.13676358"
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
           echo "NDK_HOME=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_HOME=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
@@ -87,10 +89,14 @@ jobs:
           npm run pack
       - name: Initialize mobile project
         run: npm run tauri -- android init --ci
+      - name: Set checked Android preview SDK 36 (runner does not offer API 37)
+        run: node scripts/android-target.mjs
       - name: Generate native icons
         run: npm run tauri -- icon icon.svg
       - name: Build installable debug ARM64 APK
         run: npm run tauri -- android build --apk true --debug --target aarch64
+      - name: Check committed Rust lockfile unchanged
+        run: git diff --exit-code -- src-tauri/Cargo.lock
       - name: Retain debug APK (not release)
         uses: actions/upload-artifact@v4
         with:

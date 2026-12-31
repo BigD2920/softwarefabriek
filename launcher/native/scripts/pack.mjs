@@ -1,6 +1,6 @@
 // Pakketbouw: uitsluitend vaste canonical runtimebestanden, géén repo-tree, gebruikersbestanden of privé-URLs.
 import { readFile, writeFile, mkdir, rm, rename, lstat, realpath } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 
@@ -9,7 +9,7 @@ const NATIVE = fileURLToPath(new URL("../", import.meta.url));
 const VAST = ["launcher/index.html", "launcher/kern.mjs", "launcher/scherm.mjs", "apps/overzicht.json"];
 const EXTRA = ["launcher/werkstroom.mjs", "studio-kit/studio-kit.css", "studio-kit/studio-kit.js",
   "launcher/ontwerpen/kern.mjs", "launcher/ontwerpen/galerij.mjs", "launcher/ontwerpen/galerij.css"];
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'";
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
 const HOOK = '<script type="module" src="scherm.mjs"></script>';
 const HASH = bytes => createHash("sha256").update(bytes).digest("hex");
 
@@ -28,6 +28,22 @@ async function lees(root, pad, verplicht = true) {
   } catch (e) {
     if (!verplicht && e.code === "ENOENT") return null;
     throw e;
+  }
+}
+function controleerGebundeldeImports(bestanden) {
+  function vereist(pad,spec) {
+    if (!spec.startsWith("./") && !spec.startsWith("../") && !/^[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)*$/.test(spec)) throw new Error("Onbekend runtime-importpad");
+    const doel=posix.normalize(posix.join(posix.dirname(pad),spec));
+    if (doel.startsWith("../") || !bestanden.has(doel)) throw new Error("Runtime-import ontbreekt in vaste package-allowlist: "+doel);
+  }
+  for(const [pad,bytes] of bestanden) {
+    if (/\.(?:mjs|js)$/.test(pad)) {
+      const source=bytes.toString("utf8");
+      for(const m of source.matchAll(/(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)["'](\.{1,2}\/[^"'?#]+)["']/g)) vereist(pad,m[1]);
+    } else if(pad==="launcher/index.html") {
+      const source=bytes.toString("utf8");
+      for(const m of source.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)=["']([^"']+)["']/gi)) vereist(pad,m[1]);
+    }
   }
 }
 function vervangEen(tekst, match, nieuw) {
@@ -79,6 +95,7 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
   for (const naam of ["native-entry.mjs", "native-bridge.mjs"]) bestanden.set("launcher/" + naam, await lees(root, "launcher/native/web/" + naam));
   // Root is één lokale entry; er is geen dev-/runtime-webserver, redirect of internet nodig.
   bestanden.set("index.html", Buffer.from('<!doctype html><html lang="nl"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=launcher/index.html"><title>De Softwarefabriek</title></html>'));
+  controleerGebundeldeImports(bestanden);
   const manifest = [...bestanden.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([pad, bytes]) => ({ pad, sha256: HASH(bytes), bytes: bytes.length }));
   bestanden.set("native-build.json", Buffer.from(JSON.stringify({ schemaVersion: 1, galleryMounted: galerie, entries: manifest }, null, 2)));
   await rm(tmp, { recursive: true, force: true });
