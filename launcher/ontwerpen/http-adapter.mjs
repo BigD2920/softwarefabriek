@@ -5,6 +5,7 @@ import { lstat, open, realpath } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { maakJobHunterAssetregister, maakKandidaatAssetregister } from "./assetregister.mjs";
 import { leesIndex, leesReferentie, leesKandidaat, LIMIET } from "./kern.mjs";
+import { KANDIDAAT_PINS } from "./kandidaat-pins.mjs";
 const BASE="/launcher/ontwerpen";
 const JSON_TYPE="application/json; charset=utf-8", PNG_TYPE="image/png";
 const MODULE="text/javascript; charset=utf-8", CSS="text/css; charset=utf-8", HTML="text/html; charset=utf-8";
@@ -21,9 +22,9 @@ const STATIC=Object.freeze({
 const CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 const HEADERS=Object.freeze({"X-Content-Type-Options":"nosniff","Cache-Control":"no-store","Content-Security-Policy":CSP,"Cross-Origin-Resource-Policy":"same-origin","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY"});
 const GROUPS=Object.freeze([
- {appId:"jobhunter",scope:"selected-reference",index:"index.json",count:13},
- {appId:"jobhunter",scope:"not-selected",index:"candidate-index-r03.json",count:7},
- {appId:"softwarefabriek",scope:"not-selected",index:"candidate-index-r01.json",count:17}
+ {appId:"jobhunter",scope:"selected-reference",expectedCount:13},
+ {appId:"jobhunter",scope:"not-selected",expectedCount:KANDIDAAT_PINS.jobhunter.count},
+ {appId:"softwarefabriek",scope:"not-selected",expectedCount:KANDIDAAT_PINS.softwarefabriek.count}
 ].map(Object.freeze));
 export const isOntwerpRoute=raw=>typeof raw==="string"&&(raw===BASE||raw.startsWith(BASE+"/"));
 const literal=raw=>typeof raw==="string"&&/^\/launcher\/ontwerpen(?:\/[a-z0-9._-]+)*\/?$/.test(raw)&&!raw.split("/").some(part=>part==="."||part==="..");
@@ -80,31 +81,40 @@ async function maakStatischeSnapshot(root){
  * No disk lookup per request, no dynamic path construction from HTTP input.
  */
 export async function bouwOntwerpCatalogus(projectRoot){
- const root=await realpath(resolve(projectRoot)), sections=[], assets=new Map();
+ const root=await realpath(resolve(projectRoot)), sections=[], assets=new Map(), identities=new Set(), hashes=new Set();
  for(const groep of GROUPS){
    try{
-     const reg=groep.scope==="selected-reference"?await maakJobHunterAssetregister({projectRoot:root}):await maakKandidaatAssetregister({projectRoot:root,appId:groep.appId});
-     if(reg.appId!==groep.appId||reg.paths.length!==1+groep.count*2)throw Error();
-     const index=leesIndex(reg.zoek(groep.index)?.bytes.toString("utf8"),groep.appId);
-     if(!index||index.entries.length!==groep.count)throw Error();
-     const items=[], pending=new Map(), parser=groep.scope==="selected-reference"?leesReferentie:leesKandidaat;
-     for(const item of index.entries){
-       if(item.selectionStatus!==groep.scope)throw Error();
-       const m=reg.zoek(item.manifest),ref=parser(m?.bytes.toString("utf8"),groep.appId,item);
-       if(!ref)throw Error();
-       const asset=reg.zoek(ref.assetPath);
-       if(!asset||asset.mediaType!==PNG_TYPE||asset.sha256!==ref.assetSha256)throw Error();
-       const route=BASE+"/assets/"+groep.appId+"/"+groep.scope+"/"+ref.assetPath;
-       if(pending.has(route)||assets.has(route))throw Error();
-       pending.set(route,{bytes:asset.bytes,mediaType:PNG_TYPE,sha256:asset.sha256});
-       // D1 safe projection only. Never return raw manifests, source paths or arbitrary text.
-       items.push({appId:ref.appId,candidateId:ref.candidateId,roundId:ref.roundId,version:ref.version,
-         parentVersion:ref.parentVersion,assetSha256:ref.assetSha256,assetPath:ref.assetPath,manifestPath:ref.manifestPath,
-         width:ref.width,height:ref.height,panels:ref.panels,mediaType:ref.mediaType,referenceOnly:true,functional:"not-tested"});
+     const selected=groep.scope==="selected-reference";
+     const reg=selected?await maakJobHunterAssetregister({projectRoot:root}):await maakKandidaatAssetregister({projectRoot:root,appId:groep.appId});
+     const indexes=selected?["index.json"]:reg.indexPaths;
+     if(reg.appId!==groep.appId||!Array.isArray(indexes)||indexes.length<1||new Set(indexes).size!==indexes.length||
+       (!selected&&reg.candidateCount!==groep.expectedCount)||reg.paths.length!==indexes.length+groep.expectedCount*2)throw Error();
+     const items=[], pending=new Map(), pendingIds=new Set(), pendingHashes=new Set(), parser=selected?leesReferentie:leesKandidaat;
+     for(const indexPath of indexes){
+       const index=leesIndex(reg.zoek(indexPath)?.bytes.toString("utf8"),groep.appId);
+       if(!index||index.entries.length<1)throw Error();
+       for(const item of index.entries){
+         if(item.selectionStatus!==groep.scope||items.length>=groep.expectedCount)throw Error();
+         const m=reg.zoek(item.manifest),ref=parser(m?.bytes.toString("utf8"),groep.appId,item);
+         if(!ref)throw Error();
+         const asset=reg.zoek(ref.assetPath);
+         if(!asset||asset.mediaType!==PNG_TYPE||asset.sha256!==ref.assetSha256)throw Error();
+         const route=BASE+"/assets/"+groep.appId+"/"+groep.scope+"/"+ref.assetPath;
+         const id=[ref.appId,ref.candidateId,ref.version].join(":"),hash=ref.appId+":"+ref.assetSha256;
+         if(pending.has(route)||assets.has(route)||pendingIds.has(id)||identities.has(id)||pendingHashes.has(hash)||hashes.has(hash))throw Error();
+         pending.set(route,{bytes:asset.bytes,mediaType:PNG_TYPE,sha256:asset.sha256});pendingIds.add(id);pendingHashes.add(hash);
+         // D1 safe projection only. Never return raw manifests, source paths or arbitrary text.
+         items.push({appId:ref.appId,candidateId:ref.candidateId,roundId:ref.roundId,version:ref.version,
+           parentVersion:ref.parentVersion,assetSha256:ref.assetSha256,assetPath:ref.assetPath,manifestPath:ref.manifestPath,
+           width:ref.width,height:ref.height,panels:ref.panels,mediaType:ref.mediaType,referenceOnly:true,functional:"not-tested"});
+       }
      }
+     if(items.length!==groep.expectedCount)throw Error();
      for(const [route,asset] of pending)assets.set(route,asset);
-     sections.push({appId:groep.appId,scope:groep.scope,state:"ready",items});
-   }catch{sections.push({appId:groep.appId,scope:groep.scope,state:"unavailable",items:[]});}
+     for(const id of pendingIds)identities.add(id);
+     for(const hash of pendingHashes)hashes.add(hash);
+     sections.push({appId:groep.appId,scope:groep.scope,expectedCount:groep.expectedCount,state:"ready",items});
+   }catch{sections.push({appId:groep.appId,scope:groep.scope,expectedCount:groep.expectedCount,state:"unavailable",items:[]});}
  }
  const body=Buffer.from(JSON.stringify({schemaVersion:1,kind:"static-design-corpus",sections}));
  if(body.length>LIMIET.json)throw Error();
