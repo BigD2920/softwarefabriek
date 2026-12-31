@@ -96,7 +96,9 @@ function clean(r){return {agentId:r.agentId,family:r.family,routeId:r.routeId,po
 // A plan is advisory, even if a candidate and critic are available. No caller
 // may run it without an atomic recheck, lease, privacy scan/bytes and human
 // authorization of the underlying safe route. No actual provider call here.
-export function planOntwerproute({task,preflight,worker,routes,pools,now}={}) {
+export function planOntwerproute(input={}) {
+  if(!plain(input))return deny("ongeldige-werkbon");
+  const {task,preflight,worker,routes,pools,now}=input;
   const ms=instant(now);
   if(!Number.isFinite(ms)||!plain(task)||!id(task.taskId)||!CAPS.has(task.capability)||
      !hash(task.benchmarkHash)||task.extraCostMaxEur!==0||task.monthCostMaxEur!==0||

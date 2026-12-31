@@ -115,3 +115,5 @@ test("already reserved task anywhere, duplicate register IDs fail closed",()=>{
   const d=data();d.pools[0].reservations=[{id:"lease-1",taskId:"job-1",units:1}];assert.equal(planOntwerproute(d).reason,"werkbon-al-gereserveerd");
   d.pools[0].reservations=[];d.routes.push(d.routes[0]);assert.equal(planOntwerproute(d).reason,"ongeldig-register");
 });
+
+test("malformed top-level input fails closed",()=>{for(const input of [null,[],true,"invalid",5])assert.equal(planOntwerproute(input).reason,"ongeldige-werkbon");});
