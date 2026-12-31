@@ -34,6 +34,14 @@ jobs:
           npm run build
           npm test
           node --test ../server/eigenaar/eigenaar.test.cjs
+      - name: Verify locked native dependency graph
+        run: cargo metadata --locked --manifest-path src-tauri/Cargo.toml --format-version 1 > $null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jobhunter-followup-cargo-lock
+          path: apps/jobhunter/standalone/src-tauri/Cargo.lock
+          if-no-files-found: error
+          retention-days: 14
       - name: Real local Chromium UI smoke (synthetic only)
         shell: pwsh
         run: |
@@ -41,13 +49,22 @@ jobs:
           $chrome = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $chrome) { throw 'Installed Chromium/Chrome not found' }
           $env:CHROMIUM_PATH = $chrome
+          $env:NATIVE_SCREENSHOTS_DIR = 'test-screenshots'
           node test/native.browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jobhunter-visual-preview-screens
+          path: apps/jobhunter/standalone/test-screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
       - name: Generate project icon
         run: npm run tauri -- icon ../app/icon.svg
       - name: Native boundary tests (no credentials or network)
-        run: cargo test --manifest-path src-tauri/Cargo.toml
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
       - name: Build unsigned Windows preview installers
         run: npm run tauri -- build
+      - name: Verify the native lock did not drift
+        run: git diff --exit-code -- src-tauri/Cargo.lock
       - uses: actions/upload-artifact@v4
         with:
           name: jobhunter-windows-preview
@@ -95,6 +112,8 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           npm test
+      - name: Verify locked native dependency graph
+        run: cargo metadata --locked --manifest-path src-tauri/Cargo.toml --format-version 1 > /dev/null
       - name: Generate project icon and initialize Android
         run: |
           npm run tauri -- icon ../app/icon.svg
@@ -107,6 +126,8 @@ jobs:
           test -d "$ANDROID_HOME/platforms/android-36"
       - name: Build own Android debug APK (arm64)
         run: npm run tauri -- android build --apk true --debug --target aarch64
+      - name: Verify the native lock did not drift
+        run: git diff --exit-code -- src-tauri/Cargo.lock
       - uses: actions/upload-artifact@v4
         with:
           name: jobhunter-android-preview-arm64
