@@ -41,7 +41,7 @@ Mag je een opdracht niet draaien, gebruik dan `opdracht` en `por`: die lopen via
 De laptop spreekt elk uur zelf de AI's aan die stilliggen. De stand van Hey Lola staat daar ook in `C:\Users\difig\council-bouw\fabriek\lola\verslag.md`.
 
 ## Volgorde en klaar
-Eerst Hey Lola, dan De Softwarefabriek, StudyBuddy, JobHunter, de rest. Een taak is klaar als `stand` dat zegt, niet als een AI dat zegt. De stappen van Hey Lola worden op de laptop vanzelf gebouwd, nagekeken en samengevoegd: daar hoef je alleen te kijken of het aantal stijgt.
+De vaste volgorde van BigD blijft gelden (README.md, LEES_DIT_EERST.md §3): 1) Drive en sollicitaties: de managers keuren vacatures goed of af, met toegang en volgens de regels in de Drive (noodstop eerst); 2) denktank; 3) apps. Binnen de apps: eerst Hey Lola, dan De Softwarefabriek, StudyBuddy, JobHunter, de rest. Hey Lola afmaken verdringt stap 1 en 2 niet. Een taak is klaar als `stand` dat zegt, niet als een AI dat zegt. De stappen van Hey Lola worden op de laptop vanzelf gebouwd, nagekeken en samengevoegd: daar hoef je alleen te kijken of het aantal stijgt.
 
 ## Mag niet
 - Iets naar `main` brengen. De werkversie heet `ploeg/samen`. Naar `main` gaat ze via BigD of Claude (Perplexity pas na aparte toestemming van BigD, zie [5-managers.md](../../werkwijze/5-managers.md)), en alleen nagekeken door een andere AI.
