@@ -1,5 +1,7 @@
-// Service worker: de launcher start ook zonder netwerk meteen op (gsm-gevoel, < 2 s).
+// Service worker: netwerk eerst, cache als terugval. Geen oude code voor altijd.
 const CACHE = "softwarefabriek-gsm-v1";
+// ../apps/overzicht.json ligt buiten scope (/launcher/): wordt bij install geprecacht,
+// en bijOffline gelezen door gsm.mjs uit caches.match (fetch-events buiten scope komen niet aan).
 const SHELL = [
   "./", "./index.html", "./scherm.mjs", "./kern.mjs", "./gsm.mjs", "./gsm-kern.mjs",
   "./manifest.webmanifest", "./icoon-192.png", "./icoon-512.png", "../apps/overzicht.json",
@@ -24,28 +26,11 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
-  if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req).then((res) => {
-        if (res.ok) {
-          const kopie = res.clone();
-          caches.open(CACHE).then((c) => c.put(new URL("./index.html", self.registration.scope), kopie));
-        }
-        return res;
-      }).catch(() => caches.match(new URL("./index.html", self.registration.scope)))
-    );
-    return;
-  }
-  const isLijst = new URL(req.url).pathname.endsWith("/apps/overzicht.json");
+  const sleutel = req.mode === "navigate" ? new URL("./index.html", self.registration.scope) : req;
   event.respondWith(
-    isLijst
-      ? fetch(req).then((res) => {
-          if (res.ok) { const kopie = res.clone(); caches.open(CACHE).then((c) => c.put(req, kopie)); }
-          return res;
-        }).catch(() => caches.match(req))
-      : caches.match(req).then((uitCache) => uitCache || fetch(req).then((res) => {
-          if (res.ok) { const kopie = res.clone(); caches.open(CACHE).then((c) => c.put(req, kopie)); }
-          return res;
-        }))
+    fetch(req).then((res) => {
+      if (res.ok) caches.open(CACHE).then((c) => c.put(sleutel, res.clone())).catch(() => {});
+      return res;
+    }).catch(() => caches.match(sleutel))
   );
 });

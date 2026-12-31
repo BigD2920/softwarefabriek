@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { doelApp, gedeeldeLink, herstelWeergave, invoerZichtbaar, manifest, onthoudWeergave, terugActie } from "../gsm-kern.mjs";
+import { doelApp, gedeeldeLink, herstelActie, herstelWeergave, invoerZichtbaar, manifest, onthoudWeergave, terugActie } from "../gsm-kern.mjs";
 
 const root = new URL("..", import.meta.url);
 const apps = JSON.parse(fs.readFileSync(new URL("../../apps/overzicht.json", import.meta.url), "utf8"));
@@ -43,6 +43,10 @@ test("gedeelde link is alleen een veilige https-link", () => {
   for (const slecht of ["javascript:alert(1)", "http://voorbeeld.test/x", "http://localhost:3000", "data:text/html,x", ""]) {
     assert.equal(gedeeldeLink(new URLSearchParams({ url: slecht })), null, slecht);
   }
+  assert.deepEqual(gedeeldeLink(new URLSearchParams({ text: "Kijk eens https://vdab.be/vacature/2." })), {
+    url: "https://vdab.be/vacature/2", tekst: "Kijk eens .",
+  });
+  assert.equal(gedeeldeLink(new URLSearchParams({ title: "Geen link", text: " alleen tekst" })), null);
 });
 
 test("snelkoppeling of gedeelde link bepaalt de app die meteen opent", () => {
@@ -53,6 +57,7 @@ test("snelkoppeling of gedeelde link bepaalt de app die meteen opent", () => {
   });
   assert.equal(doelApp(new URLSearchParams("app=jobhunter"), apps, stand).adres, null);
   assert.equal(doelApp(new URLSearchParams("app=onbekend"), apps, stand), null);
+  assert.equal(doelApp(new URLSearchParams("app=studybuddy"), apps, { adressen: { studybuddy: "javascript:alert(1)" } }).adres, null);
 });
 
 test("terugknop sluit eerst het venster, dan naar Mijn apps, dan pas de app", () => {
@@ -67,6 +72,28 @@ test("de huidige plek overleeft een telefoontje, vreemde inhoud wordt genegeerd"
   assert.deepEqual(herstelWeergave("{kapot"), null);
   assert.deepEqual(herstelWeergave('{"zoek":42,"scroll":-5}'), { zoek: "", scroll: 0, app: "", dialoog: "" });
   assert.equal(JSON.parse(onthoudWeergave({ zoek: "x".repeat(300) })).zoek.length, 100);
+});
+
+test("herstel na een onderbreking brengt de dialoog en terugknop terug", () => {
+  assert.deepEqual(herstelActie(null), { toonTerug: false, dialoog: "" });
+  assert.deepEqual(herstelActie(herstelWeergave(onthoudWeergave({ zoek: "x", scroll: 40, app: "jobhunter", dialoog: "werk" }))), {
+    toonTerug: true, dialoog: "werk",
+  });
+  assert.deepEqual(herstelActie(herstelWeergave(onthoudWeergave({ zoek: "x", scroll: 40 }))), {
+    toonTerug: false, dialoog: "",
+  });
+});
+
+test("de service worker is network-first en valt terug op de precache", () => {
+  const sw = lees("sw.mjs");
+  assert.ok(sw.includes("../apps/overzicht.json"), "app-lijst moet geprecacht worden");
+  assert.ok(sw.indexOf("fetch(req)") < sw.indexOf("caches.match(sleutel)"), "netwerk vóór cache");
+  assert.ok(!sw.includes("uitCache ||"), "geen cache-first");
+  const gsm = lees("gsm.mjs");
+  assert.ok(gsm.includes("leesStand(localStorage.getItem(SLEUTEL))"), "opslag via kern.mjs");
+  assert.ok(gsm.includes("if (!adres) return null;"), "onveilig adres weigeren");
+  assert.ok(gsm.includes("caches.match(url)"), "cache terugval voor app-lijst buiten SW-scope");
+  assert.ok(gsm.includes("if (appActief) history.pushState"), "geen valse app-stap bij sluiten dialoog");
 });
 
 test("het toetsenbord bedekt geen invoerveld", () => {

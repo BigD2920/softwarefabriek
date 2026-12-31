@@ -43,15 +43,20 @@ export function manifest(apps) {
   };
 }
 
-/** Een gedeelde link uit de browser (Web Share Target). Alleen https, geen lokaal adres. */
+/** Een gedeelde link uit de browser (Web Share Target). Alleen https, geen lokaal adres.
+ *  Sommige deelbronnen zetten de link in text of title in plaats van url. */
 export function gedeeldeLink(params) {
-  const ruw = params instanceof URLSearchParams ? params.get("url") : params?.url;
-  if (!ruw) return null;
-  const adres = veiligAdres(ruw);
-  if (!adres || !adres.startsWith("https://")) return null;
   const tekstRuw = params instanceof URLSearchParams ? params.get("text") ?? params.get("title") : params?.text ?? params?.title;
   const tekst = typeof tekstRuw === "string" ? tekstRuw.trim().slice(0, MAX_TEKST) : "";
-  return { url: adres, tekst };
+  const ruw = params instanceof URLSearchParams ? params.get("url") : params?.url;
+  let kandidaat = typeof ruw === "string" ? ruw.trim() : "";
+  if (!kandidaat) {
+    const gevonden = `${tekst} ${params instanceof URLSearchParams ? params.get("title") ?? "" : params?.title ?? ""}`.match(/https:\/\/[^\s<>"']+/);
+    kandidaat = gevonden ? gevonden[0].replace(/[.,;!?]+$/, "") : "";
+  }
+  const adres = veiligAdres(kandidaat);
+  if (!adres || !adres.startsWith("https://")) return null;
+  return { url: adres, tekst: tekst.replace(kandidaat, "").trim() };
 }
 
 /** Wat moet er meteen openen na een snelkoppeling of een gedeelde link? */
@@ -62,7 +67,7 @@ export function doelApp(params, apps, stand) {
   if (typeof id !== "string" || !ID.test(id)) return null;
   const app = apps.find((a) => a.id === id);
   if (!app) return null;
-  const adres = stand?.adressen?.[app.id] ?? veiligAdres(app.start);
+  const adres = veiligAdres(stand?.adressen?.[app.id] ?? app.start);
   return adres ? { id: app.id, adres, gedeeld: null } : { id: app.id, adres: null, gedeeld: null };
 }
 
@@ -96,6 +101,12 @@ export function herstelWeergave(tekst) {
   } catch {
     return null;
   }
+}
+
+/** Wat moet na een onderbreking (telefoontje) terugkomen? */
+export function herstelActie(weergave) {
+  if (!weergave) return { toonTerug: false, dialoog: "" };
+  return { toonTerug: !!weergave.app, dialoog: weergave.dialoog || "" };
 }
 
 /** Hoeveel moet het scherm scrollen zodat het toetsenbord geen invoerveld bedekt? */
