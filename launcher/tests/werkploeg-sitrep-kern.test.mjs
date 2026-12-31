@@ -84,3 +84,10 @@ test("actual optional canonical device inventory, when present after its own app
  assert.deepEqual(d.devices.map(x=>[x.id,x.installedCount,x.registeredCount]),canonical.devices.map(x=>[x.id,x.installedCommands.length,x.registeredSessions.total]));
  assert.ok(d.devices.every(x=>x.availability==="unknown"&&x.availableVerified===0));
 });
+
+test("a valid slug matching an inherited Object property never invents a proposed role",()=>{
+ const raw=fixture();raw.scores[0].name="constructor";const d=leesSitrep(raw,{now});
+ const row=d.rows.find(x=>x.name==="constructor");assert.ok(row);assert.equal(row.role,null);
+ assert.deepEqual(row.evidenceGroups,["code"]);assert.deepEqual(row.categories,["code"]);
+ assert.equal(row.label,"constructor");
+});
