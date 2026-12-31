@@ -1,7 +1,7 @@
 import { SLEUTEL, leesStand, legeStand } from "./kern.mjs";
 import { veiligNativeAdres } from "./native-bridge.mjs";
 import { installeerWerkploeg } from "./werkploeg-entry.mjs";
-import { monteerOntwerpbibliotheek, mountIdeeen, monteerSitrep } from "./native-tabs.mjs";
+import { monteerOntwerpbibliotheek, mountIdeeen, monteerSitrep, laadCorpus, maakBeeldResolver, controleerReferentieBytes, nativeGalleryFiles } from "./native-tabs.mjs";
 
 const TAKEN="https://github.com/BigD2920/softwarefabriek/issues/357";
 const STUDIO="https://github.com/BigD2920/softwarefabriek/issues/469";
@@ -45,6 +45,17 @@ export function veiligeAppLink(app,stand){
   if(app.start)return {url:app.start,bron:"Registerlink · niet gecontroleerd"};
   return null;
 }
+// Tauri static protocol may omit length/charset; use exact immutable package metadata, never arbitrary paths.
+export function maakNativeGalerijFetcher(fetcher,files){
+  return async(path,opts={})=>{
+    const admissible=typeof path==="string"&&(path==="./corpus.json"||/^\.\/assets\/[a-z0-9]+(?:-[a-z0-9]+)*\/(?:selected-reference|not-selected)\/[a-z0-9]+(?:-[a-z0-9]+)*\/v[1-9][0-9]*\/reference\.png$/.test(path));
+    const item=admissible&&files&&Object.hasOwn(files,path)?files[path]:null;if(!item||!Number.isSafeInteger(item.bytes)||item.bytes<1||item.bytes>2*1024*1024||!["image/png","application/json; charset=utf-8"].includes(item.type))throw Error("Onbekend pakketbeeld");
+    const target=new URL("./ontwerpen/"+path.slice(2),import.meta.url),res=await fetcher(target,{...opts,redirect:"error",credentials:"same-origin"});
+    const type=res.headers.get("content-type")?.toLowerCase(),length=res.headers.get("content-length");
+    if(res.status!==200||res.redirected||res.url&&new URL(res.url).href!==target.href||!(type===item.type||item.type.startsWith("application/json")&&type==="application/json")||length!==null&&length!==String(item.bytes)||!res.body)throw Error("Onbekende pakketrespons");
+    const headers=new Headers({"content-type":item.type,"content-length":String(item.bytes)});return {status:200,redirected:false,headers,body:res.body};
+  };
+}
 export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(win),opslag}={}){
   if(opslag===undefined)try{opslag=win.localStorage;}catch{opslag=null;}
   const archiefMain=doc.querySelector("main");if(!archiefMain||doc.getElementById("sf-native-shell"))return null;const oudeVerborgen=archiefMain.hidden;
@@ -69,7 +80,16 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   const feedback=el("p","sf-feedback","");feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");work.append(feedback);
   shell.append(nav,work);archiefMain.hidden=true;doc.body.append(shell);
   let current="",apps=null,rawApps=null,appLoad=null,fout=false,query="",group="",workforce=null,sitrep=null,sitrepHost=null,gallery=null,ideas=null,closed=false,token=0;
-  let archiefOpen=false,selectedApp=null,styleApp=null,activeStyleApp=null;
+  let archiefOpen=false,selectedApp=null,styleApp=null,activeStyleApp=null,previewUrl=null,previewAbort=null;
+  const galleryFetcher=maakNativeGalerijFetcher(fetcher,nativeGalleryFiles);
+  function stopPreview(){previewAbort?.abort();previewAbort=null;if(previewUrl){win.URL.revokeObjectURL(previewUrl);previewUrl=null;}}
+  async function laadVoorbeeld(slot,appId){
+    if(appId!=="jobhunter"||typeof laadCorpus!=="function"){slot.textContent="Geen geverifieerd ontwerpvoorbeeld beschikbaar.";return;}
+    const ac=new AbortController();previewAbort=ac;
+    try{const sections=await laadCorpus(galleryFetcher,ac.signal),group=sections.find(g=>g.appId===appId&&g.scope==="selected-reference"&&g.state==="ready"),ref=group?.items.find(i=>i.candidateId==="r01-04-folio");if(!ref)throw Error();const bytes=await maakBeeldResolver(sections,"selected-reference",galleryFetcher)(ref,{signal:ac.signal});if(!await controleerReferentieBytes(bytes,ref)||ac.signal.aborted||closed||current!=="appdetail"||selectedApp!==appId||previewAbort!==ac)return;
+      previewUrl=win.URL.createObjectURL(new Blob([bytes],{type:"image/png"}));const img=el("img","sf-reference");img.src=previewUrl;img.alt="Gekozen JobHunter-ontwerpreferentie Folio";img.width=ref.width;img.height=ref.height;slot.replaceChildren(img,el("small","","Folio · gekozen visuele referentie, geen draaiende app"));
+    }catch{if(!ac.signal.aborted&&previewAbort===ac)slot.textContent="Ontwerpvoorbeeld kon niet veilig worden geladen.";}
+  }
   const stand=()=>{try{return leesStand(opslag?.getItem(SLEUTEL))??legeStand();}catch{return legeStand();}};
   const open=async url=>{
     if(closed||typeof bridge?.open!=="function"){feedback.textContent="Openen niet beschikbaar in deze preview.";return false;}
@@ -118,7 +138,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   }
   function openAppDossier(id){if(!apps?.some(a=>a.id===id))return;selectedApp=id;if(current==="appdetail")appDetail();else void toon("appdetail");}
   function appDetail(){
-    const v=views.get("appdetail"),app=apps?.find(a=>a.id===selectedApp);v.replaceChildren();
+    stopPreview();const v=views.get("appdetail"),app=apps?.find(a=>a.id===selectedApp);v.replaceChildren();
     if(!app){v.append(pageHead("STUDIO","Appdossier","App niet gevonden."));return;}
     const info=APPS[app.id],link=veiligeAppLink(app,stand());
     v.append(btn("← Alle apps",()=>void toon("apps"),"sf-btn sf-secondary"));
@@ -126,7 +146,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     const top=el("div","sf-detail-grid");
     const start=el("article","sf-detail-card sf-detail-start");
     const icon=el("span","sf-app-icon");icon.dataset.tone=info.tone;icon.append(svg(info.icon));
-    start.append(icon,el("h2","","Openen & voorbeeld"),el("span","sf-pill","Repo · "+app.stand),
+    start.append(icon,el("h2","","Openen"),el("span","sf-pill","Repo · "+app.stand),
       el("p","",link?link.bron+" · bereikbaarheid en installatie nog niet bevestigd.":"Geen geverifieerde koppeling. We starten of installeren niets op de achtergrond."));
     const openButton=btn("Open app",()=>{const l=veiligeAppLink(app,stand());if(l)void open(l.url);},"sf-btn sf-primary");openButton.disabled=!link;start.append(openButton);
     const bron=el("article","sf-detail-card");bron.append(el("h2","","Werkdossier"),el("p","","De bestaande repository en taakbron blijven leidend. Status is een momentopname, geen live installatiecontrole."));
@@ -134,6 +154,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     if(info.task)bron.append(btn("Open taken",()=>void open(info.task)));
     if(!info.doc&&!info.task)bron.append(el("p","sf-card-copy","Geen openbare bron voor deze app."));
     const ontwerp=el("article","sf-detail-card sf-detail-design");ontwerp.append(el("h2","","Ontwerp & stijlen"),el("p","",app.id==="jobhunter"?"Gekozen referenties en nieuwe concepten zijn beschikbaar in de canonieke Stijlbibliotheek.":"Voor deze app is geen gevalideerde eigen ontwerpcollectie bevestigd."));
+    const preview=el("figure","sf-reference-box","Ontwerpvoorbeeld laden…");ontwerp.append(preview);void laadVoorbeeld(preview,app.id);
     ontwerp.append(btn(app.id==="jobhunter"?"Bekijk JobHunter-ontwerpen":"Bekijk de Stijlbibliotheek",()=>{styleApp=app.id==="jobhunter"?app.id:null;void toon("stijl");}));
     const ideeen=el("article","sf-detail-card");ideeen.append(el("h2","","Ideeën voor deze app"),el("p","","De canonieke ideeënbron heeft nog geen bevestigde app-tags. Open de algemene Denktank; filter daar op expliciet lokaal getagde ideeën."));
     ideeen.append(btn("Open algemene ideeën",()=>void toon("ideeen")));
@@ -158,6 +179,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   async function toon(id){
     if(closed||!views.has(id)||current===id)return;
     const t=++token;
+    if(current==="appdetail")stopPreview();
     if(current==="werkploeg"){workforce?.close();sitrep?.destroy?.();sitrep=null;if(sitrepHost)sitrepHost.replaceChildren();}
     if(current==="stijl"){gallery?.vernietig?.();gallery=null;activeStyleApp=null;}
     if(current==="ideeen"){ideas?.dispose?.();ideas=null;}
@@ -176,7 +198,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     }
     if(id==="stijl"){
       if(typeof monteerOntwerpbibliotheek!=="function"){legeView(id,"CREATIEF","Stijlbibliotheek","Referenties, nieuwe ontwerpen en je voorkeuren.",STIJL,"Open bronbibliotheek","De gevalideerde ontwerpbron wordt pas gemonteerd nadat het volledige pakket klaar is.");}
-      else {const v=views.get(id);v.replaceChildren();activeStyleApp=styleApp;if(activeStyleApp){v.append(btn("← Alle ontwerpen",()=>{styleApp=null;gallery?.vernietig?.();gallery=null;current="";void toon("stijl");},"sf-btn sf-secondary"));}const mount=el("div","sf-tab-mount");v.append(mount);try{const m=monteerOntwerpbibliotheek(mount,{opslag,appId:styleApp});gallery=m;styleApp=null;await m.ready;if(closed||t!==token){m.vernietig();return;}}catch{if(!closed&&t===token)feedback.textContent="Ontwerpbron niet beschikbaar; geen voorbeeldvervanging.";}}
+      else {const v=views.get(id);v.replaceChildren();activeStyleApp=styleApp;if(activeStyleApp){v.append(btn("← Alle ontwerpen",()=>{styleApp=null;gallery?.vernietig?.();gallery=null;current="";void toon("stijl");},"sf-btn sf-secondary"));}const mount=el("div","sf-tab-mount");v.append(mount);try{v.append(el("p","sf-source-note","Tijdelijke voorkeuren vervallen bij het verlaten van deze tab; kies in de bibliotheek bewust voor bewaren op dit toestel."));const m=monteerOntwerpbibliotheek(mount,{opslag,appId:styleApp,fetcher:galleryFetcher});gallery=m;styleApp=null;await m.ready;if(closed||t!==token){m.vernietig();return;}}catch{if(!closed&&t===token)feedback.textContent="Ontwerpbron niet beschikbaar; geen voorbeeldvervanging.";}}
     }
     if(id==="ideeen"){
       if(typeof mountIdeeen!=="function"){legeView(id,"DENKTANK","Ideeën","Ideeën, voorstellen en beslissingen op basis van de bestaande bron.",IDEE,"Open Denktank-bron","Het gevalideerde ideeënonderdeel wordt pas getoond als het volledig is gebundeld.");}
@@ -193,7 +215,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   }
   void toon("apps");appLoad=laad();
   return Object.freeze({toon,destroy(){
-    if(closed)return;closed=true;token++;workforce?.destroy();sitrep?.destroy?.();gallery?.vernietig?.();ideas?.dispose?.();archiefMain.hidden=true;
+    if(closed)return;closed=true;token++;stopPreview();workforce?.destroy();sitrep?.destroy?.();gallery?.vernietig?.();ideas?.dispose?.();archiefMain.hidden=true;
     doc.body.append(archiefMain);archiefMain.hidden=oudeVerborgen;shell.remove();
   }});
 }

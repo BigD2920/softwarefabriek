@@ -14,6 +14,18 @@ const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inl
 const HOOK = '<script type="module" src="scherm.mjs"></script>';
 const HASH = bytes => createHash("sha256").update(bytes).digest("hex");
 
+// Native pack trusts only the reviewed registry output. Counts evolve there, not here.
+export function valideerOntwerpPaden(reg,data,appIds){
+  if(!reg||!Array.isArray(reg.paths)||reg.paths.length<1||reg.paths.length>500||reg.assetCount!==reg.paths.length||new Set(reg.paths).size!==reg.paths.length||data?.schemaVersion!==1||data.kind!=="static-design-corpus"||!Array.isArray(data.sections)||data.sections.length<1||data.sections.length>80)throw Error("Ontwerpcorpus niet volledig geverifieerd");
+  const expected=new Map(),groups=new Set();
+  for(const s of data.sections){
+    const group=s?.appId+":"+s?.scope;if(typeof s?.appId!=="string"||!(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).test(s.appId)||!appIds.has(s.appId)||!["selected-reference","not-selected"].includes(s?.scope)||groups.has(group)||s.state!=="ready"||!Array.isArray(s.items)||s.items.length<1||s.items.length>500)throw Error("Ontwerpcorpus niet volledig geverifieerd");groups.add(group);
+    for(const i of s.items){if(i?.appId!==s.appId||typeof i.assetPath!=="string"||typeof i.assetSha256!=="string"||!/^([a-z0-9]+(?:-[a-z0-9]+)*)\/v[1-9][0-9]*\/reference\.png$/.test(i.assetPath)||!(/^[a-f0-9]{64}$/).test(i.assetSha256))throw Error("Onveilig ontwerppad");const path="/launcher/ontwerpen/assets/"+s.appId+"/"+s.scope+"/"+i.assetPath;if(expected.has(path))throw Error("Dubbel ontwerppad");expected.set(path,i.assetSha256);}
+  }
+  if(expected.size!==reg.paths.length||reg.paths.some(route=>!expected.has(route)))throw Error("Ontwerpcorpus en assetpaden komen niet overeen");return expected;
+}
+
+
 async function lees(root, pad, verplicht = true) {
   if (!/^[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)*$/.test(pad) || pad.split("/").some(d => d === "." || d === "..")) throw new Error("Onveilig pakketpad");
   try {
@@ -100,20 +112,17 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
     await lees(root,"launcher/ontwerpen/http-adapter.mjs");
     const {bouwOntwerpCatalogus}=await import(pathToFileURL(join(root,"launcher/ontwerpen/http-adapter.mjs")).href);
     const reg=await bouwOntwerpCatalogus(root),corpus=reg.json(),data=JSON.parse(corpus.toString("utf8"));
-    const expected=[["jobhunter","selected-reference",13],["jobhunter","not-selected",7],["softwarefabriek","not-selected",17]];
-    if(reg.assetCount!==37||reg.paths.length!==37||new Set(reg.paths).size!==37||data.schemaVersion!==1||data.kind!=="static-design-corpus"||
-      !Array.isArray(data.sections)||data.sections.length!==3||!expected.every(([app,scope,n])=>data.sections.some(s=>s.appId===app&&s.scope===scope&&s.state==="ready"&&Array.isArray(s.items)&&s.items.length===n)))throw Error("Ontwerpcorpus niet volledig geverifieerd");
-    const expectedAssets=new Map(data.sections.flatMap(section=>section.items.map(item=>["/launcher/ontwerpen/assets/"+section.appId+"/"+section.scope+"/"+item.assetPath,item.assetSha256])));
-    if(expectedAssets.size!==37||reg.paths.some(route=>!expectedAssets.has(route)))throw Error("Ontwerpcorpus en assetpaden komen niet overeen");
+    const appIds=new Set(JSON.parse(bestanden.get("apps/overzicht.json").toString("utf8")).filter(a=>a.id!=="teampulse"&&a.id!=="launcher").map(a=>a.id));
+    const expectedAssets=valideerOntwerpPaden(reg,data,appIds);
+    const nativeGalleryFiles={"./corpus.json":{bytes:corpus.length,type:"application/json; charset=utf-8"}};
     bestanden.set("launcher/ontwerpen/corpus.json",corpus);
     for(const route of reg.paths){
-      if(!/^\/launcher\/ontwerpen\/assets\/(jobhunter|softwarefabriek)\/(selected-reference|not-selected)\/[a-z0-9]+(?:-[a-z0-9]+)*\/v1\/reference\.png$/.test(route))throw Error("Onveilig ontwerppad");
       const item=reg.zoek(route);if(!item||item.mediaType!=="image/png"||item.sha256!==expectedAssets.get(route)||HASH(item.bytes)!==item.sha256)throw Error("Ontwerpbeeld niet geverifieerd");
-      bestanden.set(route.slice(1),item.bytes);
+      bestanden.set(route.slice(1),item.bytes);nativeGalleryFiles[route.replace("/launcher/ontwerpen/","./")]={bytes:item.bytes.length,type:item.mediaType};
     }
-    tabs.push('export {monteerOntwerpbibliotheek} from "./ontwerpen/mount.mjs";');
+    tabs.push('export {monteerOntwerpbibliotheek} from "./ontwerpen/mount.mjs";','export {laadCorpus,maakBeeldResolver} from "./ontwerpen/mount-contract.mjs";','export {controleerReferentieBytes} from "./ontwerpen/kern.mjs";','export const nativeGalleryFiles='+JSON.stringify(nativeGalleryFiles)+';');
     styleLibraryAvailable=true;
-  }else tabs.push("export const monteerOntwerpbibliotheek=null;");
+  }else tabs.push("export const monteerOntwerpbibliotheek=null,laadCorpus=null,maakBeeldResolver=null,controleerReferentieBytes=null,nativeGalleryFiles=null;");
   if(await lees(root,"launcher/ideeen/overzicht.mjs",false)){
     for(const pad of ["launcher/ideeen/kern.mjs","launcher/ideeen/overzicht.mjs","launcher/ideeen/overzicht.css"])bestanden.set(pad,await lees(root,pad));
     const bron=await lees(root,"docs/denktank/ideas.json"),data=JSON.parse(bron.toString("utf8"));

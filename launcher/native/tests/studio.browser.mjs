@@ -50,6 +50,7 @@ try{
     await widthCheck();await screenshot("studio-"+width);
     await page.locator('.sf-app-card[data-app="jobhunter"]').getByRole("button",{name:"Dossier",exact:true}).click();
     assert.match(await page.locator("#sf-view-appdetail h1").textContent(),/JobHunter/);
+    await page.waitForFunction(()=>{const img=document.querySelector(".sf-reference");return img?.complete&&img.naturalWidth>0;});
     assert.equal(await page.locator("#sf-view-appdetail").getByRole("button",{name:"Open app",exact:true}).isDisabled(),true);
     await widthCheck();await screenshot("jobhunter-dossier-"+width);
     await page.getByRole("button",{name:"Bekijk JobHunter-ontwerpen",exact:true}).click();
@@ -109,4 +110,4 @@ try{
   await card.getByRole("button",{name:"Open app",exact:true}).click();assert.deepEqual(await linked.evaluate(()=>window.__sfCalls),[{cmd:"open_external",args:{url:"https://example.invalid/synthetic-linked-app"}}]);await linked.close();
   assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
   console.log("Integrated native studio Chromium: 1440/390, 8 real registry apps and details, 2 unknown managers plus historical Sitrep, no dispatch, filtered 7 and full 24/13 verified gallery assets, real canonical Ideas snapshot, archived old controls, fixed manual repo link only.");
-}finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
+}catch(e){if(browser){for(const context of browser.contexts())for(const p of context.pages()){try{console.error("Page state on failure:",(await p.locator("body").innerText()).slice(0,3500));}catch{}}}throw e;}finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}

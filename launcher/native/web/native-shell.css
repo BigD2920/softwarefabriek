@@ -104,3 +104,5 @@
 #sf-native-shell .sf-pulse-text strong{font-size:16px;color:#e3e8ec}
 #sf-native-shell .sf-pulse-text p{grid-column:1/-1;color:#bac6d3;font-size:12px}
 @media(max-width:650px){#sf-native-shell .sf-work-pulse{display:grid;padding:10px;gap:8px}#sf-native-shell .sf-pulse-text{gap:4px 8px}#sf-native-shell .sf-pulse-text p{font-size:11px}#sf-native-shell .sf-work-pulse .sf-btn{width:100%;min-height:44px}}
+
+.sf-reference-box{margin:0 0 16px;display:grid;gap:8px;color:#667085;font-size:.81rem}.sf-reference{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;object-position:left center;background:#f6f7fa;border-radius:12px;border:1px solid #e8ebf0}.sf-reference-box small{line-height:1.45}

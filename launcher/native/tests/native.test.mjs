@@ -4,7 +4,9 @@ import { mkdir, mkdtemp, readFile, writeFile, rm, symlink, readdir } from "node:
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { bouwPakket } from "../scripts/pack.mjs";
+import { bouwPakket,valideerOntwerpPaden } from "../scripts/pack.mjs";
+import { leesBegrensdeRespons } from "../../ontwerpen/mount-contract.mjs";
+import { controleerReferentieBytes } from "../../ontwerpen/kern.mjs";
 import { maakWerkploegRegister, maakWerkploegBeeld } from "../../werkploeg/kern.mjs";
 import { androidPreviewGradle } from "../scripts/android-target.mjs";
 import { SYNC_SOORT, SYNC_STATUS, leesVoorkeurProfiel, leesSyncSnapshot, planProfielSync } from "../web/sync-contract.mjs";
@@ -39,6 +41,28 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
   await assert.rejects(readFile(join(dist,'launcher/werkploeg-ui/fictieve-fixture.mjs')));
   await assert.rejects(readFile(join(dist,'launcher/werkploeg/kern.mjs')));
   const studio=await import(pathToFileURL(join(dist,'launcher/native-shell.mjs')).href);
+  // Native custom protocol may omit length; exact package metadata supplies it only for declared paths while the canonical reader enforces actual size.
+  const path="./assets/jobhunter/selected-reference/r01-04-folio/v1/reference.png";
+  const files={[path]:{bytes:33,type:"image/png"}};
+  let fetchCount=0;let resp;
+  const adapter=studio.maakNativeGalerijFetcher(async()=>{fetchCount++;return resp;},files);
+  const bytes=new Uint8Array(33);
+  for(const [type,size,length] of [["image/png",33,null],["image/png",33,"33"]]){
+    resp=new Response(new Uint8Array(size),{headers:{"content-type":type,...(length?{"content-length":length}:{})}});
+    assert.equal((await leesBegrensdeRespons(await adapter(path),"image/png",100)).length,33);
+  }
+  for(const headers of [{},{"content-type":"text/html"},{"content-type":"image/png","content-length":"34"}]){
+    resp=new Response(bytes,{headers});await assert.rejects(adapter(path));
+  }
+  for(const len of [32,34]){
+    resp=new Response(new Uint8Array(len),{headers:{"content-type":"image/png"}});
+    await assert.rejects(leesBegrensdeRespons(await adapter(path),"image/png",100));
+  }
+  const header=new Uint8Array(33);header.set([137,80,78,71,13,10,26,10]);const view=new DataView(header.buffer);view.setUint32(8,13);view.setUint32(12,0x49484452);view.setUint32(16,1);view.setUint32(20,1);
+  resp=new Response(header,{headers:{"content-type":"image/png"}});
+  const read=await leesBegrensdeRespons(await adapter(path),"image/png",100);
+  assert.equal(await controleerReferentieBytes(read,{mediaType:"image/png",assetSha256:"0".repeat(64),width:1,height:1}),false);
+  const before=fetchCount;await assert.rejects(adapter("https://example.invalid/x"));await assert.rejects(adapter("./assets/../private.png"));assert.equal(fetchCount,before);
   const rawApps=JSON.parse(await readFile(join(dist,'apps/overzicht.json'),'utf8'));
   const portfolio=studio.leesPortefeuille(rawApps);
   assert.equal(portfolio.length,8);assert.equal(portfolio.some(x=>x.id==='launcher'),false);
@@ -231,3 +255,14 @@ async function testStudioLifecycle(studio,rawApps){
   toggle.onclick();assert.equal(legacy.hidden,false);toggle.onclick();assert.equal(legacy.hidden,true);
   assert.deepEqual(calls,[]);ui.destroy();assert.equal(legacy.hidden,false);
 }
+
+
+test("native registry projection supports future verified corpus counts/versions without broadening paths",()=>{
+ const items=Array.from({length:22},(_,i)=>({appId:"jobhunter",assetPath:"candidate-"+i+"/v2/reference.png",assetSha256:(i+1).toString(16).padStart(64,"0")}));
+ const data={schemaVersion:1,kind:"static-design-corpus",sections:[{appId:"jobhunter",scope:"not-selected",state:"ready",items}]};
+ const paths=items.map(x=>"/launcher/ontwerpen/assets/jobhunter/not-selected/"+x.assetPath),reg={assetCount:22,paths};
+ assert.equal(valideerOntwerpPaden(reg,data,new Set(["jobhunter"])).size,22);
+ assert.throws(()=>valideerOntwerpPaden({...reg,paths:[...paths.slice(1),paths[1]]},data,new Set(["jobhunter"])));
+ assert.throws(()=>valideerOntwerpPaden(reg,data,new Set(["other"])));
+ assert.throws(()=>valideerOntwerpPaden(reg,{...data,sections:[{...data.sections[0],items:[{...items[0],assetPath:"../secret.png"},...items.slice(1)]}]},new Set(["jobhunter"])));
+});
