@@ -32,7 +32,7 @@ Uitgezocht in plaats van aangenomen (bronnen 30-12-2026):
 - Google's beeldmodel **Nano Banana 3** (8-12-2026) staat in de top 10 van de grote ranglijsten, maar **niet bovenaan**: OpenAI's GPT Image 2.5/2.6 leidt ([LMArena via Benchmark Almanac](https://www.benchmarkalmanac.com/benchmarks/lmarena-text-to-image/), [BenchLeader](https://www.benchleader.com/leaderboards/image-generation)).
 - Gemini wint wel bij **dia's, grafieken en documenten** en bij **mensen en anatomie** ([BenchLeader](https://www.benchleader.com/leaderboards/image-generation)).
 - Nano Banana 3 is volgens [The AI Rankings](https://theairankings.com/best-ai-image-generator/) **gratis in de Gemini-app**; GPT Image 2.6 zit ook in gratis ChatGPT.
-- **Conclusie:** Gemini is een goede, gratis keuze voor grafisch werk, vooral voor dia's, schema's en ontwerpen. Voor de mooiste losse beelden eerst ook ChatGPT proberen. Welke versie het schoolaccount geeft, is niet nagekeken.
+- **Conclusie:** Gemini is een goede, gratis keuze voor grafisch werk, vooral voor dia's, schema's en ontwerpen. Voor de mooiste losse beelden eerst ook ChatGPT proberen.
 
 ### 2b. Wat Orchestrator echt weet (laptop, 30-12-2026)
 - `ao agent default` toont maar 3 vaste modellen: agy = claude-opus-5-5-high, claude-code = claude-opus-5-6, codex = gpt-6-luna. Dat is **instelling**, niet getest.
@@ -43,7 +43,7 @@ Uitgezocht in plaats van aangenomen (bronnen 30-12-2026):
 |---|---|---|
 | Claude, Perplexity | betaald | Managers: plannen, verdelen, nakijken. Zuinig |
 | ChatGPT (gratis maand, einddatum nog na te vragen) | gratis tot het einde; opzeggen vóór verlenging | **Nu maximaal benutten:** Codex (ook online op de repo) voor code en nakijken, en de belangrijkste beelden. Beelden en Codex delen één limiet per 5 uur en per week ([OpenAI](https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits)) |
-| Google Pro via school | gratis | Gemini: veel beelden, bewerkingen, dia's en documenten. Of Antigravity en Flow hogere limieten geven op dit account is niet nagekeken; Google geeft AI Pro normaal alleen op persoonlijke accounts ([Google](https://one.google.com/intl/en_us/about/google-ai-plans/)) |
+| Google AI Pro (verkregen via school, gedeeld met Google-gezin; dus een persoonlijk account) | gratis | Gemini: veel beelden, bewerkingen, dia's en documenten. Antigravity (code) en Google Flow (video, beeld) met hogere limieten ([Google](https://support.google.com/googleone/answer/14534406?hl=en-GB)). Gezinsleden kunnen limieten van Flow en Antigravity mee opgebruiken ([Academy of AI](https://www.academyofai.com/p/google-ai-pro-subscription)). Einddatum nog na te vragen |
 
 Jules stopt op 31-12-2026: niet meer gebruiken.
 
