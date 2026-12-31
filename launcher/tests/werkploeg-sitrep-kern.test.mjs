@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { leesSitrep,filterSitrep,LIMIET,MANAGERZETELS,sourceLabel } from "../werkploeg-ui/sitrep-kern.mjs";
+const now=Date.parse("2026-12-31T20:12:00Z");
+const score={name:"synthetic-ai",average:0,reviews:1,reviewers:1,provisional:true,unconfirmed:true,herkomst:"zelfgerapporteerd",lastDate:"2026-12-30",perGroup:{coderen:0,reviewen:null}};
+const contribution={name:"synthetic-ai",prs:1,merged:0,commits:0,reviewsGiven:0,reviewsReceived:1,bewijs:"Synthetic evidence"};
+const review={id:"synthetic-review",reviewer:"reviewer-ai",reviewed:"synthetic-ai",date:"2026-12-30",herkomst:"zelfgerapporteerd",confidence:"middel",total:0,ref:"PR synthetic",sha:"synthetic",evidence:"<script>Synthetic</script>",sterkte:"Synthetic",verbeterpunt:"Synthetic"};
+const fair={name:"synthetic-ai",score:0,complete:false,feiten:0,peer:0,eigenaar:null,status:"actief",lastActivity:"2026-12-30T00:00:00Z"};
+const fixture=()=>({version:1,generatedAt:"2026-12-31",fair:{factsAt:"2026-12-23T23:46:10.274Z",rows:[{...fair}]},scores:[{...score,perGroup:{...score.perGroup}}],contributors:[{...contribution}],reviews:[{...review}],repoUrl:"https://private.invalid",instructions:[{text:"DO NOT PROJECT"}],recommendations:[{url:"https://private.invalid"}]});
+test("actual canonical SITREP parses without inventing scores or current availability",()=>{
+ const raw=readFileSync(new URL("../../docs/sitrep/sitrep.json",import.meta.url),"utf8"),x=JSON.parse(raw);
+ const d=leesSitrep(raw,{now:Date.parse(x.fair.factsAt)+49*3600000});
+ assert.ok(d);assert.equal(d.version,1);assert.deepEqual(d.totals,{contributors:x.contributors.length,scores:x.scores.length,reviews:x.reviews.length});
+ assert.equal(d.factsAt,x.fair.factsAt);assert.equal(d.freshness.facts,"stale");
+ assert.ok(d.rows.every(r=>r.availability==="unknown"&&r.machine==="unknown"));
+ assert.deepEqual(d.managers.map(m=>m.name),["claude","perplexity"]);assert.ok(d.managers.every(m=>m.availability==="unknown"));
+ assert.ok(Object.isFrozen(d)&&Object.isFrozen(d.rows));
+ for(const s of x.scores){const r=d.rows.find(a=>a.name===s.name);assert.equal(r.score.average,s.average);assert.equal(r.score.herkomst,s.herkomst);}
+});
+test("dated role proposals have actual document provenance and never pretend to be measured",()=>{
+ const doc=readFileSync(new URL("../../werkwijze/agenten.md",import.meta.url),"utf8");
+ const managers=readFileSync(new URL("../../werkwijze/5-managers.md",import.meta.url),"utf8");
+ assert.match(doc,/Rollen zijn voorstellen/);assert.match(doc,/Gemini CLI \(zoeken, beeld, review\)/);assert.match(managers,/Managers: Claude en Perplexity/);assert.match(managers,/op de stoel van Claude valt \`buffy\`/);
+ const d=leesSitrep(fixture(),{now});
+ const designs=filterSitrep(d,{group:"ontwerp"});
+ assert.ok(designs.some(r=>r.name==="google-ai-studio"&&r.role.proposed&&r.score===null&&r.evidenceGroups.length===0));
+ const code=filterSitrep(d,{group:"code"}).find(r=>r.name==="synthetic-ai");assert.ok(code);assert.equal(code.score.average,0);assert.deepEqual(code.evidenceGroups,["code"]);
+ assert.ok(filterSitrep(d,{group:"review"}).some(r=>r.name==="reviewer-ai"&&r.evidenceGroups.includes("review")));
+ assert.ok(filterSitrep(d,{group:"alle"}).every(r=>r.hasSitrep));assert.ok(filterSitrep(d,{group:"alle",includeProposed:true}).length>filterSitrep(d).length);
+ assert.match(MANAGERZETELS[0].interimNote,/Historische melding/);
+});
+test("malformed, oversize, duplicate, contradictory and future fact records fail closed",()=>{
+ for(const bad of [
+  {...fixture(),version:2}, {...fixture(),generatedAt:"2026-02-31"},
+  {...fixture(),fair:{factsAt:"2027-01-01T00:00:00Z",rows:[]}},
+  {...fixture(),scores:[{...score,average:101}]}, {...fixture(),scores:[score,score]},
+  {...fixture(),scores:[{...score,perGroup:{unknown:99}}]},
+  {...fixture(),contributors:[{...contribution,merged:2}]},
+  {...fixture(),reviews:[{...review,reviewer:review.reviewed}]},
+  {...fixture(),reviews:[{...review,herkomst:"github-review",sha:"fake"}]},
+  {...fixture(),reviews:[review,review]}, {...fixture(),fair:{...fixture().fair,rows:[fair,fair]}}
+ ])assert.equal(leesSitrep(bad,{now}),null);
+ assert.equal(leesSitrep(" ".repeat(LIMIET.json+1),{now}),null);assert.equal(leesSitrep("{",{now}),null);assert.equal(leesSitrep(null,{now}),null);
+});
+test("projection ignores unrelated URLs and historical active flags; source confidence and stale date stay explicit",()=>{
+ const raw=fixture();raw.scores[0].machine="KNUFFY";raw.scores[0].status="active";const d=leesSitrep(raw,{now});
+ const r=d.rows.find(x=>x.name==="synthetic-ai");
+ assert.equal(r.availability,"unknown");assert.equal(r.machine,"unknown");assert.equal(r.eerlijk.score,0);assert.equal(r.eerlijk.complete,false);
+ assert.equal(r.reviewsReceived[0].evidence,"<script>Synthetic</script>");
+ assert.match(sourceLabel(r.reviewsReceived[0].herkomst),/onbevestigd/);
+ assert.equal(d.freshness.facts,"stale");assert.ok(d.freshness.factsAgeHours>48);
+ assert.equal(leesSitrep(raw,{now:NaN}).freshness.facts,"unknown");
+ assert.doesNotMatch(JSON.stringify(d),/private\.invalid|DO NOT PROJECT|KNUFFY|"status":"actief"/);
+ assert.equal(raw.fair.rows[0].status,"actief");
+});
