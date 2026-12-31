@@ -6,14 +6,27 @@ function maakVinden() {
   const norm = s => text(s).normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('nl');
   const score = (r,max) => [5,10,100].includes(max) && num(r?.score) !== null && r.score <= max ? r.score : null;
   // Calendar values for sorting, not an inferred instant or timezone.
-  function deadline(s) {
-    const m=text(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  function leesDeadline(s) {
+    let expliciet=text(s);
+    // The tracker can append one explicit Dutch deadline label to descriptive
+    // text. Only this exact final marker is accepted; never mine arbitrary dates.
+    if(expliciet.length>512)return null;
+    const suffix=expliciet.match(/^(.+?)\s*·\s*deadline\s+(\d{4}-\d{2}-\d{2})$/i);
+    if(suffix){
+      const prefix=suffix[1].trim();
+      // Conflicting notices or an additional date/label make the deadline ambiguous.
+      if(!prefix||/deadline|\b(?:onbekend\w*|permanent\w*|doorlopend\w*|onbepaald\w*|onduidelijk\w*|startdatum|ingangsdatum|nvt)\b|(?:niet\s+bekend|geen\s+(?:eind|verval)datum|niet\s+van\s+toepassing|open\s+einde|zolang\s+beschikbaar|tot\s+(?:ingevuld|bezet)|n\.v\.t\.)|\d{4}-\d{2}-\d{2}|\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}/i.test(prefix))return null;
+      expliciet=suffix[2];
+    }
+    const m=expliciet.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
     if(!m)return null;
     const [y,mo,d,h,min,sec]=m.slice(1).map(v=>Number(v??0));
     if(y<2000||y>9999||mo<1||mo>12||d<1||d>31||h>23||min>59||sec>59)return null;
     const t=Date.UTC(y,mo-1,d,h,min,sec),check=new Date(t);
-    return check.getUTCFullYear()===y&&check.getUTCMonth()===mo-1&&check.getUTCDate()===d?t:null;
+    return check.getUTCFullYear()===y&&check.getUTCMonth()===mo-1&&check.getUTCDate()===d?{waarde:t,tekst:expliciet}:null;
   }
+  const deadline=s=>leesDeadline(s)?.waarde??null;
+  const deadlineLabel=s=>leesDeadline(s)?.tekst??null;
   function cmp(a,b,descending=false) {
     if(a===null)return b===null?0:1;
     if(b===null)return -1;
@@ -80,7 +93,7 @@ function maakVinden() {
       ['Score',score(r,max)===null?'Onbekend':score(r,max)+'/'+max],
       ['Reistijd',num(r.reistijd_min)===null?'Onbekend':r.reistijd_min+' min'],
       ['Loon (tracker)',loon],
-      ['Deadline',deadline(r.deadline)===null?'Onbekend / niet genormaliseerd':r.deadline],
+      ['Deadline',deadlineLabel(r.deadline)??'Onbekend / niet eenduidig'],
       ['Status',statusTekst(r.status)]
     ];
   }
@@ -103,10 +116,10 @@ function maakVinden() {
     }
     if(!rijen.length){const p=doc.createElement('p');p.textContent='Kies Vergelijk op maximaal twee vacaturekaarten. Alleen de hier bekende trackerwaarden worden getoond.';lijst.appendChild(p);}
   }
-  return {filterSorteer,deadline,sleutel,maakVergelijker,samenvatting,tekenVergelijk};
+  return {filterSorteer,deadline,deadlineLabel,sleutel,maakVergelijker,samenvatting,tekenVergelijk};
 }
 const script='window.JHVinden = ('+maakVinden.toString()+')();';
-const markup='<section class="jh-vinden" aria-label="Vacatures zoeken en sorteren"><label><span>Zoek functie, bedrijf of gemeente</span><input id="jh-zoek" type="search" maxlength="120" autocomplete="off" placeholder="Zoek vacatures"></label><label><span>Sorteren</span><select id="jh-sorteer"><option value="fit">Beste bekende score</option><option value="reistijd">Kortste bekende reistijd</option><option value="loon">Hoogste bekende loonondergrens</option><option value="deadline">Vroegste bekende deadline</option></select></label><button id="jh-reset" type="button">Wis zoekopdracht en filters</button><p class="jh-vinden-uitleg">Onbekende waarden staan onderaan bij sorteren. Loon sorteert op bekende ondergrens, geen schatting.</p></section>'+
+const markup='<section class="jh-vinden" aria-label="Vacatures zoeken en sorteren"><label><span>Zoek functie, bedrijf of gemeente</span><input id="jh-zoek" type="search" maxlength="120" autocomplete="off" placeholder="Zoek vacatures"></label><label><span>Sorteren</span><select id="jh-sorteer"><option value="fit">Beste bekende score</option><option value="reistijd">Kortste bekende reistijd</option><option value="loon">Hoogste bekende loonondergrens</option><option value="deadline">Vroegste bekende deadline</option></select></label><button id="jh-reset" type="button">Wis zoekopdracht en filters</button><p class="jh-vinden-uitleg">Onbekende waarden staan onderaan. Loon: bekende ondergrens, geen schatting. Deadline: datum of eenduidig gelabelde trackerdeadline.</p></section>'+
 '<section class="jh-vergelijk" aria-label="Vacaturevergelijking"><div class="jh-vergelijk-kop"><h2 id="jh-vergelijk-kop" tabindex="-1" aria-live="polite">Vergelijken (0/2)</h2><button id="jh-vergelijk-wis" type="button">Wis vergelijking</button></div><p id="jh-vergelijk-melding" role="status" aria-live="polite"></p><div id="jh-vergelijk-lijst" class="jh-vergelijk-lijst"></div></section>';
 const css=`
 /* Owner-only search and comparison; theme tokens remain authoritative. */
