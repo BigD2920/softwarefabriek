@@ -109,10 +109,9 @@ export function monteerWerkploeg(root,{beeld=null,synthetic=false,variant='contr
     const nav=el('nav','wp-nav');nav.setAttribute('aria-label','Spring naar dashboardsectie');
     const navTargets=[['Overzicht','overview'],['Uitvoerders','people'],['Werkstroom','flow'],['Toestellen','machines'],['Porstok','porstok']];
     for(const [label,key] of navTargets){const b=el('button','wp-navbtn',label);b.type='button';b.dataset.wpFocus='nav-'+key;b.onclick=()=>{const target=root.querySelector('[data-wp-section="'+key+'"]');target?.scrollIntoView?.({block:'start'});target?.focus?.({preventScroll:true});};nav.append(b);}
-    root.append(nav);
     const designs=el('div','wp-designs');designs.setAttribute('role','group');designs.setAttribute('aria-label','Ontwerprichting');
     for(const [id,title] of Object.entries(labels)){const b=el('button','wp-design',title);b.type='button';b.dataset.wpFocus='variant-'+id;b.setAttribute('aria-pressed',String(variant===id));b.onclick=()=>{variant=id;render();};designs.append(b);}
-    root.append(designs);
+    root.append(add(el('div','wp-commandbar'),nav,designs));
     const bar=el('div','wp-filters');
     function select(key,label,values){
       const wrap=el('label','wp-field');wrap.append(el('span','',label));const s=el('select');s.dataset.wpFocus=key;
