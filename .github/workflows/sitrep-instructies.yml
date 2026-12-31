@@ -51,17 +51,22 @@ jobs:
 
       - name: Werkbranch klaarzetten
         env:
-          BRANCH: ai/actie/sitrep-instructies
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+          # Alleen de tak van een open PR hergebruiken. Een tak van een gesloten PR botst vroeg of laat met main.
+          BRANCH=$(gh pr list --repo "$REPO" --state open --json headRefName --jq '[.[].headRefName|select(startswith("ai/actie/sitrep-instructies"))][0] // empty')
+          if [ -n "$BRANCH" ]; then
             git fetch origin "$BRANCH"
             git checkout -B "$BRANCH" "origin/$BRANCH"
             git merge --no-edit origin/main
           else
+            BRANCH="ai/actie/sitrep-instructies-$GITHUB_RUN_ID"
             git checkout -B "$BRANCH" origin/main
           fi
+          echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
 
       - name: Instructie in data.json zetten
         id: apply
@@ -87,7 +92,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          BRANCH: ai/actie/sitrep-instructies
           ISSUE_NUMBER: ${{ steps.issue.outputs.number }}
         run: |
           if git diff --quiet && git diff --cached --quiet; then

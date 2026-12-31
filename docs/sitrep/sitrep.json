@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2026-12-31",
   "fair": {
     "factsAt": "2026-12-23T23:46:10.274Z",
     "weights": {
@@ -3282,6 +3282,11 @@
     "PR #503: een manager-antwoord dat langer dan 45 s duurt zet de manager 60 min in rust en verbruikt een dagbeurt (LIMIET_RE matcht 'Tijdslimiet')."
   ],
   "updates": [
+    {
+      "at": "2026-12-30",
+      "by": "perplexity",
+      "text": "Managers: Claude en Perplexity (Antigravity is geen manager meer, besluit eigenaar). Interim-manager op de stoel van Claude: buffy (Freebuff, gratis AI, keuze eigenaar 31-12-2026, volgens werkwijze/5-managers.md), tot Claude terug is (verwacht 3-1-2027, 18:00). Freebuff start niet vanzelf: de eigenaar opent het programma. ChatGPT mag invallen met aparte toestemming van de eigenaar, maar neemt de p"
+    },
     {
       "at": "2026-12-28",
       "by": "ploeg",
