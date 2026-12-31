@@ -43,7 +43,15 @@ function harness(){
   }}};
   const container=new El(doc);return {container,doc,created,revoked};
 }
-const tick=async()=>{await new Promise(r=>setTimeout(r,25));};
+// WebCrypto SHA-256 settles asynchronously; a fixed sleep is not evidence that
+// verification completed, especially under concurrent CI test load.
+async function waitFor(observe, description, diagnostic=()=>"", timeoutMs=3000){
+  const end=performance.now()+timeoutMs;
+  while(!observe()){
+    if(performance.now()>=end)assert.fail(description+" (timeout "+timeoutMs+"ms): "+diagnostic());
+    await new Promise(resolve=>setTimeout(resolve,10));
+  }
+}
 const by=(h,cls)=>all(h.container,n=>n.className===cls);
 const buttons=(h,txt)=>all(h.container,n=>n.tagName==="BUTTON"&&n.textContent===txt);
 const labeled=(h,tag,txt)=>all(h.container,n=>n.tagName===tag&&n.getAttribute("aria-label")===txt);
@@ -68,8 +76,11 @@ test("geldige referentie vraagt exact bytes; afgekeurde bytes/URL worden nooit e
   maakGalerij(h.container,{catalogus:[ref(1),ref(2),ref(3)],beeldResolver:(r,o)=>{
     calls.push([r,o.signal]);return r.candidateId.includes("-01-")?PNG:r.candidateId.includes("-02-")?new Uint8Array(33):"https://bad.invalid/x";
   }});
-  await tick();assert.equal(calls.length,3);assert.ok(calls.every(([r,s])=>Object.isFrozen(r)&&s instanceof AbortSignal));
-  const images=all(h.container,n=>n.tagName==="IMG");assert.equal(images.length,1);
+  const imagesNow=()=>all(h.container,n=>n.tagName==="IMG");
+  const errorsNow=()=>all(h.container,n=>n.textContent==="Beeld niet beschikbaar of niet geverifieerd.");
+  await waitFor(()=>imagesNow().length>=1&&errorsNow().length>=2,"PNG-verificatie en beide negatieve resultaten",()=>JSON.stringify({images:imagesNow().length,errors:errorsNow().length,resolverCalls:calls.length,created:h.created.length}));
+  assert.equal(calls.length,3);assert.ok(calls.every(([r,s])=>Object.isFrozen(r)&&s instanceof AbortSignal));
+  const images=imagesNow();assert.equal(images.length,1);
   assert.equal(images[0].src,"blob:local/1");assert.ok(images[0].alt.includes("statische referentie"));
   assert.equal(h.created[0][1].type,"image/png");assert.equal(h.created[0][1].size,PNG.byteLength);
   assert.equal(all(h.container,n=>n.textContent==="Beeld niet beschikbaar of niet geverifieerd.").length>=2,true);
@@ -96,7 +107,7 @@ test("filter, gebonden pagina, twee vergelijkingen met toetsenbordfocus",async()
   const panel=by(h,"og-filter")[2].children[1];panel.value="mobile";panel.trigger("change");
   assert.equal(by(h,"og-card").length,5);
   buttons(h,"Wis vergelijking")[0].click();assert.equal(by(h,"og-card og-card-mini").length,0);
-  c.vernietig();await tick();assert.equal(h.container.children.length,0);
+  c.vernietig();assert.equal(h.container.children.length,0);
 });
 test("favorieten, drie scores, keuze en kopieerbare gestructureerde export",()=>{
   const h=harness(),o=storage();maakGalerij(h.container,{catalogus:[ref(1),ref(2)],opslag:o});
@@ -134,10 +145,15 @@ test("hashconflict bij dezelfde versie, geen stilzwijgende overschrijving",()=>{
 });
 test("vertraagde asynchrone resolver wordt afgebroken; object-URL exact vrijgeven",async()=>{
   const h=harness();let resolve,signal;
-  const c=maakGalerij(h.container,{catalogus:[ref()],beeldResolver:(r,o)=>{signal=o.signal;return new Promise(r=>resolve=r);}});
-  c.vernietig();assert.equal(signal.aborted,true);resolve(PNG);await tick();assert.equal(h.created.length,0);
+  const pending=new Promise(r=>resolve=r);
+  const c=maakGalerij(h.container,{catalogus:[ref()],beeldResolver:(r,o)=>{signal=o.signal;return pending;}});
+  c.vernietig();assert.equal(signal.aborted,true);resolve(PNG);
+  // The earlier resolver continuation must run before this continuation.
+  // It sees the aborted generation before starting verification.
+  await pending;await Promise.resolve();assert.equal(h.created.length,0);
   const j=harness();const d=maakGalerij(j.container,{catalogus:[ref()],beeldResolver:()=>PNG});
-  await tick();assert.equal(j.created.length,1);d.vernietig();d.vernietig();assert.deepEqual(j.revoked,[j.created[0][0]]);
+  await waitFor(()=>j.created.length>=1,"Gevalideerde PNG heeft object-URL",()=>JSON.stringify({created:j.created.length,dom:j.container.textContent}));
+  assert.equal(j.created.length,1);d.vernietig();d.vernietig();assert.deepEqual(j.revoked,[j.created[0][0]]);
 });
 test("scoped stylesheet, 44px bedieningsdoelen, focus en mobiel",()=>{
   const css=readFileSync(new URL("../ontwerpen/galerij.css",import.meta.url),"utf8");
