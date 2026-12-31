@@ -63,6 +63,13 @@ Klik links op **Projectinstellingen** (tandwiel) en scrol naar **Scripteigenscha
 
 Verplicht in `goedkeuren`: `goedkeuring`, `afwijzing`, `id`, `bedrijf`, `soort`, `verstuurd_op`. De rest mag weg; die velden worden dan `null` in de lijst. Verplicht in `sollicitaties`: `id`, `bedrijf`, `status`. Verplicht in `logboek`: `tijdstip`, `wie`, `actie`, `details`, `resultaat`; `sollicitatie_id` en `bewijs` mogen weg. Zet nooit een kolom voor "AI mag versturen" in `KOLOMMEN`; het script kent die kolom bewust niet.
 
+### Eén tekstkolom voor loon, uren en reistijd (`voorwaarden_tekst`)
+Staan reistijd, werkuren en loon samen als vrije tekst in één kolom (in plaats van aparte kolommen `reistijd_min`, `loon_van` en `loon_tot`)? Voeg dan de optionele sleutel `"voorwaarden_tekst"` toe aan `KOLOMMEN.goedkeuren` met de exacte kop van die kolom, bijvoorbeeld `"voorwaarden_tekst":"Voorwaarden"`.
+
+- **Reistijd:** wordt alleen gelezen bij een duidelijke reistijd (zoals `45 min`, `1 u 10` of `1 uur`). Werkuren per week (`38 u/week`), werktijden (`8u30 - 17u00`) of twee mogelijke waarden (`30-45 min`, `25 min auto of 50 min bus`) geven `null`, nooit een gok.
+- **Loon:** alleen een duidelijk maandloon (enkel bedrag of bereik, bv. `€2400 - €2800/maand`). Uurloon (`€16/uur`), dag-/week-/jaarloon en cheques worden nooit omgerekend naar maandloon.
+- **Voorrang:** bestaat er een aparte kolom (`reistijd_min`, `loon_van` of `loon_tot`) met een geldige waarde, dan wint die altijd.
+
 ## 4. Noodstop instellen
 
 Zet in de noodstopcel (voorbeeld `Stop!B1`) precies:

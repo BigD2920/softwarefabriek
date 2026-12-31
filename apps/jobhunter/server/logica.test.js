@@ -670,3 +670,136 @@ test('Code.gs bevat geen mail-, verwijder- of geheime functies en GET geeft geen
   assert.match(code, /getRange\(rijNr, kolomNr, 1, 1\)\.setValue/);
   assert.equal(code.includes('AI mag versturen'), false);
 });
+
+// ---------- J14: reistijd en loon uit één tekstkolom (#551) ----------
+
+test('parseReistijdUitTekst herkent duidelijke reistijd en negeert werkuren en kloktijden', () => {
+  assert.equal(L.parseReistijdUitTekst('45 min'), 45);
+  assert.equal(L.parseReistijdUitTekst('Reistijd: 35 minuten met bus'), 35);
+  assert.equal(L.parseReistijdUitTekst('1 u 10'), 70);
+  assert.equal(L.parseReistijdUitTekst('1u15 enkele rit'), 75);
+  assert.equal(L.parseReistijdUitTekst('1 uur en 5 min'), 65);
+  assert.equal(L.parseReistijdUitTekst('1 uur'), 60);
+  assert.equal(L.parseReistijdUitTekst('1,5 uur met de trein'), 90);
+  assert.equal(L.parseReistijdUitTekst('0 min reistijd'), 0);
+
+  // Werkuren per week en werktijden naast een echte reistijd.
+  assert.equal(L.parseReistijdUitTekst('38 u/week, 45 min OV, €2500/maand'), 45);
+  assert.equal(L.parseReistijdUitTekst('Voltijds 38 uur, 8u30 - 17u00, 1 u 10 met trein'), 70);
+  assert.equal(L.parseReistijdUitTekst('Deeltijds 24 uur per week | 20 min fietsen | €16/uur'), 20);
+});
+
+test('parseReistijdUitTekst geeft null bij leeg, onduidelijk, werkuren alleen of twee waarden', () => {
+  for (const geval of [
+    '',
+    '   ',
+    null,
+    undefined,
+    'dichtbij',
+    'thuiswerk',
+    '38 u/week',
+    '38 uur per week, €2600/maand',
+    'voltijds 38u, 08:30 - 17:00',
+    'deeltijds 24 uur',
+    '8u30 - 17u00',
+    '€16/uur, 20u/week',
+    '500 m van het station',
+    'min. 2 jaar ervaring',
+    '30-45 min',
+    '30 tot 45 min met bus',
+    '25 min auto of 55 min OV',
+    '1 uur of 1 u 20',
+  ]) {
+    assert.equal(L.parseReistijdUitTekst(geval), null, String(geval));
+  }
+});
+
+test('parseLoonUitTekst leest duidelijk maandloon en rekent uurloon nooit om', () => {
+  assert.deepEqual(L.parseLoonUitTekst('€2400/maand'), { loon_van: 2400, loon_tot: 2400 });
+  assert.deepEqual(L.parseLoonUitTekst('€ 2.400 - € 2.800 bruto/mnd'), { loon_van: 2400, loon_tot: 2800 });
+  assert.deepEqual(L.parseLoonUitTekst('2400 tot 2800 euro per maand, 38u/week, 30 min'), { loon_van: 2400, loon_tot: 2800 });
+  assert.deepEqual(L.parseLoonUitTekst('vanaf €2300/maand'), { loon_van: 2300, loon_tot: null });
+  assert.deepEqual(L.parseLoonUitTekst('tot €2900/mnd'), { loon_van: null, loon_tot: 2900 });
+  assert.deepEqual(L.parseLoonUitTekst('maandloon €2.500,50'), { loon_van: 2500.5, loon_tot: 2500.5 });
+
+  // Uurloon naast maandloon: uurloon negeren, maandloon wel gebruiken.
+  assert.deepEqual(L.parseLoonUitTekst('€16/uur (ca. €2600/maand), 38 u/week'), { loon_van: 2600, loon_tot: 2600 });
+  assert.deepEqual(L.parseLoonUitTekst('uurloon €16, maandloon €2400 - €2700'), { loon_van: 2400, loon_tot: 2700 });
+  assert.deepEqual(L.parseLoonUitTekst('€2500/maand + €8 maaltijdcheques + €250 ecocheques'), { loon_van: 2500, loon_tot: 2500 });
+});
+
+test('parseLoonUitTekst geeft null bij uurloon alleen, cheques, leeg of onduidelijke bedragen', () => {
+  const leeg = { loon_van: null, loon_tot: null };
+  for (const geval of [
+    '',
+    '   ',
+    null,
+    undefined,
+    'marktconform',
+    '€16,50/uur',
+    '17 euro per uur, 38 u/week',
+    'uurloon €15 - €18',
+    '€16 p/u',
+    '€8 maaltijdcheques',
+    '€250 ecocheques',
+    '€36.000/jaar',
+    '€500/week',
+    '€120/dag',
+    '€2800 - €2400/maand',
+    '€2400 bij start of €2900 na 2 jaar',
+    '38 u/week, 45 min OV',
+  ]) {
+    assert.deepEqual(L.parseLoonUitTekst(geval), leeg, String(geval));
+  }
+});
+
+test('voorwaarden_tekst vult reistijd en loon aan, maar aparte kolommen winnen altijd', () => {
+  const koppenMetTekst = {
+    goedkeuren: { ...KOPPEN.goedkeuren, voorwaarden_tekst: 'Voorwaarden' },
+    sollicitaties: KOPPEN.sollicitaties,
+    logboek: KOPPEN.logboek,
+  };
+  const kopG = KOP_G.concat(['Voorwaarden']);
+  const bladen = {
+    Goed: [
+      kopG,
+      // Rij 1: aparte kolommen leeg -> valt terug op Voorwaarden
+      rij(kopG, {
+        'Oké?': false, 'Nee?': false, 'Nr': '201', 'Organisatie': 'Tekst BV', 'Rol': 'Bediende',
+        'Soort': 'Sollicitatie', 'Verzonden': '', 'Reistijd': '', 'Loon van': '', 'Loon tot': '',
+        'Voorwaarden': '38 u/week | 1 u 10 met trein | €2300 - €2700 bruto/maand',
+      }),
+      // Rij 2: aparte kolommen gevuld -> aparte kolommen winnen van Voorwaarden
+      rij(kopG, {
+        'Oké?': false, 'Nee?': false, 'Nr': '202', 'Organisatie': 'Apart NV', 'Rol': 'Planner',
+        'Soort': 'Sollicitatie', 'Verzonden': '', 'Reistijd': 20, 'Loon van': 2900, 'Loon tot': 3100,
+        'Voorwaarden': '50 min OV, €2100 - €2400/maand',
+      }),
+      // Rij 3: alleen uurloon + onduidelijke reistijd -> blijft null
+      rij(kopG, {
+        'Oké?': false, 'Nee?': false, 'Nr': '203', 'Organisatie': 'Uurloon VZW', 'Rol': 'Medewerker',
+        'Soort': 'Sollicitatie', 'Verzonden': '', 'Reistijd': '', 'Loon van': '', 'Loon tot': '',
+        'Voorwaarden': '38 u/week, 30-45 min, €16,50/uur',
+      }),
+    ],
+    Sol: [KOP_S],
+    Log: [KOP_L],
+  };
+  const env = maakOmgeving({ bladen, props: { KOLOMMEN: JSON.stringify(koppenMetTekst) } });
+  const r = env.lijst();
+  assert.equal(r.ok, true);
+  assert.equal(r.items.length, 3);
+
+  assert.equal(r.items[0].reistijd_min, 70);
+  assert.equal(r.items[0].loon_van, 2300);
+  assert.equal(r.items[0].loon_tot, 2700);
+
+  assert.equal(r.items[1].reistijd_min, 20);
+  assert.equal(r.items[1].loon_van, 2900);
+  assert.equal(r.items[1].loon_tot, 3100);
+
+  assert.equal(r.items[2].reistijd_min, null);
+  assert.equal(r.items[2].loon_van, null);
+  assert.equal(r.items[2].loon_tot, null);
+});
+

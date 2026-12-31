@@ -24,7 +24,7 @@
   const KOLOMMEN_EISEN = Object.freeze({
     goedkeuren: {
       verplicht: ['goedkeuring', 'afwijzing', 'id', 'bedrijf', 'soort', 'verstuurd_op'],
-      optioneel: ['functie', 'brief', 'link', 'gemeente', 'reistijd_min', 'loon_van', 'loon_tot', 'kanaal', 'score', 'deadline', 'waarom'],
+      optioneel: ['functie', 'brief', 'link', 'gemeente', 'reistijd_min', 'loon_van', 'loon_tot', 'voorwaarden_tekst', 'kanaal', 'score', 'deadline', 'waarom'],
     },
     sollicitaties: {
       verplicht: ['id', 'bedrijf', 'status'],
@@ -138,6 +138,156 @@
     if (!/^[-+]?\d+(\.\d+)?$/.test(s)) return null;
     const n = Number(s);
     return Number.isFinite(n) ? n : null;
+  }
+
+  // ---------- reistijd en loon uit één tekstkolom (J14, #551) ----------
+
+  function parseReistijdUitTekst(invoer) {
+    if (invoer == null) return null;
+    let s = String(invoer)
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!s) return null;
+
+    // Verwijder niet-reistijd uitdrukkingen zodat ze nooit als reistijd tellen.
+    s = s
+      // Uurloon (bv. "€16/uur", "16 euro per uur", "16 €/u")
+      .replace(/(?:€|eur(?:o)?)\s*\d+(?:[.,]\d+)?\s*(?:\/\s*|per\s+|p\/?\s*)(?:u|uur|uren)\b/gi, ' ')
+      .replace(/\b\d+(?:[.,]\d+)?\s*(?:€|eur(?:o)?)\s*(?:\/\s*|per\s+|p\/?\s*)(?:u|uur|uren)\b/gi, ' ')
+      // Kloktijden en werkroosters (bv. "8u30 - 17u00", "08:30-17:00", "9 tot 17 uur")
+      .replace(/\b\d{1,2}\s*(?:[:u]\s*\d{2}|u|uur)\s*(?:-|tot|t\/m)\s*\d{1,2}\s*(?:[:u]\s*\d{2}|u|uur)\b/gi, ' ')
+      .replace(/\b(?:om|van|tot|start)\s+\d{1,2}\s*u\s*\d{2}\b/gi, ' ')
+      // Werkuren per week/dag/maand (bv. "38 u/week", "38 uur per week", "8 uur/dag")
+      .replace(/\b\d+(?:[.,]\d+)?\s*(?:u|uur|uren)\s*(?:\/\s*|\s+per\s+|\s+p\/?\s*|\s+)(?:w|wk|week|dag|d|mnd|maand)\b/gi, ' ')
+      // Contracturen (bv. "voltijds 38u", "deeltijds 24 uur")
+      .replace(/\b(?:voltijds|deeltijds|fulltime|parttime|contract|werktijd|uurrooster)\s*(?::|-)?\s*\d+(?:[.,]\d+)?\s*(?:u|uur|uren)\b/gi, ' ');
+
+    // Bereik of keuze in tijd (bv. "30-45 min", "30 tot 45 min", "1 tot 2 uur"): twijfel -> null.
+    if (/\b\d+(?:[.,]\d+)?\s*(?:-|tot|à|of|\/)\s*\d+(?:[.,]\d+)?\s*(?:min(?:uten|uut|\.)?|uur|u\b)/i.test(s)) {
+      return null;
+    }
+
+    const gevonden = [];
+
+    // 1. Uren + minuten (bv. "1 u 10", "1u15", "1 uur en 20 min")
+    s = s.replace(
+      /\b(\d{1,2})\s*(?:uur|u)\s*(?:en\s+)?(\d{1,2})\s*(?:minuten|minuut|min\.?|m)?(?![a-z0-9])/gi,
+      (match, uStr, mStr) => {
+        const u = Number(uStr);
+        const m = Number(mStr);
+        if (u >= 0 && u <= 4 && m >= 0 && m <= 59) {
+          gevonden.push(u * 60 + m);
+        }
+        return ' ';
+      }
+    );
+
+    // 2. Minuten (bv. "45 min", "45 minuten", "0 min")
+    s = s.replace(
+      /\b(\d{1,3})\s*(?:minuten|minuut|min\.?)(?![a-z])/gi,
+      (match, mStr) => {
+        const m = Number(mStr);
+        if (m >= 0 && m <= 240) {
+          gevonden.push(m);
+        }
+        return ' ';
+      }
+    );
+
+    // 3. Losse uren (bv. "1 uur", "1,5 u"); alleen realistische enkele reistijd (<= 4 uur), nooit bv. "38 uur".
+    s.replace(
+      /\b(\d+(?:[.,]\d+)?)\s*(?:uur|u)(?![a-z0-9/])/gi,
+      (match, uStr) => {
+        const u = Number(uStr.replace(',', '.'));
+        if (Number.isFinite(u) && u > 0 && u <= 4) {
+          gevonden.push(Math.round(u * 60));
+        }
+        return ' ';
+      }
+    );
+
+    return gevonden.length === 1 ? gevonden[0] : null;
+  }
+
+  function parseLoonUitTekst(invoer) {
+    const leeg = { loon_van: null, loon_tot: null };
+    if (invoer == null) return leeg;
+    let s = String(invoer)
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!s) return leeg;
+
+    // Verwijder uurloon, dag-/week-/jaarloon en cheques/bonussen: nooit omrekenen naar maandloon.
+    s = s
+      .replace(/\b(?:uurloon\s*:?\s*)?(?:€\s*)?\d+(?:[.,]\d+)?(?:\s*(?:-|tot|à)\s*(?:€\s*)?\d+(?:[.,]\d+)?)?\s*(?:€|eur(?:o)?)?\s*(?:\/\s*|per\s+|p\/?\s*)(?:u|uur|uren)\b/gi, ' ; ')
+      .replace(/\buurloon\b[^,;\n|)]*?(?:€\s*\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s*(?:€|eur(?:o)?))(?:\s*(?:-|tot|à)\s*(?:€\s*)?\d+(?:[.,]\d+)?\s*(?:€|eur(?:o)?)?)?/gi, ' ; ')
+      .replace(/(?:€\s*)?\d+(?:[.,]\d+)*(?:\s*(?:-|tot|à)\s*(?:€\s*)?\d+(?:[.,]\d+)*)?\s*(?:€|eur(?:o)?)?\s*(?:\/\s*|per\s+|p\/?\s*)(?:dag|d|week|wk|w|jaar|jr)\b/gi, ' ; ')
+      .replace(/\b(?:jaarloon|dagloon|weekloon)\b[^,;\n|)]*?\d+(?:[.,]\d+)*/gi, ' ; ')
+      .replace(/(?:€\s*)?\d+(?:[.,]\d+)*\s*(?:€|eur(?:o)?)?\s*(?:aan\s+)?(?:maaltijdcheques?|ecocheques?|cheques?|bonus|premie|vergoeding|km-?vergoeding)\b/gi, ' ; ')
+      .replace(/\b(?:maaltijdcheques?|ecocheques?|cheques?|bonus|premie|vergoeding)\b\s*(?:van\s+|:?\s*)?(?:€\s*)?\d+(?:[.,]\d+)*\s*(?:€|eur(?:o)?)?/gi, ' ; ');
+
+    const MIN_MAAND = 500;
+    const MAX_MAAND = 15000;
+    const geldigMaand = (v) => v != null && v >= MIN_MAAND && v <= MAX_MAAND;
+    const parseBedrag = (raw) => {
+      const schoonStr = String(raw ?? '').trim();
+      if (/^\d{1,2}\.\d{3}$/.test(schoonStr)) return Number(schoonStr.replace('.', ''));
+      return parseGetal(schoonStr);
+    };
+    const NUM = '(?:\\d{1,2}\\.\\d{3}(?:,\\d{1,2})?|\\d{3,5}(?:[.,]\\d{1,2})?)';
+    const CUR = '(?:€|eur(?:o)?)';
+    const MND = '(?:\\s*(?:bruto|netto))?\\s*(?:\\/\\s*mnd|\\/\\s*maand|per\\s+maand|p\\/m|pm)?';
+
+    const kandidaten = [];
+    let ongeldigBereik = false;
+
+    // 1. Bereiken met muntteken of maandloon-context (bv. "€2400 - €2800", "2400 tot 2800 euro/mnd", "maandloon 2400 - 2800")
+    const bereikRe = new RegExp(
+      `(?:(tussen|maandloon|loon|bruto)\\s*:?\\s*)?(?:(${CUR})\\s*)?(${NUM})(?:\\s*(${CUR}))?\\s*(?:-|tot|à|en)\\s*(?:(${CUR})\\s*)?(${NUM})(?:\\s*(${CUR}))?${MND}`,
+      'gi'
+    );
+    s = s.replace(bereikRe, (match, ctx, c1, n1, c2, c3, n2, c4) => {
+      const heeftMunt = Boolean(c1 || c2 || c3 || c4);
+      const heeftMaandCtx = Boolean(ctx && /^(?:maandloon|loon|bruto)$/i.test(ctx)) || /(?:bruto|netto|\/\s*mnd|\/\s*maand|per\s+maand|p\/m|pm)\b/i.test(match);
+      if (!heeftMunt && !heeftMaandCtx) return match;
+      const van = parseBedrag(n1);
+      const tot = parseBedrag(n2);
+      if (!geldigMaand(van) || !geldigMaand(tot)) return ' ; ';
+      if (van > tot) {
+        ongeldigBereik = true;
+        return ' ; ';
+      }
+      kandidaten.push({ loon_van: van, loon_tot: tot });
+      return ' ; ';
+    });
+
+    if (ongeldigBereik) return leeg;
+
+    // 2. Enkelvoudige maandbedragen (bv. "€2400/maand", "vanaf €2300", "tot €2900", "maandloon 2500")
+    const enkelRe = new RegExp(
+      `(?:\\b(vanaf|min\\.?|minimaal|tot|max\\.?|maximaal)\\s+)?(?:\\b(maandloon|loon)\\s*:?\\s*)?(?:(${CUR})\\s*)?(${NUM})(?:\\s*(${CUR}))?(${MND})`,
+      'gi'
+    );
+    s.replace(enkelRe, (match, richting, ctx, c1, n1, c2, staart) => {
+      const heeftMunt = Boolean(c1 || c2);
+      const heeftMaandCtx = Boolean(ctx) || /(?:bruto|netto|\/\s*mnd|\/\s*maand|per\s+maand|p\/m|pm)\b/i.test(staart || '');
+      if (!heeftMunt && !heeftMaandCtx) return match;
+      const val = parseBedrag(n1);
+      if (!geldigMaand(val)) return match;
+      const r = (richting || '').toLowerCase();
+      if (r === 'vanaf' || r.startsWith('min')) {
+        kandidaten.push({ loon_van: val, loon_tot: null });
+      } else if (r === 'tot' || r.startsWith('max')) {
+        kandidaten.push({ loon_van: null, loon_tot: val });
+      } else {
+        kandidaten.push({ loon_van: val, loon_tot: val });
+      }
+      return ' ; ';
+    });
+
+    return kandidaten.length === 1 ? kandidaten[0] : leeg;
   }
 
   function veiligeCelWaarde(waarde) {
@@ -431,6 +581,14 @@
     }).status;
     const notitieGoed = schoon(g('waarom'));
     const notitieSol = sol ? schoon(s('notities')) : null;
+    const apartReistijd = parseGetal(g('reistijd_min'));
+    const apartLoonVan = parseGetal(g('loon_van'));
+    const apartLoonTot = parseGetal(g('loon_tot'));
+    const voorwaardenTekst = goedIndex.voorwaarden_tekst != null ? tekst(g('voorwaarden_tekst')) : '';
+    const tekstReistijd = apartReistijd == null && voorwaardenTekst ? parseReistijdUitTekst(voorwaardenTekst) : null;
+    const tekstLoon = apartLoonVan == null && apartLoonTot == null && voorwaardenTekst
+      ? parseLoonUitTekst(voorwaardenTekst)
+      : { loon_van: null, loon_tot: null };
     return {
       id,
       soort,
@@ -438,9 +596,9 @@
       titel: schoon(g('functie')),
       bedrijf,
       gemeente: schoon(g('gemeente')),
-      reistijd_min: parseGetal(g('reistijd_min')),
-      loon_van: parseGetal(g('loon_van')),
-      loon_tot: parseGetal(g('loon_tot')),
+      reistijd_min: apartReistijd != null ? apartReistijd : tekstReistijd,
+      loon_van: apartLoonVan != null ? apartLoonVan : tekstLoon.loon_van,
+      loon_tot: apartLoonTot != null ? apartLoonTot : tekstLoon.loon_tot,
       kanaal: schoon(g('kanaal')),
       score: parseGetal(g('score')),
       deadline: schoon(g('deadline')),
@@ -893,6 +1051,8 @@
     normBedrijf,
     parseBool,
     parseGetal,
+    parseReistijdUitTekst,
+    parseLoonUitTekst,
     veiligeCelWaarde,
     hashTekst,
     sleutelGelijk,
