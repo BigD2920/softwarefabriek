@@ -18,7 +18,7 @@ const manifest=JSON.parse(await readFile(join(dist,"native-build.json"),"utf8"))
 const paths=new Set(manifest.entries.map(e=>e.pad));
 const corpus=JSON.parse(await readFile(join(dist,"launcher/ontwerpen/corpus.json"),"utf8"));
 const count=(scope,appId=null)=>corpus.sections.filter(x=>x.scope===scope&&x.state==="ready"&&(!appId||x.appId===appId)).reduce((n,x)=>n+x.items.length,0);
-const jhNew=count("not-selected","jobhunter"),allNew=count("not-selected"),allChosen=count("selected-reference");assert(jhNew>0&&allNew>=jhNew&&allChosen>0);
+const jhNew=count("not-selected","jobhunter"),allNew=count("not-selected"),allChosen=count("selected-reference");const sfNew=count("not-selected","softwarefabriek");assert(jhNew>=20&&sfNew>=20&&allNew>=jhNew+sfNew&&allChosen>0,"Product acceptance: ≥20 verified current concepts per supported app");
 const inventory=packed.inventoryAvailable?JSON.parse(await readFile(join(dist,"werkwijze/toestel-inventaris.json"),"utf8")):null;
 const mime={html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",mjs:"text/javascript; charset=utf-8",js:"text/javascript; charset=utf-8",json:"application/json; charset=utf-8",png:"image/png"};
 const server=createServer(async(req,res)=>{
@@ -51,7 +51,7 @@ try{
   for(const width of [1440,390]){
     await page.setViewportSize({width,height:900});
     await nav.getByRole("button",{name:"Studio",exact:true}).click();
-    await widthCheck();await screenshot("studio-"+width);
+    const featured=page.locator('.sf-app-card[data-app="jobhunter"] .sf-app-preview img');await featured.waitFor();await featured.evaluate(i=>i.decode());assert.ok(await featured.evaluate(i=>i.naturalWidth>0));await widthCheck();await screenshot("studio-"+width);
     await page.locator('.sf-app-card[data-app="jobhunter"]').getByRole("button",{name:"Dossier",exact:true}).click();
     assert.match(await page.locator("#sf-view-appdetail h1").textContent(),/JobHunter/);
     await page.waitForFunction(()=>{const img=document.querySelector(".sf-reference");return img?.complete&&img.naturalWidth>0;});
@@ -60,7 +60,7 @@ try{
     await page.getByRole("button",{name:"Bekijk JobHunter-ontwerpen",exact:true}).click();
     await page.locator(".sl-status").filter({hasText:jhNew+" geverifieerde beelden"}).waitFor();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
-    assert.equal(await page.locator(".sl-app").count(),1);await laadGalerij();
+    assert.equal(await page.locator(".sl-app").count(),1);assert.ok((await page.locator(".og-card .og-meta").allTextContents()).every(x=>x.startsWith("jobhunter ·")));await laadGalerij();
     await widthCheck();await screenshot("jobhunter-stijlen-"+width);
     await page.getByRole("button",{name:"← Alle ontwerpen",exact:true}).click();
     await page.locator(".sl-status").filter({hasText:allNew+" geverifieerde beelden"}).waitFor();

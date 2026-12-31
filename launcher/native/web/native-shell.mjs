@@ -83,10 +83,10 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   let archiefOpen=false,selectedApp=null,styleApp=null,activeStyleApp=null,previewUrl=null,previewAbort=null;
   const galleryFetcher=maakNativeGalerijFetcher(fetcher,nativeGalleryFiles);
   function stopPreview(){previewAbort?.abort();previewAbort=null;if(previewUrl){win.URL.revokeObjectURL(previewUrl);previewUrl=null;}}
-  async function laadVoorbeeld(slot,appId){
+  async function laadVoorbeeld(slot,appId,expectedView="appdetail"){
     if(appId!=="jobhunter"||typeof laadCorpus!=="function"){slot.textContent="Geen geverifieerd ontwerpvoorbeeld beschikbaar.";return;}
     const ac=new AbortController();previewAbort=ac;
-    try{const sections=await laadCorpus(galleryFetcher,ac.signal),group=sections.find(g=>g.appId===appId&&g.scope==="selected-reference"&&g.state==="ready"),ref=group?.items.find(i=>i.candidateId==="r01-04-folio");if(!ref)throw Error();const bytes=await maakBeeldResolver(sections,"selected-reference",galleryFetcher)(ref,{signal:ac.signal});if(!await controleerReferentieBytes(bytes,ref)||ac.signal.aborted||closed||current!=="appdetail"||selectedApp!==appId||previewAbort!==ac)return;
+    try{const sections=await laadCorpus(galleryFetcher,ac.signal),group=sections.find(g=>g.appId===appId&&g.scope==="selected-reference"&&g.state==="ready"),ref=group?.items.find(i=>i.candidateId==="r01-04-folio");if(!ref)throw Error();const bytes=await maakBeeldResolver(sections,"selected-reference",galleryFetcher)(ref,{signal:ac.signal});if(!await controleerReferentieBytes(bytes,ref)||ac.signal.aborted||closed||current!==expectedView||(expectedView==="appdetail"&&selectedApp!==appId)||previewAbort!==ac)return;
       previewUrl=win.URL.createObjectURL(new Blob([bytes],{type:"image/png"}));const img=el("img","sf-reference");img.src=previewUrl;img.alt="Gekozen JobHunter-ontwerpreferentie Folio";img.width=ref.width;img.height=ref.height;slot.replaceChildren(img,el("small","","Folio · gekozen visuele referentie, geen draaiende app"));
     }catch{if(!ac.signal.aborted&&previewAbort===ac)slot.textContent="Ontwerpvoorbeeld kon niet veilig worden geladen.";}
   }
@@ -101,7 +101,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   };
   function appsView(){
     const v=views.get("apps"),s=stand();v.replaceChildren();
-    v.append(pageHead("WERKRUIMTE  /  STUDIO","Jouw Softwarefabriek","Een plek voor je apps, AI-team, ideeën en visuele bibliotheek.",btn("Open takenlijst",()=>void open(TAKEN))));
+    const hero=pageHead("WERKRUIMTE  /  STUDIO","Jouw Softwarefabriek","Een plek voor je apps, AI-team, ideeën en visuele bibliotheek.",btn("Open takenlijst",()=>void open(TAKEN)));hero.className+=" sf-portfolio-hero";const identity=el("span","sf-hero-identity","SF / 01");identity.setAttribute("aria-hidden","true");hero.append(identity);v.append(hero);
     const pulse=add(el("section","sf-work-pulse"),add(el("div","sf-pulse-text"),el("span","sf-pulse-kicker","WERKSTATUS"),el("strong","","Live status onbekend"),el("p","","Geen geverifieerde toestel- of workerverbinding. Historische Sitrep-gegevens zijn apart zichtbaar.")),btn("Bekijk Werkploeg / Porstok",()=>void toon("werkploeg"),"sf-btn"));
     v.append(pulse);
     const stats=el("div","sf-stats");
@@ -113,13 +113,13 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     tools.append(search,sel);v.append(tools);
     const grid=el("div","sf-app-grid");v.append(grid);
     function tekenKaarten(){
-      grid.replaceChildren();
+      stopPreview();grid.replaceChildren();
       if(fout){grid.append(el("p","sf-empty","Appregister kon niet veilig worden geladen. Gebruik de openbare takenlijst."));return;}
       if(!apps){grid.append(el("p","sf-empty","Appregister wordt geladen."));return;}
       const q=query.toLocaleLowerCase("nl-BE");const filtered=apps.filter(a=>(!group||a.groep===group)&&(!q||(a.naam+" "+a.groep+" "+a.wat).toLocaleLowerCase("nl-BE").includes(q)));
       if(!filtered.length){grid.append(el("p","sf-empty","Geen apps bij deze zoekopdracht."));return;}
       for(const app of filtered){
-        const info=APPS[app.id],link=veiligeAppLink(app,stand());const card=el("article","sf-app-card");card.dataset.app=app.id;
+        const info=APPS[app.id],link=veiligeAppLink(app,stand());const card=el("article","sf-app-card");card.dataset.app=app.id;card.dataset.tone=info.tone;if(app.id==="jobhunter")card.dataset.featured="true";
         const icon=el("span","sf-app-icon");icon.dataset.tone=info.tone;icon.append(svg(info.icon));
         card.append(add(el("div","sf-cardhead"),icon,el("span","sf-pill","Project · "+app.stand)));
         card.append(el("span","sf-group",app.groep),add(el("h2",""),btn(app.naam,()=>openAppDossier(app.id),"sf-card-title")),el("p","sf-card-copy",app.wat));
@@ -130,7 +130,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
         else {const b=btn("Open app",()=>{},"sf-btn sf-primary");b.disabled=true;row.append(b);}
         row.append(btn("Dossier",()=>openAppDossier(app.id),"sf-btn sf-secondary"));
         if(!info.task)card.append(el("span","sf-private","Privé-app · geen openbare bron"));
-        card.append(row);grid.append(card);
+        card.append(row);if(app.id==="jobhunter"&&typeof laadCorpus==="function"){const preview=el("figure","sf-reference-box sf-app-preview","Ontwerpvoorbeeld laden…");card.append(preview);void laadVoorbeeld(preview,app.id,"apps");}grid.append(card);
       }
     }
     search.oninput=()=>{query=search.value;tekenKaarten();};sel.onchange=()=>{group=sel.value;tekenKaarten();};tekenKaarten();
@@ -184,7 +184,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   async function toon(id){
     if(closed||!views.has(id)||current===id)return;
     const t=++token;
-    if(current==="appdetail")stopPreview();
+    if(current==="appdetail"||current==="apps")stopPreview();
     if(current==="werkploeg"){workforce?.close();sitrep?.destroy?.();sitrep=null;if(sitrepHost)sitrepHost.replaceChildren();}
     if(current==="stijl"){gallery?.vernietig?.();gallery=null;activeStyleApp=null;}
     if(current==="ideeen"){ideas?.dispose?.();ideas=null;}

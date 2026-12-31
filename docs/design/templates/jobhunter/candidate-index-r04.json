@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "entries": [
+    {
+      "candidateId": "r04-21-sollicitatieweek",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-21-sollicitatieweek/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-22-documentkluis",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-22-documentkluis/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-23-matchdial",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-23-matchdial/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-24-signaalpost",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-24-signaalpost/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-25-interviewwerkbank",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-25-interviewwerkbank/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-26-carrierekompas",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-26-carrierekompas/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-27-salarislab",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-27-salarislab/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-28-contactjournaal",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-28-contactjournaal/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-29-actiekompas",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-29-actiekompas/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-30-zoekrecepten",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-30-zoekrecepten/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-31-vacatureverhaal",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-31-vacatureverhaal/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-32-offline-leeslijst",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-32-offline-leeslijst/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r04-33-energieplanner",
+      "roundId": "ronde-04",
+      "version": 1,
+      "manifest": "r04-33-energieplanner/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    }
+  ]
+}
