@@ -27,7 +27,7 @@ test("reserve, persist begin then exact success receipt; no duplicate, immutable
   const s=initial(),before=JSON.stringify(s),r=reserve(s);
   assert.equal(r.ok,true);assert.equal(r.next,"persist-reservering");assert.equal(JSON.stringify(s),before);
   let t=r.state;assert.equal(reserve(t,proposal(),"lease-x").ok,false);
-  const started=begin(t);assert.equal(started.ok,true);assert.match(started.next,/VOORDAT-effect/);
+  const started=begin(t);assert.equal(started.ok,true);assert.match(started.next,/VOORDAT-effect/);assert.equal(started.providerPermission,false);assert.equal(started.requiresSeparateCriticPreflightReceipt,true);
   t=started.state;assert.equal(begin(t).ok,false);
   const a=step(t,{action:"ack",...ref(t),receipt:proof(t),now:later});
   assert.equal(a.ok,true);assert.equal(a.next,"persist-resultaat-geen-retry");
@@ -54,7 +54,7 @@ test("authoritative route/pool binding, reviewer independence, no duplicate pool
 });
 test("shared pools account aggregate holds and spent; re-observation only after receipt",()=>{
   let s=reserve(initial(pool({remaining:5,reviewReserve:2}))).state;
-  assert.equal(reserve(s,proposal("ticket-2"),"lease-2").reason,"quota-ontoereikend");
+  assert.equal(reserve(s,proposal("ticket-2"),"lease-2").reason,"agent-of-route-bezet");
   assert.equal(step(s,{action:"pool",pool:pool({remaining:10,observedAt:later,proofRef:"new"}),now:later}).reason,"pool-niet-gereconcilieerd");
   s=begin(s).state;s=ok(s,{action:"ack",...ref(s),receipt:proof(s),now:later});
   assert.equal(reserve(s,proposal("ticket-2"),"lease-2",{now:later}).reason,"quota-ontoereikend");
@@ -69,7 +69,7 @@ test("unknown hard-free-only pool blocks concurrent/stale usage",()=>{
   zero=ok(zero,{action:"pool",pool:pool({poolId:"review-pool",bindings:[bindings[1]],proofRef:"review-proof"})});
   function separated(taskId){const p=proposal(taskId);p.critic.poolId="review-pool";p.reservations=[{poolId:"shared",taskId,units:2},{poolId:"review-pool",taskId,units:2}];return p;}
   const r=reserve(zero,separated("ticket-1"));assert.equal(r.ok,true);
-  assert.equal(reserve(r.state,separated("ticket-2"),"lease-2").reason,"onbekende-pool-bezet");
+  assert.equal(reserve(r.state,separated("ticket-2"),"lease-2").reason,"agent-of-route-bezet");
   assert.equal(step(zero,{action:"pool",pool:pool({remaining:null,hardFreeStop:false,reviewReserve:0})}).ok,false);
 });
 test("begin must recheck actual outgoing bytes, lease, privacy and route",()=>{
@@ -132,4 +132,45 @@ test("router actual proposal interoperates with journal, no effect or approval i
   assert.equal(p.state,"voorstel");
   const r=reserve(initial(),p);assert.equal(r.ok,true);
   assert.equal(r.approved,undefined);assert.equal(r.effect,undefined);
+});
+
+test("active and unknown assignments deny cross-role/cross-pool agent or route; own begin unaffected",()=>{
+  const alternateGen=choice("generator2","family-c","generate2","shared");
+  const alternateCrit=choice("reviewer2","family-d","critique2","shared");
+  const otherBindings=[...bindings,{routeId:"generate2",agentId:"generator2",family:"family-c",capabilities:["ui-mockup"],maxUnits:2},
+    {routeId:"critique2",agentId:"reviewer2",family:"family-d",capabilities:["ui-critique"],maxUnits:2},
+    {routeId:"cross",agentId:"reviewer",family:"family-b",capabilities:["ui-mockup"],maxUnits:2}];
+  let s=initial(pool({remaining:20,bindings:otherBindings}));
+  // Authority snapshot maps the same agent's alternative route to another pool;
+  // even a legitimate separate pool cannot permit a second active assignment.
+  s=ok(s,{action:"pool",pool:pool({poolId:"other",proofRef:"other-proof",remaining:20,bindings:[{routeId:"cross-other",agentId:"generator",family:"family-a",capabilities:["ui-critique"],maxUnits:2}]})});
+  s=reserve(s).state;
+  assert.equal(reserve(s,proposal("ticket-2"),"lease-2").reason,"agent-of-route-bezet");
+  const cross=proposal("ticket-2");cross.choice={...alternateGen};cross.critic=choice("generator","family-a","cross-other","other");cross.reservations=[{poolId:"shared",taskId:cross.taskId,units:2},{poolId:"other",taskId:cross.taskId,units:2}];
+  assert.equal(reserve(s,cross,"lease-2").reason,"agent-of-route-bezet");
+  const reverse=proposal("ticket-2");reverse.choice=choice("reviewer","family-b","cross","shared");reverse.critic={...alternateCrit};
+  assert.equal(reserve(s,reverse,"lease-2").reason,"agent-of-route-bezet");
+  const routeReplay=proposal("ticket-2");routeReplay.choice={...alternateGen,routeId:"generate"};routeReplay.critic={...alternateCrit};
+  assert.equal(reserve(s,routeReplay,"lease-2").reason,"agent-of-route-bezet");
+  const different=proposal("ticket-2");different.choice={...alternateGen};different.critic={...alternateCrit};
+  assert.equal(reserve(s,different,"lease-2").ok,true);
+  s=begin(s).state;assert.equal(reserve(s,cross,"lease-2").reason,"agent-of-route-bezet");
+  s=ok(s,{action:"onbekend",...ref(s),now:later});
+  assert.equal(reserve(s,cross,"lease-2",{now:later}).reason,"agent-of-route-bezet");
+  assert.equal(reserve(s,different,"lease-2",{now:later}).ok,true);
+});
+
+test("distinct concurrent agents still cannot oversubscribe shared known or unknown quotas",()=>{
+  const secondGen=choice("generator2","family-c","generate2","shared"),secondCrit=choice("reviewer2","family-d","critique2","shared");
+  const extraGen={routeId:"generate2",agentId:"generator2",family:"family-c",capabilities:["ui-mockup"],maxUnits:2};
+  const extraCrit={routeId:"critique2",agentId:"reviewer2",family:"family-d",capabilities:["ui-critique"],maxUnits:2};
+  const known=reserve(initial(pool({remaining:6,bindings:[...bindings,extraGen,extraCrit]}))).state;
+  const p=proposal("ticket-2");p.choice=secondGen;p.critic=secondCrit;
+  assert.equal(reserve(known,p,"lease-2").reason,"quota-ontoereikend");
+  let unknown=initial(pool({remaining:null,reviewReserve:0,hardFreeStop:true,bindings:[bindings[0],extraGen]}));
+  unknown=ok(unknown,{action:"pool",pool:pool({poolId:"review-pool",bindings:[bindings[1],extraCrit],proofRef:"review-proof"})});
+  const first=proposal();first.critic.poolId="review-pool";first.reservations=[{poolId:"shared",taskId:first.taskId,units:2},{poolId:"review-pool",taskId:first.taskId,units:2}];
+  unknown=reserve(unknown,first).state;
+  p.critic={...secondCrit,poolId:"review-pool"};p.reservations=[{poolId:"shared",taskId:p.taskId,units:2},{poolId:"review-pool",taskId:p.taskId,units:2}];
+  assert.equal(reserve(unknown,p,"lease-2").reason,"onbekende-pool-bezet");
 });

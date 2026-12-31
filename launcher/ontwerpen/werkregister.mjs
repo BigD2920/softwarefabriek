@@ -67,7 +67,7 @@ function validReceipt(r){
 }
 function validAttempt(a,p){
   if(!only(a,["leaseId","fence","leaseUntil","reservedAt","phase","begunAt","reservations","receipt"])||!id(a.leaseId)||!int(a.fence)||a.fence<1||!Number.isFinite(time(a.leaseUntil))||
-     !Number.isFinite(time(a.reservedAt))||time(a.leaseUntil)<=time(a.reservedAt)||
+     !Number.isFinite(time(a.reservedAt))||time(a.leaseUntil)<=time(a.reservedAt)||time(a.leaseUntil)-time(a.reservedAt)>MAX_LEASE||
      !["gereserveerd","begonnen","onbekend","afgerond","niet-uitgevoerd"].includes(a.phase)||
      !array(a.reservations,2)||JSON.stringify(a.reservations)!==JSON.stringify(p.reservations))return false;
   if(["begonnen","onbekend","afgerond"].includes(a.phase)&&!Number.isFinite(time(a.begunAt)))return false;
@@ -123,6 +123,16 @@ function checkBindings(p,r,cap){
   return b&&b.agentId===r.agentId&&b.family===r.family&&b.capabilities.includes(cap)&&r.maxUnits<=b.maxUnits;
 }
 function checkCapacity(s,proposal,now){
+  // Router input is a snapshot, not a durable claim. Recheck all live/unknown
+  // assignments against both roles across every pool. A worker cannot be
+  // generator on one job and reviewer on another while either is held.
+  const proposed=[proposal.choice,...(proposal.critic?[proposal.critic]:[])];
+  for(const t of s.tickets){
+    const latest=t.attempts.at(-1);
+    if(!latest||!active(latest))continue;
+    const assigned=[t.proposal.choice,...(t.proposal.critic?[t.proposal.critic]:[])];
+    if(proposed.some(r=>assigned.some(a=>a.agentId===r.agentId||a.routeId===r.routeId)))return "agent-of-route-bezet";
+  }
   for(const q of proposal.reservations){
     const p=s.pools.find(x=>x.poolId===q.poolId);if(!p||!fresh(p.observedAt,now))return "quota-onbewezen";
     const own=proposal.choice.poolId===q.poolId?proposal.choice:null;
@@ -216,7 +226,15 @@ export function werkregisterStap(register,command){
     const recheck=copy(s);recheck.tickets.find(x=>x.taskId===t.taskId).attempts.pop();
     const error=checkCapacity(recheck,t.proposal,now);if(error)return fail(error);
     a.phase="begonnen";a.begunAt=c.now;
-    return finish(s,c,"persist-begonnen-VOORDAT-effect-wordt-overwogen");
+    // A pair is a quota reservation only. The generated output is NOT the
+    // original package. A real critique must have its own exact byte preflight
+    // (including output hash) and separately verified receipt/phase or ticket.
+    // No bundled second provider call, or indeed any provider permission,
+    // arises from this transition. Until that separate integration exists,
+    // paired effects are disabled (the helper is only a synthetic journal).
+    const result=finish(s,c,"persist-begonnen-VOORDAT-effect-wordt-overwogen");
+    return result.ok?{...result,providerPermission:false,
+      requiresSeparateCriticPreflightReceipt:t.proposal.critic!==null}:result;
   }
   if(c.action==="onbekend"){
     if(a.phase!=="begonnen")return fail("verkeerde-fase");
