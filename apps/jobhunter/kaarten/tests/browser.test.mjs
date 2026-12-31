@@ -155,11 +155,12 @@ const browserPad = vindBrowser();
 
 test('browsertest op 360px en 390px: kaarten laden, beste eerst, mail leesbaar, knoppen onder in beeld, 0 consolefouten', { skip: !browserPad }, async () => {
   const { server, baseUrl } = await startStaticServer();
-  const browser = await startBrowser(browserPad);
+  let browser = null;
   const shotDir = process.env.SCREENSHOT_DIR || null;
   if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
 
   try {
+    browser = await startBrowser(browserPad);
     for (const [naam, width, height] of [
       ['360px', 360, 800],
       ['390px', 390, 844],
@@ -307,7 +308,7 @@ test('browsertest op 360px en 390px: kaarten laden, beste eerst, mail leesbaar, 
     assert.match(mailLeeg.reden, /Nog geen mail/i);
     assert.doesNotMatch(mailLeeg.tekst, /\b(null|undefined)\b/i);
   } finally {
-    await browser.sluit();
+    if (browser) await browser.sluit();
     server.close();
   }
 });

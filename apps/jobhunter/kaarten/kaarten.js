@@ -57,9 +57,13 @@ const wachtrij = maakBeslisWachtrij({
   bron,
   wachttijdMs,
   isGeblokkeerd: () => {
-    if (noodstop) return { geblokkeerd: true, reden: 'Noodstop staat aan: alleen lezen, niets wordt opgeslagen.' };
-    if (alleenLezen) return { geblokkeerd: true, reden: 'Alleen-lezen staat aan: niets wordt opgeslagen.' };
-    return { geblokkeerd: false, reden: '' };
+    if (noodstop) return { geblokkeerd: true, code: 'NOODSTOP', reden: 'Noodstop staat aan: alleen lezen, niets wordt opgeslagen.' };
+    if (alleenLezen) return { geblokkeerd: true, code: 'ALLEEN_LEZEN', reden: 'Alleen-lezen staat aan: niets wordt opgeslagen.' };
+    return { geblokkeerd: false, code: null, reden: '' };
+  },
+  huidigeVersie: (id) => {
+    const it = alleItems.find((x) => String(x.id) === String(id));
+    return it ? (it.versie ?? null) : null;
   },
   opWijziging: () => {
     tekenAlles();
@@ -388,6 +392,7 @@ document.addEventListener('keydown', (e) => {
 if (typeof bron.opVerandering === 'function') {
   bron.opVerandering((nieuwStand) => {
     syncStand = nieuwStand;
+    wachtrij.synchroniseerBronWachtrij(nieuwStand?.aantal);
     if (nieuwStand?.code === 'VERANDERD' && nieuwStand.item) {
       vervangOfVoegToe(nieuwStand.item);
     }

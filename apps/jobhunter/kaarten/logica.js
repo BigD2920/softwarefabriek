@@ -46,8 +46,9 @@ export function sorteerBesteEerst(items) {
       if (diffScore !== 0) return diffScore;
     }
 
-    const diffDeadline = deadlineTijd(a?.deadline) - deadlineTijd(b?.deadline);
-    if (diffDeadline !== 0) return diffDeadline;
+    const aDead = deadlineTijd(a?.deadline);
+    const bDead = deadlineTijd(b?.deadline);
+    if (aDead !== bDead) return aDead - bDead;
 
     const aReis = isGeldigeReistijd(a?.reistijd_min) ? Number(a.reistijd_min) : Infinity;
     const bReis = isGeldigeReistijd(b?.reistijd_min) ? Number(b.reistijd_min) : Infinity;
@@ -251,24 +252,30 @@ export function maakBeslisWachtrij(opties) {
     wachttijdMs = 10_000,
     zetTimeout = (fn, ms) => setTimeout(fn, ms),
     wisTimeout = (id) => clearTimeout(id),
-    isGeblokkeerd = () => ({ geblokkeerd: false, reden: '' }),
+    isGeblokkeerd = () => ({ geblokkeerd: false, code: null, reden: '' }),
+    huidigeVersie = null,
     opWijziging = () => {},
     opOpgeslagen = () => {},
     opFout = () => {},
   } = opties;
 
   const wachtend = new Map();
+  const onderweg = new Set();
+  const inBronWachtrij = new Set();
   const laterIds = new Set();
 
   function plan(item, keuze) {
     if (!item || item.id == null) return { ok: false, reden: 'Geen vacature geselecteerd.' };
     const idStr = String(item.id);
+    if (onderweg.has(idStr) || inBronWachtrij.has(idStr)) {
+      return { ok: false, geblokkeerd: true, reden: 'Deze beslissing wordt al verwerkt.' };
+    }
 
     if (keuze !== 'later') {
       const blok = isGeblokkeerd();
       if (blok?.geblokkeerd) {
         const reden = blok.reden || 'Opslaan is nu geblokkeerd.';
-        opFout({ code: 'NOODSTOP', id: idStr, item, uitleg: reden });
+        opFout({ code: blok.code || 'NOODSTOP', id: idStr, item, uitleg: reden });
         return { ok: false, geblokkeerd: true, reden };
       }
       if (keuze === 'goedkeuren') {
@@ -292,6 +299,7 @@ export function maakBeslisWachtrij(opties) {
     const entry = {
       id: idStr,
       item,
+      versie: item.versie ?? null,
       keuze,
       timerId: null,
     };
@@ -299,29 +307,52 @@ export function maakBeslisWachtrij(opties) {
     entry.timerId = zetTimeout(async () => {
       if (wachtend.get(idStr) !== entry) return;
       wachtend.delete(idStr);
-      opWijziging();
 
       if (keuze === 'later') {
+        opWijziging();
         opOpgeslagen({ id: idStr, keuze: 'later', resultaat: { ok: true, later: true, nietsGedaan: true } });
         return;
       }
 
       const blok = isGeblokkeerd();
       if (blok?.geblokkeerd) {
+        opWijziging();
         opFout({
-          code: 'NOODSTOP',
+          code: blok.code || 'NOODSTOP',
           id: idStr,
           item,
-          uitleg: blok.reden || 'Noodstop staat aan: beslissing niet opgeslagen.',
+          uitleg: blok.reden || 'Opslaan is geblokkeerd: beslissing niet opgeslagen.',
         });
         return;
       }
 
+      if (typeof huidigeVersie === 'function' && entry.versie != null) {
+        const actueel = huidigeVersie(idStr);
+        if (actueel != null && actueel !== entry.versie) {
+          opWijziging();
+          opFout({
+            code: 'VERANDERD',
+            id: idStr,
+            item,
+            uitleg: 'Niet opgeslagen: deze vacature werd intussen ergens anders aangepast. Bekijk de nieuwste stand en beslis opnieuw.',
+          });
+          return;
+        }
+      }
+
+      onderweg.add(idStr);
+      opWijziging();
+
       try {
         const res = await bron.beslis(item.id, keuze);
+        onderweg.delete(idStr);
         if (res && res.ok) {
+          if (res.in_wachtrij) inBronWachtrij.add(idStr);
+          else inBronWachtrij.delete(idStr);
+          opWijziging();
           opOpgeslagen({ id: idStr, keuze, resultaat: res });
         } else {
+          inBronWachtrij.delete(idStr);
           const code = res?.code || 'FOUT';
           const standaard =
             code === 'VERANDERD'
@@ -329,6 +360,7 @@ export function maakBeslisWachtrij(opties) {
               : code === 'NOODSTOP'
                 ? 'Niet opgeslagen: de noodstop staat aan.'
                 : 'Beslissing kon niet opgeslagen worden.';
+          opWijziging();
           opFout({
             code,
             id: idStr,
@@ -337,6 +369,9 @@ export function maakBeslisWachtrij(opties) {
           });
         }
       } catch (err) {
+        onderweg.delete(idStr);
+        inBronWachtrij.delete(idStr);
+        opWijziging();
         opFout({
           code: 'FOUT',
           id: idStr,
@@ -363,7 +398,13 @@ export function maakBeslisWachtrij(opties) {
   }
 
   function verborgenIds() {
-    return new Set(wachtend.keys());
+    return new Set([...wachtend.keys(), ...onderweg, ...inBronWachtrij]);
+  }
+
+  function synchroniseerBronWachtrij(aantalInWachtrij) {
+    if (Number(aantalInWachtrij) === 0 && inBronWachtrij.size > 0) {
+      inBronWachtrij.clear();
+    }
   }
 
   function wachtendeLijst() {
@@ -390,6 +431,7 @@ export function maakBeslisWachtrij(opties) {
     plan,
     ongedaanMaken,
     verborgenIds,
+    synchroniseerBronWachtrij,
     laterIds: () => new Set(laterIds),
     wachtendeLijst,
     heeftWachtend: (id) => wachtend.has(String(id)),

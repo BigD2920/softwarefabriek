@@ -241,3 +241,57 @@ test('VERANDERD en noodstop: niets opslaan en duidelijke uitleg tonen', async ()
   assert.match(formatSyncToestand({ toestand: 'fout', code: 'VERANDERD' }).uitleg, /aangepast/i);
   assert.equal(formatSyncToestand({ toestand: 'gelijk' }, { noodstop: true }).label, 'Noodstop');
 });
+
+test('regressies: gelijke ontbrekende deadlines sorteren op reistijd, offline in_wachtrij blijft verborgen, versie-wijziging tijdens 10s annuleert en ALLEEN_LEZEN blijft apart', async () => {
+  // 1. Gelijke ontbrekende deadlines mogen Infinity-Infinity=NaN niet teruggeven, maar vallen terug op reistijd
+  const zonderDeadlines = sorteerBesteEerst([
+    { id: 'ver', score: 7, deadline: null, reistijd_min: 45 },
+    { id: 'dichtbij', score: 7, deadline: null, reistijd_min: 12 },
+  ]);
+  assert.deepEqual(zonderDeadlines.map((x) => x.id), ['dichtbij', 'ver']);
+
+  // 2. Offline in_wachtrij houdt de kaart verborgen na de 10s-timer tot de wachtrij leeg is
+  const klok = maakNepKlok();
+  const bronOffline = maakNepBron({ offline: true });
+  await bronOffline.lees();
+  const w1 = maakBeslisWachtrij({
+    bron: bronOffline,
+    wachttijdMs: 10_000,
+    zetTimeout: klok.zetTimeout,
+    wisTimeout: klok.wisTimeout,
+  });
+  const item = verzonnenItems()[0];
+  w1.plan(item, 'goedkeuren');
+  await klok.spoel(10_000);
+  assert.equal(w1.wachtendeLijst().length, 0, 'undo verdwijnt na 10s');
+  assert.equal(w1.verborgenIds().has(item.id), true, 'kaart blijft verborgen zolang in bron-wachtrij');
+  w1.synchroniseerBronWachtrij(0);
+  assert.equal(w1.verborgenIds().has(item.id), false);
+
+  // 3. Versie verandert tijdens 10s -> annuleer met VERANDERD zonder bron.beslis aan te roepen
+  const fouten = [];
+  let beslisAanroepen = 0;
+  let actueleVersie = 'nep-1';
+  const w2 = maakBeslisWachtrij({
+    bron: { async beslis() { beslisAanroepen += 1; return { ok: true }; } },
+    wachttijdMs: 10_000,
+    zetTimeout: klok.zetTimeout,
+    wisTimeout: klok.wisTimeout,
+    huidigeVersie: () => actueleVersie,
+    opFout: (f) => fouten.push(f),
+  });
+  w2.plan(item, 'goedkeuren');
+  actueleVersie = 'nep-2';
+  await klok.spoel(10_000);
+  assert.equal(beslisAanroepen, 0);
+  assert.equal(fouten[0]?.code, 'VERANDERD');
+
+  // 4. Alleen-lezen geeft ALLEEN_LEZEN terug, niet NOODSTOP
+  const w3 = maakBeslisWachtrij({
+    bron: { async beslis() { return { ok: true }; } },
+    isGeblokkeerd: () => ({ geblokkeerd: true, code: 'ALLEEN_LEZEN', reden: 'Alleen lezen.' }),
+    opFout: (f) => fouten.push(f),
+  });
+  w3.plan(item, 'goedkeuren');
+  assert.equal(fouten.at(-1)?.code, 'ALLEEN_LEZEN');
+});
