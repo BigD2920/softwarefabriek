@@ -1,3 +1,6 @@
+## Unreleased - Launcher: begrensde handmatige Porstok-ronde (P1)
+- Pure volgorde voor één toestel, expliciete selectie, één read-only probe, bestaande kernreservatie en startbewijs, veilige stop/reconciliatie. Nog geen lokale hostadapter of live dispatch.
+
 ## Unreleased - Actuele eigenaarbrief: professionele Softwarefabriek
 - Bindende productacceptatie, per-app detail/themakandidaten, compacte werkploeg/Sitrep, geverifieerde toestelrollen, handmatige Porstok en actuele veilige manageroverdracht in één door iedereen leesbare werkbrief.
 
