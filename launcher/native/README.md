@@ -24,7 +24,7 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 npm run tauri -- build
 ```
 
-Windows vereist Rust, MSVC/WebView2/WiX of NSIS zoals in de bestaande Council-build. Android vereist Java/SDK/NDK en arm64 rusttarget; `npm run tauri -- android init --ci`, daarna `node scripts/android-target.mjs` (preview API36: runner biedt API37 niet, de gepinde Tauri/opener Androidbibliotheken vereisen compileSdk 36), icon en `npm run tauri -- android build --apk true --debug --target aarch64`. De aparte read-only CI bouwt preview MSI/NSIS + debug APK (tijdelijke artifacts, geen publicatie).
+Windows vereist Rust, MSVC/WebView2/WiX of NSIS zoals in de bestaande Council-build. Android vereist Java/SDK/NDK en arm64 rusttarget; `npm run tauri -- android init --ci`, daarna `node scripts/android-target.mjs` (preview API36: runner biedt API37 niet, de gepinde Tauri/opener Androidbibliotheken vereisen compileSdk 36), icon en `npm run tauri -- android build --apk --debug --target aarch64`. De aparte read-only CI bouwt preview MSI/NSIS + debug APK (tijdelijke artifacts, geen publicatie).
 
 ## Zelfde Google-account en updates: noodzakelijke aparte stappen
 

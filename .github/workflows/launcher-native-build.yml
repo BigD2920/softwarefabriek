@@ -94,7 +94,7 @@ jobs:
       - name: Generate native icons
         run: npm run tauri -- icon icon.svg
       - name: Build installable debug ARM64 APK
-        run: npm run tauri -- android build --apk true --debug --target aarch64
+        run: npm run tauri -- android build --apk --debug --target aarch64
       - name: Check committed Rust lockfile unchanged
         run: git diff --exit-code -- src-tauri/Cargo.lock
       - name: Retain debug APK (not release)
