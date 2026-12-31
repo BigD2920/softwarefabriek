@@ -127,7 +127,7 @@ function nativeUI(win,doc){
     try{
       const a=await invoke('native_auth_status');authConfigured=a?.configured===true;
       get('jn-remember-label').hidden=!authConfigured||a?.remember_supported!==true;
-      start.disabled=!authConfigured||authBusy;logout.disabled=!authConfigured||authBusy||a?.authorized!==true;
+      start.disabled=!authConfigured||authBusy;logout.disabled=authBusy||!(a?.remember_supported===true||a?.authorized===true);
       note.textContent=!authConfigured?'Private native OAuth-clientregistratie/config ontbreekt.':a?.authorized===true?(a.remembered?'Aangemeld · machtiging veilig onthouden.':'Aangemeld · alleen huidige sessie.'):'Gereed om met Google aan te melden.';
     }catch{authConfigured=false;start.disabled=true;logout.disabled=true;note.textContent='Native aanmeldconfig nog niet beschikbaar.';}
   }
@@ -136,26 +136,28 @@ function nativeUI(win,doc){
     const invoke=api();if(typeof invoke!=='function')return;
     authBusy=true;get('jn-auth-start').disabled=true;get('jn-auth-logout').disabled=true;
     get('jn-auth-status').textContent='Volg de Google-aanmelding buiten deze app.';
+    let success=false;
     try{
       const r=await invoke('native_auth_start',{remember:!get('jn-remember-label').hidden&&get('jn-remember').checked});
-      if(r?.ok===true){get('k-ververs-btn').click();authBusy=false;await authStatus();return;}
+      if(r?.ok===true){success=true;return;}
       get('jn-auth-status').textContent=({OWNER:'Verkeerd Google-account geweigerd.',SCOPE:'Onverwachte Google-machtigingen geweigerd.',
         CONFIG:'Private native OAuth-config ontbreekt.',CANCELLED:'Aanmelding geannuleerd.',TIMEOUT:'Aanmelding verlopen.',
         LOCAL_CREDENTIAL_ERASE_FAILED:'Opgeslagen machtiging kon niet veilig worden gewist.',
       })[r?.code]||'Aanmelding niet voltooid; niets gekoppeld.';
     }catch{get('jn-auth-status').textContent='Aanmelding niet voltooid; niets gekoppeld.';}
-    finally{authBusy=false;get('jn-auth-start').disabled=!authConfigured;}
+    finally{authBusy=false;get('jn-auth-start').disabled=!authConfigured;get('jn-auth-logout').disabled=false;if(success)await authStatus();get('k-ververs-btn').click();}
   }
   async function authLogout(){
-    if(demo||authBusy||!authConfigured)return;
+    if(demo||authBusy)return;
     const invoke=api();if(typeof invoke!=='function')return;
     authBusy=true;get('jn-auth-start').disabled=true;get('jn-auth-logout').disabled=true;
+    let reloading=false;
     try{
       const r=await invoke('native_auth_logout');
-      if(r?.ok===true){doc.documentElement.setAttribute('data-jn-reloading','true');win.location.reload();return;}
+      if(r?.ok===true){reloading=true;doc.documentElement.setAttribute('data-jn-reloading','true');win.location.reload();return;}
       get('jn-auth-status').textContent='Lokale machtiging kon niet volledig gewist worden.';
     }catch{get('jn-auth-status').textContent='Lokale afmelding niet voltooid.';}
-    finally{authBusy=false;get('jn-auth-start').disabled=!authConfigured;}
+    finally{if(!reloading){authBusy=false;get('jn-auth-start').disabled=!authConfigured;get('jn-auth-logout').disabled=false;get('k-ververs-btn').click();}}
   }
   function install(){
     // Theme controls were initialized by the shared theme before this call.
