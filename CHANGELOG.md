@@ -1,3 +1,8 @@
+## Unreleased - Afwijzen met een reden (#484 punt 3)
+- Op Verbeteringen vraagt *Afwijzen* nu naar een reden: te duur, te vaag, bestaat al of niet nodig (of eigen korte tekst). Annuleren breekt het afwijzen af.
+- `app/src/rejected-ideas.js`: `REJECT_REASONS` en `normalizeRejectReason`; `rememberRejected` bewaart de reden bij het afgewezen idee. `app/src/improvement.js` stuurt de reden mee in de volgende ronde.
+- `app/src/pages/verbeteringen.js`: toont de reden bij een afgewezen voorstel (ge-escaped). Nieuwe tests in `app/tests/rejected-ideas.test.js` en `app/tests/verbeteringen-page.test.js`. (buffy)
+
 ## Unreleased - JobHunter J4: desktonscherm (#464)
 - Nieuw `apps/jobhunter/mobiel/desktop/desktop.html`, `desktop.css`, `desktop.js`, `scherm.js`: links de vacaturelijst, rechts het detail met volledige brief, notities, geschiedenis, waarom deze score en een veilige link. Bovenaan drie tellers (te beslissen, zelf nog te doen, wacht op antwoord), een weekoverzicht (beslist, verstuurd, antwoorden) en altijd de status van de bron (`gelijk`, `bezig`, `wachtrij` met aantal of `fout`). Werkt van 1024 tot 1920 px en met lange teksten en 200 vacatures (`desktop.html?aantal=200`).
 - Filteren op reistijd, loon, kanaal en status, zoeken op tekst, sorteren op score, reistijd, loon, deadline, kanaal en status; afgewezen vacatures staan standaard verborgen. Onbekende waarden tonen "onbekend".

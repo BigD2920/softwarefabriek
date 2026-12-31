@@ -5,7 +5,18 @@ import { normalizeTitle } from "./proposal-cleanup.js";
 
 export const MAX_REJECTED = 100;
 export const REJECTED_DAYS = 180;
+// Vaste redenen die de eigenaar bij het afwijzen kan kiezen. De reden gaat mee naar de volgende ronde.
+export const REJECT_REASONS = ["te duur", "te vaag", "bestaat al", "niet nodig"];
+const MAX_REASON = 80;
 const SIMILAR = 0.75;
+
+/** Maakt van vrije invoer een vaste reden (of korte eigen tekst). Leeg blijft leeg. */
+export function normalizeRejectReason(input) {
+  const text = String(input ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  if (!text) return "";
+  const vast = REJECT_REASONS.find(r => text === r || text.startsWith(r) || text.includes(r));
+  return vast || text.slice(0, MAX_REASON);
+}
 
 const isRejectedIdea = p => p?.type === "improvement" && p?.status === "Afgewezen" && normalizeTitle(p?.title);
 
@@ -18,7 +29,8 @@ export function rememberRejected(workspace, now = Date.now()) {
   for (const p of Array.isArray(workspace.proposals) ? workspace.proposals : []) {
     if (!isRejectedIdea(p) || seen.has(normalizeTitle(p.title))) continue;
     seen.add(normalizeTitle(p.title));
-    added.push({ title: String(p.title).trim(), at: new Date(now).toISOString() });
+    const reason = normalizeRejectReason(p.rejectReason);
+    added.push({ title: String(p.title).trim(), at: new Date(now).toISOString(), ...(reason ? { reason } : {}) });
   }
   const limit = now - REJECTED_DAYS * 86_400_000;
   workspace.rejectedIdeas = [...added, ...known]
