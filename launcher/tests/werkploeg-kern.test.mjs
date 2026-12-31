@@ -41,7 +41,7 @@ const by=(a,id)=>a.find(x=>x.id===id);
 const plan=(r,id,now=NOW)=>planWerkploeg(r,now).find(x=>x.taskId===id);
 const up=(r,now,fn)=>{const s=snap(r);s.observedAt=now;fn(s);return actualiseerWerkploeg(r,ctx(r),now,s);};
 const held=(r,id="101",who="coder-laptop",at=NOW+1)=>up(r,at,s=>{by(s.tasks,id).claim=claim(id,{state:"held",ownerId:who,sha:sha(20),observedAt:at,proof:h(20)});});
-const approval=(r,id="101",who="coder-laptop",at=NOW+1,extra={})=>{const t=by(r.tasks,id),w=by(r.workers,who),d=by(r.devices,w.deviceId);return {taskId:id,projectId:t.projectId,scopeHash:t.scopeHash,workerId:who,deviceId:d.id,routeId:d.routeId,routeProof:d.routeProof,claimSha:t.claim.sha,approvalHash:h(100),leaseId:"lease-1",approvedAt:at,expiresAt:at+GRENS.approval,...extra};};
+const approval=(r,id="101",who="coder-laptop",at=NOW+1,extra={})=>{const t=by(r.tasks,id),w=by(r.workers,who),d=by(r.devices,w.deviceId);return {taskId:id,projectId:t.projectId,scopeHash:t.scopeHash,workerId:who,deviceId:d.id,routeId:d.routeId,routeProof:d.routeProof,claimSha:t.claim.sha,approvalHash:h(100),leaseId:"lease-1",approvedAt:at,expiresAt:at+GRENS.approval,priorFinishProof:null,resumeCheckpointSha:null,...extra};};
 const reserve=(r=held(reg()),id="101",who="coder-laptop",at=NOW+1,extra={})=>reserveerDispatch(r,ctx(r),at,approval(r,id,who,at,extra));
 const start=(r=reserve(),id="101",who="coder-laptop",lease="lease-1",at=NOW+2)=>{const prepared=maakPorstokVerzoek(r,ctx(r),at-1,id,lease);const sent=meldPorstokVerstuurd(prepared.register,ctx(prepared.register),at-1,id,lease,h(23));const s=up(sent,at,o=>{const w=by(o.workers,who);w.activity="running";w.activeTaskId=id;w.heartbeatAt=at;w.heartbeatProof=h(21);});return bevestigStart(s,ctx(s),at,id,lease,h(22));};
 
@@ -214,8 +214,10 @@ test("failover only after uncertain lease reconciled, existing claim actually fr
   const claimed=up(freed,NOW+5,s=>{by(s.tasks,"101").claim=claim("101",{state:"held",ownerId:"coder-pc",sha:sha(41),observedAt:NOW+5,proof:h(44)});});
   assert.equal(reserve(claimed,"101","coder-pc",NOW+5),null); // reused approval+lease
   const staleClaim=up(freed,NOW+5,s=>{by(s.tasks,"101").claim=claim("101",{state:"held",ownerId:"coder-pc",sha:sha(20),observedAt:NOW+5,proof:h(44)});});
-  assert.equal(reserve(staleClaim,"101","coder-pc",NOW+5,{leaseId:"lease-2",approvalHash:h(101)}),null);
-  const b=reserve(claimed,"101","coder-pc",NOW+5,{leaseId:"lease-2",approvalHash:h(101)});
+  assert.equal(reserve(staleClaim,"101","coder-pc",NOW+5,{leaseId:"lease-2",approvalHash:h(101),priorFinishProof:h(40),resumeCheckpointSha:sha(40)}),null);
+  assert.equal(reserve(claimed,"101","coder-pc",NOW+5,{leaseId:"lease-2",approvalHash:h(101)}),null);
+  assert.equal(reserve(claimed,"101","coder-pc",NOW+5,{leaseId:"lease-2",approvalHash:h(101),priorFinishProof:h(40),resumeCheckpointSha:sha(99)}),null);
+  const b=reserve(claimed,"101","coder-pc",NOW+5,{leaseId:"lease-2",approvalHash:h(101),priorFinishProof:h(40),resumeCheckpointSha:sha(40)});
   assert.equal(b.assignments.length,2);
   assert.equal(b.assignments[1].workerId,"coder-pc");
   const duplicate=structuredClone(b);duplicate.assignments[1].claimSha=duplicate.assignments[0].claimSha;
@@ -271,4 +273,27 @@ test("legacy porren provider report is sanitized and historical, never a worker 
   assert.equal(v.providers[0].reportedStatus,"bezig");
   assert.equal(leesAanbiedersStand(JSON.stringify({"persoon@test":{stand:"bezig",tot:NOW}}),sha(11),NOW,NOW),null);
   assert.equal(leesAanbiedersStand(input,sha(11),NOW,NOW-1),null);
+});
+
+test("pool capacity stays held on stale, unknown, blocked and changed external claim until fresh idle observation",()=>{
+ const f=fixture(),w=by(f.workers,"coder-laptop");w.activity="running";w.activeTaskId="101";
+ let r=reg(f);
+ assert.equal(plan(r,"102").workerId,"designer-pc");
+ assert.equal(by(maakWerkploegBeeld(r,NOW).workers,w.id).status,"blocked");
+ r=up(r,NOW+1,s=>{const a=by(s.tasks,"101");a.claim=claim("101",{state:"unknown",observedAt:NOW+1,proof:h(700)});const x=by(s.workers,w.id);x.activity="unknown";x.activeTaskId=null;x.heartbeatAt=NOW+1;x.heartbeatProof=h(701)});
+ assert.equal(plan(r,"102",NOW+1).workerId,"designer-pc");
+ const loaded=leesWerkploegRegister(JSON.stringify(r),"coordinator-1",r.revision);
+ assert.equal(plan(loaded,"102",NOW+1).workerId,"designer-pc");
+ const now=NOW+GRENS.heartbeat+2;
+ r=up(loaded,now,s=>{const x=by(s.workers,"shared-laptop"),d=by(s.devices,"laptop");x.heartbeatAt=now;x.heartbeatProof=h(702);d.heartbeatAt=now;d.heartbeatProof=h(703);d.routeAt=now;d.routeProof=h(705);by(s.tasks,"102").claim=claim("102",{observedAt:now,proof:h(706)})});
+ assert.notEqual(plan(r,"102",now).workerId,"shared-laptop");
+ r=up(r,now+1,s=>{const x=by(s.workers,w.id);x.activity="idle";x.heartbeatAt=now+1;x.heartbeatProof=h(704)});
+ assert.equal(plan(r,"102",now+1).workerId,"shared-laptop");
+});
+
+test("a later other-worker uncertain hold blocks an already reserved pool before Porstok send",()=>{
+ let r=reserve();r=up(r,NOW+2,s=>{const x=by(s.workers,"shared-laptop");x.activity="running";x.activeTaskId="102";x.heartbeatAt=NOW+2;x.heartbeatProof=h(801)});
+ r=up(r,NOW+3,s=>{const x=by(s.workers,"shared-laptop");x.activity="limited";x.activeTaskId=null;x.heartbeatAt=NOW+3;x.heartbeatProof=h(802)});
+ assert.equal(maakPorstokVerzoek(r,ctx(r),NOW+3,"101","lease-1"),null);
+ assert.equal(plan(r,"101",NOW+3).actie,"reconcile");
 });

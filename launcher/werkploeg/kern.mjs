@@ -14,9 +14,9 @@ const DEVICE_KEYS = ["id","kind","inventoryAt","inventoryProof","heartbeatAt","h
 const WORKER_KEYS = ["id","deviceId","family","poolId","roles","projectIds","capabilities","inventoryAt","inventoryProof","heartbeatAt","heartbeatProof","activity","activeTaskId"];
 const POOL_KEYS = ["id","unit","status","observedAt","proof","remainingUnits","remainingPct","resetAt","hardFreeStop","extraCostMaxEur"];
 const TASK_KEYS = ["id","projectId","requiredSkills","preferredDeviceId","dependsOn","priority","units","scopeHash","sourceState","claim"];
-const ASSIGN_KEYS = ["taskId","scopeHash","workerId","deviceId","poolId","routeId","routeProof","claimSha","approvalHash","approvalExpiresAt","leaseId","reservedAt","leaseUntil","sendAttemptAt","sentAt","sendProof","startedAt","lastAt","phase","startProof","checkpointSha","finishProof","finishOutcome","reden"];
+const ASSIGN_KEYS = ["taskId","scopeHash","workerId","deviceId","poolId","routeId","routeProof","claimSha","approvalHash","approvalExpiresAt","leaseId","reservedAt","leaseUntil","sendAttemptAt","sentAt","sendProof","startedAt","lastAt","phase","startProof","checkpointSha","finishProof","finishOutcome","priorFinishProof","resumeCheckpointSha","reden"];
 const SNAP_KEYS = ["observedAt","devices","workers","pools","tasks","managerSeats"];
-const REGISTER_KEYS = ["soort","schemaVersion","mode","coordinatorId","revision","lastAt",...SNAP_KEYS,"assignments"];
+const REGISTER_KEYS = ["soort","schemaVersion","mode","coordinatorId","revision","lastAt",...SNAP_KEYS,"assignments","poolHolds"];
 
 const record = x=>x!==null&&typeof x==="object"&&(Object.getPrototypeOf(x)===Object.prototype||Object.getPrototypeOf(x)===null);
 const exact = (x,k)=>record(x)&&Object.keys(x).length===k.length&&k.every(v=>Object.hasOwn(x,v));
@@ -106,7 +106,7 @@ function assignment(a,r){
     !(a.startedAt===null||a.sentAt!==null&&tijd(a.startedAt)&&a.startedAt>=a.sentAt&&a.startedAt>=a.reservedAt&&a.startedAt<=a.lastAt&&a.startedAt<a.leaseUntil)||
     !(a.startProof===null||hash(a.startProof))||(a.startedAt===null)!==(a.startProof===null)||
     !(a.checkpointSha===null||sha(a.checkpointSha))||!(a.finishProof===null||hash(a.finishProof))||
-    !(a.finishOutcome===null||["review-ready","not-started","stopped"].includes(a.finishOutcome))||
+    !(a.finishOutcome===null||["review-ready","not-started","stopped"].includes(a.finishOutcome))||!(a.priorFinishProof===null||hash(a.priorFinishProof))||!(a.resumeCheckpointSha===null||sha(a.resumeCheckpointSha))||
     !["wacht-op-startbewijs","verzoek-in-overdracht","verzoek-verstuurd","actief","uitkomst-onzeker","review-nodig","teruggegeven"].includes(a.reden))return false;
   const t=by(r.tasks,a.taskId),w=by(r.workers,a.workerId);
   if(!t||!w||t.scopeHash!==a.scopeHash)return false;
@@ -126,18 +126,19 @@ function schoon(r){
   const s=snapshot(Object.fromEntries(SNAP_KEYS.map(k=>[k,r[k]])),r.lastAt);
   if(!s||!r.assignments.every(a=>assignment(a,r))||!uniek(r.assignments.map(a=>a.leaseId))||
     !uniek(r.assignments.map(a=>a.approvalHash))||!uniek(r.assignments.map(a=>a.taskId+":"+a.claimSha))||!uniek(r.assignments.flatMap(a=>[a.sendProof,a.startProof,a.finishProof].filter(Boolean))))return null;
+  if(!lijst(r.poolHolds,200)||!uniek(r.poolHolds.map(h=>h?.workerId))||!r.poolHolds.every(h=>{const w=by(r.workers,h?.workerId);return exact(h,["workerId","at"])&&w&&tijd(h.at)&&w.heartbeatAt!==null&&h.at<=w.heartbeatAt&&!(w.activity==="idle"&&w.heartbeatAt>h.at);})||!r.workers.every(w=>w.activity!=="running"||r.poolHolds.some(h=>h.workerId===w.id&&h.at===w.heartbeatAt)))return null;
   const active=actieve(r);
   if(!["taskId","workerId","poolId"].every(k=>uniek(active.map(a=>a[k]))))return null;
   // Per taak mag alleen een teruggegeven poging opgevolgd worden; nooit een tweede uitvoering na review.
   const seen=new Map();
   const minimumRevision=r.assignments.reduce((n,a)=>n+1+Number(a.sendAttemptAt!==null)+Number(a.sentAt!==null)+Number(a.startedAt!==null)+Number(["reconcile","returned","review"].includes(a.phase))+(a.phase==="returned"?1:0),0);
   if(r.revision<minimumRevision)return null;
-  for(const a of r.assignments){const prev=seen.get(a.taskId);if(prev&&(prev.phase!=="returned"||a.reservedAt<prev.lastAt))return null;seen.set(a.taskId,a);}
+  for(const a of r.assignments){const prev=seen.get(a.taskId);if(prev?(prev.phase!=="returned"||a.reservedAt<prev.lastAt||a.priorFinishProof!==prev.finishProof||a.resumeCheckpointSha!==prev.checkpointSha):(a.priorFinishProof!==null||a.resumeCheckpointSha!==null))return null;seen.set(a.taskId,a);}
   const v=clone(r);return begrens(v)?v:null;
 }
 export function maakWerkploegRegister(coordinatorId,observatie,now){
   const s=snapshot(observatie,now);
-  return id(coordinatorId)&&tijd(now)&&s?schoon({soort:SLEUTEL,schemaVersion:1,mode:"local-observed",coordinatorId,revision:0,lastAt:now,...s,assignments:[]}):null;
+  return id(coordinatorId)&&tijd(now)&&s?schoon({soort:SLEUTEL,schemaVersion:1,mode:"local-observed",coordinatorId,revision:0,lastAt:now,...s,assignments:[],poolHolds:s.workers.filter(w=>w.activity==="running").map(w=>({workerId:w.id,at:w.heartbeatAt}))}):null;
 }
 export function leesWerkploegRegister(inhoud,coordinatorId,expectedRevision){
   if(typeof inhoud!=="string"||inhoud.length>GRENS.json||new TextEncoder().encode(inhoud).length>GRENS.json)return null;
@@ -161,7 +162,11 @@ export function actualiseerWerkploeg(register,context,now,observatie){
     !r.pools.every(p=>{const n=by(s.pools,p.id);return n&&nietTerug(p,n,["observedAt"])&&gelijkBijTijd(p,n,"observedAt",POOL_KEYS);})||
     !r.tasks.every(t=>{const n=by(s.tasks,t.id);return n&&(t.sourceState!=="done"||n.sourceState==="done")&&nietTerug(t.claim,n.claim,["observedAt"])&&gelijkBijTijd(t.claim,n.claim,"observedAt",["state","ownerId","sha","proof"])&&
       (!actieve(r).some(a=>a.taskId===t.id)||["scopeHash","projectId","requiredSkills","units","dependsOn"].every(k=>zelfde(t[k],n[k])));}))return null;
-  return volgendeState(r,now,s);
+  const poolHolds=s.workers.flatMap(w=>{const old=r.poolHolds.find(h=>h.workerId===w.id);
+    if(w.activity==="running")return [{workerId:w.id,at:w.heartbeatAt}];
+    if(old&&!(w.activity==="idle"&&w.heartbeatAt>old.at))return [old];
+    return [];});
+  return volgendeState(r,now,{...s,poolHolds});
 }
 
 const deviceStatus=(d,now)=>vers(d.heartbeatAt,now,GRENS.heartbeat)?"online":d.heartbeatAt!==null?"stale":d.inventoryAt!==null?"observed":"unknown";
@@ -171,7 +176,8 @@ const claimLive=(t,now)=>t.claim.state!=="unknown"&&vers(t.claim.observedAt,now,
 const skillset=(w,skills,now,min=1)=>skills.every(k=>w.capabilities.some(c=>c.skill===k&&c.status==="passed"&&c.evidenceCount>=min&&vers(c.verifiedAt,now,GRENS.skill)));
 const held=(r,t,w,now)=>claimLive(t,now)&&t.claim.state==="held"&&t.claim.ownerId===w.id;
 function observedBusy(r,w,now){const t=w.activeTaskId&&by(r.tasks,w.activeTaskId);return live(r,w,now)&&w.activity==="running"&&t&&t.sourceState==="queued"&&w.projectIds.includes(t.projectId)&&held(r,t,w,now);}
-function poolBusy(r,poolId,now){return actieve(r).some(a=>a.poolId===poolId)||r.workers.some(w=>w.poolId===poolId&&observedBusy(r,w,now));}
+const holdPool=(r,poolId,except=null)=>r.poolHolds.some(h=>h.workerId!==except&&by(r.workers,h.workerId).poolId===poolId);
+function poolBusy(r,poolId,now){return actieve(r).some(a=>a.poolId===poolId)||holdPool(r,poolId);}
 function available(r,w,skills,units,now,{manager=false,projectId=null}={}){
   const p=by(r.pools,w.poolId), d=by(r.devices,w.deviceId);
   if(!w.roles.includes(manager?"manager":"worker")||(projectId!==null&&!w.projectIds.includes(projectId))||!live(r,w,now)||w.activity!=="idle"||actieve(r).some(a=>a.workerId===w.id)||
@@ -206,8 +212,7 @@ function checkActief(r,a,now){
   if(a.phase==="running"&&(!observedBusy(r,w,now)||w.activeTaskId!==a.taskId))return "heartbeat-taak-onzeker";
   const p=by(r.pools,a.poolId);
   if(quotaStatus(p,now)!=="available"||p.extraCostMaxEur!==0)return "quota-onbewezen";
-  if(a.phase!=="running"&&((p.remainingPct!==null&&p.remainingPct<25)||(p.remainingUnits===null?!p.hardFreeStop:p.remainingUnits<t.units)||
-    r.workers.some(x=>x.id!==w.id&&x.poolId===a.poolId&&observedBusy(r,x,now))))return "quota-onbewezen";
+  if(holdPool(r,a.poolId,w.id)||a.phase!=="running"&&((p.remainingPct!==null&&p.remainingPct<25)||(p.remainingUnits===null?!p.hardFreeStop:p.remainingUnits<t.units)))return "quota-onbewezen";
   return null;
 }
 function planTaak(r,t,now){
@@ -249,17 +254,19 @@ export function planVolgende(register,now){
 /** Authority = bestaande GitHub-claim. Deze reserveert alleen lokale dispatch, geen tweede bronclaim. */
 export function reserveerDispatch(register,context,now,approval){
   const r=schoon(register);
-  if(!bevoegd(r,context,now)||!exact(approval,["taskId","projectId","scopeHash","workerId","deviceId","routeId","routeProof","claimSha","approvalHash","leaseId","approvedAt","expiresAt"])||
+  if(!bevoegd(r,context,now)||!exact(approval,["taskId","projectId","scopeHash","workerId","deviceId","routeId","routeProof","claimSha","approvalHash","leaseId","approvedAt","expiresAt","priorFinishProof","resumeCheckpointSha"])||
     !hash(approval.approvalHash)||!id(approval.leaseId)||!vers(approval.approvedAt,now,GRENS.approval)||!tijd(approval.expiresAt)||
     approval.expiresAt<=now||approval.expiresAt-approval.approvedAt>GRENS.approval||
     r.assignments.some(a=>a.leaseId===approval.leaseId||a.approvalHash===approval.approvalHash||(a.taskId===approval.taskId&&a.claimSha===approval.claimSha)))return null;
+  const prior=latest(r,approval.taskId);
+  if(prior?(prior.phase!=="returned"||approval.priorFinishProof!==prior.finishProof||approval.resumeCheckpointSha!==prior.checkpointSha):(approval.priorFinishProof!==null||approval.resumeCheckpointSha!==null))return null;
   const t=by(r.tasks,approval.taskId),w=by(r.workers,approval.workerId),d=w&&by(r.devices,w.deviceId),p=t&&planTaak(r,t,now);
   if(!t||!w||!d||p.actie!=="voorstel"||p.reden==="peer-review-via-kringloop"||t.sourceState!=="queued"||
     !kandidaten(r,t,now).some(k=>k.id===w.id)||!held(r,t,w,now)||t.claim.sha!==approval.claimSha||
     t.scopeHash!==approval.scopeHash||t.projectId!==approval.projectId||w.deviceId!==approval.deviceId||d.routeId!==approval.routeId||d.routeProof!==approval.routeProof||
     !["orchestrator-local","authorized-screen"].includes(d.routeKind)||!vers(d.routeAt,now,GRENS.heartbeat)||!tijd(now+GRENS.lease))return null;
   const a={taskId:t.id,scopeHash:t.scopeHash,workerId:w.id,deviceId:d.id,poolId:w.poolId,routeId:d.routeId,routeProof:d.routeProof,claimSha:t.claim.sha,approvalHash:approval.approvalHash,
-    approvalExpiresAt:approval.expiresAt,leaseId:approval.leaseId,reservedAt:now,leaseUntil:Math.min(now+GRENS.lease,approval.expiresAt),sendAttemptAt:null,sentAt:null,sendProof:null,startedAt:null,lastAt:now,phase:"reserved",startProof:null,checkpointSha:null,finishProof:null,finishOutcome:null,reden:"wacht-op-startbewijs"};
+    approvalExpiresAt:approval.expiresAt,leaseId:approval.leaseId,reservedAt:now,leaseUntil:Math.min(now+GRENS.lease,approval.expiresAt),sendAttemptAt:null,sentAt:null,sendProof:null,startedAt:null,lastAt:now,phase:"reserved",startProof:null,checkpointSha:null,finishProof:null,finishOutcome:null,priorFinishProof:approval.priorFinishProof,resumeCheckpointSha:approval.resumeCheckpointSha,reden:"wacht-op-startbewijs"};
   return volgendeState(r,now,{assignments:[...r.assignments,a]});
 }
 function actual(r,c,now,taskId,leaseId){
@@ -277,7 +284,7 @@ export function maakPorstokVerzoek(register,context,now,taskId,leaseId){
   if(!a||a.phase!=="reserved"||checkActief(r,a,now))return null;
   const t=by(r.tasks,a.taskId);
   const verzoek={schemaVersion:1,kind:"porstok-dispatch",requestId:a.leaseId,taskId:a.taskId,projectId:t.projectId,deviceId:a.deviceId,
-    workerId:a.workerId,routeId:a.routeId,routeProof:a.routeProof,scopeHash:a.scopeHash,claimSha:a.claimSha,approvalHash:a.approvalHash,expiresAt:a.leaseUntil};
+    workerId:a.workerId,routeId:a.routeId,routeProof:a.routeProof,scopeHash:a.scopeHash,claimSha:a.claimSha,approvalHash:a.approvalHash,expiresAt:a.leaseUntil,priorFinishProof:a.priorFinishProof,resumeCheckpointSha:a.resumeCheckpointSha};
   const nieuw=vervang(r,a,now,{phase:"sending",sendAttemptAt:now,reden:"verzoek-in-overdracht"});
   return nieuw?{register:nieuw,verzoek}:null;
 }
@@ -347,7 +354,7 @@ function werkerBeeld(r,w,now){
     else if(a.phase==="running"){status="busy";reden="actief";activeTaskId=a.taskId;}
     else {status="blocked";reden=a.phase==="sent"?"verzoek-verstuurd":a.phase==="sending"?"verzoek-in-overdracht":"wacht-op-startbewijs";}
   }else if(observedBusy(r,w,now)){status="busy";reden="extern-werk-gezien";activeTaskId=w.activeTaskId;}
-  else if(w.activity==="running"){status="blocked";reden="bronclaim-onbewezen";}
+  else if(w.activity==="running"||r.poolHolds.some(h=>h.workerId===w.id)){status="blocked";reden="bronclaim-onbewezen";}
   else if(q==="limited"||q==="exhausted"||w.activity==="limited"){status="limited";reden="limiet";}
   else if(w.activity==="blocked"){status="blocked";reden="worker-geblokkeerd";}
   else if(w.activity==="idle"){status="idle";reden=q==="available"?"heartbeat-en-vrij":"quota-onbewezen";}
