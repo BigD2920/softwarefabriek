@@ -8,10 +8,22 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8" };
 const TOEGELATEN = new Set(["launcher/index.html", "launcher/scherm.mjs", "launcher/kern.mjs", "apps/overzicht.json"]);
 const poort = Number(process.env.PORT ?? 4173);
+// Gallery is an optional section of this launcher, not a second app. Load its
+// adapter only for its literal route; missing module/corpus must never stop apps.
+let ontwerpAdapter;
 
 const server = http.createServer(async (req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     return res.writeHead(405, { Allow: "GET, HEAD" }).end("Methode niet toegelaten");
+  }
+  if (typeof req.url === "string" && (req.url === "/launcher/ontwerpen" || req.url.startsWith("/launcher/ontwerpen/"))) {
+    try {
+      ontwerpAdapter ??= import("./ontwerpen/http-adapter.mjs").then(m=>m.maakOntwerpHttpAdapter({projectRoot:root}));
+      const behandel=await ontwerpAdapter;
+      if(await behandel(req,res,server.address()?.port))return;
+    } catch {
+      return res.writeHead(503,{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}).end(req.method==="HEAD"?undefined:"Ontwerpbibliotheek niet beschikbaar");
+    }
   }
   let pad;
   try {
