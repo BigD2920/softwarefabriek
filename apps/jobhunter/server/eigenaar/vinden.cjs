@@ -11,11 +11,15 @@ function maakVinden() {
     // The tracker can append one explicit Dutch deadline label to descriptive
     // text. Only this exact final marker is accepted; never mine arbitrary dates.
     if(expliciet.length>512)return null;
-    const suffix=expliciet.match(/^(.+?)\s*·\s*deadline\s+(\d{4}-\d{2}-\d{2})$/i);
+    const suffix=expliciet.match(/^(.*?)\s*·\s*deadline\s+(\d{4}-\d{2}-\d{2})$/i);
     if(suffix){
       const prefix=suffix[1].trim();
       // Conflicting notices or an additional date/label make the deadline ambiguous.
-      if(!prefix||/deadline|\b(?:onbekend\w*|permanent\w*|doorlopend\w*|onbepaald\w*|onduidelijk\w*|startdatum|ingangsdatum|nvt)\b|(?:niet\s+bekend|geen\s+(?:eind|verval)datum|niet\s+van\s+toepassing|open\s+einde|zolang\s+beschikbaar|tot\s+(?:ingevuld|bezet)|n\.v\.t\.)|\d{4}-\d{2}-\d{2}|\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}/i.test(prefix))return null;
+      const conflict=/deadline|\b(?:startdatum|ingangsdatum|aanvangsdatum|begindatum|sluitingsdatum|einddatum|vervaldatum|onbekend\w*|permanent\w*|doorlopend\w*|onbepaald\w*|onduidelijk\w*|onbeperkt\w*|nvt)\b|(?:start\s+(?:op|vanaf)|ingang\s+(?:op|vanaf)|aanvang\s+(?:op|vanaf)|uiterste\s+datum|niet\s+(?:bekend|bepaald|van\s+toepassing)|(?:geen|zonder)\s+(?:datum|termijn|sluitingstermijn)|open\s+einde|zolang\s+beschikbaar|tot\s+(?:ingevuld|bezet|invulling|nader\s+order)|n\.v\.t\.)/i;
+      const andereDatum=/\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\b\d{1,2}\s+(?:jan\w*|feb\w*|mrt|maa\w*|mar\w*|apr\w*|mei|may|jun\w*|jul\w*|aug\w*|sep\w*|okt\w*|oct\w*|nov\w*|dec\w*)\b/i;
+      // Only the documented tracker channel prefix family, or a bare marker.
+      const kanaalPrefix=prefix===''||/^(?:FORMULIER|MAIL)\s*:\s*\S/i.test(prefix)||/^(?:FORMULIER|MAIL|SITE|UITHANGBORD|KENNIS)$/i.test(prefix);
+      if(!kanaalPrefix||conflict.test(prefix)||andereDatum.test(prefix))return null;
       expliciet=suffix[2];
     }
     const m=expliciet.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
