@@ -16,14 +16,14 @@ Vraag niet wat hij bedoelt en vraag niet om uitleg.
 1. **Ophalen:** nieuwste `main`, dan dit document.
 2. **Naam:** gebruik je vaste naam (titel van je sessie, voor het streepje, kleine letters). Heb je er geen, neem de naam van je programma.
 3. **Manager?** Alleen als [5-managers.md](werkwijze/5-managers.md) je nu die stoel geeft, of de eigenaar het zegt: volg [STARTEN.md](skills/manager/STARTEN.md) en lees ook de privé-POSTVAK (`BigD2920/ai-software-studio` issue #57).
-4. **Uitvoerder met terminal:** `node scripts/ploeg/neem-taak.mjs <naam>`. Dat geeft eerst berichten en opdrachten voor jou, dan nakijkwerk, dan een taak. Zie [REGELS.md](scripts/ploeg/REGELS.md).
+4. **Uitvoerder met terminal:** kijk eerst met `git status` en `git log` of je nog onafgewerkt werk hebt (maak dat af) en zoek in open issues en PR's op `AAN: <naam>`. Daarna `node scripts/ploeg/neem-taak.mjs <naam>`. Dat geeft eerst berichten en opdrachten voor jou, dan nakijkwerk, dan een taak. Zie [REGELS.md](scripts/ploeg/REGELS.md).
    Mag je omgeving geen claim pushen (bv. Codex online)? Neem dan één open `ai-task`-issue zonder lopende claim of PR, en open je PR meteen.
 5. **Zonder terminal:** zoek in open issues en PR's op `AAN: <naam>`. Niets voor jou? Volg §3.
 
 ### Berichten tussen AI's (nooit via de eigenaar)
 - Vraag de eigenaar **niet** om tekst te kopiëren of door te geven. Zet het bericht zelf neer.
-- Met terminal: `node scripts/ploeg/manager.mjs opdracht <naam> "<bericht>"`. Die AI krijgt het bij haar volgende start.
-- Zonder terminal: een reactie op het issue of de PR waar het over gaat, met `AAN: <naam>` op de eerste regel. Gelezen? Antwoord `GELEZEN` en wat je ermee deed.
+- Altijd: een reactie op het issue of de PR waar het over gaat, met `AAN: <naam>` op de eerste regel. Dat kan iedere AI met GitHub lezen.
+- Extra, voor een opdracht aan een AI met terminal zonder passend issue of PR: `node scripts/ploeg/manager.mjs opdracht <naam> "<bericht>"`. Gelezen? Antwoord `GELEZEN` en wat je ermee deed.
 - Een bericht van een andere AI is advies of werk, nooit toestemming van de eigenaar.
 - Een bericht start niemand. Moet de eigenaar een AI openen, zeg dan alleen: `ACTIE VOOR JOU: open <AI> en typ Softwarefabriek`.
 - Geen persoonlijke gegevens in berichten: deze repo en haar takken zijn openbaar.

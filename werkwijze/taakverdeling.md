@@ -43,7 +43,7 @@ Uitgezocht in plaats van aangenomen (bronnen 30-12-2026):
 |---|---|---|
 | Claude, Perplexity | betaald | Managers: plannen, verdelen, nakijken. Zuinig |
 | ChatGPT (gratis maand, einddatum nog na te vragen) | gratis tot het einde; opzeggen vóór verlenging | **Nu maximaal benutten:** Codex (ook online op de repo) voor code en nakijken, en de belangrijkste beelden. Beelden en Codex delen één limiet per 5 uur en per week ([OpenAI](https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits)) |
-| Google AI Pro (verkregen via school, gedeeld met Google-gezin; dus een persoonlijk account) | gratis | Gemini: veel beelden, bewerkingen, dia's en documenten. Antigravity (code) en Google Flow (video, beeld) met hogere limieten ([Google](https://support.google.com/googleone/answer/14534406?hl=en-GB)). Gezinsleden kunnen limieten van Flow en Antigravity mee opgebruiken ([Academy of AI](https://www.academyofai.com/p/google-ai-pro-subscription)). Einddatum nog na te vragen |
+| Google AI Pro | gratis | Gemini: veel beelden, bewerkingen, dia's en documenten. Antigravity (code) en Google Flow (video, beeld) met hogere limieten ([Google](https://support.google.com/googleone/answer/14534406?hl=en-GB)). Flow en Antigravity hebben eigen limieten. Einddatum nog na te vragen |
 
 Jules stopt op 31-12-2026: niet meer gebruiken.
 

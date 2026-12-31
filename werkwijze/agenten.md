@@ -36,7 +36,7 @@ Eerst nagaan of ze gratis werken; pas daarna een rol geven.
 | Freebuff | losse app op de laptop, werkt via GitHub | Invaller en uitvoerder (`buffy`) |
 | Ollama + `qwen3.5:9b` | lokaal, laptop | Alleen uitzondering (laptop wordt warm, huis-pc lukt niet); niet inplannen. Zie [taakverdeling.md](taakverdeling.md) |
 | ChatGPT/Codex-app, Claude-app, Copilot-app, Gemini-app | laptop | Gesprekken met de eigenaar |
-| Google AI Studio, Gemini via school | online | Beeld en ontwerp (abonnement niet nagekeken) |
+| Google AI Studio, Gemini | online | Beeld en ontwerp (Google AI Pro, limieten niet getest) |
 | Perplexity | cloud, gekoppelde laptop | Manager; in Orchestrator niet geïnstalleerd |
 
 ## Nog te koppelen (niet doen zonder akkoord)
