@@ -4,7 +4,7 @@
 use crate::auth::{Grant,NativeConfig,Remembered,REQUESTED_SCOPES};
 use oauth2::{AuthType,AuthUrl,AuthorizationCode,ClientId,ClientSecret,CsrfToken,
     PkceCodeChallenge,RedirectUrl,RefreshToken,Scope,TokenResponse,TokenUrl};
-use oauth2::basic::BasicClient;
+use oauth2::basic::{BasicClient,BasicTokenType};
 use std::{io::{Read,Write},net::TcpListener,thread,time::{Duration,Instant}};
 use zeroize::Zeroize;
 
@@ -96,6 +96,7 @@ pub async fn authorize(cfg:&NativeConfig,remember:bool)->Result<Grant,&'static s
     let code=tokio::task::spawn_blocking(move||listener_wait(listener,expected)).await.map_err(|_|"AUTH")??;
     let token=client.exchange_code(AuthorizationCode::new(code)).set_pkce_verifier(verifier)
         .request_async(&http()?).await.map_err(|_|"AUTH")?;
+    if token.token_type()!=&BasicTokenType::Bearer{return Err("AUTH");}
     Ok(Grant{access:token.access_token().secret().to_owned(),
         refresh:if remember{token.refresh_token().map(|r|r.secret().to_owned())}else{None},
         expires:token.expires_in().map(|d|d.as_secs()),
@@ -111,6 +112,7 @@ pub async fn refresh(cfg:&NativeConfig,saved:&Remembered)->Result<Grant,&'static
     let mut request=client.exchange_refresh_token(&key);
     for scope in REQUESTED_SCOPES{request=request.add_scope(Scope::new(scope.to_owned()));}
     let token=request.request_async(&http()?).await.map_err(|_|"AUTH")?;
+    if token.token_type()!=&BasicTokenType::Bearer{return Err("AUTH");}
     Ok(Grant{access:token.access_token().secret().to_owned(),refresh:token.refresh_token().map(|r|r.secret().to_owned()),
         expires:token.expires_in().map(|d|d.as_secs()),
         scopes:token.scopes().map(|ss|ss.iter().map(|s|s.as_str().to_owned()).collect()).unwrap_or_default()})
