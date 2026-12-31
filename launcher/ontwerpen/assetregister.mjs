@@ -6,7 +6,7 @@ import { lstat, open, realpath } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { leesIndex, leesReferentie, leesKandidaat, controleerReferentieBytes, LIMIET } from "./kern.mjs";
-import { KANDIDAAT_PINS } from "./kandidaat-pins.mjs";
+import { KANDIDAAT_PINS, MAX_KANDIDATEN_PER_APP } from "./kandidaat-pins.mjs";
 
 export const JOBHUNTER_CATALOGUS_PAD = "docs/design/templates/jobhunter";
 const INDEX_HASH = "f3fb1ba2cdd19e00092d1375028acfcf3d379088996b9ec1cc99f6a1a038ff46";
@@ -155,9 +155,9 @@ export async function maakJobHunterAssetregister(opties = {}) {
 }
 
 /**
- * Exact #656 unselected candidate corpus, separate from the selected #630 pilot.
+ * Exact #656 + #669 unselected candidate batches, separate from the selected #630 pilot.
  * App and optional repository path are trusted server configuration, never request input.
- * A complete per-app snapshot is accepted or nothing; no directory scan, arbitrary
+ * All configured batches for an app are accepted together or nothing; no directory scan, arbitrary
  * manifest, external references, approval, lifecycle write, or HTTP is performed.
  */
 export async function maakKandidaatAssetregister(opties = {}) {
@@ -167,29 +167,39 @@ export async function maakKandidaatAssetregister(opties = {}) {
   if (typeof appId !== "string" || !Object.hasOwn(KANDIDAAT_PINS, appId) ||
       typeof projectRoot !== "string" || !isAbsolute(projectRoot) || resolve(projectRoot) !== projectRoot) weiger("CONFIG");
   const pins = KANDIDAAT_PINS[appId];
+  if (!Number.isInteger(pins.count) || pins.count < 1 || pins.count > MAX_KANDIDATEN_PER_APP ||
+      !Array.isArray(pins.batches) || pins.batches.length < 1 || pins.batches.length > MAX_KANDIDATEN_PER_APP) weiger("CONFIG");
   const catalogus = catalogusDelen(opties.catalogusPad ?? "docs/design/templates/" + appId);
-  const bestanden = new Map();
+  const bestanden = new Map(), indexPaths = [], ids = new Set(), hashes = new Set();
   async function lees(relatief, sha256, type, limiet) {
+    if (bestanden.has(relatief)) weiger("METADATA");
     const bytes = await leesGepind(projectRoot, [...catalogus, ...relatief.split("/")], sha256, limiet);
     bestanden.set(relatief, { mediaType: type, sha256, bytes });
     return bytes;
   }
   try {
-    const indexBytes = await lees(pins.indexName, pins.indexHash, JSON_TYPE, LIMIET.json);
-    const index = leesIndex(indexBytes.toString("utf8"), appId);
-    if (!index || index.entries.length !== pins.rows.length) weiger("METADATA");
-    for (const [candidateId, manifestSha, pngSha, width, height] of pins.rows) {
-      const item = index.entries.find(r => r.candidateId === candidateId && r.version === 1);
-      const manifestPad = candidateId + "/v1/manifest.json";
-      const pngPad = candidateId + "/v1/reference.png";
-      if (!item || item.selectionStatus !== "not-selected" || item.manifest !== manifestPad) weiger("METADATA");
-      const manifestBytes = await lees(manifestPad, manifestSha, JSON_TYPE, LIMIET.json);
-      const ref = leesKandidaat(manifestBytes.toString("utf8"), appId, item);
-      if (!ref || ref.assetPath !== pngPad || ref.assetSha256 !== pngSha ||
-          ref.mediaType !== PNG_TYPE || ref.width !== width || ref.height !== height) weiger("METADATA");
-      const png = await lees(pngPad, pngSha, PNG_TYPE, LIMIET.png);
-      if (!await controleerReferentieBytes(png, ref)) weiger("INTEGRITEIT");
+    for (const batch of pins.batches) {
+      if (!/^candidate-index-r[0-9]{2}\.json$/.test(batch.indexName) || !Array.isArray(batch.rows) || batch.rows.length < 1) weiger("METADATA");
+      const indexBytes = await lees(batch.indexName, batch.indexHash, JSON_TYPE, LIMIET.json);
+      const index = leesIndex(indexBytes.toString("utf8"), appId);
+      if (!index || index.entries.length !== batch.rows.length) weiger("METADATA");
+      indexPaths.push(batch.indexName);
+      for (const [candidateId, manifestSha, pngSha, width, height] of batch.rows) {
+        if (ids.has(candidateId) || hashes.has(pngSha) || ids.size >= MAX_KANDIDATEN_PER_APP) weiger("METADATA");
+        const item = index.entries.find(r => r.candidateId === candidateId && r.version === 1);
+        const manifestPad = candidateId + "/v1/manifest.json";
+        const pngPad = candidateId + "/v1/reference.png";
+        if (!item || item.selectionStatus !== "not-selected" || item.manifest !== manifestPad) weiger("METADATA");
+        const manifestBytes = await lees(manifestPad, manifestSha, JSON_TYPE, LIMIET.json);
+        const ref = leesKandidaat(manifestBytes.toString("utf8"), appId, item);
+        if (!ref || ref.assetPath !== pngPad || ref.assetSha256 !== pngSha ||
+            ref.mediaType !== PNG_TYPE || ref.width !== width || ref.height !== height) weiger("METADATA");
+        const png = await lees(pngPad, pngSha, PNG_TYPE, LIMIET.png);
+        if (!await controleerReferentieBytes(png, ref)) weiger("INTEGRITEIT");
+        ids.add(candidateId);hashes.add(pngSha);
+      }
     }
+    if (ids.size !== pins.count || bestanden.size !== indexPaths.length + 2 * pins.count) weiger("METADATA");
   } catch (error) {
     if (error instanceof AssetregisterFout) throw error;
     weiger("BESTAND");
@@ -197,6 +207,8 @@ export async function maakKandidaatAssetregister(opties = {}) {
   return Object.freeze({
     appId,
     selectionStatus: "not-selected",
+    candidateCount: pins.count,
+    indexPaths: Object.freeze(indexPaths),
     paths: Object.freeze([...bestanden.keys()]),
     zoek(relatief) {
       if (typeof relatief !== "string" || !bestanden.has(relatief)) return null;

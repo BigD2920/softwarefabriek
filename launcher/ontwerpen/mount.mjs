@@ -51,10 +51,10 @@ export function monteerOntwerpbibliotheek(container,{corpusTekst=null,fetcher=st
    for(const v of (voorraadBeeld(sections)||[]).filter(v=>!appId||v.appId===appId)){
      const card=e("article",null,"sl-app");card.append(e("h2",v.appId==="jobhunter"?"JobHunter":"Softwarefabriek"));
      const n=e("div",null,"sl-counts");
-     for(const [label,value] of [["Gekozen",v.selected],["Nieuwe beelden",v.candidates],["Tot 20 nog nodig",v.missing]]){
+     for(const [label,value] of [["Gekozen",v.selected],["Kandidaten",v.candidates],["Tot 20 nog nodig",v.missing]]){
        const box=e("div",null,"sl-metric");box.append(e("strong",value===null?"—":String(value)),e("span",label));n.append(box);
      }
-     card.append(n,e("p","Beschikbare statische beelden · geen lifecycle-opdrachten","sl-muted"));voorraad.append(card);
+     card.append(n,e("p","Doelvoorraad: 20 te beoordelen beelden · gekozen apart · geen officiële lifecycle-status","sl-muted"));voorraad.append(card);
    }
  }
  function teken(){
