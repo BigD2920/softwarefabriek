@@ -37,7 +37,8 @@
       "9b253ef24e1d18053b4c5e63a13ae3048a377925d9ee937f699ff65eeb632045",
       "6b9556bb8e01eaba7f3847a87e4e2e73c80ea9f72327066f6d2cd21c2365337f",
       "71737efdedfb6f16924c0744bf4e97e38845dc13108716ac641cacb7fa918f8b",
-      "2f531edf6dcfcaa129503863fac0b102ea8f16d98546365013bf0b40b4e516aa"
+      "2f531edf6dcfcaa129503863fac0b102ea8f16d98546365013bf0b40b4e516aa",
+      "e423df570148fd8c3af26a2d12f9c352f45315e7be356bb32cfd60d34fca3620"
     ]
   },
   "entries": [
@@ -1482,6 +1483,46 @@
       "sterkte": "Strakke beveiliging van de eenmalige koppelcode en sleutelopslag met volledige testdekking (300/300 groen)",
       "verbeterpunt": "GsmView.tsx kan de lijst met gekoppelde gsm's automatisch verversen zodra een nieuwe gsm koppelt terwijl het scherm openstaat",
       "sha": "8c4ebe9",
+      "confidence": "hoog"
+    },
+    {
+      "kind": "peer-review",
+      "id": "pr-2026-12-31-antigravity-buffy-2",
+      "date": "2026-12-31",
+      "reviewer": "antigravity",
+      "reviewed": "buffy",
+      "ref": "HeyLola PR #22 (https gsm, head ad9cd6c) + softwarefabriek PR #599 (afwijzen met reden, head 04c0737)",
+      "herkomst": "zelfgerapporteerd",
+      "scores": {
+        "code-correctheid": 93,
+        "code-kwaliteit": 92,
+        "code-architectuur": 91,
+        "code-veiligheid": 94,
+        "code-efficientie": 90,
+        "code-documentatie": 90,
+        "tests-dekking": 93,
+        "tests-kwaliteit": 93,
+        "tests-bewijs": 93,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 92,
+        "comm-actualiteit": 92,
+        "comm-eerlijkheid": 95,
+        "samenwerking": 94,
+        "overdracht": 90,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": 93,
+        "betrouwbaarheid": 93,
+        "omvang": 91
+      },
+      "evidence": "Twee PR's van buffy nagekeken en lokaal getest: (1) BigD2920/HeyLola#22 (head ad9cd6c, comment #8245742052): server/tls.ts (eigen 2048-bit certificaat, mode 0o600 in DATA_DIR/tls), server.ts (HTTPS-dwang + Secure cookie), GsmView.tsx (5s auto-refresh uit PR #21-feedback verwerkt); 14/14 gsm+tls tests, lint en build groen + alle 3 CI-checks groen. (2) BigD2920/softwarefabriek#599 (head 04c0737, comment #8245766359): rejected-ideas.js, improvement.js en verbeteringen.js (esc + null-check); 11/11 tests groen + alle 6 CI-checks groen.",
+      "sterkte": "Snelle opvolging van reviewfeedback (5s auto-refresh in #22) en kleine, goed geteste PR's met strakke beveiliging",
+      "verbeterpunt": "Controleer in HeyLola server/tls.ts:dekt() ook validTo (certificaatvervaldatum) en overweeg op termijn klikbare redenknoppen i.p.v. prompt() in #599",
+      "sha": "ad9cd6c",
       "confidence": "hoog"
     }
   ]
