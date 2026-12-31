@@ -42,20 +42,49 @@ function maakRepo(files) {
   git(dir, ["add", "-A"]);
   git(dir, ["commit", "-q", "-m", "wijziging"]);
   const head = git(dir, ["rev-parse", "HEAD"]);
-  // Nep-gh: geeft de open PR's terug uit open-prs.json (standaard een lege lijst).
+  // Nep-gh: routeert open PR's, files, reviews en comments op basis van JSON-bestanden in .fakebin.
   const bin = join(dir, ".fakebin");
   mkdirSync(bin, { recursive: true });
   writeFileSync(join(bin, "open-prs.json"), "[]\n");
-  writeFileSync(join(bin, "gh"), '#!/usr/bin/env bash\ncat "${FAKE_GH_OPEN_PRS:-/dev/null}" 2>/dev/null || echo \'[]\'\n');
+  writeFileSync(join(bin, "pr-extra.json"), "{}\n");
+  writeFileSync(join(bin, "gh"), `#!/usr/bin/env bash
+if [ "\${FAKE_GH_FAIL:-0}" = "1" ]; then
+  echo "simulated gh api error" >&2
+  exit 1
+fi
+endpoint="\${2:-}"
+case "$endpoint" in
+  */pulls?*)
+    cat "\${FAKE_GH_OPEN_PRS:-/dev/null}" 2>/dev/null || echo '[]'
+    ;;
+  */pulls/*/files*)
+    nr=$(printf '%s' "$endpoint" | sed -E 's|.*/pulls/([0-9]+)/files.*|\\1|')
+    jq -c --arg nr "$nr" '.files[$nr] // []' "\${FAKE_GH_EXTRA:-/dev/null}" 2>/dev/null || echo '[]'
+    ;;
+  */pulls/*/reviews*)
+    nr=$(printf '%s' "$endpoint" | sed -E 's|.*/pulls/([0-9]+)/reviews.*|\\1|')
+    jq -c --arg nr "$nr" '.reviews[$nr] // []' "\${FAKE_GH_EXTRA:-/dev/null}" 2>/dev/null || echo '[]'
+    ;;
+  */issues/*/comments*)
+    nr=$(printf '%s' "$endpoint" | sed -E 's|.*/issues/([0-9]+)/comments.*|\\1|')
+    jq -c --arg nr "$nr" '.comments[$nr] // []' "\${FAKE_GH_EXTRA:-/dev/null}" 2>/dev/null || echo '[]'
+    ;;
+  *)
+    cat "\${FAKE_GH_OPEN_PRS:-/dev/null}" 2>/dev/null || echo '[]'
+    ;;
+esac
+`);
   chmodSync(join(bin, "gh"), 0o755);
   return { dir, base, head, bin };
 }
 
 const posix = pad => String(pad).replace(/\\/g, "/");
 
-function draai(repo, { headRef, body = "", openPrs = [] }) {
+function draai(repo, { headRef, body = "", openPrs = [], baseRef = "main", prFiles = {}, prReviews = {}, prComments = {}, ghFail = false }) {
   const openPrsPad = join(repo.bin, "open-prs.json");
+  const extraPad = join(repo.bin, "pr-extra.json");
   writeFileSync(openPrsPad, `${JSON.stringify(openPrs)}\n`);
+  writeFileSync(extraPad, `${JSON.stringify({ files: prFiles, reviews: prReviews, comments: prComments })}\n`);
   const scheiding = process.platform === "win32" ? ";" : ":";
   const r = spawnSync("bash", [script], {
     cwd: repo.dir,
@@ -64,9 +93,11 @@ function draai(repo, { headRef, body = "", openPrs = [] }) {
       ...process.env,
       PATH: `${repo.bin}${scheiding}${process.env.PATH || ""}`,
       FAKE_GH_OPEN_PRS: posix(openPrsPad),
+      FAKE_GH_EXTRA: posix(extraPad),
+      FAKE_GH_FAIL: ghFail ? "1" : "0",
       PR_NUMBER: "999",
       PR_BODY: body,
-      PR_BASE_REF: "main",
+      PR_BASE_REF: baseRef,
       PR_HEAD_REF: headRef,
       BASE_SHA: repo.base,
       HEAD_SHA: repo.head,
@@ -258,7 +289,7 @@ test("gedeelde gebieden blokkeren andere open PR's niet; rules blijft exclusief"
   assert.match(clash.out, /gebied 'rules' is al geclaimd door open PR #123/);
 });
 
-test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt; andere familie, docs-PR en vaste managers mogen wel", t => {
+test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt; andere familie, docs-PR, child-PR, gereviewde PR en vaste managers mogen wel", t => {
   const repo = maakRepo({ "app/src/nieuw.js": "// code\n" });
   t.after(() => rmSync(repo.dir, { recursive: true, force: true }));
 
@@ -266,16 +297,54 @@ test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt;
     number: 501,
     draft: false,
     title: "feat: eerste taak",
-    head: { ref: "ai/kilo-laptop/eerste", repo: { full_name: "BigD2920/the-council" } },
+    base: { ref: "main" },
+    head: { ref: "ai/kilo-online/eerste", sha: "111122223333", repo: { full_name: "BigD2920/the-council" } },
   }];
+  const codeFiles = { "501": [{ filename: "app/src/eerste.js" }] };
 
-  // 1. Tweede ongereviewde code-PR van zelfde familie (kilo vs kilo-laptop) faalt
-  const blok = draai(repo, { headRef: "ai/kilo/tweede", openPrs: openKilo });
+  // 1. Tweede ongereviewde code-PR van zelfde familie (kilo-huispc vs kilo-online) faalt
+  const blok = draai(repo, { headRef: "ai/kilo-huispc/tweede", openPrs: openKilo, prFiles: codeFiles });
   assert.equal(blok.status, 1, blok.out);
   assert.match(blok.out, /WIP-limiet \(#590\)/);
 
+  // 1b. Als PR #501 al een onafhankelijke review door een andere AI-familie heeft, blokkeert hij NIET meer
+  const gereviewed = draai(repo, {
+    headRef: "ai/kilo/tweede",
+    openPrs: openKilo,
+    prFiles: codeFiles,
+    prComments: { "501": [{ user: { login: "BigD2920" }, body: "GOED — getest\nNakijker: buffy" }] },
+  });
+  assert.equal(gereviewed.status, 0, gereviewed.out);
+
+  // 1c. Zelf-review door dezelfde familie heft de blokkade NIET op
+  const zelfReview = draai(repo, {
+    headRef: "ai/kilo/tweede",
+    openPrs: openKilo,
+    prFiles: codeFiles,
+    prComments: { "501": [{ user: { login: "BigD2920" }, body: "GOED — getest\nNakijker: kilo-pc" }] },
+  });
+  assert.equal(zelfReview.status, 1, zelfReview.out);
+
+  // 1d. Kandidaat die enkel docs wijzigt (op basis van echte gewijzigde bestanden) blokkeert NIET
+  const alleenDocs = draai(repo, {
+    headRef: "ai/kilo/tweede",
+    openPrs: openKilo,
+    prFiles: { "501": [{ filename: "docs/notitie.md" }] },
+  });
+  assert.equal(alleenDocs.status, 0, alleenDocs.out);
+
+  // 1e. Child-PR (base.ref == huidige head_ref) blokkeert de parent-PR NIET
+  const childPr = [{
+    number: 503,
+    draft: false,
+    title: "feat: vervolg op eerste",
+    base: { ref: "ai/kilo/tweede" },
+    head: { ref: "ai/kilo/derde", sha: "444455556666", repo: { full_name: "BigD2920/the-council" } },
+  }];
+  assert.equal(draai(repo, { headRef: "ai/kilo/tweede", openPrs: childPr, prFiles: { "503": [{ filename: "app/src/derde.js" }] } }).status, 0);
+
   // 2. Andere familie (deepseek) mag wel
-  const ander = draai(repo, { headRef: "ai/deepseek/taak", openPrs: openKilo });
+  const ander = draai(repo, { headRef: "ai/deepseek/taak", openPrs: openKilo, prFiles: codeFiles });
   assert.equal(ander.status, 0, ander.out);
 
   // 3. Vaste managers (antigravity, claude) zijn uitgezonderd
@@ -283,6 +352,7 @@ test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt;
     number: 502,
     draft: false,
     title: "feat: manager taak",
+    base: { ref: "main" },
     head: { ref: "ai/antigravity/een", repo: { full_name: "BigD2920/the-council" } },
   }];
   assert.equal(draai(repo, { headRef: "ai/antigravity/twee", openPrs: openManager }).status, 0);
@@ -290,5 +360,10 @@ test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt;
   // 4. Pure docs-PR is uitgezonderd
   const docsRepo = maakRepo({ "docs/uitleg.md": "# Uitleg\n" });
   t.after(() => rmSync(docsRepo.dir, { recursive: true, force: true }));
-  assert.equal(draai(docsRepo, { headRef: "ai/kilo/docs-update", openPrs: openKilo }).status, 0);
+  assert.equal(draai(docsRepo, { headRef: "ai/kilo/docs-update", openPrs: openKilo, prFiles: codeFiles }).status, 0);
+
+  // 5. Falende gh api faalt expliciet i.p.v. stilletjes te slagen
+  const apiFout = draai(repo, { headRef: "ai/kilo/tweede", ghFail: true });
+  assert.equal(apiFout.status, 1, apiFout.out);
+  assert.match(apiFout.out, /kon open PR's niet ophalen/);
 });
