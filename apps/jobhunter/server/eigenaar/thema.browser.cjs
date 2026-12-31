@@ -36,6 +36,10 @@ const html=bundel({html:read('../../kaarten/kaarten.html'),css:read('../../kaart
     assert.equal(await page.locator('#k-teller').textContent(),'1 te bekijken');
     for(const width of [360,390,1280]){
       await page.setViewportSize({width,height:800});
+      for(const selector of ['#jh-settings summary','#k-filter-box summary','#k-eigenaar-historie summary']){
+        const box=await page.locator(selector).boundingBox();
+        assert.ok(box && box.height>=44,selector+' heeft geen aanraakdoel van 44px');
+      }
       await page.locator('#jh-nav-settings').click();
       for(const id of ['folio','signal','nordic','lounge']){
         await page.locator('#jh-theme-'+id).check();
