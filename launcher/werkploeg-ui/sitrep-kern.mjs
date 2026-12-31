@@ -2,7 +2,7 @@
 export const SITREP_BRON="docs/sitrep/sitrep.json";
 export const ROL_BRON="werkwijze/agenten.md", MANAGER_BRON="werkwijze/5-managers.md";
 export const ROL_DATUM="2026-12-30";
-export const LIMIET=Object.freeze({json:512*1024,people:200,reviews:1000,text:1600});
+export const LIMIET=Object.freeze({json:512*1024,people:200,reviews:1000,text:1600,inventory:32*1024});
 export const GROEPEN=Object.freeze(["ontwerp","code","research","review"]);
 export const SCORE_GROEPEN=Object.freeze(["coderen","testen","reviewen","communicatie","ideeen","bijdrage"]);
 const NAME=/^[a-z0-9][a-z0-9._-]{0,63}$/;
@@ -51,10 +51,11 @@ export const MANAGERZETELS=frozen([
  frozen({seat:"Vaste manager 1",name:"claude",label:"Claude",source:MANAGER_BRON,date:ROL_DATUM,availability:"unknown",interimNote:"Historische melding 30-12: Buffy zou invallen tot 03-01-2027 18:00; huidige bezetting niet bevestigd."}),
  frozen({seat:"Vaste manager 2",name:"perplexity",label:"Perplexity",source:MANAGER_BRON,date:ROL_DATUM,availability:"unknown",interimNote:"De benoeming is gedocumenteerd; geen actuele aanwezigheid of gebruikslimiet bewezen."})
 ]);
-function parse(raw){
- if(typeof raw==="string"){if(raw.length>LIMIET.json)return null;try{return JSON.parse(raw)}catch{return null}}
+function utf8Size(s){let n=0;for(const c of s){const p=c.codePointAt(0);n+=p<=0x7f?1:p<=0x7ff?2:p<=0xffff?3:4;}return n;}
+function parse(raw,max=LIMIET.json){
+ if(typeof raw==="string"){if(raw.length>max||utf8Size(raw)>max)return null;try{return JSON.parse(raw)}catch{return null}}
  if(!record(raw))return null;
- try{if(JSON.stringify(raw).length>LIMIET.json)return null}catch{return null}
+ try{const encoded=JSON.stringify(raw);if(encoded.length>max||utf8Size(encoded)>max)return null}catch{return null}
  return raw;
 }
 function dateOk(v,generated){return day(v)&&v<=generated;}
@@ -119,4 +120,51 @@ export function filterSitrep(data,{group="alle",query="",includeProposed=false}=
  if(!data||!Array.isArray(data.rows)||!["alle",...GROEPEN].includes(group)||typeof query!=="string"||query.length>100)return [];
  const q=query.trim().toLocaleLowerCase("nl");
  return data.rows.filter(r=>(group==="alle"?(r.hasSitrep||includeProposed):r.categories.includes(group))&&(!q||[r.name,r.label,r.role?.description??""].join(" ").toLocaleLowerCase("nl").includes(q)));
+}
+
+export const INVENTARIS_BRON="werkwijze/toestel-inventaris.json";
+const exact=(x,keys)=>record(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+const command=v=>typeof v==="string"&&/^[a-z0-9][a-z0-9._-]{0,47}$/.test(v);
+const worker=v=>typeof v==="string"&&/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$/.test(v);
+const states=["working","idle","exited"];
+function leesDispatch(f){
+ if(!exact(f,["worker","model","action","delivery","observedSessionState","decision","priceEvidence"])||!worker(f.worker)||
+  typeof f.model!=="string"||f.model.length>100||!/^[a-z0-9._-]+\/[a-z0-9._-]+$/.test(f.model)||
+  !text(f.action,400)||f.delivery!=="dispatched"||!states.includes(f.observedSessionState)||!text(f.decision,400)||
+  !text(f.priceEvidence,200)||!/^https:\/\/[a-z0-9.-]+\/[a-zA-Z0-9/._-]*$/.test(f.priceEvidence))return null;
+ // Do not infer completion, current state, free quota, or forward any URL.
+ return frozen({worker:f.worker,model:f.model,action:f.action,delivery:"dispatched",observedSessionState:f.observedSessionState,decision:f.decision});
+}
+/** Optional public device-inventory source. Historical command resolution,
+ * session metadata and one dispatch receipt; not a heartbeat or install proof now.
+ */
+export function leesToestelInventaris(raw,{now=Date.now()}={}){
+ const x=parse(raw,LIMIET.inventory);
+ if(!exact(x,["version","kind","observedAt","timePrecision","source","notice","devices"])||x.version!==1||x.kind!=="historical-observation"||
+  !instant(x.observedAt)||x.timePrecision!=="minute-approximate"||!text(x.source,400)||!text(x.notice,400)||!Array.isArray(x.devices)||x.devices.length!==2)return null;
+ const devices=[];
+ for(const id of ["laptop","desktop"]){
+  const found=x.devices.filter(d=>d?.id===id);if(found.length!==1)return null;
+  const d=found[0],keys=["id","label","installedCommands","registeredSessions","availableVerified","availability","source"];
+  if(Object.hasOwn(d,"followup"))keys.push("followup");
+  if(!exact(d,keys)||d.label!==(id==="laptop"?"Laptop":"Vaste pc")||!list(d.installedCommands,100)||!d.installedCommands.every(command)||
+    new Set(d.installedCommands).size!==d.installedCommands.length||d.availableVerified!==0||d.availability!=="unknown"||!text(d.source,300)||
+    !exact(d.registeredSessions,["total","rows"])||!count(d.registeredSessions.total)||!list(d.registeredSessions.rows,100))return null;
+  const rows=[],seen=new Set();let total=0;
+  for(const r of d.registeredSessions.rows){
+   const hasHarness=record(r)&&Object.hasOwn(r,"harness");
+   if(!exact(r,hasHarness?["worker","harness","state","count"]:["worker","state","count"])||!worker(r.worker)||hasHarness&&!command(r.harness)||
+      !states.includes(r.state)||!Number.isSafeInteger(r.count)||r.count<1||r.count>1000)return null;
+   const key=r.worker+"\0"+(r.harness??"")+"\0"+r.state;if(seen.has(key))return null;seen.add(key);total+=r.count;
+   rows.push(frozen({worker:r.worker,harness:r.harness??null,state:r.state,count:r.count}));
+  }
+  if(total!==d.registeredSessions.total)return null;
+  const followup=Object.hasOwn(d,"followup")?leesDispatch(d.followup):null;
+  if(Object.hasOwn(d,"followup")&&!followup)return null;
+  devices.push(frozen({id,label:d.label,installedCount:d.installedCommands.length,commands:frozen([...d.installedCommands]),registeredCount:total,sessions:frozen(rows),
+    availableVerified:0,availability:"unknown",source:d.source,followup}));
+ }
+ const t=typeof now==="number"?now:Date.parse(now),hours=(t-Date.parse(x.observedAt))/3600000;
+ return frozen({version:1,source:INVENTARIS_BRON,kind:x.kind,observedAt:x.observedAt,timePrecision:x.timePrecision,
+  freshness:!Number.isFinite(hours)||hours<0?"unknown":hours>48?"stale":"historical",devices:frozen(devices)});
 }
