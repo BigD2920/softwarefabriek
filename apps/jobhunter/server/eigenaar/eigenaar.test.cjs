@@ -156,6 +156,8 @@ test('owner-score gebruikt expliciete schaal; historie blijft beschikbaar, niet 
   assert.match(statusTekst('vervallen'),/Vervallen/);
   const groot=context({scoreMax:'10'});
   assert.equal(groot.sandbox.jhLijstVoorEigenaar().score_max,10);
+  const leeg=context({scoreMax:'   '});
+  assert.equal(leeg.sandbox.jhLijstVoorEigenaar().score_max,5);
   const fout=context({scoreMax:'7'});
   assert.equal(fout.sandbox.jhLijstVoorEigenaar().code,'CONFIG');
   assert.equal(fout.reads(),0);
