@@ -33,7 +33,7 @@ Snelkoppelingen: map `Mijn AI-apps` op het bureaublad van de laptop (30-12-2026 
 
 ### In Orchestrator (laptop)
 
-Orchestrator = **Orchestrator.inc 0.16.3** ([aoagents/agent-orchestrator](https://github.com/aoagents/agent-orchestrator)), een programma dat parallelle sessies van coding-agents opstart en bewaakt. Bron: `ao agent ls` op 30-12-2026 (alleen gelezen, niets gestart). "Authorized" is wat Orchestrator zelf meldt; **niemand heeft een taak gedraaid**, dus aantoonbaar bruikbaar is nog geen enkele.
+Orchestrator = **Orchestrator.inc 0.16.3** ([aoagents/agent-orchestrator](https://github.com/OrchestratorInc/agent-orchestrator)), een programma dat parallelle sessies van coding-agents opstart en bewaakt. Bron: `ao agent ls` op 30-12-2026 (alleen gelezen, niets gestart). "Authorized" is wat Orchestrator zelf meldt; **niemand heeft een taak gedraaid**, dus aantoonbaar bruikbaar is nog geen enkele.
 
 | Status volgens Orchestrator | AI's |
 |---|---|
