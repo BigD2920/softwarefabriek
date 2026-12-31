@@ -1,3 +1,6 @@
+## Unreleased - Launcher: zuivere ontwerpcatalogus en lokale voorkeuren (D1)
+- Nieuwe D1-kern valideert begrensde per-app catalogus/gekozen statische referenties en exacte beeldhash; lokale scores, favorieten en export/import zonder vrije tekst; synthetische regressietests. Nog geen gemonteerde galerij, netwerk of automatische AI-router.
+
 ## Unreleased - Afwijzen met een reden (#484 punt 3)
 - Op Verbeteringen vraagt *Afwijzen* nu naar een reden: te duur, te vaag, bestaat al of niet nodig (of eigen korte tekst). Annuleren breekt het afwijzen af.
 - `app/src/rejected-ideas.js`: `REJECT_REASONS` en `normalizeRejectReason`; `rememberRejected` bewaart de reden bij het afgewezen idee. `app/src/improvement.js` stuurt de reden mee in de volgende ronde.
