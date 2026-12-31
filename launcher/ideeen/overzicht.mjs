@@ -63,8 +63,9 @@ export function mountIdeeen(container,{snapshot=null,apps=null,storage=null,now=
     const uuid=globalThis.crypto?.randomUUID?.();return "lokaal-"+(uuid??(Date.now().toString(36)+"-"+(++serial).toString(36)));
   }
   form.addEventListener("submit",e=>{
-    e.preventDefault();const id=editing??idNieuw();
-    const next=bewaarConcept(lokaal.lees(),{title:fTitle.c.value,probleem:fProblem.c.value,voorstel:fProposal.c.value,bewijs:fEvidence.c.value,kosten:fCost.c.value,risico:fRisk.c.value,appId:fApp.c.value||null,categorie:fCategory.c.value||null},{id,now:now(),apps:appLijst});
+    e.preventDefault();const id=editing??idNieuw(),stand=lokaal.lees();
+    if(editing===null&&stand.drafts.some(d=>d.id===id)){feedback.textContent="Nieuw concept niet bewaard: unieke ID ontbreekt. Probeer opnieuw; bestaande concepten zijn behouden.";return}
+    const next=bewaarConcept(stand,{title:fTitle.c.value,probleem:fProblem.c.value,voorstel:fProposal.c.value,bewijs:fEvidence.c.value,kosten:fCost.c.value,risico:fRisk.c.value,appId:fApp.c.value||null,categorie:fCategory.c.value||null},{id,now:now(),apps:appLijst,bewerken:editing!==null});
     if(save(next,"Lokaal concept bewaard.")){form.hidden=true;editing=null;filter="actief";ff.c.value=filter;zoekterm="";search.c.value="";appFilter="";fa.c.value="";selectie="lokaal\0"+id;render();nieuw.focus()}
   });
   const all=()=>combineer(bron,lokaal.lees());
