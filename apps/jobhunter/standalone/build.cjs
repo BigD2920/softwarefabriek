@@ -61,7 +61,8 @@ function maakNative(bronnen,extraCss){
     "document.getElementById('k-detail-sluit').onclick = () => { window.JHNativeUI.sluiten();");
   js=once(js,/if \(e\.key === 'Escape' && detailOpen\) \{/g,"if (e.key === 'Escape' && detailOpen) { window.JHNativeUI.sluiten();");
   js=once(js,/tekenKaarten\(lijst, actief\); vergelijkFocus=null;/g,
-    'tekenKaarten(lijst, actief); vergelijkFocus=null;window.JHNativeUI.naKaarten();');
+    'tekenKaarten(lijst, actief); vergelijkFocus=null;');
+  js=once(js,/tekenDetail\(actief\);/g,'tekenDetail(actief);window.JHNativeUI.naKaarten();');
   js=once(js,/\/\/ Start via bron\.start\(\)/g,'window.JHNativeUI.setRender(tekenAlles);\n// Start via bron.start()');
   js+='\nwindow.JHNativeUI.install();\n';
   html=once(html,/<script>[\s\S]*?<\/script>/g,'<script src="app.js"></script>');
@@ -76,7 +77,7 @@ function controleerDist(dist,io=fs){
   for(const name of io.readdirSync(dist)){
     if(!ASSETS.has(name))throw Error('Unexpected native dist file; use a clean generated directory');
     const child=io.lstatSync(path.join(dist,name));
-    if(!child.isFile()||child.isSymbolicLink())throw Error('Unsafe native dist asset');
+    if(!child.isFile()||child.isSymbolicLink()||child.nlink>1)throw Error('Unsafe native dist asset');
   }
 }
 function bouw(map=__dirname){
