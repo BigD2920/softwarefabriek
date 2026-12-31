@@ -22,6 +22,18 @@ fn script_request(script_id: &str) -> Option<(Url,Value)> {
     Some((url,json!({"function":"jhNativeLijst","parameters":[],"devMode":false})))
 }
 fn error() -> Value {json!({"ok":false,"code":"LEZEN","alleen_lezen":true,"items":[]})}
+fn valid_timestamp(s:&str)->bool{
+    let b=s.as_bytes();if b.len()!=24{return false;}
+    if b[4]!=b'-'||b[7]!=b'-'||b[10]!=b'T'||b[13]!=b':'||b[16]!=b':'||b[19]!=b'.'||b[23]!=b'Z'{return false;}
+    let n=|start:usize,end:usize|->Option<u32>{
+        if !b[start..end].iter().all(u8::is_ascii_digit){return None;}
+        std::str::from_utf8(&b[start..end]).ok()?.parse().ok()
+    };
+    let(Some(y),Some(m),Some(d),Some(h),Some(min),Some(sec),Some(_ms))=(n(0,4),n(5,7),n(8,10),n(11,13),n(14,16),n(17,19),n(20,23))else{return false;};
+    if !(2000..=9999).contains(&y)||!(1..=12).contains(&m)||h>23||min>59||sec>59{return false;}
+    let max=match m{2 if y%4==0&&(y%100!=0||y%400==0)=>29,2=>28,4|6|9|11=>30,_=>31};
+    (1..=max).contains(&d)
+}
 fn read_result(raw: &[u8]) -> Value {
     if raw.len()>LIMIT{return error();}
     let Ok(v)=serde_json::from_slice::<Value>(raw) else {return error();};
@@ -31,7 +43,7 @@ fn read_result(raw: &[u8]) -> Value {
     if r["ok"]!=true {
         return match r["code"].as_str(){Some("GEEN_TOEGANG")=>crate::auth::error("GEEN_TOEGANG"),Some("CONFIG")=>crate::auth::error("CONFIG"),_=>error()};
     }
-    let Some(gelezen)=r["gelezen_op"].as_str().filter(|s|!s.is_empty()&&s.len()<=64)else{return error();};
+    let Some(gelezen)=r["gelezen_op"].as_str().filter(|s|valid_timestamp(s))else{return error();};
     let Some(noodstop)=r["noodstop"].as_bool()else{return error();};
     let Some(max)=r["score_max"].as_u64().filter(|n|[5,10,100].contains(n))else{return error();};
     let Some(items)=r["items"].as_array().filter(|rows|rows.len()<=MAX_ITEMS)else{return error();};
@@ -91,7 +103,7 @@ mod tests {
         assert!(script_request("https://example.invalid/x").is_none());
     }
     #[test] fn response_must_be_read_only_and_projection_removes_extra_fields(){
-        let raw=json!({"done":true,"response":{"result":{"schema_version":1,"ok":true,"alleen_lezen":true,"gelezen_op":"2027-01-01T10:00:00Z",
+        let raw=json!({"done":true,"response":{"result":{"schema_version":1,"ok":true,"alleen_lezen":true,"gelezen_op":"2027-01-01T10:00:00.000Z",
           "score_max":5,"noodstop":false,"items":[{"id":"fictief","titel":"Voorbeeld","score":4,"notitie":"not for the UI","token":"fake"}]}}});
         let v=read_result(raw.to_string().as_bytes());
         assert_eq!(v["ok"],true);assert_eq!(v["items"][0]["score"],4);
@@ -101,6 +113,10 @@ mod tests {
         let mut denied=raw;denied["response"]["result"]["alleen_lezen"]=json!(false);
         assert_eq!(read_result(denied.to_string().as_bytes())["items"],json!([]));
         assert_eq!(read_result(b"bad")["ok"],false);
+        assert!(valid_timestamp("2028-02-29T23:59:59.999Z"));
+        assert!(!valid_timestamp("2027-02-29T00:00:00.000Z"));
+        assert!(!valid_timestamp("2027-01-01 10:00:00"));
+        assert!(!valid_timestamp("2027-01-01T25:00:00.000Z"));
     }
     #[test] fn navigation_local_only(){
         assert!(local_navigation(&Url::parse("http://tauri.localhost/index.html").unwrap()));
