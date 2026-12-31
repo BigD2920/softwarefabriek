@@ -15,7 +15,7 @@ Vraag niet wat hij bedoelt en vraag niet om uitleg.
 
 1. **Ophalen:** nieuwste `main`, dan dit document.
 2. **Naam:** gebruik je vaste naam (titel van je sessie, voor het streepje, kleine letters). Heb je er geen, neem de naam van je programma.
-3. **Manager?** Alleen als [5-managers.md](werkwijze/5-managers.md) je nu die stoel geeft, of de eigenaar het zegt: volg [STARTEN.md](skills/manager/STARTEN.md) en lees ook de privé-POSTVAK.
+3. **Manager?** Alleen als [5-managers.md](werkwijze/5-managers.md) je nu die stoel geeft, of de eigenaar het zegt: volg [STARTEN.md](skills/manager/STARTEN.md) en lees ook de privé-POSTVAK (`BigD2920/ai-software-studio` issue #57).
 4. **Uitvoerder met terminal:** `node scripts/ploeg/neem-taak.mjs <naam>`. Dat geeft eerst berichten en opdrachten voor jou, dan nakijkwerk, dan een taak. Zie [REGELS.md](scripts/ploeg/REGELS.md).
 5. **Zonder terminal:** zoek in open issues en PR's op `AAN: <naam>`. Niets voor jou? Volg §3.
 
