@@ -1,8 +1,8 @@
 # JobHunter — gekozen ontwerpreferenties
 
-**Ronde 01 · 31 december 2026** · 9 van 20 visuele concepten geselecteerd. Deze map is de canonieke JobHunter-beeldbibliotheek binnen de Softwarefabriek. De originelen zijn niet opnieuw gegenereerd: elk `reference.png` is een uitsnede op oorspronkelijke resolutie uit het betreffende AI-contactblad, met de gekozen optie en waar beschikbaar zowel gsm- als desktopbeeld. Geen andere ontwerpen zijn bewaard in deze collectie.
+**Ronde 01 · 31 december 2026** · 9 van 20 visuele concepten geselecteerd. Deze map is de canonieke JobHunter-beeldbibliotheek binnen de Softwarefabriek. De originelen zijn niet opnieuw gegenereerd: elk `reference.png` in ronde 01 is een uitsnede op oorspronkelijke resolutie uit het betreffende AI-contactblad, met de gekozen optie en waar beschikbaar zowel gsm- als desktopbeeld. Geen andere ontwerpen zijn bewaard in deze collectie.
 
-Alle weergegeven vacatures, bedragen en teksten zijn **fictief** en mogen nooit als echte vacatures of sollicitatiegegevens worden gebruikt. Geselecteerd als ontwerpreferentie betekent **niet** goedgekeurd voor productie. Een toekomstige inhoudelijke of functionele wijziging vereist de gebruikelijke review en eigenaar-goedkeuring. De huidige live JobHunter blijft alleen-lezen. Geen publieke of private trackerlink, accountgegevens of sleutel hoort in deze bibliotheek.
+Alle weergegeven vacatures, bedragen, domeinnamen in mock-browserbalken (bijvoorbeeld jobhunter.nl en jobhunter.app) en teksten zijn **fictief** en niet geverifieerd. Open of importeer die illustratieve adressen niet en gebruik ze nooit als echte vacatures, app-startadressen of sollicitatiegegevens. Geselecteerd als ontwerpreferentie betekent **niet** goedgekeurd voor productie. Een toekomstige inhoudelijke of functionele wijziging vereist de gebruikelijke review en eigenaar-goedkeuring. De huidige live JobHunter blijft alleen-lezen. Geen publieke of private trackerlink, accountgegevens of sleutel hoort in deze bibliotheek.
 
 ## Visueel overzicht en feedback
 
