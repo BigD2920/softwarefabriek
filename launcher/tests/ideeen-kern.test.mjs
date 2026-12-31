@@ -34,7 +34,7 @@ test("local concept capture, review preference, archive, restore, edit with no d
  s=conceptActie(s,"lokaal-test","archief",later);assert.equal(s.drafts.length,1);assert.equal(s.drafts[0].archief,true);
  assert.equal(conceptActie(s,"lokaal-test","afwijzen",later),null);
  s=conceptActie(s,"lokaal-test","herstel",later);assert.equal(s.drafts[0].archief,false);
- s=bewaarConcept(s,{...fields,title:"Verfijnd"},{id:"lokaal-test",now:later,apps});assert.equal(s.drafts[0].fase,"concept");assert.equal(s.drafts[0].keuze,null);assert.equal(s.drafts[0].gemaakt,now);
+ s=bewaarConcept(s,{...fields,title:"Verfijnd"},{id:"lokaal-test",now:later,apps,bewerken:true});assert.equal(s.drafts[0].fase,"concept");assert.equal(s.drafts[0].keuze,null);assert.equal(s.drafts[0].gemaakt,now);
  assert.equal(bewaarConcept(s,{...fields,appId:"unknown"},{id:"lokaal-x",now,apps}),null);
  assert.equal(bewaarConcept(s,{...fields,title:" ".repeat(20)},{id:"lokaal-x",now,apps}),null);
 });
@@ -61,4 +61,22 @@ test("strict versioned bounded local storage, no silent overwrite or duplicate",
  const invalid=memory("{invalid"),c=maakLokaleOpslag(invalid);assert.equal(c.modus(),"ongeldig");assert.equal(c.bewaar(s),true);assert.equal(invalid.raw(),"{invalid");assert.equal(invalid.writes(),0);
  const d=maakLokaleOpslag({getItem:()=>null,setItem:()=>{throw Error("full")}});assert.equal(d.bewaar(s),true);assert.equal(d.modus(),"sessie");
  const copied=d.lees();copied.drafts[0].title="mutated";assert.equal(d.lees().drafts[0].title,fields.title);
+});
+
+test("new draft ID collision cannot overwrite; explicit edit cannot create",()=>{
+ const s=make(), before=JSON.stringify(s);
+ assert.equal(bewaarConcept(s,{...fields,title:"Second"},{id:"lokaal-test",now:later,apps}),null);
+ assert.equal(bewaarConcept(s,fields,{id:"lokaal-new",now:later,apps,bewerken:true}),null);
+ assert.equal(JSON.stringify(s),before);
+ const edited=bewaarConcept(s,{...fields,title:"Edited"},{id:"lokaal-test",now:later,apps,bewerken:true});assert.equal(edited.drafts[0].title,"Edited");
+});
+test("schema-valid poisoned canonical annotations never project illegal preference or review",()=>{
+ const raw={version:1,drafts:[],annotations:[]};
+ for(const status of ["idee","voorstel","ja","nee"]){
+  const i=leesDenktank(doc({...idea,status,kritiek:[{door:"reviewer-b",date:idea.date,tekst:"Fictieve kritiek",verwerkt:false}]}))[0];
+  raw.annotations=[{id:i.id,fingerprint:i.fingerprint,appId:"jobhunter",review:true,keuze:"aanvaarden",archief:false}];
+  const serialized=JSON.stringify(raw),s=leesLokaleStand(serialized),o=combineer([i],s)[0];
+  assert.equal(o.status,status);assert.equal(o.keuze,status==="voorstel"?"aanvaarden":null);assert.equal(o.review,status==="idee");assert.equal(o.appId,"jobhunter");
+  assert.equal(schrijfLokaleStand(s),serialized);
+ }
 });
