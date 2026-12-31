@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="nl" data-theme="folio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="theme-color" content="#16191d">
+<title>JobHunter · Ontwerplab</title>
+<style>
+:root{color-scheme:light;--bg:#f4ede3;--surface:#fffaf4;--surface-2:#ebdfd0;--ink:#30251e;--muted:#66594e;--line:#cdbeb0;--accent:#963f2d;--on-accent:#fffaf4;--accent-soft:#f1d8cc;--ok:#28583b;--ok-bg:#dfecdf;--warn:#7c481b;--warn-bg:#f4e3bf;--bad:#8b3439;--bad-bg:#f3dfe1;--shadow:0 12px 40px rgb(61 42 21/.06);--radius:15px;--heading:Georgia,'Times New Roman',serif;--body:system-ui,-apple-system,'Segoe UI',sans-serif;--rail:#16191d;--rail-active:#ffbf8f;--pattern:radial-gradient(ellipse at 75% 4%,#e4cbb51f,transparent 58%)}
+:root[data-theme=signal]{color-scheme:dark;--bg:#171a1d;--surface:#202529;--surface-2:#282e32;--ink:#f4f3ef;--muted:#b4bdc4;--line:#495157;--accent:#ff9e50;--on-accent:#22150b;--accent-soft:#4b3324;--ok:#a5e5b3;--ok-bg:#22382b;--warn:#ffd19c;--warn-bg:#483928;--bad:#ffb5b1;--bad-bg:#4b2d2b;--shadow:none;--radius:7px;--heading:system-ui,-apple-system,'Segoe UI',sans-serif;--body:system-ui,-apple-system,'Segoe UI',sans-serif;--pattern:linear-gradient(90deg,transparent 99%,#ffffff07 99%),linear-gradient(transparent 99%,#ffffff07 99%)}
+:root[data-theme=nordic]{color-scheme:light;--bg:#eef0e5;--surface:#fcf9ef;--surface-2:#dce4d6;--ink:#253930;--muted:#52665a;--line:#b7c5b7;--accent:#2f5c46;--on-accent:#fffdf1;--accent-soft:#d8e6d9;--ok:#24553a;--ok-bg:#d5e8d7;--warn:#795020;--warn-bg:#f0e2c0;--bad:#893b41;--bad-bg:#eedddd;--shadow:0 12px 42px rgb(47 68 50/.08);--radius:22px;--heading:Georgia,'Times New Roman',serif;--body:system-ui,-apple-system,'Segoe UI',sans-serif;--pattern:radial-gradient(ellipse at 92% 3%,#93ad8e36,transparent 58%)}
+:root[data-theme=lounge]{color-scheme:dark;--bg:#251a27;--surface:#342639;--surface-2:#412f45;--ink:#fff3ec;--muted:#ccb4c9;--line:#73586f;--accent:#f0a3b8;--on-accent:#2a1726;--accent-soft:#5e3a51;--ok:#b5dec0;--ok-bg:#33463b;--warn:#f6cb9a;--warn-bg:#513929;--bad:#ffb0bb;--bad-bg:#53323e;--shadow:0 16px 38px rgb(9 4 11/.18);--radius:13px;--heading:Georgia,'Times New Roman',serif;--body:system-ui,-apple-system,'Segoe UI',sans-serif;--pattern:radial-gradient(ellipse at 95% 0%,#ad63863a,transparent 58%)}
+*{box-sizing:border-box;min-width:0}html{font-size:16px;scroll-padding-top:12px}body{margin:0;min-width:320px;background:var(--bg);color:var(--ink);font:500 15px/1.5 var(--body);background-image:var(--pattern);background-size:auto}html[data-theme=signal] body{background-size:28px 28px}
+.svg-defs{position:absolute;width:0;height:0;overflow:hidden}.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}.skip{position:fixed;left:8px;top:-80px;background:var(--accent);color:var(--on-accent);padding:12px;z-index:10}.skip:focus{top:8px}
+[hidden]{display:none!important}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.shell{display:grid;grid-template-columns:64px minmax(0,1fr);min-height:100vh}.sidebar{background:var(--rail);color:#e8ebee;position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:19px 7px 16px;gap:26px;z-index:2;border-right:1px solid #34383d}.brandmark{width:44px;height:44px;display:grid;place-items:center;border:1px solid #484e55;border-radius:12px;background:#242a30;color:var(--rail-active)}.brandmark .icon{width:23px;height:23px}.rail-nav{display:grid;gap:12px;width:100%}.rail-nav .nav-btn span{display:none}.rail-nav .nav-btn{min-height:44px}.nav-btn{background:transparent;color:#aab1b9;display:grid;place-items:center;gap:2px;min-height:52px;min-width:44px;padding:7px 2px;border:0;border-radius:9px;font-size:9px;font-weight:650;line-height:1.15;position:relative}.nav-btn .icon{width:21px;height:21px}.nav-btn.active{background:#32383e;color:#fff4e8}.nav-btn.active:before{content:"";position:absolute;left:-7px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--rail-active)}.nav-btn:focus-visible{outline-color:var(--rail-active)}.rail-bottom{margin-top:auto;color:#9da6ac}.mobile-nav{display:none}
+.main{max-width:1512px;width:100%;margin:0 auto;padding:24px clamp(18px,3vw,48px) 25px;min-width:0}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:21px;border-bottom:1px solid var(--line);flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand strong{font-family:var(--heading);font-size:25px;line-height:1.05;letter-spacing:-.7px}.brand strong span{color:var(--accent)}.demo-label,.mini-tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);color:var(--muted);font-size:10px;letter-spacing:.085em;text-transform:uppercase;padding:5px 8px;border-radius:999px;white-space:nowrap}.demo-label .icon{width:13px;height:13px}.theme-control{display:flex;align-items:center;gap:8px;max-width:100%}.theme-control label{font-size:12px;color:var(--muted)}select,input,textarea{width:100%;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px 12px;line-height:1.25}input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}select{padding-right:25px}.theme-control select{width:auto;min-width:170px;font-size:14px}.icon-btn{width:44px;height:44px;display:grid;place-items:center;flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px}.icon-btn[aria-pressed=true]{color:var(--accent);background:var(--accent-soft)}.icon-btn[aria-pressed=true] .icon{fill:currentColor;stroke-width:1.3}
+.page-head{display:flex;align-items:end;gap:20px;margin:28px 0 18px}.heading-copy{flex:1}.eyebrow{font:750 11px/1.25 var(--body);color:var(--accent);letter-spacing:.13em;text-transform:uppercase;margin:0 0 8px}h1,h2,h3,p{margin:0}h1{font:500 clamp(35px,4.35vw,62px)/1.02 var(--heading);letter-spacing:-.045em;margin-bottom:9px}h2{font:550 clamp(21px,2.4vw,27px)/1.15 var(--heading);letter-spacing:-.025em}h3{font:600 19px/1.24 var(--heading);letter-spacing:-.015em}.page-sub{color:var(--muted);font-size:14px;max-width:54ch}.mascot{display:none;width:52px;height:52px;border:1px solid var(--line);border-radius:50%;background:var(--accent-soft);color:var(--accent);align-self:center;flex:none}.mascot svg{width:33px;height:33px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}html[data-theme=nordic] .mascot,html[data-theme=lounge] .mascot{display:grid;place-items:center}html[data-mascot=off] .mascot{display:none!important}
+html[data-theme=signal] .eyebrow{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em}html[data-theme=signal] h1{font-weight:750;letter-spacing:-.05em}html[data-theme=lounge] h1{font-style:italic;letter-spacing:-.035em}html[data-theme=folio] .page-head{border-bottom:1px solid var(--line);padding-bottom:18px}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 15px;border-radius:8px;font-size:13px;font-weight:750;line-height:1.2;border:1px solid transparent;text-align:center;white-space:normal}.button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.button.secondary{color:var(--ink);background:var(--surface);border-color:var(--line)}.button.secondary[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}.button .icon{width:18px;height:18px}.wide{width:100%}.head-compare{white-space:nowrap;align-self:center}.notice{min-height:0;color:var(--accent);font-size:13px;margin:0 0 10px}.notice:empty{margin:0}.notice:not(:empty){border-left:3px solid var(--accent);padding:7px 10px;background:var(--accent-soft);border-radius:3px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 20px}.metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;display:flex;align-items:end;justify-content:space-between;gap:8px;box-shadow:var(--shadow)}.metric-label{font-size:12px;color:var(--muted);font-weight:600}.metric-number{font:600 32px/.95 var(--heading);color:var(--accent);display:block;margin-top:8px}.metric .icon{color:var(--muted);width:22px;height:22px}
+.workspace-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,285px);gap:20px;align-items:start}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:19px}.filter-head,.section-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}.filter-head .eyebrow{margin:0}.text-btn{border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:750;text-decoration:underline;text-underline-offset:3px;padding:9px 5px;min-height:44px}.filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.filter-grid label{display:grid;gap:6px;align-content:start}.filter-grid label>span,.feedback-grid label{font-size:12px;font-weight:700;color:var(--muted)}.search-field{grid-column:span 4}.input-icon{position:relative}.input-icon .icon{position:absolute;left:11px;top:13px;color:var(--muted);width:19px;height:19px}.input-icon input{padding-left:37px}.quick-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.quick-chip{border:1px solid var(--line);border-radius:999px;min-height:44px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--ink);background:var(--surface-2)}.quick-chip[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.section-bar{margin:24px 0 13px}.section-bar p{color:var(--muted);font-size:12px;margin-top:3px}.job-list{display:grid;gap:12px}.job-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;position:relative}.job-card.selected{border:2px solid var(--accent);padding:17px}.job-top{display:flex;align-items:start;gap:15px;justify-content:space-between}.job-identity{flex:1}.job-company{color:var(--muted);font-size:13px;margin-top:5px;overflow-wrap:anywhere}.job-title{font:600 23px/1.17 var(--heading);letter-spacing:-.025em;overflow-wrap:anywhere}.fit{display:grid;min-width:60px;justify-items:center;align-content:center;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--surface-2);font-weight:800;font-size:18px;line-height:1.05;white-space:nowrap;color:var(--ink)}.fit span{font-size:10px;font-weight:600;color:var(--muted);margin-top:5px}.fit.good{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}.fit.mid{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.status{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:11px;font-weight:750;color:var(--muted);background:var(--surface-2)}.status.review,.status.self{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}.status.attention{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}.status.expired,.status.rejected{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.job-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 12px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.job-meta dt{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}.job-meta .icon{width:14px;height:14px}.job-meta dd{margin:5px 0 0;font-size:13px;font-weight:750;overflow-wrap:anywhere}.job-meta .unknown{font-weight:500;color:var(--muted)}.job-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.job-actions{display:flex;gap:8px;flex-wrap:wrap}.job-actions .button{padding:9px 12px}.job-gap{color:var(--muted);font-size:12px;padding:7px 0 12px;overflow-wrap:anywhere}.job-gap strong{color:var(--ink)}.group-label{font:750 12px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-top:6px}
+.insights{display:grid;gap:14px;position:sticky;top:18px}.preview-panel h3{font-size:21px}.preview-panel .preview-facts{margin:12px 0;display:grid;gap:8px}.preview-panel .preview-facts div{display:flex;justify-content:space-between;gap:10px;font-size:12px;border-bottom:1px solid var(--line);padding-bottom:6px}.preview-panel .preview-facts strong{text-align:right}.preview-panel .missing{margin-bottom:13px;font-size:12px}.mascot-setting{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13px;min-height:44px;margin-top:12px}.mascot-setting input{width:24px;height:24px;min-height:24px;accent-color:var(--accent);flex:none}.mascot-setting{cursor:pointer}.insights h2,.insights h3{margin:0 0 9px}.insights p:not(.eyebrow){color:var(--muted);font-size:13px;margin-bottom:14px}.shortlist-items{display:grid;gap:8px;margin:12px 0}.short-item{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);padding:11px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px}.short-item .icon-btn{width:44px;height:44px}.short-empty{min-height:48px;color:var(--muted);font-size:12px;border:1px dashed var(--line);display:grid;place-items:center;padding:8px;border-radius:8px;text-align:center}
+.empty{padding:35px 20px;border:1px dashed var(--line);border-radius:var(--radius);text-align:center;color:var(--muted);background:var(--surface)}.empty h2{color:var(--ink);margin-bottom:8px}.empty .button{margin-top:14px}
+.compare-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px;flex-wrap:wrap}.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.compare-card h2{margin-bottom:6px}.compare-card .status{margin-top:12px}.compare-facts{margin:16px 0}.compare-fact{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:12px 0;align-items:start}.compare-fact dt{font-size:12px;color:var(--muted)}.compare-fact dd{font-weight:750;font-size:13px;text-align:right;margin:0;overflow-wrap:anywhere}.compare-note{margin-top:8px;color:var(--muted);font-size:12px}.compare-diff{margin:18px 0;display:grid;gap:7px}.compare-diff ul{margin:6px 0 0;padding-left:22px}.compare-diff li{margin:4px 0}
+.history-panel{display:grid;gap:5px}.timeline{display:grid;gap:0;list-style:none;padding:0;margin:13px 0}.timeline li{position:relative;padding:0 0 17px 24px;border-left:1px solid var(--line);margin-left:7px}.timeline li::before{content:"";position:absolute;left:-5px;top:4px;width:9px;height:9px;background:var(--accent);border:1px solid var(--surface);border-radius:50%}.timeline li:last-child{border-left-color:transparent;padding-bottom:0}.timeline time{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}.timeline strong{font-size:14px}.timeline p{font-size:12px;color:var(--muted);margin-top:3px}.history-list{display:grid;gap:12px;margin-top:13px}.history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;flex-wrap:wrap}.history-row:last-child{border:0;padding:0}.history-row p{font-size:13px;color:var(--muted)}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:16px}.theme-card{overflow:hidden;padding:0}.theme-card.active{outline:2px solid var(--accent);outline-offset:-2px}.theme-swatch{height:121px;display:grid;grid-template-columns:30px 1fr;gap:6px;padding:12px;background:var(--sw-bg);color:var(--sw-ink);border-bottom:1px solid var(--line)}.sw-rail{background:#16191d;border-radius:5px;display:grid;gap:4px;justify-items:center;padding:7px 4px;align-content:start}.sw-rail i{width:9px;height:9px;border-radius:3px;background:#d1b9a2}.sw-main{display:grid;grid-template-columns:1fr 30%;gap:6px}.sw-main>div{background:var(--sw-surface);border:1px solid var(--sw-line);padding:8px;border-radius:6px}.sw-main strong{display:block;font:600 15px/1 Georgia,serif}.sw-main i{display:block;height:5px;background:var(--sw-accent);margin:8px 0;border-radius:2px;max-width:70%}.sw-main b{display:block;height:10px;background:var(--sw-line);margin-top:5px;border-radius:2px}.theme-card-body{padding:16px}.theme-card h3{margin-bottom:7px}.theme-card p{color:var(--muted);font-size:13px;margin-bottom:12px}.theme-card .button{width:100%}.theme-card [aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+.feedback-panel{max-width:900px}.feedback-panel p:not(.eyebrow){color:var(--muted);font-size:13px;margin:9px 0 14px}.feedback-grid{display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,2fr);gap:14px}.feedback-grid label{display:grid;gap:6px;align-content:start}.feedback-grid textarea{height:auto;min-height:110px;resize:vertical;line-height:1.45}.feedback-actions{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}.small-muted{font-size:12px;color:var(--muted)}
+.footer{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:11px;margin:25px 0 0;padding-top:16px;border-top:1px solid var(--line)}.footer .icon{width:15px;height:15px;flex:none}
+dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 38px);padding:0;overflow:auto;box-shadow:0 25px 70px #08080b78}dialog::backdrop{background:#0b0c10b8}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}.dialog-head .eyebrow{margin:0}#detailBody{padding:20px}.detail-title{font:600 31px/1.12 var(--heading);letter-spacing:-.03em}.detail-company{margin:6px 0 12px;color:var(--muted)}.detail-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.detail-section{margin-top:20px}.detail-section h3{margin-bottom:9px}.brief{white-space:pre-wrap;padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);font-size:14px;line-height:1.65}.missing{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:12px;font-size:13px}.missing strong{display:block;margin-bottom:4px}.source-note{font-size:12px;color:var(--muted);margin-top:8px}.dialog-footer{display:flex;justify-content:end;align-items:center;padding:12px 20px;border-top:1px solid var(--line)}
+@media(max-width:1060px){.workspace-grid{grid-template-columns:minmax(0,1fr)}.insights{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.preview-panel{display:none}}
+@media(max-width:720px){.shell{display:block}.sidebar{display:none}.main{padding:16px 15px calc(88px + env(safe-area-inset-bottom,0px))}.mobile-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--rail);position:fixed;left:0;right:0;bottom:0;padding:6px max(7px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(7px,env(safe-area-inset-right,0px));z-index:3;box-shadow:0 -4px 14px #0002}.mobile-nav .nav-btn{min-height:52px;font-size:11px}.mobile-nav .nav-btn.active:before{left:15px;right:15px;top:-6px;bottom:auto;height:3px;width:auto;border-radius:0 0 4px 4px}.topbar{padding-bottom:14px;gap:10px}.brand{gap:7px;justify-content:space-between;width:100%}.brand strong{font-size:23px}.demo-label{font-size:9px;letter-spacing:.045em;padding:4px 6px}.theme-control{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) 44px}.theme-control select{width:100%;min-width:0}.page-head{margin:20px 0 15px;align-items:center;flex-wrap:wrap;gap:11px}.heading-copy{flex-basis:73%}.page-sub{font-size:13px}h1{font-size:38px}.head-compare{font-size:12px;min-height:44px;align-self:start}.mascot{width:44px;height:44px}.mascot svg{width:27px;height:27px}.metrics{gap:7px;margin-bottom:15px}.metric{padding:11px 9px;gap:5px}.metric .icon{display:none}.metric-number{font-size:25px}.metric-label{font-size:10px}.panel{padding:15px}.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.search-field{grid-column:span 2}.filter-grid label>span{font-size:11px}.filter-grid input,.filter-grid select{font-size:14px;padding:9px 7px}.input-icon input{padding-left:34px}.quick-row{gap:6px}.quick-chip{font-size:11px;padding:8px 10px}.section-bar{margin-top:19px}.job-card{padding:14px}.job-card.selected{padding:13px}.job-title{font-size:21px}.job-company{font-size:12px}.fit{padding:7px;min-width:52px;font-size:16px}.fit span{font-size:9px}.job-meta{gap:8px;margin:12px 0 8px;padding:10px 0}.job-meta dt{font-size:10px}.job-meta dd{font-size:12px}.job-foot{align-items:flex-start}.job-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}.job-gap{font-size:11px;padding-bottom:8px}.insights{grid-template-columns:1fr;gap:12px}.compare-grid,.theme-grid,.feedback-grid{grid-template-columns:1fr}.compare-card .compare-fact{font-size:12px}.theme-card{padding:0}.feedback-panel .button{width:100%}.footer{margin-top:20px}.detail-title{font-size:26px}#detailBody{padding:15px}.dialog-head,.dialog-footer{padding:12px 15px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.reject-link{color:var(--muted);background:transparent;border:0;border-bottom:1px dotted var(--muted);border-radius:0;padding:7px 3px;min-height:44px;font-size:12px;font-weight:650;white-space:nowrap}.reject-link:hover,.reject-link[aria-expanded=true]{color:var(--bad);border-color:var(--bad)}.reject-panel{margin-top:13px;border:1px solid var(--line);border-radius:10px;padding:13px;background:var(--surface-2)}.reject-panel h4{margin:0 0 7px;font-size:13px}.reject-panel p{font-size:12px;color:var(--muted);margin:0 0 9px}.reason-grid{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.reason-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:650;font-size:12px;min-height:44px;padding:8px 11px;border-radius:999px}.reason-chip[aria-pressed=true]{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}.reject-panel label{font-size:12px;color:var(--muted);display:grid;gap:5px}.reject-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.button.danger{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}.notice .button{margin:3px 0 3px 7px}.reject-reason{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}.history-rejected{margin-top:21px}
+@media(min-width:721px){.job-foot .reject-link{margin-right:auto}.job-foot .job-actions{margin-left:auto}}
+@media(max-width:720px){.reject-link{min-height:44px}.reject-actions .button{flex:1}.notice .button{margin-top:6px}.history-row .button{min-height:44px}}
+</style>
+</head>
+<body>
+<svg class="svg-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18m-11 0v2h4v-2"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+<symbol id="i-compare" viewBox="0 0 24 24"><path d="M4 20h7V4H4zM13 20h7V4h-7zM7 8h1m8 0h1M7 12h1m8 0h1M7 16h1m8 0h1"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.5 8M3 4v6h6m3-4v7l4 2"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a1.8 1.8 0 0 0 1.4-3c-.8-.8-.3-2 1-2H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10Z"/><circle cx="7" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/><circle cx="18" cy="11" r="1"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20 4.7 12.8C-.1 8 6.7 1.2 12 7c5.3-5.8 12.1 1 7.3 5.8Z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h3m2 0h3m-8 3h3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3m-4 4v2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-dog" viewBox="0 0 48 48"><path d="M12 18 9 5l12 6a20 20 0 0 1 6 0L39 5l-3 13 5 7-5 1 4 6-6 1-3 7-7-3-7 3-3-7-6-1 4-6-5-1Z" stroke-linejoin="round"/><path d="M15 22h2m14 0h2m-11 6h4l-2 3Zm2 3-4 3m4-3 4 3M13 11l5 3m17-3-5 3"/></symbol>
+</svg>
+<a class="skip" href="#main">Ga naar inhoud</a>
+<div class="shell">
+<aside class="sidebar" aria-label="Hoofdnavigatie">
+  <div class="brandmark" title="JobHunter ontwerplab"><svg class="icon"><use href="#i-briefcase"/></svg></div>
+  <nav class="rail-nav">
+    <button class="nav-btn active" data-view="jobs" aria-label="Vacatures" aria-current="page" title="Vacatures"><svg class="icon"><use href="#i-grid"/></svg><span>Vacatures</span></button>
+    <button class="nav-btn" data-view="compare" aria-label="Vergelijken" title="Vergelijken"><svg class="icon"><use href="#i-compare"/></svg><span>Vergelijk</span></button>
+    <button class="nav-btn" data-view="history" aria-label="Geschiedenis" title="Geschiedenis"><svg class="icon"><use href="#i-history"/></svg><span>Historie</span></button>
+    <button class="nav-btn" data-view="design" aria-label="Ontwerpvoorkeuren" title="Ontwerpvoorkeuren"><svg class="icon"><use href="#i-palette"/></svg><span>Ontwerp</span></button>
+  </nav>
+  <div class="rail-bottom" title="Lokale read-only demo"><svg class="icon"><use href="#i-lock"/></svg></div>
+</aside>
+<main id="main" class="main">
+  <header class="topbar">
+    <div class="brand"><strong>JobHunter<span>.</span></strong><span class="demo-label"><svg class="icon"><use href="#i-lock"/></svg> VOORBEELD · READ-ONLY</span></div>
+    <div class="theme-control">
+      <label for="theme">Ontwerp</label>
+      <select id="theme" aria-label="Kies ontwerp"><option value="folio">A · Folio Focus</option><option value="signal">B · Signal Terminal</option><option value="nordic">C · Nordic Lola</option><option value="lounge">D · Lounge Ink</option></select>
+      <button id="themeFavorite" type="button" class="icon-btn" aria-label="Markeer dit ontwerp als favoriet" aria-pressed="false" title="Favoriet"><svg class="icon"><use href="#i-heart"/></svg></button>
+    </div>
+  </header>
+  <section class="page-head">
+    <div class="heading-copy"><p id="eyebrow" class="eyebrow">ONTWERPLAB / 01</p><h1 id="pageTitle" tabindex="-1">Jouw vacatures</h1><p id="pageSubtitle" class="page-sub">Vergelijk fictieve vacatures en ontdek welke interface bij je past.</p></div>
+    <div id="mascot" class="mascot" aria-hidden="true"><svg><use href="#i-dog"/></svg></div>
+    <button class="head-compare button primary" data-view="compare"><svg class="icon"><use href="#i-compare"/></svg><span>Vergelijk <span id="headCount">0</span>/2</span></button>
+  </section>
+  <div id="notice" class="notice" role="status" aria-live="polite" tabindex="-1"></div>
+  <section id="view-jobs" class="view">
+    <div class="metrics" id="metrics"></div>
+    <div class="workspace-grid">
+      <div class="jobs-main">
+        <section class="filters panel" aria-label="Vacatures filteren">
+          <div class="filter-head"><span class="eyebrow">VERFIJN JE SELECTIE</span><button class="text-btn" type="button" id="resetFilters">Filters wissen</button></div>
+          <div class="filter-grid">
+            <label class="search-field"><span>Zoek vacature</span><div class="input-icon"><svg class="icon"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Functie, bedrijf of plaats" autocomplete="off"></div></label>
+            <label><span>Min. loon (€)</span><input id="salary" type="number" min="0" step="100" placeholder="bv. 2800"></label>
+            <label><span>Max. reistijd (min)</span><input id="travel" type="number" min="0" step="5" placeholder="bv. 45"></label>
+            <label><span>Status</span><select id="status"><option value="action">Actieve kansen</option><option value="all">Alles</option><option value="review">Te beoordelen</option><option value="self">Zelf invullen</option><option value="attention">Aandacht nodig</option><option value="sent">Verstuurd</option><option value="expired">Vervallen</option><option value="rejected">Afgewezen</option></select></label>
+            <label><span>Sorteren</span><select id="sort"><option value="fit">Beste match</option><option value="deadline">Eerstvolgende deadline</option></select></label>
+          </div>
+          <div class="quick-row" aria-label="Snelle filters"><button type="button" class="quick-chip" data-quick="travel" data-value="30" aria-pressed="false">≤ 30 min</button><button type="button" class="quick-chip" data-quick="travel" data-value="45" aria-pressed="false">≤ 45 min</button><button type="button" class="quick-chip" data-quick="salary" data-value="3000" aria-pressed="false">Vanaf € 3.000</button></div>
+        </section>
+        <div class="section-bar"><div><h2>Vacatures</h2><p id="resultCount" aria-live="polite"></p></div><span class="mini-tag">Fictieve data</span></div>
+        <div id="jobList" class="job-list"></div>
+      </div>
+      <aside class="insights">
+        <section class="panel preview-panel" id="previewPanel" aria-label="Vacaturepreview"></section>
+        <section class="panel shortlist"><p class="eyebrow">JOUW SELECTIE</p><h2>Vergelijk rustig.</h2><p>Kies twee vacatures om loon, reistijd en match naast elkaar te leggen.</p><div id="shortlist" class="shortlist-items"></div><button class="button primary wide" data-view="compare">Open vergelijking <svg class="icon"><use href="#i-arrow"/></svg></button></section>
+        <section class="panel insight"><p class="eyebrow">ONTWERPVARIANT</p><h3 id="insightTheme">Folio Focus</h3><p id="insightCopy">Warm papier en een rustige typografie.</p><button class="button secondary wide" data-view="design">Geef ontwerpfeedback</button></section>
+      </aside>
+    </div>
+  </section>
+  <section id="view-compare" class="view" hidden><div id="compareContent"></div></section>
+  <section id="view-history" class="view" hidden><div id="historyContent"></div></section>
+  <section id="view-design" class="view" hidden>
+    <div id="themeCards" class="theme-grid"></div>
+    <section class="panel feedback-panel"><p class="eyebrow">LOKALE VOORKEUR</p><h2>Verfijn <span id="feedbackTheme">Folio Focus</span></h2><p>Jouw feedback blijft in deze browser. Ze wordt nergens naar verstuurd.</p>
+      <div class="feedback-grid"><label for="rating">Score voor dit ontwerp<select id="rating"><option value="">Nog geen score</option><option value="1">1 · Niet mijn stijl</option><option value="2">2 · Kan beter</option><option value="3">3 · Interessant</option><option value="4">4 · Goed</option><option value="5">5 · Favoriet niveau</option></select></label>
+      <label for="feedback">Wat wil je behouden of verfijnen?<textarea id="feedback" rows="4" maxlength="600" placeholder="Bijv. rustigere kaarten, sterker contrast, een compacter menu…"></textarea></label></div>
+      <label class="mascot-setting"><input id="mascotPref" type="checkbox" checked> Kleine Keeshond tonen bij Nordic Lola en Lounge Ink</label><div class="feedback-actions"><button class="button primary" id="saveFeedback" type="button">Bewaar lokale feedback</button><button class="button secondary" id="clearFeedback" type="button">Wis feedback van dit thema</button></div>
+      <p id="savedNotice" class="small-muted" role="status"></p>
+    </section>
+  </section>
+  <footer class="footer"><svg class="icon"><use href="#i-lock"/></svg> Ontwerpproef · uitsluitend verzonnen vacatures · geen tracker, geen e-mail, geen netwerk.</footer>
+</main>
+<nav class="mobile-nav" aria-label="Mobiele navigatie">
+  <button class="nav-btn active" data-view="jobs" aria-current="page"><svg class="icon"><use href="#i-grid"/></svg><span>Vacatures</span></button>
+  <button class="nav-btn" data-view="compare"><svg class="icon"><use href="#i-compare"/></svg><span>Vergelijk</span></button>
+  <button class="nav-btn" data-view="history"><svg class="icon"><use href="#i-history"/></svg><span>Historie</span></button>
+  <button class="nav-btn" data-view="design"><svg class="icon"><use href="#i-palette"/></svg><span>Ontwerp</span></button>
+</nav>
+</div>
+<dialog id="detailDialog" aria-labelledby="detailTitle">
+  <div class="dialog-head"><p class="eyebrow">READ-ONLY VOORBEELD</p><button class="icon-btn" id="closeDialog" aria-label="Sluit vacaturedetails" type="button"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <div id="detailBody"></div>
+  <div class="dialog-footer"><button class="button secondary" id="closeDialogFooter" type="button">Sluiten</button></div>
+</dialog>
+<script>
+(function(){
+'use strict';
+const DEMO_DAY='2027-01-03';
+const STORAGE='jh-ontwerp-demo-v1';
+const THEMES={
+ folio:{name:'Folio Focus',letter:'A',description:'Warm papier, terracotta en een volwassen redactionele hiërarchie.',swatch:['#f4ede3','#fffaf4','#30251e','#963f2d','#cdbeb0']},
+ signal:{name:'Signal Terminal',letter:'B',description:'Mat houtskool, oranje signalen en compacte informatie zonder neon.',swatch:['#171a1d','#202529','#f4f3ef','#ff9e50','#495157']},
+ nordic:{name:'Nordic Lola',letter:'C',description:'Crème, bosgroen en salie. Eén discreet Keeshond-hoofd, optioneel.',swatch:['#eef0e5','#fcf9ef','#253930','#2f5c46','#b7c5b7']},
+ lounge:{name:'Lounge Ink',letter:'D',description:'Aubergine, gedempt roze en beheerste Zine-typografie. Eén kleine mascotte.',swatch:['#251a27','#342639','#fff3ec','#f0a3b8','#73586f']}
+};
+const STATUS={
+ review:{label:'Te beoordelen',active:true},
+ self:{label:'Zelf invullen',active:true},
+ attention:{label:'Aandacht nodig',active:true},
+ sent:{label:'Verstuurd · fictief',active:false},
+ expired:{label:'Vervallen',active:false},
+ rejected:{label:'Afgewezen',active:false}
+};
+const REASONS={distance:'Te ver',salary:'Loon te laag',interest:'Niet interessant',other:'Andere reden'};
+const JOBS=[
+ {id:'DEMO-01',title:'Planningcoördinator',company:'Voorbeeld Werkstudio',place:'Demostad',salaryMin:3200,salaryMax:3650,travel:25,fit:5,deadline:'2027-01-03',status:'review',type:'Dagwerk · hybride',gap:'Het aantal thuiswerkdagen is niet vermeld.',evidence:'Planning en teamcoördinatie staan in de fictieve vacaturetekst.',brief:'Beste team,\n\nMet interesse reageer ik op de voorbeeldfunctie Planningcoördinator. Het organiseren van een duidelijke dagplanning en het afstemmen van verschillende taken spreken mij aan.\n\nGraag bespreek ik in een oefengesprek welke ervaring het fictieve team zoekt. Dit is enkel voorbeeldtekst en geen echte sollicitatie.\n\nMet vriendelijke groet,\nVoorbeeld kandidaat',timeline:[['2026-12-30','Voorbeeldvacature toegevoegd'],['2027-01-02','Fictieve conceptbrief klaar']]},
+ {id:'DEMO-02',title:'Junior IT-support',company:'ProefLab Digitaal',place:'Voorbeelddorp',salaryMin:2850,salaryMax:3400,travel:35,fit:4,deadline:'2027-01-06',status:'self',type:'Voltijds · op locatie',gap:'Er staat geen bewijs van een vereist helpdeskcertificaat in dit fictieve dossier.',evidence:'Ondersteuning van gebruikers en tickets is expliciet vermeld; certificaatbewijs ontbreekt.',brief:'Beste team,\n\nDe fictieve functie Junior IT-support spreekt mij aan vanwege de combinatie van techniek en klantencontact. Ik wil graag tonen hoe ik een probleem rustig en stapsgewijs zou onderzoeken.\n\nDit is een oefenbrief; ervaring of certificaten worden niet verondersteld.\n\nMet vriendelijke groet,\nVoorbeeld kandidaat',timeline:[['2026-12-29','Fictieve vacature geregistreerd'],['2027-01-01','Voorbeeldformulier zelf invullen']]},
+ {id:'DEMO-03',title:'Logistiek medewerker',company:'Demo Logistiek',place:'Oefenwijk',salaryMin:2750,salaryMax:3050,travel:18,fit:4,deadline:'2027-01-08',status:'review',type:'Dagwerk · vast rooster',gap:'Het type contract moet nog worden nagekeken.',evidence:'Fictieve planning, voorraad en communicatie staan in de tekst; contracttype onbekend.',brief:'Beste team,\n\nIk lees in deze fictieve vacature dat structuur en nauwkeurige afstemming belangrijk zijn. Die combinatie maakt de voorbeeldfunctie interessant voor een oefensollicitatie.\n\nIk zou graag meer weten over het contract en het rooster. Dit is uitsluitend een demonstratie.\n\nMet vriendelijke groet,\nVoorbeeld kandidaat',timeline:[['2026-12-30','Oefenvacature gevonden']]},
+ {id:'DEMO-04',title:'Administratief assistent',company:'Fictief & Co',place:'Demostad',salaryMin:null,salaryMax:null,travel:40,fit:3,deadline:'2027-01-16',status:'attention',type:'Deeltijds · daguren',gap:'Loon is onbekend; graag eerst voorwaarden controleren.',evidence:'De taakomschrijving is fictief bekend; loon is niet ingevuld. Er wordt niets geschat.',brief:'Beste team,\n\nDe voorbeeldrol Administratief assistent lijkt gevarieerd, met planning en korte administratieve taken.\n\nVoor een echte beslissing zouden de arbeidsvoorwaarden eerst duidelijk moeten zijn. Deze tekst is enkel illustratief.\n\nMet vriendelijke groet,\nVoorbeeld kandidaat',timeline:[['2027-01-02','Fictieve aandacht: loon onbekend']]},
+ {id:'DEMO-05',title:'Teamplanner magazijn',company:'Oefenbedrijf Noord',place:'Testhaven',salaryMin:3350,salaryMax:3900,travel:null,fit:3,deadline:null,status:'review',type:'Ploegen · op locatie',gap:'Reistijd en deadline zijn onbekend.',evidence:'Het fictieve loon staat vast in de dataset; vervoer en deadline zijn niet bekend.',brief:'Beste team,\n\nVoor deze voorbeeldfunctie wil ik graag meer weten over de dagelijkse teamplanning, de ploegen en de mogelijke verplaatsing.\n\nEr zijn nog gegevens te controleren. Dit is een fictieve conceptbrief.\n\nMet vriendelijke groet,\nVoorbeeld kandidaat',timeline:[['2027-01-01','Voorbeeldvacature gevonden']]},
+ {id:'DEMO-06',title:'Servicemedewerker',company:'Voorbeeld Service',place:'Proefstad',salaryMin:2500,salaryMax:2750,travel:50,fit:2,deadline:'2027-01-07',status:'review',type:'Voltijds · wisselende uren',gap:'De fictieve reistijd ligt dicht bij een mogelijke grens; geen automatische afwijzing.',evidence:'Reistijd en loon zijn voorbeeldwaarden. Of het past beslist de gebruiker zelf.',brief:'Beste team,\n\nIk bekijk in deze simulatie de functie Servicemedewerker. Voor een volgende stap zouden reistijd en arbeidsvoorwaarden eerst goed afgewogen worden.\n\nDit is enkel demonstratietekst.\n\nMet vriendelijke groet,\nVoorbeeld kandidaat',timeline:[['2027-01-02','Fictieve vacature toegevoegd']]},
+ {id:'DEMO-07',title:'Data-assistent',company:'ProefData Studio',place:'Oefenwijk',salaryMin:2950,salaryMax:3200,travel:30,fit:4,deadline:'2026-12-30',status:'sent',type:'Dagwerk',gap:'Fictieve opvolging: geen echt antwoord geregistreerd.',evidence:'Status is verzonnen; er is geen echte e-mail verstuurd.',brief:'Beste team,\n\nDit is een fictieve, reeds als verstuurd gemarkeerde oefenbrief. Er is niets echt verzonden.\n\nMet vriendelijke groet,\nVoorbeeld kandidaat',timeline:[['2026-12-22','Voorbeeldvacature gevonden'],['2026-12-27','Status verstuurd in demo']]},
+ {id:'DEMO-08',title:'Onthaalmedewerker',company:'Demo Bureau',place:'Voorbeelddorp',salaryMin:2550,salaryMax:null,travel:28,fit:3,deadline:'2026-12-28',status:'expired',type:'Dagwerk',gap:'De voorbeelddeadline verstreek.',evidence:'Deze fictieve rij blijft in geschiedenis, niet in de actieve voorstellen.',brief:'Deze voorbeeldvacature is vervallen. Er is geen echte sollicitatiebrief.',timeline:[['2026-12-23','Voorbeeldvacature toegevoegd'],['2026-12-29','Vervallen in demo']]},
+ {id:'DEMO-09',title:'Medewerker goederenontvangst',company:'Fictief Depot',place:'Demostad',salaryMin:2350,salaryMax:2450,travel:62,fit:2,deadline:'2027-01-04',status:'rejected',type:'Vroeg rooster',gap:'Fictief afgewezen: te ver.',evidence:'Dit is een vooraf afgewezen demonstratierecord.',brief:'Deze fictieve vacature staat al in de voorbeeldhistorie.',timeline:[['2026-12-30','Voorbeeld gevonden'],['2027-01-01','Demo-afwijzing: te ver']]}
+];
+const themes=Object.keys(THEMES);
+const jobIds=new Set(JOBS.map(j=>j.id));
+const has=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
+const safeTheme=t=>themes.includes(t)?t:'folio';
+const safeText=(v,max=600)=>typeof v==='string'?v.slice(0,max):'';
+const finiteBound=v=>v===''||v==null||!Number.isFinite(Number(v))||Number(v)<0?null:Number(v);
+const defaultPrefs=()=>({version:1,theme:'folio',favorites:[],mascot:true,feedback:{},rejections:{},events:[]});
+function normalizePrefs(raw){
+ let source=raw;
+ if(typeof raw==='string'){try{source=JSON.parse(raw)}catch(_){source=null}}
+ const out=defaultPrefs();
+ if(!source||typeof source!=='object'||Array.isArray(source))return out;
+ out.theme=safeTheme(source.theme);out.mascot=source.mascot!==false;
+ if(Array.isArray(source.favorites))out.favorites=themes.filter(id=>source.favorites.includes(id));
+ for(const id of themes){
+   const f=source.feedback&&source.feedback[id];
+   if(f&&typeof f==='object')out.feedback[id]={rating:[1,2,3,4,5].includes(Number(f.rating))?Number(f.rating):null,text:safeText(f.text)};
+ }
+ for(const id of jobIds){
+   const r=source.rejections&&source.rejections[id];
+   const j=JOBS.find(x=>x.id===id);
+   if(j&&STATUS[j.status].active&&r&&has(REASONS,r.reason)&&typeof r.at==='string'&&Number.isFinite(Date.parse(r.at)))out.rejections[id]={reason:r.reason,text:safeText(r.text,220),at:r.at};
+ }
+ if(Array.isArray(source.events))out.events=source.events.filter(x=>x&&jobIds.has(x.id)&&['reject','undo'].includes(x.kind)&&has(REASONS,x.reason)&&typeof x.at==='string'&&Number.isFinite(Date.parse(x.at))).slice(-100).map(x=>({id:x.id,kind:x.kind,reason:x.reason,text:safeText(x.text,220),at:x.at}));
+ return out;
+}
+function effectiveJob(job,prefs){const r=prefs&&prefs.rejections&&prefs.rejections[job.id];return r?Object.assign({},job,{status:'rejected',localRejection:r}):Object.assign({},job)}
+function listJobs(prefs){return JOBS.map(j=>effectiveJob(j,prefs))}
+const deadlineValue=j=>typeof j.deadline==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(j.deadline)?Date.parse(j.deadline+'T00:00:00Z'):Infinity;
+const fitValue=j=>typeof j.fit==='number'&&Number.isFinite(j.fit)?j.fit:-Infinity;
+function filterJobs(items,opts={}){
+ const q=String(opts.q||'').trim().toLocaleLowerCase('nl');
+ const salary=finiteBound(opts.salary), travel=finiteBound(opts.travel);
+ const status=opts.status||'action',sort=opts.sort||'fit';
+ const out=items.filter(j=>{
+   if(q&&!([j.title,j.company,j.place,j.type].join(' ').toLocaleLowerCase('nl').includes(q)))return false;
+   if(status==='action'&&!STATUS[j.status].active)return false;
+   if(status!=='action'&&status!=='all'&&j.status!==status)return false;
+   if(salary!==null&&(j.salaryMin===null||j.salaryMin<salary))return false;
+   if(travel!==null&&(j.travel===null||j.travel>travel))return false;
+   return true;
+ });
+ return out.sort((a,b)=>{
+   const fit=fitValue(b)-fitValue(a);
+   const date=deadlineValue(a)===deadlineValue(b)?0:deadlineValue(a)-deadlineValue(b);
+   return (sort==='deadline'?(date||fit):(fit||date))||a.id.localeCompare(b.id)
+ });
+}
+function toggleCompare(ids,id){
+ const safe=ids.filter(x=>jobIds.has(x));
+ if(!jobIds.has(id))return {ok:false,ids:safe,code:'unknown'};
+ if(safe.includes(id))return {ok:true,ids:safe.filter(x=>x!==id)};
+ if(safe.length>=2)return {ok:false,ids:safe,code:'limit'};
+ return {ok:true,ids:[...safe,id]};
+}
+function rejectJob(prefs,id,reason,note,at){
+ const job=JOBS.find(j=>j.id===id);
+ if(!job||!STATUS[job.status].active||prefs.rejections[id]||!has(REASONS,reason)||!Number.isFinite(Date.parse(at)))return {ok:false,prefs};
+ const text=safeText(note,220).trim();
+ const next=normalizePrefs(prefs);next.rejections[id]={reason,text,at};
+ next.events=[...next.events,{id,kind:'reject',reason,text,at}].slice(-100);
+ return {ok:true,prefs:next};
+}
+function undoReject(prefs,id,at){
+ const r=prefs.rejections[id];
+ if(!r||!Number.isFinite(Date.parse(at)))return {ok:false,prefs};
+ const next=normalizePrefs(prefs);delete next.rejections[id];
+ next.events=[...next.events,{id,kind:'undo',reason:r.reason,text:r.text,at}].slice(-100);
+ return {ok:true,prefs:next};
+}
+function deadlineGroup(job){
+ const d=deadlineValue(job);
+ if(!Number.isFinite(d))return 'Geen deadline opgegeven';
+ const delta=(d-Date.parse(DEMO_DAY+'T00:00:00Z'))/86400000;
+ return delta<=0?'Vandaag of eerder':delta<=7?'Deze week · komende 7 dagen':'Later';
+}
+const money=n=>new Intl.NumberFormat('nl-BE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+function salaryText(j){if(j.salaryMin==null&&j.salaryMax==null)return 'Onbekend';if(j.salaryMax==null)return 'Vanaf '+money(j.salaryMin);if(j.salaryMin==null)return 'Tot '+money(j.salaryMax);return money(j.salaryMin)+' – '+money(j.salaryMax)}
+const travelText=j=>j.travel==null?'Onbekend':j.travel+' min';
+const dateText=v=>v?new Intl.DateTimeFormat('nl-BE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(v.length===10?v+'T00:00:00Z':v)):'Onbekend';
+const eventTime=v=>new Intl.DateTimeFormat('nl-BE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Brussels'}).format(new Date(v));
+function comparison(a,b){
+ if(!a||!b)return [];
+ const arr=[];
+ if(a.fit===b.fit)arr.push('De fictieve matchscore is gelijk.');
+ else arr.push((a.fit>b.fit?a.title:b.title)+' heeft de hoogste voorbeeldscore.');
+ if(a.salaryMin==null||b.salaryMin==null)arr.push('Loonvergelijking onzeker: bij een vacature is de ondergrens onbekend.');
+ else if(a.salaryMin===b.salaryMin)arr.push('Het minimumloon is gelijk.');
+ else arr.push((a.salaryMin>b.salaryMin?a.title:b.title)+' heeft '+money(Math.abs(a.salaryMin-b.salaryMin))+' hoger fictief minimumloon.');
+ if(a.travel==null||b.travel==null)arr.push('Reistijdvergelijking onzeker: een waarde ontbreekt.');
+ else if(a.travel===b.travel)arr.push('De voorbeeldreistijd is gelijk.');
+ else arr.push((a.travel<b.travel?a.title:b.title)+' is '+Math.abs(a.travel-b.travel)+' minuten dichter in deze demo.');
+ return arr;
+}
+const API={THEMES,STATUS,REASONS,JOBS,DEMO_DAY,defaultPrefs,normalizePrefs,listJobs,filterJobs,toggleCompare,rejectJob,undoReject,deadlineGroup,comparison,salaryText,travelText,safeTheme};
+if(typeof module==='object'&&module.exports)module.exports=API;
+if(typeof window==='undefined'||typeof document==='undefined')return;
+window.JHDesignDemo=API;
+const e=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg=name=>'<svg class="icon" aria-hidden="true"><use href="#i-'+e(name)+'"/></svg>';
+const $=id=>document.getElementById(id);
+let storage=null,storageOk=false,prefs;
+try{storage=window.localStorage;prefs=normalizePrefs(storage.getItem(STORAGE));storageOk=true}catch(_){prefs=defaultPrefs()}
+const state={prefs,view:'jobs',filters:{q:'',salary:'',travel:'',status:'action',sort:'fit'},compare:[],previewId:null,rejectDraft:null,drafts:{},lastFocus:null};
+function persist(){try{if(!storage)throw new Error('Geen opslag');storage.setItem(STORAGE,JSON.stringify(state.prefs));storageOk=true}catch(_){storageOk=false}}
+const localText=()=>storageOk?'Alleen op dit toestel bewaard.':'Alleen in deze sessie; lokale opslag niet beschikbaar.';
+function say(message,undoId=null){
+ $('notice').innerHTML=e(message)+(undoId?' <button class="button secondary" type="button" data-action="undo" data-id="'+e(undoId)+'">Ongedaan maken</button>':'');
+}
+const TITLES={jobs:['ONTWERPLAB / 01','Jouw vacatures','Vergelijk fictieve vacatures en ontdek welke interface bij je past.'],compare:['ONTWERPLAB / 02','Naast elkaar','Kies twee kansen en vergelijk alleen wat in het voorbeeld bekend is.'],history:['ONTWERPLAB / 03','Geschiedenis','Eerdere fictieve statussen en lokale demonstratie-acties.'],design:['ONTWERPLAB / 04','Ontwerpkeuzes','Kies een sfeer, bewaar je voorkeur en verfijn de volgende versie.']};
+const currentJobs=()=>listJobs(state.prefs);
+const getJob=id=>currentJobs().find(j=>j.id===id);
+const statusBadge=j=>'<span class="status '+e(j.status)+'">'+e(STATUS[j.status].label)+'</span>';
+const fitBadge=j=>'<div class="fit '+(j.fit>=4?'good':j.fit===3?'mid':'')+'">'+e(j.fit==null?'?':j.fit+'/5')+'<span>match</span></div>';
+const fact=(name,value,ico='')=>'<div><dt>'+(ico?svg(ico):'')+e(name)+'</dt><dd class="'+(value==='Onbekend'?'unknown':'')+'">'+e(value)+'</dd></div>';
+const facts=j=>'<dl class="job-meta">'+fact('Bruto/maand',salaryText(j))+fact('Reistijd',travelText(j),'clock')+fact('Deadline',dateText(j.deadline),'calendar')+'</dl>';
+function renderTheme(){
+ document.documentElement.dataset.theme=state.prefs.theme;
+ document.documentElement.dataset.mascot=state.prefs.mascot?'on':'off';
+ $('theme').value=state.prefs.theme;
+ const favorite=state.prefs.favorites.includes(state.prefs.theme);
+ $('themeFavorite').setAttribute('aria-pressed',String(favorite));
+ $('themeFavorite').setAttribute('aria-label',favorite?'Verwijder dit ontwerp als favoriet':'Markeer dit ontwerp als favoriet');
+ $('insightTheme').textContent=THEMES[state.prefs.theme].name;
+ $('insightCopy').textContent=THEMES[state.prefs.theme].description;
+ $('mascotPref').checked=state.prefs.mascot;
+}
+function setTheme(id){
+ if(!themes.includes(id))return;
+ state.prefs.theme=id;persist();renderTheme();if(state.view==='design')renderDesign();
+ say(THEMES[id].name+' actief. Dezelfde functies, andere stijl.');
+}
+function toggleFavorite(){
+ const id=state.prefs.theme;
+ state.prefs.favorites=state.prefs.favorites.includes(id)?state.prefs.favorites.filter(x=>x!==id):[...state.prefs.favorites,id];
+ persist();renderTheme();if(state.view==='design')renderDesign();
+ say((state.prefs.favorites.includes(id)?'Favoriet opgeslagen. ':'Favoriet verwijderd. ')+localText());
+}
+function metric(label,value,ico){return '<div class="metric"><div><span class="metric-label">'+e(label)+'</span><strong class="metric-number">'+e(value)+'</strong></div>'+svg(ico)+'</div>'}
+function renderMetrics(){
+ const all=currentJobs();
+ const review=all.filter(j=>j.status==='review').length,self=all.filter(j=>j.status==='self').length,history=all.filter(j=>!STATUS[j.status].active).length;
+ $('metrics').innerHTML=metric('Te beoordelen',review,'briefcase')+metric('Zelf invullen',self,'calendar')+metric('In historie',history,'history');
+}
+function rejectPanel(job){
+ const d=state.rejectDraft;
+ if(!d||d.id!==job.id)return '';
+ const chips=Object.entries(REASONS).map(([id,label])=>'<button type="button" class="reason-chip" data-action="reason" data-id="'+e(job.id)+'" data-reason="'+e(id)+'" aria-pressed="'+String(d.reason===id)+'">'+e(label)+'</button>').join('');
+ return '<section class="reject-panel" id="reject-'+e(job.id)+'" aria-label="Afwijzingsreden"><h4>Waarom sla je dit voorbeeld over?</h4><p>Dit is alleen een lokale demo-afwijzing. Kies een reden en bevestig bewust.</p><div class="reason-grid">'+chips+'</div><label>Eigen toelichting (optioneel)<input id="reject-note" type="text" maxlength="220" value="'+e(d.text)+'" placeholder="Voeg je eigen reden toe"></label><div class="reject-actions"><button type="button" class="button danger" data-action="confirm-reject" data-id="'+e(job.id)+'"'+(!d.reason?' disabled':'')+'>Bevestig afwijzing</button><button type="button" class="button secondary" data-action="cancel-reject">Annuleren</button></div></section>';
+}
+function jobCard(j){
+ const chosen=state.compare.includes(j.id);
+ const active=STATUS[j.status].active;
+ const expanded=state.rejectDraft&&state.rejectDraft.id===j.id;
+ const reject=active?'<button type="button" class="reject-link" data-action="reject" data-id="'+e(j.id)+'" aria-expanded="'+String(!!expanded)+'"'+(expanded?' aria-controls="reject-'+e(j.id)+'"':'')+'>× Afwijzen</button>':j.localRejection?'<button type="button" class="reject-link" data-action="undo" data-id="'+e(j.id)+'">Ongedaan maken</button>':'';
+ const local=j.localRejection?'<p class="reject-reason">Lokale afwijzing: '+e(REASONS[j.localRejection.reason])+(j.localRejection.text?' · '+e(j.localRejection.text):'')+'</p>':'';
+ return '<article class="job-card'+(chosen?' selected':'')+'" data-job="'+e(j.id)+'"><div class="job-top"><div class="job-identity"><h3 class="job-title">'+e(j.title)+'</h3><p class="job-company">'+e(j.company)+' · '+svg('pin')+' '+e(j.place)+'</p></div>'+fitBadge(j)+'</div>'+facts(j)+'<p class="job-gap"><strong>Wat ontbreekt?</strong> '+e(j.gap)+'</p><div class="job-foot">'+statusBadge(j)+reject+'<div class="job-actions"><button class="button secondary" type="button" data-action="compare" data-id="'+e(j.id)+'" aria-pressed="'+String(chosen)+'">'+svg(chosen?'check':'compare')+(chosen?'Geselecteerd':'Vergelijk')+'</button><button class="button primary" type="button" data-action="detail" data-id="'+e(j.id)+'">Bekijk dossier '+svg('arrow')+'</button></div></div>'+local+rejectPanel(j)+'</article>';
+}
+function renderJobs(){
+ const list=filterJobs(currentJobs(),state.filters);
+ $('resultCount').textContent=list.length+' fictieve '+(list.length===1?'vacature':'vacatures')+(state.filters.sort==='deadline'?' · proefdatum 3 jan 2027':'');
+ const groups=[];let last=null;
+ for(const j of list){if(state.filters.sort==='deadline'){const g=deadlineGroup(j);if(g!==last){groups.push('<h3 class="group-label">'+e(g)+'</h3>');last=g}}groups.push(jobCard(j))}
+ $('jobList').innerHTML=groups.length?groups.join(''):'<div class="empty"><h2>Geen passende voorbeelden</h2><p>Pas een filter aan of bekijk alle fictieve vacatures.</p><button class="button secondary" data-action="reset" type="button">Wis filters</button></div>';
+ for(const b of document.querySelectorAll('[data-quick]'))b.setAttribute('aria-pressed',String(state.filters[b.dataset.quick]===b.dataset.value));
+ if(!list.some(j=>j.id===state.previewId))state.previewId=list[0]?.id||null;
+ renderPreview();
+}
+function renderPreview(){
+ const j=state.previewId&&getJob(state.previewId);
+ if(!j){$('previewPanel').innerHTML='<p class="eyebrow">DOSSIERPREVIEW</p><p>Geen voorbeeld geselecteerd.</p>';return}
+ $('previewPanel').innerHTML='<p class="eyebrow">DOSSIERPREVIEW</p><h3>'+e(j.title)+'</h3><p>'+e(j.company)+'</p>'+statusBadge(j)+'<div class="preview-facts"><div><span>Match</span><strong>'+e(j.fit)+'/5</strong></div><div><span>Loon</span><strong>'+e(salaryText(j))+'</strong></div><div><span>Reistijd</span><strong>'+e(travelText(j))+'</strong></div></div><div class="missing"><strong>Wat ontbreekt?</strong>'+e(j.gap)+'</div><button class="button primary wide" id="previewDetailButton" type="button" data-action="full-detail" data-id="'+e(j.id)+'">Lees voorbeeldbrief '+svg('arrow')+'</button><p class="source-note">Bron: vaste fictieve voorbeeldgegevens. Geen echte vacatures.</p>';
+}
+function renderShortlist(){
+ $('headCount').textContent=state.compare.length;
+ $('shortlist').innerHTML=state.compare.length?state.compare.map(id=>{const j=getJob(id);return j?'<div class="short-item"><div><strong>'+e(j.title)+'</strong><br><span>'+e(j.fit)+'/5 · '+e(travelText(j))+'</span></div><button type="button" class="icon-btn" data-action="compare" data-id="'+e(id)+'" aria-label="Verwijder '+e(j.title)+' uit vergelijking">'+svg('close')+'</button></div>':''}).join(''):'<div class="short-empty">Nog geen vacatures gekozen</div>';
+}
+function renderCompare(){
+ const selected=state.compare.map(getJob).filter(Boolean);
+ const header='<div class="compare-top"><p class="small-muted">'+selected.length+' van 2 geselecteerd · vergelijking blijft lokaal</p><button class="button secondary" type="button" data-view="jobs">Andere vacatures kiezen</button></div>';
+ if(!selected.length){$('compareContent').innerHTML=header+'<div class="empty"><h2>Begin met twee kansen</h2><p>Kies Vergelijk bij een vacaturekaart. Maximaal twee tegelijk.</p><button class="button primary" data-view="jobs">Naar vacatures</button></div>';return}
+ const rows=j=>[['Matchscore',j.fit+'/5'],['Bruto minimum en maximum',salaryText(j)],['Reistijd',travelText(j)],['Deadline',dateText(j.deadline)],['Werkregeling',j.type],['Plaats',j.place],['Wat ontbreekt?',j.gap]];
+ const cards=selected.map(j=>'<article class="panel compare-card"><p class="eyebrow">FICTIEF DOSSIER</p><h2>'+e(j.title)+'</h2><p class="small-muted">'+e(j.company)+'</p>'+statusBadge(j)+'<dl class="compare-facts">'+rows(j).map(([k,v])=>'<div class="compare-fact"><dt>'+e(k)+'</dt><dd>'+e(v)+'</dd></div>').join('')+'</dl><button class="button secondary wide" data-action="full-detail" data-id="'+e(j.id)+'">Lees voorbeeldbrief</button><button class="text-btn wide" data-action="compare" data-id="'+e(j.id)+'">Verwijder uit vergelijking</button></article>').join('');
+ const placeholder=selected.length===1?'<article class="empty"><h2>Kies nog één vacature</h2><button class="button primary" data-view="jobs">Naar vacatures</button></article>':'';
+ const diff=selected.length===2?'<section class="panel compare-diff"><p class="eyebrow">FEITELIJKE VERSCHILLEN</p><h2>Wat valt op?</h2><ul>'+comparison(selected[0],selected[1]).map(x=>'<li>'+e(x)+'</li>').join('')+'</ul><p class="compare-note">Geen aanbeveling, automatische fit-berekening of echte sollicitatiebeslissing.</p></section>':'';
+ $('compareContent').innerHTML=header+'<div class="compare-grid">'+cards+placeholder+'</div>'+diff;
+}
+function updateCompare(id){
+ const r=toggleCompare(state.compare,id);
+ if(!r.ok){say('Je kunt maximaal twee vacatures vergelijken. Verwijder er eerst één.');return}
+ state.compare=r.ids;renderJobs();renderShortlist();renderCompare();
+ say(state.compare.length+'/2 vacatures geselecteerd.');
+ return true;
+}
+function timeline(events){
+ if(!events.length)return '<p class="small-muted">Nog geen voorbeeldgebeurtenissen.</p>';
+ return '<ol class="timeline">'+events.map(item=>'<li><time>'+e(item[0])+'</time><strong>'+e(item[1])+'</strong>'+(item[2]?'<p>'+e(item[2])+'</p>':'')+'</li>').join('')+'</ol>';
+}
+const rejectionEventLabel=ev=>ev.kind==='reject'?'Demo-afwijzing: '+REASONS[ev.reason]:'Demo-afwijzing ongedaan gemaakt: '+REASONS[ev.reason];
+function jobTimeline(j){return [...state.prefs.events.filter(ev=>ev.id===j.id).slice().reverse().map(ev=>[eventTime(ev.at),rejectionEventLabel(ev),ev.text]),...j.timeline.slice().reverse().map(item=>[dateText(item[0]),item[1]])]}
+function renderHistory(){
+ const all=currentJobs(),closed=all.filter(j=>!STATUS[j.status].active);
+ const localEvents=state.prefs.events.slice().reverse().map(ev=>{const j=getJob(ev.id);return [eventTime(ev.at),rejectionEventLabel(ev),(j?.title||'Voorbeeld')+(ev.text?' · '+ev.text:'')]});
+ const rejected=closed.filter(j=>j.status==='rejected');
+ const other=closed.filter(j=>j.status!=='rejected');
+ const row=j=>'<div class="history-row"><div><h3>'+e(j.title)+'</h3><p>'+e(j.company)+'</p>'+statusBadge(j)+(j.localRejection?'<p class="reject-reason">'+e(REASONS[j.localRejection.reason])+(j.localRejection.text?' · '+e(j.localRejection.text):'')+'</p>':'')+'</div><div class="job-actions"><button class="button secondary" data-action="full-detail" data-id="'+e(j.id)+'">Bekijk</button>'+(j.localRejection?'<button class="button secondary" data-action="undo" data-id="'+e(j.id)+'">Ongedaan maken</button>':'')+'</div></div>';
+ $('historyContent').innerHTML='<section class="panel history-panel"><p class="eyebrow">LOKALE DEMO-ACTIES</p><h2>Jouw tijdlijn</h2><p class="small-muted">Afwijzen en ongedaan maken blijven als lokale demonstratiegebeurtenissen zichtbaar.</p>'+timeline(localEvents)+'</section><section class="panel history-rejected"><p class="eyebrow">APARTE LIJST</p><h2>Afgewezen · '+rejected.length+'</h2><div class="history-list">'+(rejected.length?rejected.map(row).join(''):'<p class="small-muted">Geen afgewezen voorbeelden.</p>')+'</div></section><section class="panel history-rejected"><p class="eyebrow">FICTIEVE HISTORIE</p><h2>Verstuurd en vervallen · '+other.length+'</h2><div class="history-list">'+(other.length?other.map(row).join(''):'<p class="small-muted">Geen voorbeelden in historie.</p>')+'</div></section>';
+}
+function renderDesign(){
+ $('themeCards').innerHTML=themes.map(id=>{
+   const t=THEMES[id],s=t.swatch,active=state.prefs.theme===id,fav=state.prefs.favorites.includes(id);
+   return '<article class="theme-card panel'+(active?' active':'')+'"><div class="theme-swatch" aria-hidden="true" style="--sw-bg:'+s[0]+';--sw-surface:'+s[1]+';--sw-ink:'+s[2]+';--sw-accent:'+s[3]+';--sw-line:'+s[4]+'"><div class="sw-rail"><i></i><i></i><i></i></div><div class="sw-main"><div><strong>Vacatures</strong><i></i><b></b><b></b></div><div><strong>4/5</strong><i></i><b></b></div></div></div><div class="theme-card-body"><p class="eyebrow">'+e(t.letter)+(fav?' · Favoriet':'')+'</p><h3>'+e(t.name)+'</h3><p>'+e(t.description)+'</p><button class="button secondary" type="button" data-action="theme" data-theme="'+e(id)+'" aria-pressed="'+String(active)+'">'+(active?'Geselecteerd':'Probeer dit ontwerp')+'</button></div></article>'
+ }).join('');
+ const f=state.drafts[state.prefs.theme]||state.prefs.feedback[state.prefs.theme]||{rating:null,text:''};
+ $('feedbackTheme').textContent=THEMES[state.prefs.theme].name;
+ $('rating').value=f.rating==null?'':String(f.rating);$('feedback').value=f.text;
+ $('savedNotice').textContent=localText();
+}
+function saveDraft(){state.drafts[state.prefs.theme]={rating:$('rating').value?Number($('rating').value):null,text:safeText($('feedback').value)}}
+function saveFeedback(){
+ saveDraft();state.prefs.feedback[state.prefs.theme]={...state.drafts[state.prefs.theme]};persist();
+ $('savedNotice').textContent='Feedback voor '+THEMES[state.prefs.theme].name+' bewaard. '+localText();say('Ontwerpfeedback bewaard. '+localText());
+}
+function clearFeedback(){
+ delete state.prefs.feedback[state.prefs.theme];delete state.drafts[state.prefs.theme];persist();renderDesign();
+ $('savedNotice').textContent='Feedback voor dit ontwerp gewist. '+localText();
+}
+function openDetail(id){
+ const j=getJob(id);if(!j)return;
+ state.lastFocus=document.activeElement;
+ $('detailBody').innerHTML='<h2 id="detailTitle" class="detail-title">'+e(j.title)+'</h2><p class="detail-company">'+e(j.company)+' · '+e(j.place)+' · '+e(j.type)+'</p><div class="detail-top">'+statusBadge(j)+fitBadge(j)+'</div>'+facts(j)+'<section class="detail-section missing"><strong>Wat ontbreekt?</strong>'+e(j.gap)+'</section><section class="detail-section"><h3>Bewijs & bron</h3><p class="source-note">'+e(j.evidence)+'</p><p class="source-note">Vaste, verzonnen dataset. Onbekend betekent niet ingevuld; er wordt geen waarde geschat.</p></section><section class="detail-section"><h3>Voorbeeldbrief · alleen-lezen</h3><div class="brief">'+e(j.brief)+'</div></section><section class="detail-section"><h3>Tijdlijn</h3>'+timeline(jobTimeline(j))+'</section>'+(j.localRejection?'<section class="detail-section missing"><strong>Lokale afwijzing</strong>'+e(REASONS[j.localRejection.reason])+(j.localRejection.text?' · '+e(j.localRejection.text):'')+'</section>':'');
+ const dialog=$('detailDialog');if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal()}else dialog.setAttribute('open','');
+ $('closeDialog').focus();
+}
+function closeDetail(){const dialog=$('detailDialog');if(typeof dialog.close==='function')dialog.close();else {dialog.removeAttribute('open');if(state.lastFocus)state.lastFocus.focus()}}
+function showView(view,focus=true){
+ if(!has(TITLES,view))return;
+ state.view=view;
+ for(const key of Object.keys(TITLES))$('view-'+key).hidden=key!==view;
+ for(const b of document.querySelectorAll('[data-view]'))if(b.classList.contains('nav-btn')){
+   const active=b.dataset.view===view;b.classList.toggle('active',active);
+   if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ }
+ const [eyebrow,title,sub]=TITLES[view];$('eyebrow').textContent=eyebrow;$('pageTitle').textContent=title;$('pageSubtitle').textContent=sub;
+ $('notice').textContent='';
+ if(view==='jobs'){renderMetrics();renderJobs();renderShortlist()}
+ if(view==='compare')renderCompare();
+ if(view==='history')renderHistory();
+ if(view==='design')renderDesign();
+ if(focus){$('pageTitle').focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'})}
+}
+function setFilters(){state.filters.q=$('search').value;state.filters.salary=$('salary').value;state.filters.travel=$('travel').value;state.filters.status=$('status').value;state.filters.sort=$('sort').value;state.rejectDraft=null;renderJobs()}
+function resetFilters(){$('search').value='';$('salary').value='';$('travel').value='';$('status').value='action';$('sort').value='fit';setFilters();say('Filters gewist.')}
+function focusAction(action,id,reason){
+ const selector='[data-action="'+action+'"]'+(id?'[data-id="'+id+'"]':'')+(reason?'[data-reason="'+reason+'"]':'');
+ const b=document.querySelector(selector);if(b)b.focus({preventScroll:true});
+}
+function startReject(id){
+ const j=getJob(id);if(!j||!STATUS[j.status].active)return;
+ if(state.rejectDraft&&state.rejectDraft.id===id){state.rejectDraft=null;renderJobs();focusAction('reject',id);return}
+ state.rejectDraft={id,reason:null,text:''};renderJobs();focusAction('reason',id);
+}
+function chooseReason(id,reason){
+ if(!state.rejectDraft||state.rejectDraft.id!==id||!has(REASONS,reason))return;
+ state.rejectDraft.reason=reason;renderJobs();focusAction('reason',id,reason);
+}
+function confirmReject(id){
+ const d=state.rejectDraft;if(!d||d.id!==id||!d.reason)return;
+ const r=rejectJob(state.prefs,id,d.reason,d.text,new Date().toISOString());
+ if(!r.ok){say('Deze voorbeeldvacature kan niet opnieuw worden afgewezen.');return}
+ state.prefs=r.prefs;state.rejectDraft=null;persist();renderMetrics();renderJobs();renderShortlist();renderCompare();
+ say('Demo-afwijzing opgeslagen: '+REASONS[d.reason]+'. De vacature blijft in de aparte historielijst. '+localText(),id);
+ $('notice').querySelector('[data-action="undo"]')?.focus({preventScroll:true});
+}
+function undo(id){
+ const r=undoReject(state.prefs,id,new Date().toISOString());
+ if(!r.ok){say('Er is geen lokale afwijzing om ongedaan te maken.');return}
+ state.prefs=r.prefs;persist();renderMetrics();renderJobs();renderShortlist();renderCompare();if(state.view==='history')renderHistory();
+ say('Demo-afwijzing ongedaan gemaakt. De vorige voorbeeldstatus is hersteld.');$('notice').focus({preventScroll:true});
+}
+$('theme').addEventListener('change',ev=>{if(state.view==='design')saveDraft();setTheme(ev.target.value)});
+$('themeFavorite').addEventListener('click',toggleFavorite);
+for(const id of ['search','salary','travel'])$(id).addEventListener('input',setFilters);
+for(const id of ['status','sort'])$(id).addEventListener('change',setFilters);
+$('resetFilters').addEventListener('click',resetFilters);
+$('rating').addEventListener('change',saveDraft);$('feedback').addEventListener('input',saveDraft);
+$('mascotPref').addEventListener('change',()=>{state.prefs.mascot=$('mascotPref').checked;persist();renderTheme();say('Mascottevoorkeur lokaal aangepast.')});
+$('saveFeedback').addEventListener('click',saveFeedback);$('clearFeedback').addEventListener('click',clearFeedback);
+$('closeDialog').addEventListener('click',closeDetail);$('closeDialogFooter').addEventListener('click',closeDetail);
+$('detailDialog').addEventListener('close',()=>{if(state.lastFocus&&state.lastFocus.isConnected)state.lastFocus.focus()});
+document.addEventListener('input',ev=>{if(ev.target.id==='reject-note'&&state.rejectDraft)state.rejectDraft.text=safeText(ev.target.value,220)});
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest?.('button');if(!b||b.disabled)return;
+ if(b.dataset.view){if(state.view==='design')saveDraft();showView(b.dataset.view);return}
+ if(b.dataset.quick){const v=b.dataset.value;const field=$(b.dataset.quick);field.value=field.value===v?'':v;setFilters();return}
+ const {action,id,reason,theme}=b.dataset;
+ if(action==='compare'){updateCompare(id);if(state.view==='jobs')focusAction('compare',id);return}
+ if(action==='detail'){state.previewId=id;renderPreview();if(window.matchMedia?.('(min-width:1061px)').matches){$('previewDetailButton')?.focus({preventScroll:true});say('Dossierpreview geselecteerd. Lees de voorbeeldbrief via het rechterpaneel.')}else openDetail(id);return}
+ if(action==='full-detail'){openDetail(id);return}
+ if(action==='theme'){if(state.view==='design')saveDraft();setTheme(theme);document.querySelector('[data-action="theme"][data-theme="'+theme+'"]')?.focus({preventScroll:true});return}
+ if(action==='reset'){resetFilters();return}
+ if(action==='reject'){startReject(id);return}
+ if(action==='reason'){chooseReason(id,reason);return}
+ if(action==='cancel-reject'){const old=state.rejectDraft?.id;state.rejectDraft=null;renderJobs();focusAction('reject',old);return}
+ if(action==='confirm-reject'){confirmReject(id);return}
+ if(action==='undo'){undo(id);return}
+});
+renderTheme();showView('jobs',false);
+})();</script>
+</body>
+</html>

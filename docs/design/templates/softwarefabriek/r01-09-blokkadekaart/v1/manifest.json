@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "appId": "softwarefabriek",
+  "roundId": "ronde-01",
+  "candidateId": "r01-09-blokkadekaart",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "4e82c4c87ccac4de54c0ece95b3ccdc42760ba4f436c398b8f21bc3bf3807be6",
+      "mediaType": "image/png",
+      "width": 884,
+      "height": 442,
+      "panels": [
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "concept": {
+    "label": "S09",
+    "title": "Blokkadekaart",
+    "hypothesis": "Incidentbewijs, afhankelijkheden en voorgestelde fallback zonder automatische actie.",
+    "traits": [
+      "kaart",
+      "scenario",
+      "visuele-analyse"
+    ]
+  },
+  "review": {
+    "privacy": "passed",
+    "privacyEvidence": "Origineel synthetisch contact sheet visueel gecontroleerd; fictieve UI en gegevens, geen echte personen, sollicitaties, apparaten, geheimen of foto's. Exact ongeschaald extract opnieuw gecodeerd naar PNG zonder bronmetadata.",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending"
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "unscaled-panel-extraction-png-reencode",
+    "sourceName": "softwarefabriek sf-r01-b — S09 Blokkadekaart",
+    "sourceSha256": "a6d18dcf024ffa43d9acc0c072891975428f750cd8045a4c418d036480235863",
+    "sourceWidth": 1774,
+    "sourceHeight": 887,
+    "sourceCrop": [
+      890,
+      0,
+      1774,
+      442
+    ],
+    "missingMetadataReason": "Built-in ImageGen backendmodelversie en oorspronkelijke prompt-/fixturehash niet vastgelegd; geen extra aankoopactie, werkelijke kosten onbekend. Broncontactblad niet gepubliceerd, afzonderlijk extract is exacte PNG kandidaatasset; geen licentieclaim."
+  },
+  "inspiredBy": [],
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "not-selected",
+  "selectionFeedback": "Nieuw functioneel ontwerpvoorstel, nog niet door eigenaar beoordeeld.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build",
+    "note": "Uitsluitend statisch synthetisch creatief concept; geen toestemming voor implementatie, inzet, opslag, dispatch of verzending."
+  }
+}

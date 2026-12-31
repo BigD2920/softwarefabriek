@@ -1,6 +1,9 @@
 ## Unreleased - Launcher: geverifieerde werkploeg en veilige Porstok-contracten
 - Pure coördinatielaag voor twee gelijkwaardige managers, workers per toestel/project, echte heartbeat/capability/claim-bewijzen, lokale dispatchlease en Porstok sent/start/reconciliatie. Geen actieve dispatcher of extra providerrechten.
 
+## Unreleased - Launcher: lokale server robuuster
+- Lokale launcher weigert methoden anders dan GET/HEAD en houdt de server beschikbaar als een toegelaten bestand ontbreekt; nieuwe HTTP-integratietests.
+
 ## Unreleased - Launcher: volledige testdekking in Scripttests
 - De bestaande read-only CI-workflow draait alle `launcher/tests/*.test.mjs` in plaats van alleen `kern.test.mjs`; geen nieuwe rechten of gewijzigde veiligheidscontroles.
 
