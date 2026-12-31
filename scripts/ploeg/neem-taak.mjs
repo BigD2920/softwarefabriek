@@ -2,6 +2,7 @@
 // Een claim is een verwijzing refs/claims/<taak> op GitHub: alleen de eerste kan ze maken.
 // Gebruik (in je eigen werkmap van softwarefabriek):
 //   node scripts/ploeg/neem-taak.mjs <naam>                     volgende taak
+//   node scripts/ploeg/neem-taak.mjs <naam> --licht             eerst licht werk (foutenjacht, tests, teksten), nakijken pas als er niets anders is
 //   node scripts/ploeg/neem-taak.mjs <naam> klaar <taak>        werk is gepusht, een andere AI kijkt het na
 //   node scripts/ploeg/neem-taak.mjs <naam> oordeel <taak> GOED|AANPASSEN "<bewijs>"
 //   node scripts/ploeg/neem-taak.mjs <naam> vrij <taak>         teruggeven
@@ -10,7 +11,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { existsSync, writeFileSync } from 'node:fs';
-import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel } from './kringloop.mjs';
+import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud } from './kringloop.mjs';
 const REPO = 'BigD2920/softwarefabriek', LOLA = 'BigD2920/HeyLola';
 const LOLA_URL = `https://github.com/${LOLA}.git`;
 const START = 357; // Het issue met de vaste volgorde van BigD. Wijzig de volgorde daar, niet hier.
@@ -88,7 +89,7 @@ export async function lolaStand() {
   return uit;
 }
 // Wat voorgaat op nieuw bouwen: een opdracht van de manager, eigen werk dat terugkwam, en werk van een ander nakijken.
-function voorrang(naam, claims) {
+function voorrang(naam, claims, nakijken = true) {
   const o = [...refs(SF_URL, `refs/opdrachten/${naam}/*`).keys()].sort()[0];
   if (o) { const tekst = leesRef(o); wisRef(o); return `OPDRACHT van de manager: ${tekst}\nGebruik een eigen tak ai/${naam}/<korte-naam>. De gewone regels blijven gelden.`; }
   const klaar = [...refs(SF_URL, 'refs/klaar/*').keys()].map(r => r.slice(11)).filter(t => claims.has(`refs/claims/${t}`));
@@ -98,7 +99,7 @@ function voorrang(naam, claims) {
     if (s.fase === 'aanpassen' && s.bouwer === naam) return `VERBETER ${t}: een andere AI vroeg aanpassingen op je tak ai/${naam}/${t}.\n${s.lijst.filter(x => !x.goed).map(x => `${x.wie}: ${x.tekst}`).join('\n')}\nWerk elk punt af, push, en meld opnieuw klaar.`;
     if (!nakijk && s.fase === 'nakijken' && familie(s.bouwer) !== familie(naam)) nakijk = t;
   }
-  if (!nakijk) return '';
+  if (!nakijk || !nakijken) return '';
   const v = verschil(nakijk);
   return `NAKIJKEN ${nakijk}: gebouwd door ${v.bouwer}. Taak: https://github.com/${REPO}/issues/${nakijk}
 Bouw niets. Lees de taak en de wijziging hieronder. Raakt de test de echte code? Wat ontbreekt? Wat gaat stuk? Is het veilig? Zeg nooit GOED als je iets niet kon nagaan.
@@ -121,9 +122,12 @@ function vernieuw() {
   const r = spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, PLOEG_NIEUW: '1' } });
   process.exit(r.status ?? 1);
 }
+// Licht werk eerst voor zwakkere modellen: foutenjachten en issues over tests, teksten of uitleg.
+export const lichtEerst = (lijst, tekst) => [...lijst].sort((a, b) => isLicht(tekst(b)) - isLicht(tekst(a)));
+const isLicht = (t) => /^x-|\b(tests?|testen|tekst(en)?|uitleg|docs?|documentatie|readme|vertaal\w*|typfout\w*)\b/i.test(t);
 async function main() {
 vernieuw();
-const [naam, actie, taak, ...rest] = process.argv.slice(2);
+const licht = process.argv.includes('--licht'), [naam, actie, taak, ...rest] = process.argv.slice(2).filter(a => a !== '--licht');
 if (naam === 'lijst') {
   const c = [...refs(SF_URL, 'refs/claims/*').keys()].map(k => k.slice(12));
   for (const t of c) console.log(`${t}: ${eigenaar(t)}`);
@@ -138,15 +142,17 @@ if (actie) {
   if (eigenaar(taak) !== naam) { console.log('Die taak is van een andere AI. Laat ze met rust.'); process.exit(1); }
   if (actie === 'vrij') { wis(taak); console.log(`${taak} is weer vrij.`); }
   else if (actie === 'klaar' && /^\d+$/.test(taak)) { meldKlaar(naam, taak); console.log(`${taak} wacht op een andere AI die het nakijkt. Neem nu de volgende taak.`); }
-  // Geblokkeerd blijft bezet tot de manager ze vrijgeeft. Hey Lola wordt nagekeken door de ploeg op de laptop.
-  else console.log(`${taak} blijft op jouw naam tot de manager ze nakijkt. ${actie === 'geblokkeerd' ? 'Reden: ' + rest.join(' ') + '. Zet die reden ook als reactie op het issue.' : ''} Neem nu de volgende taak.`);
+  else if (actie === 'geblokkeerd') { meldGeblokkeerd(naam, taak, rest.join(' ')); console.log(`${taak} is losgelaten, een andere AI krijgt ze nu. Zet je reden ook als reactie op het issue. Neem nu de volgende taak.`); }
+  else console.log(`${taak} wordt nagekeken door de ploeg op de laptop. Neem nu de volgende taak.`);
   process.exit(0);
 }
-const bezet = refs(SF_URL, 'refs/claims/*');
-const eerst = voorrang(naam, bezet);
+try { const weg = ruimOud(); if (weg.length) console.log(`Vrijgemaakt, 12 uur stil: ${weg.join(', ')}`); } catch { /* opruimen mag nooit een taak tegenhouden */ }
+const bezet = refs(SF_URL, 'refs/claims/*'), over = overslaan(naam);
+const eerst = voorrang(naam, bezet, !licht);
 if (eerst) { console.log(eerst); process.exit(0); }
-const isVrij = t => !bezet.has(`refs/claims/${t}`);
-for (const { t, wat } of (await lolaTaken()).filter(x => isVrij(x.t))) if (claim(t, naam)) {
+const isVrij = t => !bezet.has(`refs/claims/${t}`) && !over.has(String(t));
+const lola = (await lolaTaken()).filter(x => isVrij(x.t));
+for (const { t, wat } of licht ? lichtEerst(lola, x => x.t) : lola) if (claim(t, naam)) {
   try { zetLolaKlaar(naam, t); } catch (e) { wis(t); throw e; }
   console.log(`TAAK ${t} (Hey Lola): ${wat}
 Je werkmap staat klaar: hey-lola-werk, op tak ai/${naam}/${t}, al gepusht als claim.
@@ -155,13 +161,15 @@ Lees .ploeg/BOUWPLAN.md en .ploeg/taken/${t}.md, of de rij in .ploeg/MEEDOEN.md.
 }
 const { bouw, denk } = leesVolgorde((await api(`repos/${REPO}/issues/${START}`)).body);
 const prs = await alles(`repos/${REPO}/pulls?state=open`);
-for (const n of bouw) if (isVrij(n)) {
+const titels = licht ? new Map((await alles(`repos/${REPO}/issues?state=open`)).map(i => [i.number, i.title])) : null;
+for (const n of licht ? lichtEerst(bouw, x => titels.get(x) ?? '') : bouw) if (isVrij(n)) {
   const i = await vrijIssue(n, prs);
   if (i && claim(n, naam)) {
     console.log(`TAAK ${n}: ${i.title}\n${i.html_url}\nTak: ai/${naam}/${n} vanaf origin/main. Lees het issue en de reacties. Push je tak en meld klaar. Een pull request is niet nodig.`);
     process.exit(0);
   }
 }
+if (licht) { const n = voorrang(naam, bezet); if (n) { console.log(n); process.exit(0); } }
 const ideeen = [];
 for (const n of denk) { const i = await api(`repos/${REPO}/issues/${n}`); if (i.state === 'open') ideeen.push(i); }
 ideeen.sort((a, b) => a.comments - b.comments);

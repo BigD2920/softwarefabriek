@@ -45,6 +45,7 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}dialog{padding-bott
   <p id="wacht" class="wacht" hidden></p>
   <ul id="tegels"></ul>
   <footer>
+    <button class="knop" id="toevoeg" type="button">App toevoegen</button>
     <button class="knop" id="uit" type="button">Adressen bewaren</button>
     <button class="knop" id="in" type="button">Adressen inlezen</button>
     <input id="bestand" type="file" accept="application/json" hidden>
@@ -78,6 +79,18 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}dialog{padding-bott
   </form>
 </dialog>
 <script type="module" src="gsm.mjs"></script>
+<dialog id="privevenster" aria-labelledby="privetitel">
+  <form method="dialog">
+    <h2 id="privetitel">App toevoegen</h2>
+    <p>Deze app blijft alleen op dit toestel. Ze komt niet in de repo en niet in een uitvoer.</p>
+    <label>Naam<input id="privenaam" type="text" maxlength="40" placeholder="Naam van de app" autocomplete="off"></label>
+    <label>Pictogram (letter of teken)<input id="priveicoon" type="text" maxlength="4" placeholder="bijv. A" autocomplete="off"></label>
+    <label>Volledig https-adres<input id="priveadres" type="url" placeholder="https://..." autocomplete="off"></label>
+    <p id="privevoorbeeld" style="word-break:break-all;color:var(--zacht);min-height:24px;margin:0"></p>
+    <p class="fout" id="privefout" role="alert"></p>
+    <div class="rij"><button class="knop hoofd" id="privebewaar" value="bewaar">Bewaren</button><button class="knop" value="sluit" formnovalidate>Annuleren</button></div>
+  </form>
+</dialog>
 <script type="module" src="scherm.mjs"></script>
 </body>
 </html>

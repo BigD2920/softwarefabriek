@@ -20,6 +20,8 @@ async function stand() {
   console.log(`\nSOFTWAREFABRIEK: ${taken.length} geclaimd`);
   const zin = { samengevoegd: 'klaar, staat in de werkversie', bezig: 'wordt gebouwd', nakijken: 'WACHT OP NAKIJKEN door een andere AI', aanpassen: 'terug naar de bouwer', goed: 'goedgekeurd, MAG SAMENGEVOEGD WORDEN' };
   for (const t of taken) console.log(`  #${t} (${eigenaar(t)}): ${zin[fase(t).fase]}`);
+  const blok = [...refs('refs/geblokkeerd/*').keys()].map(r => `  #${r.split('/')[2]} losgelaten door ${r.split('/')[3]}: ${leesRef(r).slice(0, 160)}`);
+  if (blok.length) console.log(`\nLOSGELATEN (na twee AI's krijgt niemand ze nog, tot jij de reden oplost en ze met "vrij" teruggeeft)\n${blok.join('\n')}`);
   const wacht = [...refs('refs/opdrachten/*').keys()].map(r => `  ${r.split('/')[2]}: ${leesRef(r).split('\n')[0].slice(0, 100)}`);
   if (wacht.length) console.log(`\nOPDRACHTEN DIE NOG NIET OPGEPIKT ZIJN\n${wacht.join('\n')}`);
 }
@@ -38,7 +40,7 @@ try {
     console.log(`Klaargezet voor ${wie}. Die AI krijgt het bij haar volgende "ga verder". Haast? Draai daarna: por`);
   } else if (actie === 'samenvoegen' && TAAK.test(wie || '')) console.log(samenvoegen(wie));
   else if (actie === 'vrij' && TAAK.test(wie || '')) {
-    for (const r of [`refs/claims/${wie}`, `refs/klaar/${wie}`]) if (refs(r, URL_SF).size) wisRef(r);
+    for (const r of [`refs/claims/${wie}`, `refs/klaar/${wie}`, ...refs(`refs/geblokkeerd/${wie}/*`).keys()]) if (refs(r, URL_SF).size) wisRef(r);
     console.log(`${wie} is weer vrij. De tak van de vorige AI blijft bestaan.`);
   } else { console.error('Gebruik: stand | opdracht <ai> "<tekst>" | samenvoegen <taak> | vrij <taak> | por'); process.exitCode = 2; }
 } catch (e) { console.error(e.message); process.exitCode = 1; }

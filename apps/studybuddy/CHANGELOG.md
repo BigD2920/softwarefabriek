@@ -14,6 +14,9 @@ Formaat: Keep a Changelog; versies volgens Semantic Versioning.
 - De knop wisselt tussen *Lees voor* en *Stop voorlezen*, stopt automatisch bij het wisselen van pagina en kiest een Nederlandse stem als die er is.
 - Op de gsm tonen *Melden* en *Lees voor* alleen hun icoon, zodat de bovenbalk op het scherm past.
 
+### Opgelost
+- **3 px overloop op een smal scherm (360 px).** De ⚙-knop in de kop stak op heel smalle schermen 3 px buiten het scherm rechts. Onder 440 px is de knop nu iets kleiner en de marge kleiner. Geverifieerd in een headless browser op 360, 390, 820 en 1366 px breed: geen overloop en geen scriptfouten op alle routes, ook zonder Claude.
+
 ### Getest
 - De knop verschijnt en de pagina rendert zonder fouten in een headless browser.
 - **Niet getest:** het echt horen van de stemmen op een gsm (dat vraagt een echte gebruiker).
