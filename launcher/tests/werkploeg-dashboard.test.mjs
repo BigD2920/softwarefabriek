@@ -59,12 +59,12 @@ class NodeFixture{
  querySelector(q){const key=q.match(/^\[data-wp-focus="([^"]+)"\]$/)?.[1];return this.all().find(n=>n.dataset.wpFocus===key)||null;}
  all(){return [this,...this.children.flatMap(x=>x.all())];}
 }
-function dom(){const doc={activeElement:null,createElement:t=>new NodeFixture(t,doc),createElementNS:(_,t)=>new NodeFixture(t,doc)};return new NodeFixture('main',doc);}
+function dom(mobile=false){const doc={activeElement:null,defaultView:{matchMedia:()=>({matches:mobile,addEventListener(){},removeEventListener(){}})},createElement:t=>new NodeFixture(t,doc),createElementNS:(_,t)=>new NodeFixture(t,doc)};return new NodeFixture('main',doc);}
 test('DOM fixture has no synthetic defaults, live control or raw markup',()=>{
  const root=dom();const u=monteerWerkploeg(root,{klok:()=>now,timer:false});
  assert.match(root.textContent,/Geen bron verbonden/);assert.doesNotMatch(root.textContent,/Demo Ai|Model A|Werkt/);
  const h=root.all().filter(n=>n.tagName==='H1');assert.equal(h.length,1);
- assert.ok(root.all().filter(n=>n.tagName==='BUTTON').every(n=>['Control Room','Folio Studio','Nordic Werkbank','Wis filters','Overzicht','Uitvoerders','Werkstroom','Toestellen','Porstok'].includes(n.textContent)));
+ assert.ok(root.all().filter(n=>n.tagName==='BUTTON').every(n=>['Control Room','Folio Studio','Nordic Werkbank','Wis filters','Overzicht','Uitvoerders','Werkstroom','Toestellen','Porstok','2 stoelen · onbekend','Vergrendeld · kies doel'].includes(n.textContent)));
  u.destroy();assert.equal(root.children.length,0);
 });
 test('three distinct layouts, labels, two suit icons, filters and safe update',()=>{
@@ -93,4 +93,21 @@ test('Porstok selects a project-scoped target but never dispatches, including de
  assert.equal(root.querySelector('[data-wp-focus="por-task"]').value,'demo-nieuw');
  assert.ok(root.all().some(n=>n.className==='wp-device-group'));
  u.destroy();
+});
+
+test('mobile coordination starts collapsed; explicit accessible expansion and Porstok jump preserve worker overview',()=>{
+ const root=dom(true),u=monteerWerkploeg(root,{beeld:fixture(),synthetic:true,klok:()=>now,timer:false});
+ const mgr=()=>root.all().find(n=>n.className==='wp-manager-grid');
+ const por=()=>root.all().find(n=>n.className==='wp-por-form');
+ const toggle=key=>root.querySelector('[data-wp-focus="'+key+'"]');
+ assert.equal(mgr().hidden,true);assert.equal(por().hidden,true);
+ assert.equal(toggle('managers-toggle').getAttribute('aria-expanded'),'false');assert.equal(toggle('porstok-toggle').getAttribute('aria-expanded'),'false');
+ assert.equal(root.all().filter(n=>n.className==='wp-worker').length,5);
+ toggle('managers-toggle').onclick();assert.equal(mgr().hidden,false);assert.equal(toggle('managers-toggle').getAttribute('aria-expanded'),'true');
+ toggle('managers-toggle').onclick();assert.equal(mgr().hidden,true);
+ toggle('nav-porstok').onclick();assert.equal(por().hidden,false);assert.equal(toggle('porstok-toggle').getAttribute('aria-expanded'),'true');
+ assert.equal(root.all().find(n=>n.className==='wp-por-button').disabled,true);
+ toggle('porstok-toggle').onclick();assert.equal(por().hidden,true);u.destroy();
+ const desktop=dom();const d=monteerWerkploeg(desktop,{beeld:fixture(),synthetic:true,klok:()=>now,timer:false});
+ assert.equal(desktop.all().find(n=>n.className==='wp-manager-grid').hidden,false);assert.equal(desktop.all().find(n=>n.className==='wp-por-form').hidden,false);d.destroy();
 });
