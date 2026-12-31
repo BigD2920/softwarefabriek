@@ -28,7 +28,7 @@ test('running claims need a connected device, current heartbeat and matching tas
  b=>{b.tasks.find(t=>t.id==='demo-ontwerp').state='queued';},
  b=>{b.tasks.find(t=>t.id==='demo-ontwerp').workerId='demo-manager-a';}
  ];
- for(const change of variants){const b=echt();change(b);const p=leesBeeld(b,{now});assert.equal(p.staat,'actueel');assert.equal(p.workers.find(w=>w.id==='demo-ai-a').status,'unknown');assert.notEqual(p.tasks.find(t=>t.id==='demo-ontwerp').state,'running');}
+ for(const change of variants){const b=echt();change(b);const p=leesBeeld(b,{now});assert.equal(p.staat,'actueel');assert.notEqual(p.workers.find(w=>w.id==='demo-ai-a').status,'busy');assert.notEqual(p.tasks.find(t=>t.id==='demo-ontwerp').state,'running');}
 });
 test('reject invalid, unbounded and cross-device identity inputs',()=>{
  for(const mutate of [
@@ -110,4 +110,32 @@ test('mobile coordination starts collapsed; explicit accessible expansion and Po
  toggle('porstok-toggle').onclick();assert.equal(por().hidden,true);u.destroy();
  const desktop=dom();const d=monteerWerkploeg(desktop,{beeld:fixture(),synthetic:true,klok:()=>now,timer:false});
  assert.equal(desktop.all().find(n=>n.className==='wp-manager-grid').hidden,false);assert.equal(desktop.all().find(n=>n.className==='wp-por-form').hidden,false);d.destroy();
+});
+
+test('conflicting simultaneous running tasks do not display either as confirmed work',()=>{
+ const b=echt();const first=b.tasks.find(t=>t.id==='demo-ontwerp');
+ b.tasks.push({...first,id:'demo-extra-running'});
+ const p=leesBeeld(b,{now});assert.equal(p.staat,'actueel');
+ const w=p.workers.find(w=>w.id==='demo-ai-a');
+ assert.equal(w.status,'unknown');assert.equal(w.activeTaskId,null);
+ for(const id of ['demo-ontwerp','demo-extra-running'])assert.equal(p.tasks.find(t=>t.id===id).state,'reconcile');
+});
+test('online and available labels require fresh device and worker heartbeats',()=>{
+ for(const bad of [null,now-121000]){
+  const b=echt();b.devices.find(d=>d.id==='demo-laptop').heartbeatAt=bad;
+  let p=leesBeeld(b,{now});assert.equal(p.staat,'actueel');
+  assert.equal(p.devices.find(d=>d.id==='demo-laptop').status,bad===null?'unknown':'stale');
+  assert.notEqual(p.workers.find(w=>w.id==='demo-ai-a').status,'busy');
+  assert.notEqual(p.workers.find(w=>w.id==='demo-manager-a').status,'idle');
+  assert.equal(p.managers.find(m=>m.seat===1).status,'unknown');
+  assert.equal(p.workers.find(w=>w.id==='demo-manager-a').quotaStatus,'unknown');
+  assert.equal(p.tasks.find(t=>t.id==='demo-ontwerp').state,'reconcile');
+  const c=echt();c.workers.find(w=>w.id==='demo-manager-a').heartbeatAt=bad;
+  c.workers.find(w=>w.id==='demo-ai-d').heartbeatAt=bad;
+  p=leesBeeld(c,{now});assert.notEqual(p.workers.find(w=>w.id==='demo-manager-a').status,'idle');
+  assert.notEqual(p.workers.find(w=>w.id==='demo-ai-d').status,'idle');
+  assert.equal(p.managers[0].status,'unknown');
+ }
+ const b=echt();b.workers.find(w=>w.id==='demo-manager-a').quotaStatus='unknown';
+ assert.equal(leesBeeld(b,{now}).managers[0].status,'unknown');
 });
