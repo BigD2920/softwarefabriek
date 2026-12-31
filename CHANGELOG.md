@@ -1,3 +1,8 @@
+## Unreleased - Opslag zonder Claude, met uitvoer en invoer (#474, Launcher L5)
+- Nieuw `studio-kit/onderdelen/opslag/`: `opslag.js`, `test.js`, `README.md`. Bewaart gegevens per app en per toestel onder `studio-opslag:<app>:<documentpad>`, met dezelfde documentpaden en vormen als nu (`data/users/lokaal/progress`, `studio/instellingen`). `db.doc(pad)` en `db.collection(c).doc(id)` met `get/set/delete/onSnapshot`; `user.id()` geeft `'lokaal'`. Werkt zonder internet en zonder Claude; zonder `localStorage` valt het terug op geheugen.
+- Uitvoer en invoer via één bestand (`softwarefabriek-<app>-gegevens.json`): eerst een voorbeeld met aantallen, dan pas invoeren. Nooit stil overschrijven (eigen bevestiging bij bestaande gegevens); een kapot of half bestand of een bestand van een andere app wordt geweigerd zonder iets te wijzigen; bij een fout halverwege draait het terug.
+- AI-functies via `StudioOpslag.maakAi({ verbinding })`: zonder verbinding van The Council een duidelijke melding en werkt de rest gewoon door. `README.md` bevat de tabel met elke plaats waar apps nu `claude.` gebruiken, wat ervoor in de plaats komt en wat wegvalt. Getest in Node (9 tests groen); het ⚙-paneel niet in een echte browser. (freebuff)
+
 ## Unreleased - Afwijzen met een reden (#484 punt 3)
 - Op Verbeteringen vraagt *Afwijzen* nu naar een reden: te duur, te vaag, bestaat al of niet nodig (of eigen korte tekst). Annuleren breekt het afwijzen af.
 - `app/src/rejected-ideas.js`: `REJECT_REASONS` en `normalizeRejectReason`; `rememberRejected` bewaart de reden bij het afgewezen idee. `app/src/improvement.js` stuurt de reden mee in de volgende ronde.
