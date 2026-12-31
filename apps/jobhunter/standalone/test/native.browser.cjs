@@ -17,11 +17,14 @@ const {bouw}=require('../build.cjs');
   try{
     browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
     const page=await browser.newPage({viewport:{width:1440,height:900}});
-    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('UI script error:',e.message);});
     const host='http://127.0.0.1:'+server.address().port;
     await page.route('**/*',r=>r.request().url().startsWith(host)?r.continue():r.abort());
     await page.goto(host);
     await page.locator('#jn-mode-badge').waitFor();
+    const initial=await page.evaluate(()=>({mode:document.documentElement.dataset.jnDemo,connected:document.documentElement.dataset.jnConnected,screen:document.documentElement.dataset.jnScreen,mainHidden:document.getElementById('k-main').classList.contains('hidden'),ctaDisplay:getComputedStyle(document.getElementById('jn-demo-entry')).display,scriptReady:typeof window.JHNativeUI?.lees==='function'}));
+    assert.deepEqual(errors,[],'Native UI init errors');console.log('Native disconnected fixture init:',JSON.stringify(initial));
+    assert.equal(initial.scriptReady,true);assert.equal(initial.mode,'false');assert.equal(initial.connected,'false');assert.equal(initial.screen,'jobs');assert.equal(initial.mainHidden,false);
     assert.match(await page.locator('#jn-mode-badge').textContent(),/Niet gekoppeld/);
     assert.equal(await page.locator('#k-vacatures .k-card').count(),0);
     await page.locator('#jn-demo-entry').click();

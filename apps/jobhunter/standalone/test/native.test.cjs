@@ -76,3 +76,25 @@ test('native build accepts CRLF checkout and refuses stale/symlinked output',()=
   assert.throws(()=>controleerDist('dist',{...io,lstatSync:p=>p.endsWith('dist')?dir:{...file,isSymbolicLink:()=>true}}),/Unsafe/);
   assert.throws(()=>controleerDist('dist',{...io,lstatSync:p=>p.endsWith('dist')?dir:{...file,nlink:2}}),/Unsafe/);
 });
+
+test('native bundled initialization does not reference removed filter nav; settings owns optional controls',()=>{
+  const a=maakNative({html:read('../../kaarten/kaarten.html'),css:read('../../kaarten/kaarten.css'),logica:read('../../kaarten/logica.js'),scherm:read('../../kaarten/kaarten.js'),client:read('../../server/eigenaar/client.js')},read('../native.css'));
+  assert.match(a.html,/<div id="jn-advanced-filters"><details class="k-filter-box" id="k-filter-box">/);
+  assert.doesNotMatch(a.html,/id="jh-nav-filters"/);
+  assert.doesNotMatch(a.js,/\['filters','k-filter-box',true\]/);
+  // Strict HTML-id stub catches runtime initializer access to removed nodes;
+  // no visual/layout assertions or real browser claim from this small harness.
+  const nodes=new Map();
+  class El{
+    constructor(id){this.id=id;this.textContent='';this.value='';this.classList={add(){},remove(){},contains(){return id==='k-detail';},toggle(){}};this.style={};this.dataset={};this.children=[];this.isConnected=true;}
+    setAttribute(k,v){this[k]=v;}getAttribute(k){return this[k];}removeAttribute(k){delete this[k];}append(...els){this.children.push(...els);}appendChild(e){this.children.push(e);return e;}replaceChildren(...e){this.children=e;}
+    querySelector(s){return new El(s);}querySelectorAll(){return [];}focus(){}addEventListener(){}
+  }
+  for(const m of a.html.matchAll(/id="([^"]+)"/g))nodes.set(m[1],new El(m[1]));
+  const document={getElementById(id){assert.ok(nodes.has(id),'Unknown HTML ID '+id);return nodes.get(id);},querySelectorAll(){return[]},querySelector(){return new El('q')},createElement(tag){return new El(tag)},documentElement:new El('html'),addEventListener(){},hidden:false};
+  const context={document,location:{hash:''},navigator:{userAgent:''},setInterval:()=>1,clearInterval(){},setTimeout:()=>1,clearTimeout(){},addEventListener(){},localStorage:{getItem(){return null},setItem(){}}};
+  context.window=context;context.globalThis=context;
+  assert.doesNotThrow(()=>vm.runInNewContext(a.js,context));
+  assert.equal(document.documentElement['data-jn-demo'],'false');assert.equal(document.documentElement['data-jn-connected'],'false');assert.equal(document.documentElement['data-jn-screen'],'jobs');
+  assert.equal(typeof nodes.get('jn-demo-entry').onclick,'function');
+});

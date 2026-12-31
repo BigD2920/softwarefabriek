@@ -250,7 +250,6 @@ function nativeUI(win,doc,flow=reviewFlow()){
     for(const id of ['brief','data']){
       const b=get('jn-tab-'+id);b.onclick=()=>setTab(id);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'brief':e.key==='End'?'data':id==='brief'?'data':'brief';setTab(next);get('jn-tab-'+next).focus();}};
     }
-    const filters=get('k-filter-box');get('jn-advanced-filters').append(filters);filters.querySelector('summary').textContent='Geavanceerde filters (optioneel)';
     get('jn-demo-toggle').onclick=()=>{
       // New local page lifecycle, not mixed data. Clear DOM while reloading
       // and use a harmless mode fragment (never credentials or record IDs).

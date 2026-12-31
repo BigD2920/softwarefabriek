@@ -18,6 +18,12 @@ function maakNative(bronnen,extraCss){
   html=once(html,/<p id="k-eigenaar-label">[^<]*<\/p>/g,
     '');
   html=once(html,/<\/summary><p>Kies de vormgeving\./g,'</summary><div id="k-eigenaar-label" class="jn-mode-panel"><span id="jn-native-state">Niet gekoppeld · geen echte trackerdata</span><button type="button" id="jn-demo-toggle">Open demo</button></div><section class="jn-auth-panel" aria-label="Privé aanmelden"><h3>Google-koppeling</h3><p id="jn-auth-status" role="status" aria-live="polite">Native aanmelding nog niet geconfigureerd.</p><label id="jn-remember-label" hidden><input type="checkbox" id="jn-remember"> Onthoud machtiging veilig op dit Windows-toestel</label><div class="jn-auth-actions"><button id="jn-auth-start" type="button" disabled>Google aanmelden</button><button id="jn-auth-resume" type="button" hidden disabled>Hervat opgeslagen machtiging</button><button id="jn-auth-logout" type="button" disabled>Lokaal afmelden</button></div><p>Alleen lezen. Google-toestemming via systeembrowser of Android Google-account; geen inlog in de app.</p></section><div id="jn-advanced-filters"></div><p>Kies de vormgeving.');
+  // Move the existing optional filters into Settings at build time. Their IDs
+  // and handlers remain canonical, but no legacy nav item survives in native UI.
+  const filters=html.match(/<details class="k-filter-box" id="k-filter-box">[\s\S]*?<\/details>/g);
+  if(!filters||filters.length!==1)throw Error('Native filter source contract changed');
+  html=once(html,/<details class="k-filter-box" id="k-filter-box">[\s\S]*?<\/details>/g,'');
+  html=once(html,/<div id="jn-advanced-filters"><\/div>/g,'<div id="jn-advanced-filters">'+once(filters[0],/<summary>Filters<\/summary>/g,'<summary>Geavanceerde filters (optioneel)</summary>')+'</div>');
   html=once(html,/<div class="k-sync-wrap">/g,'<div class="k-sync-wrap"><span id="jn-mode-badge" aria-live="polite">Niet gekoppeld</span>');
   html=once(html,/<main class="k-main" id="k-main">/g,'<main class="k-main" id="k-main"><header class="jn-page-head"><div><h1 id="jn-page-title" tabindex="-1">Vacatures</h1><p id="jn-page-sub">Jouw privéwerkbank</p></div><span class="jn-read-badge">Alleen lezen</span></header><button id="jn-demo-entry" type="button">Probeer fictieve demo (geen sync)</button>');
   html=once(html,/<span>Zoek functie, bedrijf of gemeente<\/span><input id="jh-zoek"/g,'<span>Zoeken</span><input aria-label="Zoek functie, bedrijf of gemeente" aria-describedby="jn-sort-help" id="jh-zoek"');
@@ -35,6 +41,9 @@ function maakNative(bronnen,extraCss){
   const scripts=html.match(/<script>([\s\S]*?)<\/script>/g);
   if(!scripts||scripts.length!==1)throw Error('Expected single owner script');
   let js=scripts[0].slice(8,-9);
+  // Shared owner theme init expects the old rail item; native removed it.
+  // Scope this substitution to native bundle, leaving live owner web UI alone.
+  js=once(js,/\['filters','k-filter-box',true\],/g,'');
   js=once(js,/window\.JHKaartenBron = window\.JHEigenaarBron\.maakBron\(window\.JHEigenaarBron\.googleRpc\(window\.google\)\);/g,
     native.script+'\nwindow.JHKaartenBron = window.JHEigenaarBron.maakBron(window.JHNativeUI.lees);');
   js=once(js,/acties\.className = 'k-card-actie';acties\.append\(mailKnop,compareKnop\);/g,
