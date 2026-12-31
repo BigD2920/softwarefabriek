@@ -3,6 +3,8 @@
 Dit is het **enige** document dat je vóór elke sessie helemaal moet lezen. Alle andere documenten lees je alleen als je aan dat onderwerp werkt (zie de naslagtabel onderaan).
 Bij tegenspraak geldt deze volgorde: wat de eigenaar zelf zegt → dit document → `AGENTS.md` → de rest.
 
+**Actuele eigenaarbrief 31-12-2026:** [Softwarefabriek-productacceptatie, teams, Porstok en ontwerpworkflow](werkwijze/EIGENAAR-31-12.md). Lees die voor launcher/werkploeg/JobHunter of managerwerk; losse technische previews zijn niet het eindproduct.
+
 Laatst bijgewerkt: 22-12-2026, door Claude, met akkoord van de eigenaar.
 
 **Claude is weg tot ongeveer 3-1-2027. Neem je als manager over, ga dan meteen naar [OVERNEMEN.md](apps/hey-lola/OVERNEMEN.md).**
