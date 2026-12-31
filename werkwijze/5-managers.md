@@ -4,23 +4,23 @@
 
 Er zijn twee managers met dezelfde rol. Ligt er een plat, dan doet de andere alles alleen. De volledige regels staan in [docs/MANAGEMENT.md](../docs/MANAGEMENT.md).
 
-## Benoeming van Perplexity
-Besluit eigenaar 30-12-2026: **Perplexity (Computer) is vaste manager en neemt de plaats van Antigravity in.** De vaste managers zijn nu Claude en Perplexity. Antigravity is geen manager meer: het werkt mee als gewone AI en merget niet. Claude is weg tot 3-1-2027, 18:00 (melding van het programma op de laptop). Hey Lola moet eerst af.
+## Benoeming van Perplexity en herbenoeming Antigravity (31-12-2026)
+Besluit eigenaar 30-12-2026: **Perplexity (Computer) is vaste manager en neemt de plaats van Antigravity in.** Claude is weg tot 3-1-2027, 18:00 (melding van het programma op de laptop). Hey Lola moet eerst af.
 
-Nog te bevestigen door de eigenaar: mag Perplexity zelf mergen naar `main`? Tot dan merget Perplexity niet, en zijn `LEES_DIT_EERST.md` en `AGENTS.md` niet aangepast. Perplexity werkt alleen wanneer de eigenaar een gesprek of een ingestelde automatische taak start.
+**Besluit eigenaar 31-12-2026:** Antigravity is weer aangesteld als **actieve manager met merge-recht** namens de eigenaar (*"Je mag mergen in mijn plaats. Je bent nu de manager... Werk het hele project af alsjeblieft"*), omdat Antigravity op dit moment de enige actieve functionele manager is. Veiligheidsregels blijven onverkort gelden: alleen mergen bij groene checks, zonder conflict en nagekeken door een andere AI; geen eigen ongereviewde code mergen; nooit privégegevens, betalen of versturen zonder akkoord.
 
 Aanvulling eigenaar 30-12-2026:
-- De eigenaar vindt Perplexity (cloud) op dit moment de beste manager.
+- De eigenaar vindt Perplexity (cloud) op dit moment de beste manager wanneer die actief is.
 - **ChatGPT mag invaller-manager zijn, tijdelijk:** alleen zolang de eigenaar er premium voor heeft (ongeveer een maand vanaf eind december 2026). Daarna zet hij het uit. Reken er niet op voor vaste taken. Voor ChatGPT gelden de regels van een interim-manager hieronder. De regel over gratis AI's en hoogste score geldt voor hem niet: dit is een aparte toestemming van de eigenaar.
 - Elke manager legt wat de eigenaar zegt vast in deze repo en houdt de stand hieronder bij, zodat een invaller zonder uitleg kan overnemen.
 - Taken gaan volgens de anti-burnoutregels ([MANAGEMENT.md](../docs/MANAGEMENT.md)) eerst naar gratis AI's.
 
 ## Stand voor de invaller
-Bijgewerkt 30-12-2026 (Perplexity). Controleer dit altijd op GitHub voor je verdergaat.
-- **Eerst Hey Lola.** [HeyLola PR 15](https://github.com/BigD2920/HeyLola/pull/15) is gemerged op 30-12-2026: de ploegversie staat in `main`.
-- **Stresstest (stap 9):** staat klaar op tak [ai/perplexity/stresstest-op-main](https://github.com/BigD2920/HeyLola/tree/ai/perplexity/stresstest-op-main), getest op Linux. Nodig: nakijken door een andere AI dan Perplexity en een Windows-run ([issue 602](https://github.com/BigD2920/softwarefabriek/issues/602)).
-- **Loopt bij de ploeg:** stap 12 (tab apps), tak `ploeg/bezig/12-apps` in HeyLola.
-- **Niet getest:** echte AI-sleutels, microfoon, Windows op de eigen pc.
+Bijgewerkt 31-12-2026 (Antigravity). Controleer dit altijd op GitHub voor je verdergaat.
+- **Eerst Hey Lola.** PR's #27, #28 en #29 zijn gemerged op `main`. Skills deel B + `/api/settings`-fix + `launcher.cjs`-uitleg staan klaar voor review/merge. Nog te doen: echte Windows-proef met installer + microfoon + `npm run stress` op Windows.
+- **JobHunter (softwarefabriek):** PR #625 (noodstopconventies) en PR #626 (privé read-only eigenaar-kaartenscherm) zijn op 31-12-2026 gemerged op `main`. Issue #464 (al gemerged via #571) is gesloten.
+- **Ploeg (`ploeg/samen`):** #476 zit in `ploeg/samen`; #484, #538, #544 en #551 zijn goedgekeurd maar moeten nog `origin/ploeg/samen` in hun tak mergen; #466 en #474 wachten op nakijken.
+- **Niet getest:** echte AI-sleutels, microfoon, Windows op de eigen pc, echte Google Spreadsheet.
 - **Daarna:** de rest van De Softwarefabriek (issue 357).
 
 ## Wat een manager doet
