@@ -1,0 +1,57 @@
+# Taakverdeling: welk werk naar welke AI
+
+Voorstel van Perplexity (manager), 30-12-2026. Bouwt voort op [agenten.md](agenten.md) en [ploegen.md](ploegen.md). Eigenaar beslist; managers passen dit aan na elke proefronde.
+
+## 1. Anti-burnout eerst
+De managers (Claude en Perplexity) zijn het duurste en schaarste deel van de fabriek. Daarom:
+1. **Een manager voert alleen zelf uit** als het (a) belangrijk en onomkeerbaar is, (b) korter is dan het uitschrijven, of (c) een nakijkbeurt is.
+2. **Al het andere wordt een taakkaart** (issue met label `ai-task`, zie §3) voor een uitvoerder.
+3. **Een manager leest kort:** samenvattingen en diffs, geen volledige logs. Lange lijsten via een script.
+4. **Limiet in zicht:** geen nieuw werk, overdracht in de repo, de andere manager of de beste beschikbare uitvoerder neemt over.
+5. **Claude is volgens de eigenaar nog ongeveer 4 dagen weg (schatting).** Niets wacht op Claude; samenwerking met Claude pas als hij echt meedoet in een PR of issue.
+
+## 2. Routering per soort werk
+"Bewezen" betekent: getest in deze fabriek. Dat is voor **geen enkele** rij nog zo. De kolom "Waarom" geeft openbare benchmarks (december 2026), die zeggen iets over het model, niet over het abonnement of de instellingen van de eigenaar.
+
+| Soort werk | Eerste keuze | Reserve | Waarom (bron, nog niet getest hier) |
+|---|---|---|---|
+| Moeilijke code, meerdere bestanden | Claude Code, Codex | Copilot CLI, Agy (Antigravity) | Terminal-Bench 4.1 (dec 2026): Copilot, Claude Code, Codex en Antigravity CLI aan de top |
+| Gewone codetaak met duidelijke "klaar als" | Kiro, Agy, Kilo Code | OpenHands, Goose, Qwen Code | Spreiden over aparte limieten |
+| Kleine fix, tekst, config | Kilo Code, Crush, Aider | Ollama (lokaal) | Goedkoop, kort |
+| Nakijken | Een AI van een **andere familie** dan de bouwer (bv. Qwen of Kimi na Claude/OpenAI) | Continue | Regel uit `skills/manager/SKILL.md` |
+| Beelden, ontwerpen, mock-ups | Gemini (app of Google AI Studio) en ChatGPT | Copilot-app | Zie §2a |
+| Dia's, grafieken, documenten met beeld | Gemini | ChatGPT | Nano Banana 3 leidt hier volgens BenchLeader |
+| Zoeken en uitzoeken | Perplexity, Gemini | ChatGPT | |
+| Denktank, kritiek | Pi, Kimi, gratis modellen | Ollama | Goedkoop, andere blik |
+| Privézaken die niet online mogen | Ollama (lokaal, `qwen3.5:9b`) | geen | Blijft op de laptop |
+
+### 2a. Is Gemini goed voor grafisch werk?
+Uitgezocht in plaats van aangenomen (bronnen 30-12-2026):
+- Google's beeldmodel **Nano Banana 3** (8-12-2026) staat in de top 10 van de grote ranglijsten, maar **niet bovenaan**: OpenAI's GPT Image 2.5/2.6 leidt ([LMArena via Benchmark Almanac](https://www.benchmarkalmanac.com/benchmarks/lmarena-text-to-image/), [BenchLeader](https://www.benchleader.com/leaderboards/image-generation)).
+- Gemini wint wel bij **dia's, grafieken en documenten** en bij **mensen en anatomie** ([BenchLeader](https://www.benchleader.com/leaderboards/image-generation)).
+- Nano Banana 3 is volgens [The AI Rankings](https://theairankings.com/best-ai-image-generator/) **gratis in de Gemini-app**; GPT Image 2.6 zit ook in gratis ChatGPT.
+- **Conclusie:** Gemini is een goede, gratis keuze voor grafisch werk, vooral voor dia's, schema's en ontwerpen. Voor de mooiste losse beelden eerst ook ChatGPT proberen. Welke versie het schoolaccount geeft, is niet nagekeken.
+
+## 3. Een taak goed opdelen (taakkaart)
+Elke taak voor een uitvoerder bevat:
+- **Soort werk** (een rij uit §2) en **voorgestelde AI** + reserve.
+- **Doel** in één zin, **wat er al is**, **welke bestanden mogen**, **wat verboden is**.
+- **Klaar als:** meetbaar (test groen, scherm toont X).
+- **Maat:** hoogstens ongeveer 400 regels of 1 uur; groter = splitsen.
+- **Afhankelijk van:** welke taak eerst klaar moet.
+Na twee mislukte pogingen: taak splitsen of herschrijven, niet nog eens uitdelen.
+
+## 4. Proefronde (eerst te doen)
+Elke AI uit groep A van `agenten.md` krijgt één kleine, gratis taak van dezelfde soort. Uitkomst in een tabel: werkt / werkt niet / limiet / tijd. Pas dan wordt "eerste keuze" in §2 **bewezen**. De eigenaar start de AI's; geen betaalde stappen.
+
+## 5. Doelarchitectuur: dit draait straks in Hey Lola
+| Onderdeel | Nu (werkt) | Straks in Hey Lola (te bouwen) | Stap in BOUWPLAN |
+|---|---|---|---|
+| Taak aanmaken | Manager schrijft een issue | Eigenaar zegt het tegen Lola; Lola maakt de taakkaart | 4, 5 |
+| Taak toewijzen | Manager kiest met §2 | Lola kiest met deze tabel en de scores | 5, 8 |
+| AI starten | Eigenaar start hem (of Orchestrator) | Lola start hem via Orchestrator, na bevestiging | 1, 5 |
+| Wie is bezig of op? | Sitrep en `porren.cjs` | Meekijkscherm in Lola | 7 |
+| Nakijken | Andere AI via PR | Lola wijst automatisch een andere familie aan | 5 |
+| Goedkeuren | Eigenaar of manager op GitHub | Met de stem, nadat Lola voorlas wat en naar wie | 4 |
+| Gsm | Niet beschikbaar | Gsm-app | 10 |
+Niets in de rechterkolom werkt al. Zet dit document niet om in code zonder een eigen taak per stap.
