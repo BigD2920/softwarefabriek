@@ -1,6 +1,6 @@
 # Hey Lola — managers, invaller en de Citrep
 
-Datum: 28-12-2026. Dit is de kern van Diego's vraag: **altijd twee managers, en daarna een werkvolg.**
+Datum: 28-12-2026. Dit is de kern van de vraag van de eigenaar: **altijd twee managers, en daarna een werkvolg.**
 
 ## 1. De twee stoelen
 
@@ -28,11 +28,11 @@ Lola merkt het aan de aanroep:
 |---|---|---|
 | Exitcode 0 en antwoord | werkt | normaal |
 | Fout met "quota", "limit", "usage", "429", "credit" | op | stoel leeg, cooldown 6 u |
-| Fout met "login", "auth", "401" | niet ingelogd | stoel leeg, melding aan Diego |
+| Fout met "login", "auth", "401" | niet ingelogd | stoel leeg, melding aan de eigenaar |
 | Timeout (120 s) | traag of vast | 1× opnieuw; dan stoel leeg, cooldown 1 u |
-| CLI niet gevonden | niet geïnstalleerd | stoel leeg, melding aan Diego |
+| CLI niet gevonden | niet geïnstalleerd | stoel leeg, melding aan de eigenaar |
 
-Daarnaast de **eigen teller**: aantal manager-aanroepen per dag en week (`manager_calls`). In Instellingen kiest Diego een zachte grens. Bij 80%: waarschuwing. Bij 100%: manager alleen nog voor riskant werk; de rest via invaller. Het scherm toont eerlijk: "Eigen telling — het echte tegoed kan Lola niet zien."
+Daarnaast de **eigen teller**: aantal manager-aanroepen per dag en week (`manager_calls`). In Instellingen kiest de eigenaar een zachte grens. Bij 80%: waarschuwing. Bij 100%: manager alleen nog voor riskant werk; de rest via invaller. Het scherm toont eerlijk: "Eigen telling — het echte tegoed kan Lola niet zien."
 
 ## 2. De werkvolg (vast)
 
@@ -44,20 +44,20 @@ Daarnaast de **eigen teller**: aantal manager-aanroepen per dag en week (`manage
                  → gratis workers: VOER UIT (parallel waar kan)
                  → stoel 1 of 2: KEUR GOED / AANPASSEN (1 regel reden)
                  → Lola: ANTWOORD in spraak + op scherm
-4. Riskante stap → goedkeuringskaart → wacht op klik van Diego
+4. Riskante stap → goedkeuringskaart → wacht op klik van de eigenaar
 5. Altijd        → jury geeft scores → Citrep bijgewerkt
 ```
 
 Spelregels om managers zuinig te gebruiken:
 
 - Een manager krijgt **nooit** het bulkwerk. Alleen plan, verdeling, review, eindcontrole of iets riskants.
-- **Maximaal 3 manager-aanroepen** per opdracht in versie 1. Meer nodig? Vraag het eerst aan Diego.
+- **Maximaal 3 manager-aanroepen** per opdracht in versie 1. Meer nodig? Vraag het eerst aan de eigenaar.
 - Is een taak simpel? Dan komt er geen manager aan te pas.
 - Manager-antwoorden zijn kort en vast van vorm (plan = genummerde stappen, max 8; review = "GOED" of "AANPASSEN" + 1 regel).
 
 ## 3. Hoe Lola een manager aanroept
 
-- Via de **lokale CLI met Diego's login**: Claude Code (`claude`) en Antigravity (`agy`). Zo gebruikt het zijn abonnement en geen betaalde API-sleutel. **Onzeker of dit voor beide mag en werkt** (voorwaarden en techniek). Test het in T3.1 en noteer het.
+- Via de **lokale CLI met de login van de eigenaar**: Claude Code (`claude`) en Antigravity (`agy`). Zo gebruikt het zijn abonnement en geen betaalde API-sleutel. **Onzeker of dit voor beide mag en werkt** (voorwaarden en techniek). Test het in T3.1 en noteer het.
 - Nooit via een betaalde API-sleutel.
 - Commando's, prompts en timeouts staan in `config/managers.yaml`.
 - Geen shell-injectie: vaste argumentenlijst, geen `shell=True`, invoer als apart argument of via stdin.
@@ -103,7 +103,7 @@ Spelregels om managers zuinig te gebruiken:
 
 - Elke 6 u (instelbaar), alleen als de pc aan staat, Lola niet in gesprek is, en tussen 07:00 en 23:00.
 - Eén korte gratis oefenvraag (bv. "Leg uit wat een mug is, in 2 zinnen" of een klein codevraagje). 3 AI's antwoorden, 2 andere beoordelen.
-- Max 3 rondjes per dag. Telt mee in de ledger. Zo verandert de ranglijst ook als Diego niets vraagt.
+- Max 3 rondjes per dag. Telt mee in de ledger. Zo verandert de ranglijst ook als de eigenaar niets vraagt.
 
 **Eerlijkheid:**
 
@@ -112,14 +112,14 @@ Spelregels om managers zuinig te gebruiken:
 
 ## 4b. Eerlijk scoren: voorkeur en platte cijfers eruit (beslist 28-12)
 
-Diego: "het moet wel eerlijk zijn; ze mogen elkaar geen voorkeursscore geven of altijd dezelfde score." Zo dwingen we dat af (taak T3.10):
+De eigenaar: "het moet wel eerlijk zijn; ze mogen elkaar geen voorkeursscore geven of altijd dezelfde score." Zo dwingen we dat af (taak T3.10):
 
 1. **Ijkvragen.** 10 vaste oefenvragen met een bekend goed antwoord (3 goed, 3 half, 3 fout, 1 leeg). Elke beoordelaar krijgt af en toe zo'n vraag. Zo meten we of hij streng of mild is en of hij foute antwoorden herkent.
 2. **Jury-kwaliteit wegen.** Per beoordelaar houden we bij: gemiddelde, spreiding, hoe vaak hij hetzelfde cijfer geeft, hoe vaak hij afwijkt van de andere beoordelaar. Te mild, te streng of te vlak → zijn score telt half of niet mee (gewicht 0,5 of 0) en er staat een waarschuwing.
 3. **Geen platte cijfers.** Geeft een jury 3× hetzelfde cijfer voor één kandidaat, dan moet hij een korte reden plus één concreet punt geven. Anders telt de score niet.
 4. **Rotatie.** Dezelfde beoordelaar beoordeelt dezelfde kandidaat max 2× per week. Over tijd minstens 3 verschillende beoordelaars per kandidaat.
 5. **Blind en familie uit.** Modelnamen verborgen, volgorde willekeurig, nooit hetzelfde model of dezelfde familie als de kandidaat (zoals in §4).
-6. **Harde feiten wegen mee.** Snelheid (gemeten ms), mislukkingen/timeouts, en of het antwoord aangepast moest worden (manager zei "AANPASSEN" of Diego klikte "fout"). Voorstel gewicht: **jury 60% · harde feiten 25% · duim van Diego 15%**. Aanpasbaar in `config/providers.yaml`.
+6. **Harde feiten wegen mee.** Snelheid (gemeten ms), mislukkingen/timeouts, en of het antwoord aangepast moest worden (manager zei "AANPASSEN" of de eigenaar klikte "fout"). Voorstel gewicht: **jury 60% · harde feiten 25% · duim van de eigenaar 15%**. Aanpasbaar in `config/providers.yaml`.
 7. **Voorkeur opsporen.** Geeft beoordelaar X kandidaat Y steeds veel hoger dan andere beoordelaars (verschil > 1,5 punt), dan krijgt die combinatie minder gewicht en verschijnt een waarschuwing ("jury X lijkt mild voor Y").
 8. **N/B mag.** Een AI met minder dan 5 oordelen staat op "nog niet beoordeeld", nooit op een verzonnen score.
 

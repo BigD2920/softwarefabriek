@@ -3,7 +3,7 @@
 > **Let op (28-12-2026):** de app is gebouwd in Node en TypeScript, in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola). De Python-techniek hieronder is achterhaald; bouw geen tweede versie. Stand en vrije taken: [README.md](README.md).
 
 Dit is een aanvulling op `02-STAPPEN.md` en `02b-STAPPEN-FASE-5-7.md`. Zelfde afspraken en werkwijze.
-Datum: 28-12-2026. Beslissing Diego: zie `BESLISSINGEN.md` nrs. 14–16.
+Datum: 28-12-2026. Beslissing van de eigenaar: zie `BESLISSINGEN.md` nrs. 14–16.
 
 - **T2.10** hoort bij fase 2 (scherm).
 - **T3.10 en T3.11** horen bij fase 3 (Citrep en scherm).
@@ -45,10 +45,10 @@ Datum: 28-12-2026. Beslissing Diego: zie `BESLISSINGEN.md` nrs. 14–16.
 ### T2.10 — Mic-knop en ontwerp 3 (look)
 - **Doel:** de microfoonknop mooi en strak maken; ontwerp 3 als startpunt voor de look.
 - **Hangt af van:** T2.4 (spraaklus), T2.7 (thema's).
-- **Bestanden:** `web/app.js`, `web/style.css`, `web/index.html`, eventueel `docs/ontwerp/` (beelden van Diego).
+- **Bestanden:** `web/app.js`, `web/style.css`, `web/index.html`, eventueel `docs/ontwerp/` (beelden van de eigenaar).
 - **Stappen:**
-  - **Startpunt:** ontwerp 3 van Diego's voorbeeld (Google Sites). De beelden staan nog niet in de repo; vraag ze aan Diego of haal ze uit `files/` zodra hij ze uploadt. Tot dan de basislook uit `08`.
+  - **Startpunt:** ontwerp 3 van het voorbeeld van de eigenaar (Google Sites). De beelden staan nog niet in de repo; vraag ze aan de eigenaar of haal ze uit `files/` zodra hij ze uploadt. Tot dan de basislook uit `08`.
   - **Mic-knop (richtlijn):** één ronde knop, plat icoon (lijntekening, geen 3D/gradient), zachte accentkleur van het thema, duidelijke labeltjes eronder. Standen: rust (stil), luistert (dunne ring die ademt, niet knipperen), denkt (kleine stip), spreekt (ring). Drukken = praten; nog eens = stoppen. Op de telefoon groot en goed te raken (min. 56 px). Contrast ≥ 4,5:1; ook met toetsenbord te bedienen (spatiebalk) en met schermlezer ("Praten, knop").
   - Neem ontwerp 3 over waar het kan (kleuren, ronding, typografie) zonder de leesbaarheid of de thema's te breken.
-- **Klaar als:** test: knopstanden kloppen bij luisteren/denken/spreken; toetsenbord werkt. Schermafbeelding van de knop in de 4 standen (rust, luistert, denkt, spreekt) in `docs/bewijs/`. **Wacht op de beelden van Diego voor het definitieve uiterlijk.**
+- **Klaar als:** test: knopstanden kloppen bij luisteren/denken/spreken; toetsenbord werkt. Schermafbeelding van de knop in de 4 standen (rust, luistert, denkt, spreekt) in `docs/bewijs/`. **Wacht op de beelden van de eigenaar voor het definitieve uiterlijk.**
 - **Maat:** S/M.
