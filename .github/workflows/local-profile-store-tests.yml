@@ -13,10 +13,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Resolve first isolated dependency lock for review
-        if: ${{ hashFiles('launcher/local-profile-store/Cargo.lock') == '' }}
-        run: |
-          cargo generate-lockfile --manifest-path launcher/local-profile-store/Cargo.toml
-          cat launcher/local-profile-store/Cargo.lock
       - name: Actual isolated Rust and SQLite tests
         run: cargo test --locked --manifest-path launcher/local-profile-store/Cargo.toml
