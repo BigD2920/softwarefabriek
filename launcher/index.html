@@ -2,9 +2,10 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0B1220">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<link rel="manifest" href="./manifest.webmanifest">
 <title>De Softwarefabriek</title>
 <style>
 :root{color-scheme:dark;--bg:#0B1220;--kaart:#16213A;--rand:#22304D;--tekst:#E8EDF7;--zacht:#93A4C3;--teal:#2DD4BF;--violet:#8B7CF6;--wacht:#FBBF24}
@@ -30,6 +31,9 @@ footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--zacht
 dialog{width:min(92vw,460px);border:1px solid var(--rand);border-radius:18px;background:var(--kaart);color:var(--tekst);padding:22px}dialog::backdrop{background:#0009}
 dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4px;padding:0 14px;border-radius:12px;border:1px solid var(--rand);background:var(--bg);color:inherit;font:inherit}
 .rij{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.fout{color:var(--wacht);min-height:24px;margin:0}
+main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}dialog{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+#gsm-terug{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--rand);background:var(--kaart);color:var(--tekst);font:inherit;cursor:pointer;z-index:10;box-shadow:0 4px 16px #0004}
+#gsm-terug[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -48,6 +52,7 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
     <span id="melding" role="status"></span>
   </footer>
 </main>
+<button id="gsm-terug" type="button" hidden>← Mijn apps</button>
 <dialog id="venster" aria-labelledby="titel">
   <form method="dialog">
     <h2 id="titel"></h2>
@@ -73,6 +78,7 @@ dialog h2{margin:0 0 6px}dialog input{width:100%;min-height:46px;margin:12px 0 4
     <button class="knop" value="sluit" formnovalidate>Sluiten</button>
   </form>
 </dialog>
+<script type="module" src="gsm.mjs"></script>
 <dialog id="privevenster" aria-labelledby="privetitel">
   <form method="dialog">
     <h2 id="privetitel">App toevoegen</h2>
