@@ -4,7 +4,7 @@ bijdragen en peer-reviews blijft **docs/sitrep/sitrep.json**, gegenereerd door
 scripts/sitrep.mjs. De module bezit geen ledger, schrijft geen review en start
 geen AI, opdracht, netwerkverzoek of apparaatverbinding.
 
-- Schema v1, maximaal 512 Ki tekens; volledige relevante projectie of expliciet
+- Schema v1, maximaal 512 KiB UTF-8; volledige relevante projectie of expliciet
   onbeschikbaar. Alleen score-, bijdrage-, review- en fair-scorevelden worden
   getoond. Onbekend is N/B, geen nulscore. Geen link of HTML uit de bron geopend.
 - Momentopname generatedAt en fair.factsAt zijn zichtbaar. De UI noemt feiten
@@ -25,10 +25,23 @@ geen AI, opdracht, netwerkverzoek of apparaatverbinding.
 Native mount-contract: bundel sitrep-kern.mjs, sitrep-weergave.mjs,
 sitrep.css en exact de openbare canonieke SITREP-momentopname. De host kan
 de bron vooraf valideren via leesSitrep(raw), dat een frozen projectie of
-null teruggeeft. Monteer monteerSitrep(root,{snapshot: raw}); bij wisselen
+null teruggeeft. Monteer monteerSitrep(root,{snapshot: raw, inventory: optioneleInventaris}); bij wisselen
 van tab view.destroy(). CSS is scoped op .sf-sitrep.
 
 Test: node --test launcher/tests/werkploeg-sitrep-kern.test.mjs launcher/tests/werkploeg-sitrep-weergave.test.mjs.
 Browser/native integratie en echte toestelstatus worden buiten dit geïsoleerde
 contract getest. Geen verandering aan bestaande dashboard, native packager of
 canonieke SITREP-publicatie.
+
+
+Optionele toestelbron (pas meeverpakken na goedgekeurde merge van de eigen
+bron-PR): werkwijze/toestel-inventaris.json, schema v1, maximaal 32 KiB UTF-8.
+leesToestelInventaris(raw) geeft gevalideerde projectie of null. De twee
+waarnemingen tonen aantallen toen geresolveerde commando's, geregistreerde
+sessies, tijdprecisie en eventueel één historisch verzendbewijs. De aantallen
+worden niet als huidige installatie of actieve AI's gepresenteerd; iedere
+sessiestatus is uitdrukkelijk toen waargenomen, beschikbaarheid onbekend, geen
+precies quotum/resultaat/facturering. De prijsbron-URL wordt niet geprojecteerd.
+Ontbrekende/ongeldige bron toont een lege eerlijke toestand, geen fictieve
+apparaten. De bron-test wordt expliciet overgeslagen zolang de afzonderlijke
+goedgekeurde bron ontbreekt; synthetische schema/DOM-tests blijven actief.
