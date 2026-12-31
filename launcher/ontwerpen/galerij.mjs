@@ -11,6 +11,7 @@ const v=n=>Number.isSafeInteger(n)&&n>0&&n<=LIMIET.versie;
 const px=n=>Number.isSafeInteger(n)&&n>0&&n<=LIMIET.pixels;
 const key=r=>[r.appId,r.candidateId,r.version].join(":");
 const title=r=>r.candidateId.replace(/^r\d+-\d+-/,"").split("-").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
+const labelFor=r=>title(r)+" · "+r.appId+" · "+r.roundId+" · "+r.candidateId+" · v"+r.version;
 
 // Defense in depth: verify the small core projection before calling even the
 // injected trusted resolver. No arbitrary paths, URLs or content from manifests.
@@ -174,7 +175,7 @@ export function maakGalerij(container,{catalogus,beeldResolver,opslag=null}={}){
     function updateFavorite(){
       const on=!!voorkeurVoor(local,ref)?.favoriet;fav.textContent=on?"★ Favoriet":"☆ Favoriet";fav.setAttribute("aria-pressed",String(on));
     }
-    fav.setAttribute("aria-label","Favoriet: "+title(ref)+" v"+ref.version);updateFavorite();
+    fav.setAttribute("aria-label","Favoriet: "+labelFor(ref));updateFavorite();
     const cmp=button(compared.has(key(ref))?"Gekozen":"Vergelijk",()=>{
       if(compared.has(key(ref)))compared.delete(key(ref));
       else if(compared.size===2){say("Vergelijk maximaal twee ontwerpen; verwijder eerst een keuze.");return;}
@@ -182,14 +183,14 @@ export function maakGalerij(container,{catalogus,beeldResolver,opslag=null}={}){
       // Re-render list and compare; restore focus to the same action.
       render({k:key(ref),action:"compare"});
     });
-    cmp.setAttribute("aria-label","Vergelijk "+title(ref)+" v"+ref.version);
+    cmp.setAttribute("aria-label","Vergelijk "+labelFor(ref));
     cmp.setAttribute("aria-pressed",String(compared.has(key(ref))));
     actions.append(fav,cmp);card.append(actions);
     const fieldset=e("fieldset",null,"og-ratings");fieldset.append(e("legend","Jouw beoordeling (1–5)"));
     const editors=[];
     for(const [k,label] of DIMENSIES){
       const l=e("label");l.append(e("span",label));
-      const s=e("select");s.setAttribute("aria-label",label+" voor "+title(ref)+" v"+ref.version);
+      const s=e("select");s.setAttribute("aria-label",label+" voor "+labelFor(ref));
       for(const val of ["","1","2","3","4","5"]){const o=e("option",val||"—");o.value=val;s.append(o);}
       s.value=pref?.scores[k]??"";
       s.addEventListener("change",()=>{
@@ -200,7 +201,7 @@ export function maakGalerij(container,{catalogus,beeldResolver,opslag=null}={}){
     }
     card.append(fieldset);
     const l=e("label",null,"og-choice");l.append(e("span","Voorkeur"));
-    const sel=e("select");sel.setAttribute("aria-label","Voorkeur voor "+title(ref)+" v"+ref.version);
+    const sel=e("select");sel.setAttribute("aria-label","Voorkeur voor "+labelFor(ref));
     for(const [val,name] of KEUZES){const o=e("option",name);o.value=val;sel.append(o);}
     sel.value=pref?.keuze??"";
     sel.addEventListener("change",()=>{
@@ -212,7 +213,7 @@ export function maakGalerij(container,{catalogus,beeldResolver,opslag=null}={}){
       if(onlyFav){render();favoriteToggle.focus();return;}
       updateFavorite();for(const [s] of editors)s.value="";sel.value="";updateCompareRatings();
     },"og-reset");
-    card.append(reset);
+    reset.setAttribute("aria-label","Wis voorkeur voor "+labelFor(ref));card.append(reset);
     if(restore?.k===key(ref)&&restore?.action==="compare")focusNext=cmp;
     return card;
   }
