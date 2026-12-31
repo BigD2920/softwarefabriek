@@ -33,6 +33,7 @@ test("exact installed package family MSI selected, Android stable certificate/ve
   blocked(check(manifest(),{...android(),androidSignerSha256:"d".repeat(64)}),"android-continuity");
   blocked(check(manifest(),{...android(),androidVersionCode:2,floorAndroidVersionCode:2}),"android-continuity");
   blocked(check(manifest(),{...android(),floorAndroidVersionCode:2}),"trusted-state");
+  blocked(check(manifest(),{...android(),floorSequence:2,floorVersion:"0.1.1",floorAndroidVersionCode:1}),"trusted-state");
   blocked(check(manifest(),{...android(),installation:"debug-preview"}),"trusted-state");
 });
 test("unsigned, corrupted, wrong pin, noncanonical base64 and oversized manifest denied",()=>{
@@ -58,6 +59,7 @@ test("no rollback, freeze/replay, same-version promotion or clock rollback",()=>
   blocked(check({...m,sequence:3},s),"rollback-or-replay");blocked(check({...m,sequence:1}),"rollback-or-replay");
   const newer=manifest();newer.version="0.10.0";newer.tag="softwarefabriek-v0.10.0";newer.sequence=3;for(const a of newer.artifacts)a.name=a.name.replace("0.2.0","0.10.0");assert.equal(check(newer,s).status,"candidate");
   blocked(check(m,{...s,floorSequence:0}),"trusted-state");blocked(check(m,{...state(),floorVersion:"0.0.9"}),"trusted-state");
+  blocked(check(m,{...state(),floorSequence:2,floorVersion:"0.1.0"}),"trusted-state");
   blocked(check(m,state(),now-1001),"trusted-state");blocked(check(m,{...state(),lastCheckedAt:now+1}),"trusted-state");
 });
 test("time validity, strict UTC calendar, max 30-day lease and no expired release",()=>{

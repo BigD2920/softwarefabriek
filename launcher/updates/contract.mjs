@@ -52,9 +52,9 @@ function trustedState(s){
     typeof s.app!=="string"||!Object.hasOwn(APP,s.app)||s.packageId!==APP[s.app]||s.channel!=="stable"||!SLOTS.includes(slot(s))||
     s.installation!=="verified-stable"||!version(s.installedVersion)||!version(s.floorVersion)||
     !uint(s.installedSequence)||!uint(s.floorSequence)||s.floorSequence<s.installedSequence||
-    cmp(s.floorVersion,s.installedVersion)<0||(s.floorSequence===s.installedSequence&&s.floorVersion!==s.installedVersion)||
+    cmp(s.floorVersion,s.installedVersion)<0||(s.floorSequence===s.installedSequence?s.floorVersion!==s.installedVersion:cmp(s.floorVersion,s.installedVersion)<=0)||
     !isHash(s.floorManifestSha256)||!uint(s.lastCheckedAt))return false;
-  return s.platform==="android"?isHash(s.androidSignerSha256)&&uint(s.androidVersionCode)&&s.androidVersionCode<=2100000000&&uint(s.floorAndroidVersionCode)&&s.floorAndroidVersionCode>=s.androidVersionCode&&s.floorAndroidVersionCode<=2100000000&&(s.floorSequence!==s.installedSequence||s.floorAndroidVersionCode===s.androidVersionCode):s.androidSignerSha256===null&&s.androidVersionCode===null&&s.floorAndroidVersionCode===null;
+  return s.platform==="android"?isHash(s.androidSignerSha256)&&uint(s.androidVersionCode)&&s.androidVersionCode<=2100000000&&uint(s.floorAndroidVersionCode)&&s.floorAndroidVersionCode>=s.androidVersionCode&&s.floorAndroidVersionCode<=2100000000&&(s.floorSequence===s.installedSequence?s.floorAndroidVersionCode===s.androidVersionCode:s.floorAndroidVersionCode>s.androidVersionCode):s.androidSignerSha256===null&&s.androidVersionCode===null&&s.floorAndroidVersionCode===null;
 }
 const denied=reason=>Object.freeze({status:"blocked",reason,installAuthorized:false});
 /** The host MUST obtain immutable per-app trusted public pin and durable
