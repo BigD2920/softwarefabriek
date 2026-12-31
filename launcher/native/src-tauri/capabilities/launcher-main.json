@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "launcher-main",
+  "description": "Alleen deze lokale, gebundelde launcher kan een gecontroleerd extern adres openen.",
+  "local": true,
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-open-external"
+  ]
+}

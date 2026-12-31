@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-02",
+  "candidateId": "r02-04-lounge-ink",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "8c8e3d7f11e26967ee1c8994a9a6a5c88371974b0bcc475ff9e56eb09cb8ae63",
+      "mediaType": "image/png",
+      "width": 1672,
+      "height": 941,
+      "panels": [
+        "mobile",
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "review": {
+    "privacy": "passed",
+    "privacyEvidence": "Beeld bevat fictieve vacatures en generieke UI; originele C2PA metadata gecontroleerd op account-/privédata. Alleen provider certificaatinformatie aangetroffen waar van toepassing.",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending"
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "identity-reference-copy",
+    "sourceName": "JobHunter concepten ronde 02 – D Lounge Ink",
+    "sourceSha256": "8c8e3d7f11e26967ee1c8994a9a6a5c88371974b0bcc475ff9e56eb09cb8ae63",
+    "missingMetadataReason": "Exacte backendmodelversie, bronprompt-/fixturehash en basiscommit niet vastgelegd in de oorspronkelijke proef. Kosten niet gemeten, geen aankoopactie uitgevoerd. Gebruiker gaf toestemming geselecteerde beelden in eigen repo te bewaren. Geen licentieclaim."
+  },
+  "inspiredBy": [
+    {
+      "candidateId": "r01-08-focus",
+      "version": 1,
+      "sha256": "ec0f70df39c183f47ec26ecfc53d75277cf7f593b11fa7e992845bb034607995"
+    },
+    {
+      "candidateId": "r01-09-zine",
+      "version": 1,
+      "sha256": "faf55ceef5c2298796223170ea1ce61c0276458575390e6fbf4fa8395a9cf0e9"
+    },
+    {
+      "candidateId": "r01-17-lolas-lounge",
+      "version": 1,
+      "sha256": "6e666b46627763788380b337bfaf33e4c09665da9db37c53bb690617eb40def0"
+    }
+  ],
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "selected-reference",
+  "selectionFeedback": "Opgenomen in gekozen themapakket A–D; #08 Focus, #09 Zine en #17 Lola’s Lounge.",
+  "themeDirectionApproved": {
+    "state": "approved",
+    "scope": "Wisselbare thema-interface in instellingen van JobHunter, huidige beveiligde alleen-lezen koppeling behouden",
+    "liveWriteOrSendApproved": false
+  },
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build",
+    "note": "Dit is inspiratiebeeld, niet de geteste codeversie; afzonderlijke implementatie-PR vereist."
+  }
+}

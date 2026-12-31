@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-01",
+  "candidateId": "r01-04-folio",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "google-ai-studio",
+  "model": "gemini-nano-banana-3",
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "8fe582fc87dfe1a27edee552a536ede6172cabf64c047c0395c2a1ceef218e90",
+      "mediaType": "image/png",
+      "width": 516,
+      "height": 1160,
+      "panels": [
+        "mobile"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "review": {
+    "privacy": "passed",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending",
+    "privacyEvidence": "Visuele controle geselecteerd origineel paneel: uitsluitend fictieve vacatures en generieke ontwerpvoorbeelden, geen echte accountgegevens, geheime sleutels, trackerlinks of persoonsgegevens."
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "pixel-preserving-panel-extraction",
+    "sourceName": "JobHunter concepten ronde 01 – optie 04 Folio",
+    "sourceSha256": "7e2129004edfedc61033d062c3b2b88819566498766d7c9e80c3cd266b6ae90a",
+    "missingMetadataReason": "Bronbeeld uit conceptwedstrijd, geen exacte vastgelegde bronprompt-/fixturehash of basiscommit. Kosten niet gemeten; geen betaalactie uitgevoerd. Gebruiker gaf toestemming de gekozen beelden in eigen repo te bewaren. Geen licentieclaim.",
+    "sourceCrop": "516x1160+1630+320",
+    "providerMethod": "Google AI Studio browser, Nano Banana 3 (2K), Gemini Hydrogen conceptbrief"
+  },
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "selected-reference",
+  "selectionFeedback": "Warm papier, dossiers en typografie aantrekkelijk.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build"
+  }
+}

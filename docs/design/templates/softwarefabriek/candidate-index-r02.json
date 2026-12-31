@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "appId": "softwarefabriek",
+  "entries": [
+    {
+      "candidateId": "r02-21-portfolio",
+      "roundId": "ronde-02",
+      "version": 1,
+      "manifest": "r02-21-portfolio/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r02-22-atelierdossier",
+      "roundId": "ronde-02",
+      "version": 1,
+      "manifest": "r02-22-atelierdossier/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r02-23-lancering",
+      "roundId": "ronde-02",
+      "version": 1,
+      "manifest": "r02-23-lancering/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    }
+  ]
+}

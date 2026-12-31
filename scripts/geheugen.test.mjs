@@ -12,6 +12,7 @@ const {
   beslis,
   maakBewaker,
   isLokaalGesprek,
+  magLokaalSlapen,
   maakPlaats,
 } = createRequire(import.meta.url)('./ploeg/geheugen.cjs');
 
@@ -122,6 +123,7 @@ test('maakPlaats laat eerst de lokale AI slapen, dan stilstaande gesprekken een 
   assert.equal(isLokaalGesprek(sessies[1]), false);
 
   const uit = await maakPlaats({
+    toegestaan: true,
     krap: (vers) => bewaker.krap(vers),
     sessies,
     isBezig: (s) => s.bezig,
@@ -143,9 +145,11 @@ test('maakPlaats stopt niemand als een bezige AI pas op het laatste moment actie
   const s2 = { id: 's-2', h: 'opencode', n: 'opencode', bezig: false };
   const gestopt = [];
   const uit = await maakPlaats({
+    toegestaan: true,
     krap: () => true,
     sessies: [s, s2],
     isBezig: (x) => x.bezig,
+    magSlapen: () => true,
     laatSlapen: async (x) => {
       gestopt.push(x.id);
       if (x.id === 's-1') s2.bezig = true; // s-2 begint net aan werk
@@ -154,4 +158,51 @@ test('maakPlaats stopt niemand als een bezige AI pas op het laatste moment actie
   });
   assert.deepEqual(gestopt, ['s-1']);
   assert.equal(uit.krap, true);
+});
+
+test('maakPlaats doet standaard niets zonder expliciete toestemming (no-stop default) en faalt veilig bij fouten', async () => {
+  let lokaalAangeroepen = false;
+  const gestopt = [];
+  const sessies = [{ id: 's-1', h: 'kilocode', n: 'kilo', bezig: false }];
+
+  // Zonder toegestaan: true blijft het strikt read-only
+  const zonderOptIn = await maakPlaats({
+    krap: () => true,
+    sessies,
+    isBezig: () => false,
+    magSlapen: () => true,
+    slaapLokaal: async () => { lokaalAangeroepen = true; return true; },
+    laatSlapen: async (x) => { gestopt.push(x.id); return true; },
+  });
+  assert.equal(zonderOptIn.krap, true);
+  assert.equal(zonderOptIn.overgeslagen, 'geen-toestemming');
+  assert.equal(lokaalAangeroepen, false);
+  assert.deepEqual(gestopt, []);
+
+  // Als isBezig een fout gooit (onbekende status) -> fail-closed, nooit stoppen
+  const bijFout = await maakPlaats({
+    toegestaan: true,
+    krap: () => true,
+    sessies,
+    isBezig: () => { throw new Error('db niet leesbaar'); },
+    magSlapen: () => true,
+    laatSlapen: async (x) => { gestopt.push(x.id); return true; },
+  });
+  assert.equal(bijFout.krap, true);
+  assert.deepEqual(gestopt, []);
+});
+
+test('magLokaalSlapen weigert bij stale, onbekende, drukke of onbevoegde status (fail-closed)', () => {
+  const nu = Date.parse('2026-12-31T21:00:00Z');
+  const versVrij = { tijd: nu - 10_000, pauze: false, vraagLoopt: false };
+
+  assert.equal(magLokaalSlapen(versVrij, nu, false), false, 'zonder toestemming nooit');
+  assert.equal(magLokaalSlapen(versVrij, nu, true), true, 'vers en expliciet vrij met toestemming');
+  assert.equal(magLokaalSlapen({ tijd: nu - 65_000, pauze: false, vraagLoopt: false }, nu, true), false, 'stale status');
+  assert.equal(magLokaalSlapen({ tijd: nu + 5_000, pauze: false, vraagLoopt: false }, nu, true), false, 'toekomstige tijdstempel');
+  assert.equal(magLokaalSlapen({ tijd: nu - 10_000, pauze: false }, nu, true), false, 'vraagLoopt onbekend');
+  assert.equal(magLokaalSlapen({ tijd: nu - 10_000, pauze: false, vraagLoopt: true }, nu, true), false, 'vraag loopt');
+  assert.equal(magLokaalSlapen({ tijd: nu - 10_000, pauze: true, vraagLoopt: false }, nu, true), false, 'pauze actief');
+  assert.equal(magLokaalSlapen({ tijd: nu - 10_000, pauze: false, vraagLoopt: false, taak: '586' }, nu, true), false, 'actieve taak');
+  assert.equal(magLokaalSlapen(null, nu, true), false, 'lege status');
 });

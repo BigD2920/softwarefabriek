@@ -160,12 +160,46 @@ function isLokaalGesprek(s) {
   return LOKAAL.test(`${s?.h ?? ""} ${s?.n ?? ""}`);
 }
 
-// Laat stilstaande AI's één voor één slapen zolang het geheugen krap is: de lokale AI als eerste, bezige AI's nooit.
-async function maakPlaats({ krap, sessies = [], isBezig = () => false, magSlapen = () => true, laatSlapen, slaapLokaal, wacht } = {}) {
+const LOKAAL_VERS_MS = 60_000;
+
+// Fail-closed controle voor het loslaten van het lokale Ollama-model:
+// vereist expliciete toestemming, een verse tijdstempel en expliciet geen lopende vraag of taak.
+function magLokaalSlapen(status, nu = Date.now(), toegestaan = false) {
+  if (toegestaan !== true) return false;
+  if (!status || typeof status !== "object") return false;
+  if (!Number.isFinite(status.tijd) || !Number.isFinite(nu)) return false;
+  const leeftijd = nu - status.tijd;
+  if (leeftijd < 0 || leeftijd >= LOKAAL_VERS_MS) return false;
+  if (status.pauze === true) return false;
+  if (status.vraagLoopt !== false) return false;
+  if (status.bezig === true || Boolean(status.taak)) return false;
+  return true;
+}
+
+// Laat stilstaande AI's één voor één slapen zolang het geheugen krap is: alleen bij expliciete opt-in (`toegestaan: true`).
+// Zonder toestemming blijft deze functie strikt read-only en stopt ze niets. Bezige of onbekende AI's worden nooit gestopt.
+async function maakPlaats({
+  krap,
+  sessies = [],
+  isBezig = () => true,
+  magSlapen = () => false,
+  laatSlapen,
+  slaapLokaal,
+  wacht,
+  toegestaan = false,
+} = {}) {
   const gestopt = [];
   let lokaalGestopt = false;
   let nogKrap = Boolean(krap(true));
   if (!nogKrap) return { gestopt, lokaalGestopt, krap: false };
+  if (toegestaan !== true) return { gestopt, lokaalGestopt, krap: true, overgeslagen: "geen-toestemming" };
+
+  const veiligBezig = (x) => {
+    try { return Boolean(isBezig(x)); } catch { return true; }
+  };
+  const veiligMagSlapen = (x) => {
+    try { return Boolean(magSlapen(x)); } catch { return false; }
+  };
 
   if (slaapLokaal) {
     lokaalGestopt = Boolean(await slaapLokaal());
@@ -177,12 +211,12 @@ async function maakPlaats({ krap, sessies = [], isBezig = () => false, magSlapen
   }
 
   const kandidaten = sessies
-    .filter((x) => !isBezig(x) && magSlapen(x))
+    .filter((x) => !veiligBezig(x) && veiligMagSlapen(x))
     .sort((a, b) => Number(isLokaalGesprek(b)) - Number(isLokaalGesprek(a)));
 
   for (const x of kandidaten) {
     if (!nogKrap) break;
-    if (isBezig(x) || !magSlapen(x)) continue;
+    if (veiligBezig(x) || !veiligMagSlapen(x)) continue;
     if (laatSlapen && (await laatSlapen(x))) {
       gestopt.push(x);
       if (wacht) await wacht();
@@ -194,6 +228,7 @@ async function maakPlaats({ krap, sessies = [], isBezig = () => false, magSlapen
 
 module.exports = {
   STANDAARD,
+  LOKAAL_VERS_MS,
   grenzen,
   parseMeting,
   leesGeheugen,
@@ -204,5 +239,6 @@ module.exports = {
   redenVan,
   maakBewaker,
   isLokaalGesprek,
+  magLokaalSlapen,
   maakPlaats,
 };

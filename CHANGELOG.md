@@ -1,7 +1,42 @@
 ## Unreleased - Rem op vol geheugen (#586)
-- Nieuw `scripts/ploeg/geheugen.cjs`: leest vrij RAM (`FreePhysicalMemory`) en vrij uitdeelbaar geheugen (`FreeVirtualMemory`) van `Win32_OperatingSystem`, met twee grenzen per soort (stoppen en hoger hervatten) instelbaar in `ao/porren.json` en veilig dicht bij een leesfout.
-- `scripts/ploeg/porren.cjs`: gebruikt `geheugen.cjs` voor `krap()` en `maakPlaats()` (lokale AI eerst, stilstaande AI-gesprekken één voor één slapen, bezige AI's nooit onderbreken; lost ook de `managers`-volgordefout in `maakPlaats` op).
-- Nieuwe tests in `scripts/geheugen.test.mjs` (genoeg, krap, tussen stop/hervat, weer genoeg, niet leesbaar, BOM in `porren.json`, lokale AI eerst, bezige AI blijft ongemoeid). (antigravity-laptop)
+- Nieuw `scripts/ploeg/geheugen.cjs`: leest vrij RAM (`FreePhysicalMemory`) en vrij uitdeelbaar geheugen (`FreeVirtualMemory`) van `Win32_OperatingSystem`, met twee grenzen per soort (stoppen en hoger hervatten) instelbaar in `ao/porren.json` en veilig dicht bij een leesfout. Scheidt de read-only geheugenrem van `maakPlaats()` (`toegestaan: false` als standaard) en voegt fail-closed `magLokaalSlapen()` toe.
+- `scripts/ploeg/porren.cjs`: gebruikt `geheugen.cjs` voor de fail-closed geheugenrem; `maakPlaats()` draait alleen nog met expliciete opt-in `"omBeurt": true` en Hey Lola-start (`aanzetten.mjs`) alleen nog met expliciete `--met-ploeg` ná een geslaagde geheugencheck (geen ongevraagde autostart of processtop).
+- Nieuwe tests in `scripts/geheugen.test.mjs` en `scripts/porren.test.mjs` (dubbele grenzen, onleesbaar geheugen, BOM, opt-in default uit, stale/onbekende status fail-closed, geen Hey Lola-autostart, bezige AI blijft ongemoeid). (antigravity-laptop)
+
+## Unreleased - Actuele eigenaarbrief: professionele Softwarefabriek
+- Bindende productacceptatie, per-app detail/themakandidaten, compacte werkploeg/Sitrep, geverifieerde toestelrollen, handmatige Porstok en actuele veilige manageroverdracht in één door iedereen leesbare werkbrief.
+
+## Unreleased - Managerroute naar ontwerpbibliotheek
+- De verplichte managerstart en bestaande taakverdeling verwijzen bij visueel werk naar de centrale ontwerpbibliotheek en per-app referentiecatalogus; één bron voor het ontwerp- en kwaliteitsproces.
+
+## Unreleased - Launcher: zuiver lokaal maandreviewregister (D4)
+- Deterministische afgesloten Brusselse maanden, begrensde revisies van één aangewezen lokale worker, reservatie/reconciliatie/ack en alleen-lezen anti-replay-export. Nog geen actieve scheduler of notificatie.
+
+## Unreleased - Launcher: geverifieerde werkploeg en veilige Porstok-contracten
+- Pure coördinatielaag voor twee gelijkwaardige managers, workers per toestel/project, echte heartbeat/capability/claim-bewijzen, lokale dispatchlease en Porstok sent/start/reconciliatie. Geen actieve dispatcher of extra providerrechten.
+
+## Unreleased - De Softwarefabriek: native Windows/Android-preview
+- Afzonderlijk Tauri-app-pakket met lokale canonical UI, streng gecontroleerde native app-links, Windows-/Android-previewbuilds en zuiver lokaal profiel-synccontract; geen actieve sync, release of productieacties.
+
+## Unreleased - Launcher: zuivere ontwerpcatalogus en lokale voorkeuren (D1)
+- Nieuwe D1-kern valideert begrensde per-app catalogus/gekozen statische referenties en exacte beeldhash; lokale scores, favorieten en export/import zonder vrije tekst; synthetische regressietests. Nog geen gemonteerde galerij, netwerk of automatische AI-router.
+
+## Unreleased - Launcher: lokale server robuuster
+- Lokale launcher weigert methoden anders dan GET/HEAD en houdt de server beschikbaar als een toegelaten bestand ontbreekt; nieuwe HTTP-integratietests.
+
+## Unreleased - Launcher: volledige testdekking in Scripttests
+- De bestaande read-only CI-workflow draait alle `launcher/tests/*.test.mjs` in plaats van alleen `kern.test.mjs`; geen nieuwe rechten of gewijzigde veiligheidscontroles.
+
+## Unreleased - Afwijzen met een reden (#484 punt 3)
+- Op Verbeteringen vraagt *Afwijzen* nu naar een reden: te duur, te vaag, bestaat al of niet nodig (of eigen korte tekst). Annuleren breekt het afwijzen af.
+- `app/src/rejected-ideas.js`: `REJECT_REASONS` en `normalizeRejectReason`; `rememberRejected` bewaart de reden bij het afgewezen idee. `app/src/improvement.js` stuurt de reden mee in de volgende ronde.
+- `app/src/pages/verbeteringen.js`: toont de reden bij een afgewezen voorstel (ge-escaped). Nieuwe tests in `app/tests/rejected-ideas.test.js` en `app/tests/verbeteringen-page.test.js`. (buffy)
+
+## Unreleased - JobHunter J4: desktonscherm (#464)
+- Nieuw `apps/jobhunter/mobiel/desktop/desktop.html`, `desktop.css`, `desktop.js`, `scherm.js`: links de vacaturelijst, rechts het detail met volledige brief, notities, geschiedenis, waarom deze score en een veilige link. Bovenaan drie tellers (te beslissen, zelf nog te doen, wacht op antwoord), een weekoverzicht (beslist, verstuurd, antwoorden) en altijd de status van de bron (`gelijk`, `bezig`, `wachtrij` met aantal of `fout`). Werkt van 1024 tot 1920 px en met lange teksten en 200 vacatures (`desktop.html?aantal=200`).
+- Filteren op reistijd, loon, kanaal en status, zoeken op tekst, sorteren op score, reistijd, loon, deadline, kanaal en status; afgewezen vacatures staan standaard verborgen. Onbekende waarden tonen "onbekend".
+- Goedkeuren en Nee met muis en toetsenbord (`G`/`N`), met 10 seconden ongedaan maken (`U`) en pas daarna opslaan; `L` slaat niets op. De pagina praat met de nep-bron uit `apps/jobhunter/mobiel/sync/nep-bron.js`.
+- Nieuw `apps/jobhunter/mobiel/desktop/desktop.test.js`: 21 Node-tests met verzonnen gegevens (tellers, filters, zoeken, sorteren, formatteren, weekoverzicht, ongedaan maken, 200 vacatures). Nieuw `apps/jobhunter/mobiel/desktop/README.md`.
 
 ## Unreleased - De Softwarefabriek wordt een werkkamer
 - `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.

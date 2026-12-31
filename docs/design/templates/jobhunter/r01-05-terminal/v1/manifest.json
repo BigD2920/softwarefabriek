@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-01",
+  "candidateId": "r01-05-terminal",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "google-ai-studio",
+  "model": "gemini-nano-banana-3",
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "2a00f92d236cd80635f8d93adb0c82e53952b5f0cc50ae5e0f97a8e8134d0395",
+      "mediaType": "image/png",
+      "width": 545,
+      "height": 1160,
+      "panels": [
+        "mobile"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "review": {
+    "privacy": "passed",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending",
+    "privacyEvidence": "Visuele controle geselecteerd origineel paneel: uitsluitend fictieve vacatures en generieke ontwerpvoorbeelden, geen echte accountgegevens, geheime sleutels, trackerlinks of persoonsgegevens."
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "pixel-preserving-panel-extraction",
+    "sourceName": "JobHunter concepten ronde 01 – optie 05 Terminal",
+    "sourceSha256": "7e2129004edfedc61033d062c3b2b88819566498766d7c9e80c3cd266b6ae90a",
+    "missingMetadataReason": "Bronbeeld uit conceptwedstrijd, geen exacte vastgelegde bronprompt-/fixturehash of basiscommit. Kosten niet gemeten; geen betaalactie uitgevoerd. Gebruiker gaf toestemming de gekozen beelden in eigen repo te bewaren. Geen licentieclaim.",
+    "sourceCrop": "545x1160+2150+320",
+    "providerMethod": "Google AI Studio browser, Nano Banana 3 (2K), Gemini Hydrogen conceptbrief"
+  },
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "selected-reference",
+  "selectionFeedback": "Compacte donkergrijze informatiepresentatie aantrekkelijk.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build"
+  }
+}

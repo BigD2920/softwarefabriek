@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-03",
+  "candidateId": "r03-20-bedrijvenradar",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "30fd0dd3ef05de973afe8e20af926c4dbf18d0c11b97f2d326ccbec6300a8e1b",
+      "mediaType": "image/png",
+      "width": 597,
+      "height": 896,
+      "panels": [
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "concept": {
+    "label": "J20",
+    "title": "Bedrijvenradar",
+    "hypothesis": "Bedrijfsgerichte verkenning, checklist en spontane conceptkansen.",
+    "traits": [
+      "zoekgestuurd",
+      "lijst",
+      "verrassing"
+    ]
+  },
+  "review": {
+    "privacy": "passed",
+    "privacyEvidence": "Origineel synthetisch contact sheet visueel gecontroleerd; fictieve UI en gegevens, geen echte personen, sollicitaties, apparaten, geheimen of foto's. Exact ongeschaald extract opnieuw gecodeerd naar PNG zonder bronmetadata.",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending"
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "unscaled-panel-extraction-png-reencode",
+    "sourceName": "jobhunter jh-r03-b — J20 Bedrijvenradar",
+    "sourceSha256": "918f2f187cacd6efb8d117928a2a68fbf82f75cb8fb8e4391057068d8697cfd3",
+    "sourceWidth": 1752,
+    "sourceHeight": 897,
+    "sourceCrop": [
+      1155,
+      0,
+      1752,
+      896
+    ],
+    "missingMetadataReason": "Built-in ImageGen backendmodelversie en oorspronkelijke prompt-/fixturehash niet vastgelegd; geen extra aankoopactie, werkelijke kosten onbekend. Broncontactblad niet gepubliceerd, afzonderlijk extract is exacte PNG kandidaatasset; geen licentieclaim."
+  },
+  "inspiredBy": [],
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "not-selected",
+  "selectionFeedback": "Nieuw functioneel ontwerpvoorstel, nog niet door eigenaar beoordeeld.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build",
+    "note": "Uitsluitend statisch synthetisch creatief concept; geen toestemming voor implementatie, inzet, opslag, dispatch of verzending."
+  }
+}

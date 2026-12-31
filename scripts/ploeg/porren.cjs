@@ -12,7 +12,7 @@
 // Stand: <thuis>/ao/aanbieders.json. De twee pc's delen die stand via refs/aanbieders/<pc> op GitHub, want ze gebruiken dezelfde accounts.
 //   node porren.cjs                            een manager vraagt het: alleen de bouwers, de managers blijven met rust
 const { spawnSync } = require("node:child_process"), os = require("node:os"), fs = require("node:fs"), path = require("node:path");
-const { maakBewaker, maakPlaats: maakGeheugenPlaats } = require("./geheugen.cjs");
+const { maakBewaker, magLokaalSlapen, maakPlaats: maakGeheugenPlaats } = require("./geheugen.cjs");
 const SF = "https://github.com/BigD2920/softwarefabriek", HL = "https://github.com/BigD2920/HeyLola", WACHT = 120000, BEURT = "komt bij een volgende klik aan de beurt, er werken er genoeg voor deze pc";
 const LIMIET = /limit|quota|Sign up for free|come back later|upgrade your plan|add credits/i, AANMELD = /not (logged|signed) in|please (log|sign) ?in|unauthorized|authentication|invalid (api )?key/i;
 const klok = (ms) => new Date(ms).toLocaleString("nl-BE", { ...(ms - Date.now() > 72e6 && { day: "numeric", month: "long", year: "numeric" }), hour: "2-digit", minute: "2-digit" });
@@ -77,7 +77,18 @@ function werkPrompt(s, licht) {
   if (s.p !== "softwarefabriek") return "ga verder";
   return `Jij bent ${naam} en werkt als bouwer mee aan De Softwarefabriek: ${SF}. Je bent nu geen manager. Haal de laatste versie op met git fetch origin main en lees scripts/ploeg/REGELS.md. Dit is een nieuwe beurt, je teller van 3 taken begint opnieuw. Werk eerst je open taak af. Neem anders een taak met node scripts/ploeg/neem-taak.mjs ${naam}${licht ? " --licht" : ""}: dat script kiest zelf de juiste, Hey Lola (${HL}) gaat voor, en geeft ook werk van een andere AI om na te kijken of een idee om uit te werken. Werk op je eigen tak, test, push en meld klaar. Geef een taak niet te snel op: is ze echt geblokkeerd, schrijf dan precies op waarom en wat je probeerde voor je ze loslaat.`;
 }
-module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts };
+// Standaard geen ongevraagde processtops en geen Hey Lola-autostart: alleen na expliciete opt-in.
+function magRuimen(inst) {
+  return inst?.omBeurt === true;
+}
+function magPloegStarten(argv, geheugenKrap) {
+  return Array.isArray(argv)
+    && argv.includes("--met-ploeg")
+    && !argv.includes("--zonder-ploeg")
+    && !argv.includes("--proef")
+    && geheugenKrap === false;
+}
+module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts, magRuimen, magPloegStarten };
 
 async function main() {
   const { DatabaseSync } = require("node:sqlite"), thuis = os.homedir(), map = path.join(thuis, "ao");
@@ -90,13 +101,16 @@ async function main() {
   try { const pid = +fs.readFileSync(slot, "utf8"); if (pid !== process.pid && Date.now() - fs.statSync(slot).mtimeMs < 18e5) { process.kill(pid, 0); console.log("Er loopt al een ronde. Wacht tot die klaar is."); return; } } catch {}
   fs.writeFileSync(slot, String(process.pid)); process.on("exit", () => { try { fs.unlinkSync(slot); } catch {} });
   const groepen = { "MANAGERS": [], "WERKT": [], "ACHTER DE HAND": [], "WERKT NIET": [], "OVERGESLAGEN": [] }, zet = (g, naam, t) => groepen[g].push(`${naam}: ${t}`), titel = (s) => `${(s.n || s.id).slice(0, 45)} (${s.h})`;
-  // Staat de bouwploeg van Hey Lola op deze pc? Zet dan aan wat uit staat: ploeg, schermpje, wakker houden en de lokale AI. Dat werkt zonder Claude en Antigravity.
-  const aan = path.join(thuis, "council-bouw", "fabriek", "lola", "aanzetten.mjs");
-  if (fs.existsSync(aan) && !stil && !proef) { const r = spawnSync(process.execPath, ["--no-warnings", aan, "--alles"], { encoding: "utf8", windowsHide: true, timeout: 180000 }); console.log(r.stdout?.trim() || (r.status === 0 ? "Ploeg, schermpje en lokale AI draaien al." : "Ploeg of schermpje starten lukte niet, kijk in bewaker.log.")); }
   const instPad = path.join(map, "porren.json");
   let inst = {}; try { inst = JSON.parse(fs.readFileSync(instPad, "utf8").replace(/^\uFEFF/, "")); } catch {}
   let vorige = []; try { vorige = JSON.parse(fs.readFileSync(bewaard, "utf8")).managers.map((m) => m.id); } catch {}
   const geheugen = maakBewaker({ inst, instPad, cacheMs: 2000 });
+  // Hey Lola-bouwploeg start nooit ongevraagd: alleen met expliciete --met-ploeg én nadat de geheugenrem vrijgeeft.
+  const aan = path.join(thuis, "council-bouw", "fabriek", "lola", "aanzetten.mjs");
+  if (fs.existsSync(aan) && magPloegStarten(process.argv, geheugen.krap(true))) {
+    const r = spawnSync(process.execPath, ["--no-warnings", aan, "--alles"], { encoding: "utf8", windowsHide: true, timeout: 180000 });
+    console.log(r.stdout?.trim() || (r.status === 0 ? "Ploeg, schermpje en lokale AI draaien al." : "Ploeg of schermpje starten lukte niet, kijk in bewaker.log."));
+  }
   const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
   const gekozenManagers = new Set(vorige);
 
@@ -140,21 +154,25 @@ async function main() {
     return regels.some((r) => r.payload?.type === "task_complete") ? ["WERKT NIET", "antwoordde maar begon niet", true] : null;
   }
   const kijk = (s, sinds) => { try { return s.m === "chat" ? chat(s, sinds) : PLOEG.includes(s.h) ? tui(s, sinds) : s.h === "codex" ? codex(s, sinds) : null; } catch { return null; } };
-  // Laat stilstaande lokale AI (Ollama van de ploeg) eerst haar model loslaten als ze niet midden in een beurt zit.
+  // Laat stilstaande lokale AI (Ollama van de ploeg) alleen met opt-in (`omBeurt: true`) en verse, expliciet vrije status loslaten.
   async function slaapLokaal() {
+    if (!magRuimen(inst)) return false;
     const lolaMap = path.join(thuis, "council-bouw", "fabriek", "lola");
+    const leesLokaal = () => JSON.parse(fs.readFileSync(path.join(lolaMap, "lokaal.json"), "utf8"));
     try {
-      const l = JSON.parse(fs.readFileSync(path.join(lolaMap, "lokaal.json"), "utf8"));
-      if (Date.now() - l.tijd >= 120000 || l.pauze || l.vraagLoopt) return false;
+      if (!magLokaalSlapen(leesLokaal(), Date.now(), true)) return false;
       const model = fs.readFileSync(path.join(lolaMap, "lokaal-model.txt"), "utf8").trim();
       if (!model) return false;
+      // Hercontroleer vlak voor unload om race met net gestarte vraag te beperken.
+      if (!magLokaalSlapen(leesLokaal(), Date.now(), true)) return false;
       const r = await fetch("http://127.0.0.1:11435/api/generate", { method: "POST", body: JSON.stringify({ model, keep_alive: 0 }), signal: AbortSignal.timeout(5000) });
       return r.ok;
     } catch { return false; }
   }
-  // Laat stilstaande AI's één voor één slapen (lokale AI eerst). Hun gesprek en werkmap blijven, de knop maakt ze later weer wakker. Wie werkt blijft altijd met rust.
+  // Laat stilstaande AI's één voor één slapen (alleen bij expliciete opt-in `omBeurt: true`). Wie werkt of onbekend is blijft altijd met rust.
   async function maakPlaats(voor) {
     return maakGeheugenPlaats({
+      toegestaan: magRuimen(inst),
       krap: (vers) => geheugen.krap(vers),
       sessies: alle,
       isBezig: (x) => {
@@ -179,7 +197,7 @@ async function main() {
       return net || (nu === "active" && !(x.m === "chat" && !x.sinds && !kijk(x, Date.now() - 600000)));
     }).length;
     if (inst.maxBezig && !manager && s.a !== "active" && bezig() >= inst.maxBezig) return BEURT;
-    if (geheugen.krap(true)) {
+    if (magRuimen(inst) && geheugen.krap(true)) {
       const r = await maakPlaats(s);
       if (r.krap && (r.lokaalGestopt || r.gestopt.length)) for (let i = 0; i < 4 && geheugen.krap(true); i++) await slaap(3000);
     }

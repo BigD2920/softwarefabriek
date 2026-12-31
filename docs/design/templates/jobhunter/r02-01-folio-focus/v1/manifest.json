@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-02",
+  "candidateId": "r02-01-folio-focus",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "ee15200b109a33d50f822de0f5e5b258614b09165b7bbf5e07329baf1f410c69",
+      "mediaType": "image/png",
+      "width": 1673,
+      "height": 940,
+      "panels": [
+        "mobile",
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "review": {
+    "privacy": "passed",
+    "privacyEvidence": "Beeld bevat fictieve vacatures en generieke UI; originele C2PA metadata gecontroleerd op account-/privédata. Alleen provider certificaatinformatie aangetroffen waar van toepassing.",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending"
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "identity-reference-copy",
+    "sourceName": "JobHunter concepten ronde 02 – A Folio Focus",
+    "sourceSha256": "ee15200b109a33d50f822de0f5e5b258614b09165b7bbf5e07329baf1f410c69",
+    "missingMetadataReason": "Exacte backendmodelversie, bronprompt-/fixturehash en basiscommit niet vastgelegd in de oorspronkelijke proef. Kosten niet gemeten, geen aankoopactie uitgevoerd. Gebruiker gaf toestemming geselecteerde beelden in eigen repo te bewaren. Geen licentieclaim."
+  },
+  "inspiredBy": [
+    {
+      "candidateId": "r01-04-folio",
+      "version": 1,
+      "sha256": "8fe582fc87dfe1a27edee552a536ede6172cabf64c047c0395c2a1ceef218e90"
+    },
+    {
+      "candidateId": "r01-08-focus",
+      "version": 1,
+      "sha256": "ec0f70df39c183f47ec26ecfc53d75277cf7f593b11fa7e992845bb034607995"
+    },
+    {
+      "candidateId": "r01-11-scandinavian",
+      "version": 1,
+      "sha256": "d6a3dea4b3491beb8cebc462a2e0cce88f4064785d4c84f703958ec37ef2d1db"
+    }
+  ],
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "selected-reference",
+  "selectionFeedback": "Opgenomen in gekozen themapakket A–D; #04 Folio, #08 Focus en #11 Scandinavian.",
+  "themeDirectionApproved": {
+    "state": "approved",
+    "scope": "Wisselbare thema-interface in instellingen van JobHunter, huidige beveiligde alleen-lezen koppeling behouden",
+    "liveWriteOrSendApproved": false
+  },
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build",
+    "note": "Dit is inspiratiebeeld, niet de geteste codeversie; afzonderlijke implementatie-PR vereist."
+  }
+}

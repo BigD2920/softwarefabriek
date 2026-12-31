@@ -1,0 +1,42 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+
+const base = dirname(fileURLToPath(import.meta.url));
+const parse = path => JSON.parse(readFileSync(path, 'utf8'));
+const index = parse(resolve(base,'index.json'));
+assert.equal(index.schemaVersion,1);
+assert.equal(index.appId,'jobhunter');
+const ids = new Set();
+for (const item of index.entries) {
+  assert.match(item.candidateId,/^r\d{2}-\d{2}-[a-z0-9-]+$/);
+  assert(!ids.has(item.candidateId),'Duplicate candidate: '+item.candidateId);
+  ids.add(item.candidateId);
+  assert.equal(item.manifest,`${item.candidateId}/v${item.version}/manifest.json`);
+  const dir=resolve(base,item.candidateId,'v'+item.version);
+  const m=parse(resolve(dir,'manifest.json'));
+  assert.equal(m.schemaVersion,1);
+  assert.equal(m.appId,index.appId);
+  assert.equal(m.roundId,item.roundId);
+  assert.equal(m.candidateId,item.candidateId);
+  assert.equal(m.version,item.version);
+  assert.equal(m.selectionStatus,item.selectionStatus);
+  assert.equal(m.kind,'static-mockup');
+  assert.equal(m.approval.state,'not-approved-for-build');
+  assert.equal(m.assets.reference.path,'reference.png');
+  assert.equal(m.assets.reference.mediaType,'image/png');
+  const bytes=readFileSync(resolve(dir,'reference.png'));
+  assert(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])));
+  assert.equal(bytes.readUInt32BE(16),m.assets.reference.width);
+  assert.equal(bytes.readUInt32BE(20),m.assets.reference.height);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),m.assets.reference.sha256);
+  assert(m.assets.reference.panels.includes('mobile'));
+  assert(m.assets.reference.panels.every(p=>['mobile','desktop'].includes(p)));
+  assert.equal(m.review.privacy,'passed');
+  assert.equal(m.review.functional,'not-tested');
+}
+const directories=readdirSync(base,{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>x.name).sort();
+assert.deepEqual(directories,[...ids].sort(),'All candidate directories must be indexed');
+console.log(`${ids.size} geselecteerde bronpanelen: index, provenance, SHA-256, afmetingen en referentiestatus gecontroleerd.`);

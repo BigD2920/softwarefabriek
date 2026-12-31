@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-01",
+  "candidateId": "r01-15-signal",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "6b8610b702645b44624f9f6fc8a8a7f21498544073c52b64c1ac9e0b161d37c1",
+      "mediaType": "image/png",
+      "width": 512,
+      "height": 1024,
+      "panels": [
+        "mobile",
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "review": {
+    "privacy": "passed",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending",
+    "privacyEvidence": "Visuele controle geselecteerd origineel paneel: uitsluitend fictieve vacatures en generieke ontwerpvoorbeelden, geen echte accountgegevens, geheime sleutels, trackerlinks of persoonsgegevens."
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "pixel-preserving-panel-extraction",
+    "sourceName": "JobHunter concepten ronde 01 – optie 15 Signal",
+    "sourceSha256": "840ccb1a6e498c9343887230b70f301c99f28c6aee2b8a7e9dca01b88d52ef06",
+    "missingMetadataReason": "Bronbeeld uit conceptwedstrijd, geen exacte vastgelegde bronprompt-/fixturehash of basiscommit. Kosten niet gemeten; geen betaalactie uitgevoerd. Gebruiker gaf toestemming de gekozen beelden in eigen repo te bewaren. Geen licentieclaim.",
+    "sourceCrop": "512x1024+0+0",
+    "providerMethod": "OpenAI ImageGen, visueel contactblad met mobiel en desktop"
+  },
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "selected-reference",
+  "selectionFeedback": "Donker/charcoal, oranje accent en overzichtelijke kaarten aantrekkelijk.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build"
+  }
+}

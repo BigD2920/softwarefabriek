@@ -1,6 +1,6 @@
 # Overnemen als Claude weg is: begin hier
 
-Dit is het startpunt voor wie zonder Claude verdergaat, in de eerste plaats **Antigravity**. Bijgewerkt: 29-12-2026, 05:15. Claude is ongeveer vijf dagen weg. Je wacht nergens op Claude.
+Dit is het startpunt voor wie zonder Claude verdergaat, in de eerste plaats **Perplexity** (manager sinds 30-12-2026, in plaats van Antigravity; zie [5-managers.md](../../werkwijze/5-managers.md)). Bijgewerkt: 29-12-2026, 05:15. Claude is ongeveer vijf dagen weg. Je wacht nergens op Claude.
 
 De eigenaar leest op zijn gsm: antwoord kort, in het Nederlands, en eindig met `ACTIE VOOR JOU: ...` of `ACTIE VOOR JOU: niets`.
 
@@ -89,6 +89,12 @@ Er is ook een aparte privé-app met een eigen privérepo. Die is alleen voor Ant
 | Schermpje fout | `schermpje.fout` lezen, of terugzetten zoals in deel 2 |
 | Klep dicht | De laptop slaapt en alles stopt. Na het openen gaat het verder |
 | Jouw eigen limiet is op | Push je werk, zeg het. De porstok kiest een andere manager |
+
+### Gevonden op 30-12, 01:30
+- **5c kwam nooit af** omdat twee tests van stap 2 vanaf 29-12 om 11:00 (UTC) altijd faalden: ze vergeleken met de echte klok. Na twee mislukte rondes gooide de ploeg telkens al het werk weg. De tests zijn hersteld in `ploeg/samen`. Het werk van 5c staat, samengevoegd en met alle 178 tests groen, op tak `ai/herstel/5c-koppelen` van HeyLola. Een andere AI dan Kilo moet het nog nakijken.
+- **Niemand mocht nog nakijken**: wie door een limiet niets maakte, telde toch als maker. Hersteld in `baas.mjs`.
+- **Porstok**: een AI die in Orchestrator gestopt was, kreeg geen bericht. Hij start ze nu eerst opnieuw. Dat staat alleen in `ao\porren.js` op de laptop (oude versie: `porren.js.voor3012`). Het verschil met `scripts/ploeg/porren.cjs`: geeft het versturen `AGENT_EXITED`, dan draait de laptopversie eerst `ao session resume-agent` voor ze opnieuw probeert. De repo wacht daar alleen tien seconden. Neem dat over, samen met PR 588. Of het in het echt helpt, is nog niet gezien.
+- De porstok kan een AI op haar limiet niet wakker maken. Dan blijven vaak alleen Kilo en de lokale AI over.
 
 ## 8. Wat op de eigenaar of Claude wacht
 - Sollicitaties en mail: niet in deze repo. Die blijven bij de eigenaar en Claude.

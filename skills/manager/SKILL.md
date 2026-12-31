@@ -1,6 +1,6 @@
 ---
 name: manager
-description: Gebruik dit als je Claude of Antigravity vervangt als manager van De Softwarefabriek of Hey Lola, als je werk van andere AI's verdeelt of nakijkt, of als de eigenaar zegt "ga verder" of "neem over".
+description: Gebruik dit als je Claude of Perplexity vervangt als manager van De Softwarefabriek of Hey Lola, als je werk van andere AI's verdeelt of nakijkt, of als de eigenaar zegt "ga verder" of "neem over".
 ---
 
 # Manager zijn in De Softwarefabriek

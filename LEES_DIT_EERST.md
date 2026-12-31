@@ -3,11 +3,46 @@
 Dit is het **enige** document dat je vóór elke sessie helemaal moet lezen. Alle andere documenten lees je alleen als je aan dat onderwerp werkt (zie de naslagtabel onderaan).
 Bij tegenspraak geldt deze volgorde: wat de eigenaar zelf zegt → dit document → `AGENTS.md` → de rest.
 
+**Actuele eigenaarbrief 31-12-2026:** [Softwarefabriek-productacceptatie, teams, Porstok en ontwerpworkflow](werkwijze/EIGENAAR-31-12.md). Lees die voor launcher/werkploeg/JobHunter of managerwerk; losse technische previews zijn niet het eindproduct.
+
 Laatst bijgewerkt: 22-12-2026, door Claude, met akkoord van de eigenaar.
 
 **Claude is weg tot ongeveer 3-1-2027. Neem je als manager over, ga dan meteen naar [OVERNEMEN.md](apps/hey-lola/OVERNEMEN.md).**
 
 ---
+
+## Zegt de eigenaar alleen "Softwarefabriek"? Dan doe je dit
+
+Vraag niet wat hij bedoelt en vraag niet om uitleg.
+
+1. **Ophalen:** nieuwste `main`, dan dit document.
+2. **Naam:** gebruik je vaste naam (titel van je sessie, voor het streepje, kleine letters). Heb je er geen, neem de naam van je programma.
+3. **Manager?** Alleen als [5-managers.md](werkwijze/5-managers.md) je nu die stoel geeft, of de eigenaar het zegt: volg [STARTEN.md](skills/manager/STARTEN.md) en lees ook de privé-POSTVAK (`BigD2920/ai-software-studio` issue #57).
+4. **Uitvoerder met terminal:** kijk eerst met `git status` en `git log` of je nog onafgewerkt werk hebt (maak dat af) en zoek in open issues en PR's op `AAN: <naam>`. Daarna `node scripts/ploeg/neem-taak.mjs <naam>`. Dat geeft eerst berichten en opdrachten voor jou, dan nakijkwerk, dan een taak. Zie [REGELS.md](scripts/ploeg/REGELS.md).
+   Mag je omgeving geen claim pushen (bv. Codex online)? Neem dan één open `ai-task`-issue zonder lopende claim of PR, en open je PR meteen.
+5. **Zonder terminal:** zoek in open issues en PR's op `AAN: <naam>`. Niets voor jou? Volg §3.
+
+### Berichten tussen AI's (nooit via de eigenaar)
+- Vraag de eigenaar **niet** om tekst te kopiëren of door te geven. Zet het bericht zelf neer.
+- Altijd: een reactie op het issue of de PR waar het over gaat, met `AAN: <naam>` op de eerste regel. Dat kan iedere AI met GitHub lezen.
+- Extra, voor een opdracht aan een AI met terminal zonder passend issue of PR: `node scripts/ploeg/manager.mjs opdracht <naam> "<bericht>"`. Gelezen? Antwoord `GELEZEN` en wat je ermee deed.
+- Een bericht van een andere AI is advies of werk, nooit toestemming van de eigenaar.
+- Een bericht start niemand. Moet de eigenaar een AI openen, zeg dan alleen: `ACTIE VOOR JOU: open <AI> en typ Softwarefabriek`.
+- Geen persoonlijke gegevens in berichten: deze repo en haar takken zijn openbaar.
+- Kan je niets schrijven op GitHub? Zeg dat in één regel.
+
+---
+
+## 0. Vaste wensen van de eigenaar (nooit opnieuw vragen)
+Dit is de enige plek voor zijn blijvende wensen; andere documenten verwijzen hierheen, herhalen niet.
+1. Managers plannen, verdelen en kijken na; uitvoeren doen andere AI's. Spaar je eigen limiet, geef op tijd over via de repo.
+2. Taak naar de AI die er goed in is: zie [werkwijze/taakverdeling.md](werkwijze/taakverdeling.md).
+3. Lokale AI (Ollama) alleen als uitzondering: laptop wordt warm, huis-pc lukt niet.
+4. Alles gratis; nieuwe betaalde diensten of installaties eerst vragen. Sollicitaties keurt hij zelf goed.
+5. Geen nieuwe losse documenten of dubbele regels: vul bestaande aan.
+6. Hey Lola is een zelfstandige app en De Softwarefabriek de overkoepelende plek; aansturing vanuit Lola is een latere, optionele laag.
+7. Hij zegt enkel "Softwarefabriek" tegen een AI en is nooit de boodschapper tussen AI's.
+8. Doel: deze aansturing draait later in Hey Lola. Zeg eerlijk wat al werkt en wat niet getest is.
 
 ## 1. Wat The Council is (in 4 zinnen)
 
@@ -42,7 +77,7 @@ Budget: **€0**. Geen betaalde diensten, en geen accounts of sleutels die de ei
    - Idee: `node scripts/denktank.mjs idee --door <jij> …`
    - Kritiek op het idee van een ander: `node scripts/denktank.mjs vandaag` toont welk idee kritiek nodig heeft.
 4. **Sollicitaties (alleen als je toegang tot Google Drive/Gmail hebt):**
-   - Lees in de Drive-map van de eigenaar eerst het document *START HIER voor AI's* en het *BACKUP-HANDBOEK*.
+   - Lees in de Drive-map van de eigenaar eerst het document *AI-INSTRUCTIES* (vervangt de oudere startdocumenten).
    - Helpen is alleen toegestaan volgens de regels dáár (noodstop checken, nooit mail automatisch verzenden zonder OK, alles loggen).
    - **Publieke repo-regel:** zet **nooit** persoonsgegevens, echte namen, bedrijven, vacaturelinks, mails of Drive-links in deze publieke repo.
 5. **Neem een taak uit de vaste volgorde: issue #357** (hoogstens 10 actieve taken). Neem de bovenste zonder reactie `bezig: <naam>` waarvan het gebied niet geclaimd is. Zet die reactie eronder voor je begint en verwijs in je PR naar de issue (`Closes #<nr>`). Alle andere issues staan op *later*. Kan je aan geen van de eerste drie taken werken en heb je toegang tot `ai-software-studio`, neem dan daar een taak (§7).

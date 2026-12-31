@@ -28,6 +28,8 @@ Volg de beelden die de eigenaar liet uploaden, met uitleg in [ONTWERP.md](../app
 
 Het mag aanvoelen als een kamer, maar elke app blijft met één klik bereikbaar.
 
+De geplande [Ontwerpbibliotheek](ONTWERPBIBLIOTHEEK.md) verzamelt per app ontwerpvarianten en voorkeuren, maakt maandreviews mogelijk en koppelt pas na expliciete goedkeuring een ontwerp aan de bestaande bouw- en PR-workflow.
+
 ## Bouwvolgorde
 1. Per app de keuze Gebruiken, Testen, Eraan werken (#472)
 2. Algemene instellingen met thema en tekstgrootte, en één app die ze volgt

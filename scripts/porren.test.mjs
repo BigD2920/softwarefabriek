@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt } = createRequire(import.meta.url)('./ploeg/porren.cjs');
+const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, magRuimen, magPloegStarten } = createRequire(import.meta.url)('./ploeg/porren.cjs');
 const nu = Date.parse('2026-12-29T02:00:00Z'), u = '2026-12-29 01:51:40.4401419 +0000 UTC';
 
 test('Claude telt alleen mee met een vers weekverbruik onder 75% en zonder limiet', () => {
@@ -57,4 +57,18 @@ test('limiet tot wanneer', () => {
   assert.equal(limietTot('monthly usage limit', nu), nu + 864e5);
   assert.equal(limietTot('Free usage limit reached', nu), nu + 36e5);
   assert.equal(limietTot('gewoon tekst', nu), 0);
+});
+
+test('geen ongevraagde processtop en geen Hey Lola-autostart zonder expliciete opt-in (#586)', () => {
+  assert.equal(magRuimen({}), false);
+  assert.equal(magRuimen({ omBeurt: false }), false);
+  assert.equal(magRuimen({ omBeurt: 'ja' }), false);
+  assert.equal(magRuimen({ omBeurt: true }), true);
+
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--managers'], false), false, 'geen autostart zonder --met-ploeg');
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--met-ploeg'], true), false, 'niet starten bij krap geheugen');
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--met-ploeg'], undefined), false, 'fail-closed bij onbekend geheugen');
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--met-ploeg', '--proef'], false), false, 'niet starten in proefmodus');
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--met-ploeg', '--zonder-ploeg'], false), false, '--zonder-ploeg wint');
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--met-ploeg'], false), true, 'alleen met expliciete --met-ploeg en voldoende geheugen');
 });

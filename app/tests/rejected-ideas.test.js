@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MAX_REJECTED, isSameIdea, rememberRejected, splitRepeats } from "../src/rejected-ideas.js";
+import { MAX_REJECTED, REJECT_REASONS, isSameIdea, normalizeRejectReason, rememberRejected, splitRepeats } from "../src/rejected-ideas.js";
 import { clearHandledProposals } from "../src/proposal-cleanup.js";
 import { runImprovementCycle } from "../src/improvement.js";
 
@@ -17,6 +17,25 @@ test("alleen afgewezen ideeën uit de verbetercyclus worden onthouden, zonder du
   const ws = { proposals: [idea("A idee"), idea("  a  IDEE "), idea("Zetelvoorstel: X → Y", "Afgewezen", null), idea("Goed", "Goedgekeurd")] };
   rememberRejected(ws); rememberRejected(ws);
   assert.deepEqual(ws.rejectedIdeas.map(r => r.title), ["A idee"]);
+});
+
+test("normaliseert een afwijsreden naar een vaste keuze of korte eigen tekst", () => {
+  assert.deepEqual(REJECT_REASONS, ["te duur", "te vaag", "bestaat al", "niet nodig"]);
+  assert.equal(normalizeRejectReason("  Te   DUUR "), "te duur");
+  assert.equal(normalizeRejectReason("bestaat al in de app"), "bestaat al");
+  assert.equal(normalizeRejectReason("niet nodig"), "niet nodig");
+  assert.equal(normalizeRejectReason("  eigen reden  "), "eigen reden");
+  assert.equal(normalizeRejectReason(""), "");
+  assert.equal(normalizeRejectReason(null), "");
+});
+
+test("bewaart de afwijsreden bij het afgewezen idee", () => {
+  const ws = { proposals: [{ ...idea("Snellere routing bij limieten"), rejectReason: "Te duur" }, idea("Zonder reden")] };
+  rememberRejected(ws);
+  assert.deepEqual(ws.rejectedIdeas.map(r => [r.title, r.reason]), [
+    ["Snellere routing bij limieten", "te duur"],
+    ["Zonder reden", undefined],
+  ]);
 });
 
 test("oude titels vervallen en de lijst blijft begrensd", () => {
@@ -38,12 +57,12 @@ test("herkent bijna dezelfde titel, maar houdt een ander idee niet tegen", () =>
 test("verbetercyclus toont afgewezen ideeën aan de raad en houdt herhalingen in code tegen", async () => {
   const data = {
     seats: [], candidates: [], metrics: [], preferences: {},
-    proposals: [idea("Snellere routing bij limieten")],
+    proposals: [{ ...idea("Snellere routing bij limieten"), rejectReason: "te vaag" }],
   };
   const prompts = [];
   const run = answer => runImprovementCycle({ data, claudeAvailable: true, ask: async (_m, msgs) => { prompts.push(msgs[1].content); return answer; } });
   const repeat = await run("Titel: Snellere routing bij limieten\nImpact: x");
-  assert.match(prompts[0], /wees de eigenaar al af[\s\S]*- Snellere routing bij limieten/);
+  assert.match(prompts[0], /wees de eigenaar al af[\s\S]*- Snellere routing bij limieten \(reden: te vaag\)/);
   assert.deepEqual([repeat.proposals.length, repeat.repeatedCount], [0, 1]);
   const fresh = await run("Titel: Kortere foutmeldingen in de chat\nImpact: x");
   assert.deepEqual([fresh.proposals.length, fresh.repeatedCount], [1, 0]);

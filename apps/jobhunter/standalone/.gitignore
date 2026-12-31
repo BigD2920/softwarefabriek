@@ -1,0 +1,12 @@
+dist/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/icons/
+node_modules/
+.private/
+*.keystore
+*.jks
+*.p12
+*.pem
+
+test-screenshots/
