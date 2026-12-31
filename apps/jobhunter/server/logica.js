@@ -712,6 +712,8 @@
     const versie = body.versie == null ? '' : String(body.versie).trim();
     const keuze = body.keuze == null ? '' : String(body.keuze).trim();
     const verzoekId = body.verzoek_id == null ? '' : String(body.verzoek_id).trim();
+    const ruweNotitie = keuze === 'afwijzen' && typeof body.notitie === 'string' ? body.notitie.trim().slice(0, 200) : '';
+    const veiligeNotitie = ruweNotitie ? veiligeCelWaarde(ruweNotitie) : '';
     if (!verzoekId || verzoekId.length > 200) return fout('verzoek_id ontbreekt of is te lang.');
     if (!id) return fout('id ontbreekt.');
     if (!bedrijf) return fout('bedrijf ontbreekt.');
@@ -823,7 +825,10 @@
     }
 
     const omschrijving = plan.noop ? 'was al zo; niets gewijzigd' : plan.acties.map((a) => a.omschrijving).join('; ');
-    logOk(omgeving, config, logIndex, nuMs, keuze, id, `${omschrijving} (rij ${match.rijNr})`, versie);
+    const detailTekst = veiligeNotitie
+      ? `${omschrijving} · reden: ${veiligeNotitie} (rij ${match.rijNr})`
+      : `${omschrijving} (rij ${match.rijNr})`;
+    logOk(omgeving, config, logIndex, nuMs, keuze, id, detailTekst, versie);
 
     // Opnieuw lezen voor het antwoord.
     const na = leesBladen(omgeving, config);

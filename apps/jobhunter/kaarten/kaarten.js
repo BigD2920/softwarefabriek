@@ -1,5 +1,6 @@
 // Kaartenscherm JobHunter (#550): gsm-first, beste eerst, mail bekijken, 10s ongedaan maken per vacature.
 import {
+  AFWIJS_REDENEN,
   filterItems,
   formatBrief,
   formatDeadline,
@@ -300,6 +301,20 @@ function tekenUndo() {
     };
 
     rij.append(tekst, knop);
+    if (w.keuze === 'afwijzen') {
+      const redenen = document.createElement('div');
+      redenen.className = 'k-undo-redenen';
+      for (const reden of AFWIJS_REDENEN) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'k-reden-chip';
+        chip.dataset.reden = reden;
+        chip.textContent = reden;
+        chip.onclick = () => wachtrij.bevestigMetReden(w.id, reden);
+        redenen.appendChild(chip);
+      }
+      rij.appendChild(redenen);
+    }
     UNDO_LIJST_EL.appendChild(rij);
   }
 }

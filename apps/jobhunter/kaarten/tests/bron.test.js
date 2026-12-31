@@ -325,3 +325,38 @@ test('regressies: gelijke ontbrekende deadlines sorteren op reistijd, offline in
   await klok5.spoel(10_000);
   assert.equal(w5.heeftOnopgeslagen(), false, 'na opslaan niets meer onopgeslagen');
 });
+
+test('snelle afwijsreden verstuurt direct met notitie en ongedaan maken annuleert zonder netwerkverzoek (#591)', async () => {
+  const { AFWIJS_REDENEN, maakBeslisWachtrij } = await import('../logica.js');
+  assert.deepEqual([...AFWIJS_REDENEN], ['Te ver', 'Loon te laag', 'Verkeerde rol', 'Anders']);
+
+  const aanroepen = [];
+  const timers = new Map();
+  let nextTimer = 1;
+  const wachtrij = maakBeslisWachtrij({
+    bron: {
+      beslis: async (id, keuze, extra) => {
+        aanroepen.push({ id, keuze, extra });
+        return { ok: true, item: { id, status: 'overgeslagen' } };
+      },
+    },
+    wachttijdMs: 5000,
+    zetTimeout: (fn) => { const tid = nextTimer++; timers.set(tid, fn); return tid; },
+    wisTimeout: (tid) => { timers.delete(tid); },
+  });
+
+  // 1. Mis-tik: ongedaan maken binnen venster verstuurt niets
+  wachtrij.plan({ id: 'v1', titel: 'Rol A', versie: '1' }, 'afwijzen');
+  assert.equal(wachtrij.ongedaanMaken('v1').ok, true);
+  assert.equal(aanroepen.length, 0);
+  assert.equal(timers.size, 0);
+
+  // 2. Tik op reden-chip verstuurt direct met notitie
+  wachtrij.plan({ id: 'v2', titel: 'Rol B', versie: '1' }, 'afwijzen');
+  const bevestigd = wachtrij.bevestigMetReden('v2', 'Te ver');
+  assert.equal(bevestigd.ok, true);
+  assert.equal(timers.size, 0);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(aanroepen.length, 1);
+  assert.deepEqual(aanroepen[0], { id: 'v2', keuze: 'afwijzen', extra: { notitie: 'Te ver' } });
+});

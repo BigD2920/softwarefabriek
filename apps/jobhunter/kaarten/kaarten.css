@@ -370,3 +370,18 @@ button[disabled] { opacity: 0.45; cursor: not-allowed; }
   align-items: center;
   gap: 12px;
 }
+
+/* Snelle optionele afwijsreden-chips in de undo-balk (#591, gsm 360px+) */
+.k-undo-rij { flex-wrap: wrap; }
+.k-undo-redenen { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 6px; }
+.k-reden-chip {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}

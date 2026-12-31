@@ -670,3 +670,19 @@ test('Code.gs bevat geen mail-, verwijder- of geheime functies en GET geeft geen
   assert.match(code, /getRange\(rijNr, kolomNr, 1, 1\)\.setValue/);
   assert.equal(code.includes('AI mag versturen'), false);
 });
+
+test('afwijzen met optionele notitie logt veilig zonder formule-injectie en respecteert noodstop (#591)', () => {
+  const env = maakOmgeving();
+  const it = eersteItem(env);
+  const res = env.beslis(it, 'afwijzen', { verzoek_id: 'vz-reden-1', notitie: '=HYPERLINK("https://evil.example")' });
+  assert.equal(res.ok, true);
+  const laatsteLog = env.bladen.Log[env.bladen.Log.length - 1];
+  const details = String(laatsteLog[4] || '');
+  assert.match(details, /reden: '=HYPERLINK/);
+
+  const envStop = maakOmgeving({ noodstop: 'aan' });
+  const itStop = eersteItem(envStop);
+  const resStop = envStop.beslis(itStop, 'afwijzen', { verzoek_id: 'vz-reden-stop', notitie: 'Te ver' });
+  assert.equal(resStop.ok, false);
+  assert.equal(resStop.code, 'NOODSTOP');
+});

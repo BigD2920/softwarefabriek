@@ -301,10 +301,11 @@ export function maakBeslisWachtrij(opties) {
       item,
       versie: item.versie ?? null,
       keuze,
+      notitie: '',
       timerId: null,
     };
 
-    entry.timerId = zetTimeout(async () => {
+    async function verstuurEntry() {
       if (wachtend.get(idStr) !== entry) return;
       wachtend.delete(idStr);
 
@@ -344,7 +345,9 @@ export function maakBeslisWachtrij(opties) {
       opWijziging();
 
       try {
-        const res = await bron.beslis(item.id, keuze);
+        const res = entry.notitie
+          ? await bron.beslis(item.id, keuze, { notitie: entry.notitie })
+          : await bron.beslis(item.id, keuze);
         onderweg.delete(idStr);
         if (res && res.ok) {
           if (res.in_wachtrij) inBronWachtrij.add(idStr);
@@ -379,11 +382,24 @@ export function maakBeslisWachtrij(opties) {
           uitleg: err instanceof Error ? err.message : 'Beslissing kon niet opgeslagen worden.',
         });
       }
-    }, wachttijdMs);
+    }
+
+    entry.verstuur = verstuurEntry;
+    entry.timerId = zetTimeout(verstuurEntry, wachttijdMs);
 
     wachtend.set(idStr, entry);
     opWijziging();
     return { ok: true, id: idStr, keuze };
+  }
+
+  function bevestigMetReden(id, notitie) {
+    const idStr = String(id);
+    const entry = wachtend.get(idStr);
+    if (!entry || entry.keuze !== 'afwijzen') return { ok: false, id: idStr };
+    wisTimeout(entry.timerId);
+    entry.notitie = String(notitie ?? '').trim().slice(0, 200);
+    entry.verstuur();
+    return { ok: true, id: idStr, notitie: entry.notitie };
   }
 
   function ongedaanMaken(id) {
@@ -437,6 +453,7 @@ export function maakBeslisWachtrij(opties) {
 
   return {
     plan,
+    bevestigMetReden,
     ongedaanMaken,
     verborgenIds,
     synchroniseerBronWachtrij,
@@ -448,3 +465,5 @@ export function maakBeslisWachtrij(opties) {
     stopAlleTimers,
   };
 }
+
+export const AFWIJS_REDENEN = Object.freeze(['Te ver', 'Loon te laag', 'Verkeerde rol', 'Anders']);
