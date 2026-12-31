@@ -1,4 +1,4 @@
-import { SLEUTEL, adresVan, testAdresVan, gebruikt, leesStand, legeStand, sorteer, tellerVan, verhoogTeller, verplaatsVolgorde, wachtpuntenVan, voegWachtPunt, veiligAdres } from "./kern.mjs";
+import { PRIVE_SLEUTEL, SLEUTEL, adresVan, alsTegels, gebruikt, leesPrive, leesStand, legePrive, legeStand, maakPriveApp, sorteer, tellerVan, testAdresVan, verhoogTeller, verplaatsVolgorde, verwijderPrive, voegPriveToe, voegWachtPunt, veiligAdres, wachtpuntenVan } from "./kern.mjs";
 
 const $ = (id) => document.getElementById(id);
 let stand = legeStand();
@@ -8,6 +8,12 @@ try {
   // Geen opslag beschikbaar: de launcher werkt, maar onthoudt niets.
   stand = legeStand();
 }
+let prive = legePrive();
+try {
+  prive = leesPrive(localStorage.getItem(PRIVE_SLEUTEL)) ?? prive;
+} catch {
+  prive = legePrive();
+}
 let apps = [];
 let gekozen = null;
 let testModus = false;
@@ -16,6 +22,15 @@ function bewaar(nieuw) {
   stand = nieuw;
   try {
     localStorage.setItem(SLEUTEL, JSON.stringify(stand));
+  } catch {
+    $("melding").textContent = "Dit toestel kan niets onthouden.";
+  }
+}
+
+function bewaarPrive(nieuw) {
+  prive = nieuw;
+  try {
+    localStorage.setItem(PRIVE_SLEUTEL, JSON.stringify(prive));
   } catch {
     $("melding").textContent = "Dit toestel kan niets onthouden.";
   }
@@ -45,6 +60,7 @@ function toonLink(where, label, url) {
 function teken() {
   const zoek = $("zoek").value.trim().toLowerCase();
   const lijst = sorteer(apps, stand).filter((a) => `${a.naam} ${a.wat} ${a.groep}`.toLowerCase().includes(zoek));
+  const priveLijst = alsTegels(prive.apps).filter((a) => `${a.naam} ${a.wat}`.toLowerCase().includes(zoek));
   const wachtEl = $("wacht");
   const punten = wachtpuntenVan(stand).slice(0, 3);
   if (punten.length) {
@@ -60,10 +76,9 @@ function teken() {
   } else {
     wachtEl.hidden = true;
   }
-  $("tegels").replaceChildren(
-    ...lijst.map((app) => tegel(app))
-  );
-  if (!lijst.length) $("tegels").append(maak("li", "", apps.length ? "Geen app gevonden." : "De lijst met apps kon niet laden."));
+  const tegels = [...lijst.map((app) => tegel(app)), ...priveLijst.map((app) => tegelPrive(app))];
+  $("tegels").replaceChildren(...tegels);
+  if (!tegels.length) $("tegels").append(maak("li", "", apps.length || prive.apps.length ? "Geen app gevonden." : "De lijst met apps kon niet laden."));
 }
 
 function tegel(app) {
@@ -103,6 +118,28 @@ function tegel(app) {
   instel.setAttribute("aria-label", `Adres van ${app.naam} instellen`);
   instel.onclick = () => vraagAdres(app);
   li.append(instel);
+  return li;
+}
+
+function tegelPrive(app) {
+  const li = maak("li", "tegel");
+  const open = maak("button", "open");
+  open.type = "button";
+  open.append(maak("span", "letter", app.icoon || app.naam[0]), maak("span", "naam", app.naam), maak("span", "wat", "Privé-app op dit toestel"));
+  open.append(maak("span", "stand", "Openen"));
+  open.onclick = () => {
+    window.open(app.start, "_blank", "noopener,noreferrer");
+  };
+  const keuzes = maak("div", "keuzes");
+  const wis = maak("button", "knop", "Verwijderen");
+  wis.type = "button";
+  wis.onclick = () => {
+    bewaarPrive(verwijderPrive(prive, app.id));
+    $("melding").textContent = "Privé-app verwijderd.";
+    teken();
+  };
+  keuzes.append(wis);
+  li.append(open, keuzes);
   return li;
 }
 
@@ -165,6 +202,45 @@ $("bewaar").onclick = (e) => {
 };
 
 $("zoek").oninput = teken;
+
+$("toevoeg").onclick = () => {
+  $("privenaam").value = "";
+  $("priveicoon").value = "";
+  $("priveadres").value = "";
+  $("privevoorbeeld").textContent = "";
+  $("privefout").textContent = "";
+  $("privevenster").showModal();
+};
+$("priveadres").oninput = () => {
+  const tekst = $("priveadres").value.trim();
+  const adres = veiligAdres(tekst);
+  $("privevoorbeeld").textContent = adres ? `Volledig adres: ${adres}` : (tekst ? "Dit adres is niet geldig." : "");
+};
+$("privebewaar").onclick = (e) => {
+  const naam = $("privenaam").value.trim();
+  const icoon = $("priveicoon").value.trim();
+  const adresTekst = $("priveadres").value.trim();
+  const app = maakPriveApp({ naam, icoon, adres: adresTekst }, Date.now());
+  if (!naam) {
+    e.preventDefault();
+    $("privefout").textContent = "Geef een naam.";
+    return;
+  }
+  if (!adresTekst || !veiligAdres(adresTekst) || !veiligAdres(adresTekst).startsWith("https://")) {
+    e.preventDefault();
+    $("privefout").textContent = "Gebruik een volledig https-adres.";
+    $("privevoorbeeld").textContent = adresTekst ? `Volledig adres: ${adresTekst}` : "";
+    return;
+  }
+  if (!app) {
+    e.preventDefault();
+    $("privefout").textContent = "Deze app kon niet worden bewaard.";
+    return;
+  }
+  bewaarPrive(voegPriveToe(prive, app));
+  $("melding").textContent = "Privé-app bewaard op dit toestel.";
+  teken();
+};
 $("uit").onclick = () => {
   const linkEl = maak("a");
   linkEl.href = URL.createObjectURL(new Blob([JSON.stringify(stand, null, 2)], { type: "application/json" }));
