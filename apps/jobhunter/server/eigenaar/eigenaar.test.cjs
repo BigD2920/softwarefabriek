@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { bundel } = require('./bouw.cjs');
-const { maakBron, googleRpc } = require('./client.js');
+const { maakBron, googleRpc, kaartScore, actieveItems, historieItems, statusTekst } = require('./client.js');
 const read = (p) => fs.readFileSync(path.resolve(__dirname,p),'utf8');
 
 function bundle() {
@@ -14,7 +14,7 @@ function bundle() {
     logica: read('../../kaarten/logica.js'), scherm: read('../../kaarten/kaarten.js'), client: read('./client.js'),
   });
 }
-function context({ toegang = true, configFout = false, noodstop = 'NEE', kapot = false, kopFout = false, uitvoerder = true, datumTest = false } = {}) {
+function context({ toegang = true, configFout = false, noodstop = 'NEE', kapot = false, kopFout = false, uitvoerder = true, datumTest = false, scoreMax } = {}) {
   const eigenaar = 'eigenaar@example.invalid';
   const props = {
     OWNER_EMAIL:eigenaar, SPREADSHEET_ID:'voorbeeld-id', NOODSTOP_CEL:'Stop!B1',
@@ -26,6 +26,7 @@ function context({ toegang = true, configFout = false, noodstop = 'NEE', kapot =
     }),
   };
   if (configFout) delete props.SPREADSHEET_ID;
+  if (scoreMax !== undefined) props.SCORE_MAX = scoreMax;
   const data = [
     {values:[['Ja','Nee','Nr','Bedrijf','Soort','Verstuurd','Rol','Deadline','Loon min','Loon max','Score','Reistijd'],[false,false,'101','Voorbeeld BV','Sollicitatie','','Testfunctie','','','','','']]},
     {values:[['Nr','Bedrijf','Status'],['101','Voorbeeld BV','Concept – wacht op OK']]},
@@ -91,6 +92,7 @@ test('eigenaar gebruikt echte lijstcontract alleen-lezen, zonder schrijf-RPC',()
   assert.equal(r.ok,true);
   assert.equal(r.alleen_lezen,true);
   assert.equal(r.noodstop,false);
+  assert.equal(r.score_max,5);
   assert.equal(r.items[0].id,'101');
   assert.equal('geschiedenis' in r.items[0],false);
   assert.equal('notitie' in r.items[0],false);
@@ -121,6 +123,8 @@ test('raw Google-serials normaliseren alleen gemapte datumvelden; loon/score/OV 
   assert.equal(sandbox.eigenaarSerialDatum_((Date.UTC(2026,11,31,13,15,30)-Date.UTC(1899,11,30))/86400000),'2026-12-31 13:15:30');
   assert.equal(sandbox.eigenaarSerialDatum_('CONCEPT KLAAR'),'CONCEPT KLAAR');
   assert.equal(sandbox.eigenaarSerialDatum_(true),true);
+  assert.equal(sandbox.eigenaarSerialDatum_(0),'Datum onbekend');
+  assert.equal(sandbox.eigenaarSerialDatum_(0.5),'Datum onbekend');
 });
 
 test('noodstop en fouten worden geweigerd of alleen-lezen zonder technische gegevens',()=>{
@@ -136,6 +140,25 @@ test('noodstop en fouten worden geweigerd of alleen-lezen zonder technische gege
   const stuk=context({kapot:true}).sandbox.jhLijstVoorEigenaar();
   assert.equal(stuk.code,'LEZEN');
   assert.equal(JSON.stringify(stuk).includes('technisch detail'),false);
+});
+
+test('owner-score gebruikt expliciete schaal; historie blijft beschikbaar, niet in actieve telling',()=>{
+  assert.equal(kaartScore({score:4},5).tekst,'4/5');
+  assert.equal(kaartScore({score:4},5).klasse,'ok');
+  assert.equal(kaartScore({score:5},5).klasse,'ok');
+  assert.equal(kaartScore({score:3},5).klasse,'m');
+  assert.equal(kaartScore({score:4},10).klasse,'l');
+  assert.equal(kaartScore({score:95},100).klasse,'ok');
+  assert.equal(kaartScore({score:6},5).bekend,false);
+  const items = ['concept_wacht','vervallen','overgeslagen','concept_klaar','verstuurd','zelf_invullen','aandacht','aanbod'].map((status,i)=>({id:i,status}));
+  assert.deepEqual(actieveItems(items).map(i=>i.status),['concept_wacht','zelf_invullen','aandacht','aanbod']);
+  assert.deepEqual(historieItems(items).map(i=>i.status),['vervallen','overgeslagen','concept_klaar','verstuurd']);
+  assert.match(statusTekst('vervallen'),/Vervallen/);
+  const groot=context({scoreMax:'10'});
+  assert.equal(groot.sandbox.jhLijstVoorEigenaar().score_max,10);
+  const fout=context({scoreMax:'7'});
+  assert.equal(fout.sandbox.jhLijstVoorEigenaar().code,'CONFIG');
+  assert.equal(fout.reads(),0);
 });
 
 test('RPC alleen lijst, beslis gebruikt geen RPC; fout wist data, geen demo',async()=>{
@@ -184,7 +207,7 @@ test('de gebundelde echte kaart-UI toont mocklijst en laat goedkeuren uit',async
   const document={hidden:false,getElementById(id){if(!elementen.has(id))elementen.set(id,new El());return elementen.get(id);},createElement:()=>new El(),addEventListener(){}};
   let succes;
   const runner={withSuccessHandler(fn){succes=fn;return this;},withFailureHandler(){return this;},
-    jhLijstVoorEigenaar(){succes({ok:true,alleen_lezen:true,noodstop:false,items:[{id:'demo-test',titel:'Voorbeeldfunctie',bedrijf:'Voorbeeld BV',status:'concept_wacht',score:4,link:'https://example.invalid/job'}]});}};
+    jhLijstVoorEigenaar(){succes({ok:true,alleen_lezen:true,noodstop:false,score_max:5,items:[{id:'demo-test',titel:'Voorbeeldfunctie',bedrijf:'Voorbeeld BV',status:'concept_wacht',score:4,link:'https://example.invalid/job'},{id:'demo-oud',titel:'Verlopen voorbeeld',bedrijf:'Voorbeeld BV',status:'vervallen',score:5}]});}};
   const sandbox=vm.createContext({document,google:{script:{run:runner}},setTimeout,clearTimeout,setInterval:()=>1,clearInterval(){},addEventListener(){},URL});
   sandbox.window=sandbox;
   const code=bundle().match(/<script>([\s\S]*)<\/script>/)[1];
@@ -193,5 +216,11 @@ test('de gebundelde echte kaart-UI toont mocklijst en laat goedkeuren uit',async
   assert.equal(document.getElementById('k-teller').textContent,'1 te bekijken');
   assert.equal(document.getElementById('k-btn-goed').disabled,true);
   assert.equal(document.getElementById('k-btn-af').disabled,true);
+  const kaart=document.getElementById('k-vacatures').children[0];
   assert.equal(document.getElementById('k-vacatures').children.length,1);
+  assert.equal(kaart.children[0].children[1].textContent,'4/5');
+  assert.match(kaart.children[0].children[1].className,/ok/);
+  assert.equal(document.getElementById('k-eigenaar-historie-teller').textContent,'Niet te beoordelen · 1');
+  assert.equal(document.getElementById('k-eigenaar-historie-lijst').children.length,1);
+  assert.match(document.getElementById('k-eigenaar-historie-lijst').children[0].textContent,/Verlopen voorbeeld.*Vervallen/);
 });
