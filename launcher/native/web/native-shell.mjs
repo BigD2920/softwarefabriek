@@ -80,7 +80,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   const feedback=el("p","sf-feedback","");feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");work.append(feedback);
   shell.append(nav,work);archiefMain.hidden=true;doc.body.append(shell);
   let current="",apps=null,rawApps=null,appLoad=null,fout=false,query="",group="",workforce=null,sitrep=null,sitrepHost=null,porstokHost=null,teamTabs=null,gallery=null,ideas=null,closed=false,token=0;
-  let archiefOpen=false,selectedApp=null,styleApp=null,activeStyleApp=null,previewUrl=null,previewAbort=null;
+  let archiefOpen=false,selectedApp=null,styleApp=null,activeStyleApp=null,previewUrl=null,previewAbort=null,knownApp=null,knownBusy=false,knownRead=0;
   const galleryFetcher=maakNativeGalerijFetcher(fetcher,nativeGalleryFiles);
   function stopPreview(){previewAbort?.abort();previewAbort=null;if(previewUrl){win.URL.revokeObjectURL(previewUrl);previewUrl=null;}}
   async function laadVoorbeeld(slot,appId,expectedView="appdetail"){
@@ -91,6 +91,16 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     }catch{if(!ac.signal.aborted&&previewAbort===ac)slot.textContent="Ontwerpvoorbeeld kon niet veilig worden geladen.";}
   }
   const stand=()=>{try{return leesStand(opslag?.getItem(SLEUTEL))??legeStand();}catch{return legeStand();}};
+  const nativeKnown=app=>app.id==="jobhunter"&&knownApp?.status==="verified";
+  async function ontdekBekendeApp({render=true}={}){const serial=++knownRead;let next=null;try{next=await bridge?.discoverKnown?.();}catch{}if(closed||serial!==knownRead)return null;knownApp=next;if(render){if(current==="apps")appsView();else if(current==="appdetail")appDetail();}return next;}
+  async function openBekendeApp(appId){
+    if(closed||knownBusy||appId!=="jobhunter"||knownApp?.status!=="verified"||typeof bridge?.openKnown!=="function")return;
+    const view=current,selected=selectedApp;knownBusy=true;
+    try{const actual=await ontdekBekendeApp({render:false});if(closed||current!==view||(view==="appdetail"&&selectedApp!==selected))return;
+      if(actual?.status!=="verified"){if(view==="apps")appsView();else appDetail();feedback.textContent="Native koppeling niet meer geverifieerd. Niets geopend.";return;}
+      const ok=await bridge.openKnown(appId,actual.observationId);if(!closed)feedback.textContent=ok?"Openaanvraag voor geverifieerde app verstuurd; werking nog niet bevestigd.":"Native app kon niet veilig worden geopend. Geen automatische uitwijkroute.";
+    }catch{if(!closed)feedback.textContent="Native app kon niet veilig worden geopend.";}finally{knownBusy=false;}
+  }
   const open=async url=>{
     if(closed||typeof bridge?.open!=="function"){feedback.textContent="Openen niet beschikbaar in deze preview.";return false;}
     try{const ok=await bridge.open(url);feedback.textContent=ok?"Link geopend in de doelapp; werking nog niet bevestigd.":"Openen is niet gelukt.";return ok===true;}catch{feedback.textContent="Openen is niet gelukt.";return false;}
@@ -110,7 +120,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     const tools=el("div","sf-toolbar");const search=el("input","sf-search");search.type="search";search.placeholder="Zoek een app";search.setAttribute("aria-label","Zoek een app");search.value=query;
     const groepen=[...new Set((apps??[]).map(a=>a.groep))];const sel=el("select","sf-select");sel.setAttribute("aria-label","Filter appgroep");
     for(const g of ["",...groepen]){let o=el("option","",g||"Alle projecten");o.value=g;sel.append(o);}sel.value=group;
-    tools.append(search,sel);v.append(tools);
+    tools.append(search,sel,btn("Ververs appkoppelingen",()=>void ontdekBekendeApp(),"sf-btn"));v.append(tools);
     const grid=el("div","sf-app-grid");v.append(grid);
     function tekenKaarten(){
       stopPreview();grid.replaceChildren();
@@ -123,10 +133,11 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
         const icon=el("span","sf-app-icon");icon.dataset.tone=info.tone;icon.append(svg(info.icon));
         card.append(add(el("div","sf-cardhead"),icon,el("span","sf-pill","Project · "+app.stand)));
         card.append(el("span","sf-group",app.groep),add(el("h2",""),btn(app.naam,()=>openAppDossier(app.id),"sf-card-title")),el("p","sf-card-copy",app.wat));
-        const source=el("p","sf-link-state",link?link.bron+" · geen installatiebewijs":"Nog geen geverifieerde koppeling");
+        const source=el("p","sf-link-state",nativeKnown(app)?"Native app geverifieerd op dit toestel":link?link.bron+" · geen installatiebewijs":app.id==="jobhunter"?"Native installatie niet geverifieerd":"Nog geen geverifieerde koppeling");
         card.append(source);
         const row=el("div","sf-card-actions");
-        if(link)row.append(btn("Open app",()=>void open(link.url),"sf-btn sf-primary"));
+        if(nativeKnown(app))row.append(btn("Open app",()=>void openBekendeApp(app.id),"sf-btn sf-primary"));
+        else if(link)row.append(btn("Open app",()=>void open(link.url),"sf-btn sf-primary"));
         else {const b=btn("Open app",()=>{},"sf-btn sf-primary");b.disabled=true;row.append(b);}
         row.append(btn("Dossier",()=>openAppDossier(app.id),"sf-btn sf-secondary"));
         if(!info.task)card.append(el("span","sf-private","Privé-app · geen openbare bron"));
@@ -147,8 +158,8 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     const start=el("article","sf-detail-card sf-detail-start");
     const icon=el("span","sf-app-icon");icon.dataset.tone=info.tone;icon.append(svg(info.icon));
     start.append(icon,el("h2","","Openen"),el("span","sf-pill","Repo · "+app.stand),
-      el("p","",link?link.bron+" · bereikbaarheid en installatie nog niet bevestigd.":"Geen geverifieerde koppeling. We starten of installeren niets op de achtergrond."));
-    const openButton=btn("Open app",()=>{const l=veiligeAppLink(app,stand());if(l)void open(l.url);},"sf-btn sf-primary");openButton.disabled=!link;start.append(openButton);
+      el("p","",nativeKnown(app)?"Native app geverifieerd op dit toestel. Openen vereist je klik.":link?link.bron+" · bereikbaarheid en installatie nog niet bevestigd.":"Geen geverifieerde koppeling. We starten of installeren niets op de achtergrond."));
+    const openButton=btn("Open app",()=>{if(nativeKnown(app)){void openBekendeApp(app.id);return;}const l=veiligeAppLink(app,stand());if(l)void open(l.url);},"sf-btn sf-primary");openButton.disabled=!link&&!nativeKnown(app);start.append(openButton);
     const bron=el("article","sf-detail-card");bron.append(el("h2","","Werkdossier"),el("p","","De bestaande repository en taakbron blijven leidend. Status is een momentopname, geen live installatiecontrole."));
     if(info.doc)bron.append(btn("Open documentatie",()=>void open(info.doc)));
     if(info.task)bron.append(btn("Open taken",()=>void open(info.task)));
@@ -227,6 +238,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     try{const r=await fetcher(new URL("../apps/overzicht.json",import.meta.url));if(!r?.ok)throw Error("Geen register");const raw=await r.json(),next=leesPortefeuille(raw);if(!next)throw Error("Ongeldig register");if(closed)return;apps=next;rawApps=raw;}
     catch{if(closed)return;fout=true;}
     if(current==="apps")appsView();
+    if(typeof bridge?.discoverKnown==="function")await ontdekBekendeApp();
   }
   void toon("apps");appLoad=laad();
   return Object.freeze({toon,destroy(){
