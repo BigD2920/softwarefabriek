@@ -34,7 +34,7 @@ function veiligeHost(req,port) {
  if(typeof h!=="string"||!hosts.includes(h.toLowerCase()))return false;
  if(req.headersDistinct?.host&&req.headersDistinct.host.length!==1)return false;
  const origin=req.headers?.origin;
- if(origin!==undefined&&(!hosts.map(x=>"http://"+x).includes(origin)))return false;
+ if(origin!==undefined&&origin!=="http://"+h.toLowerCase())return false;
  const site=req.headers?.["sec-fetch-site"];
  if(site!==undefined&&!["same-origin","none"].includes(site))return false;
  return true;

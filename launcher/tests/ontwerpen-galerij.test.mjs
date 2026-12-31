@@ -124,7 +124,7 @@ test("favorieten, drie scores, keuze en kopieerbare gestructureerde export",()=>
   const scoreAfter=labeled(h,"SELECT","Helderheid voor Voorbeeld · demo · ronde-01 · r01-01-voorbeeld · v1")[0];scoreAfter.value="3";scoreAfter.trigger("change");
   assert.match(by(h,"og-card og-card-mini")[0].textContent,/Helderheid: 3/);
   const favorite=all(h.container,n=>n.type==="checkbox")[0];favorite.checked=true;favorite.trigger("change");assert.equal(by(h,"og-card").length,1);
-  buttons(h,"Voorkeuren exporteren")[0].click();const output=by(h,"og-export")[0];assert.equal(output.hidden,false);
+  buttons(h,"Voorkeuren exporteren (alle apps)")[0].click();const output=by(h,"og-export")[0];assert.equal(output.hidden,false);assert.equal(output.getAttribute("aria-label"),"Gestructureerde lokale voorkeuren voor alle apps (kopieerbaar)");
   const exported=JSON.parse(output.value);assert.equal(exported.entries[0].keuze,"verfijnen");
   assert.doesNotMatch(output.value,/opmerking|afwijzingsreden/);
   buttons(h,"Wis mijn voorkeur voor deze versie")[0].click();assert.equal(leesVoorkeuren(o.value()).entries.length,0);
@@ -208,7 +208,7 @@ test("rejection reason is explicit local preference, never exported or saved bef
  assert.equal(o.writes.length,0);assert.equal(by(h,"og-reason")[0].hidden,false);assert.equal(h.doc.activeElement,reason);
  reason.value="te-druk";reason.trigger("change");
  const saved=leesVoorkeuren(o.value());assert.equal(saved.entries[0].keuze,"afwijzen");assert.equal(saved.entries[0].afwijzingsreden,"te-druk");
- buttons(h,"Voorkeuren exporteren")[0].click();const output=by(h,"og-export")[0];assert.doesNotMatch(output.value,/te-druk|afwijzingsreden/);
+ buttons(h,"Voorkeuren exporteren (alle apps)")[0].click();const output=by(h,"og-export")[0];assert.doesNotMatch(output.value,/te-druk|afwijzingsreden/);
  choice.value="bewaren";choice.trigger("change");
  assert.equal(by(h,"og-reason")[0].hidden,true);assert.equal(leesVoorkeuren(o.value()).entries[0].afwijzingsreden,"");
 });

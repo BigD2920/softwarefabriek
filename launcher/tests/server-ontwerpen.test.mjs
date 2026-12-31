@@ -57,6 +57,10 @@ test("same launcher strict gallery route, exact 37 PNGs, security headers, no br
  ])assert.equal((await raw(port,path)).status,404,path);
  assert.equal((await raw(port,"/launcher/ontwerpen/corpus.json",{Host:"evil.example:"+port})).status,403);
  assert.equal((await raw(port,"/launcher/ontwerpen/corpus.json",{Origin:"https://evil.example"})).status,403);
+ for(const [a,b] of [["127.0.0.1","localhost"],["localhost","127.0.0.1"]]){
+   assert.equal((await raw(port,"/launcher/ontwerpen/corpus.json",{Host:a+":"+port,Origin:"http://"+b+":"+port})).status,403);
+   assert.equal((await raw(port,"/launcher/ontwerpen/corpus.json",{Host:a+":"+port,Origin:"http://"+a+":"+port})).status,200);
+ }
  assert.equal((await raw(port,"/launcher/ontwerpen/corpus.json",{"Sec-Fetch-Site":"cross-site"})).status,403);
  assert.equal((await raw(port,"/launcher/ontwerpen/corpus.json",{},"POST")).status,405);
  assert.equal((await fetch(base+"/launcher/")).status,200);

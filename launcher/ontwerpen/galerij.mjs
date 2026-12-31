@@ -87,15 +87,15 @@ export function maakGalerij(container,{catalogus,beeldResolver,opslag=null,opsla
   const pagination=e("nav",null,"og-pages");pagination.setAttribute("aria-label","Galerijpagina’s");
   const compare=e("section",null,"og-compare");compare.setAttribute("aria-label","Ontwerpen vergelijken");
   const exportBox=e("textarea",null,"og-export");exportBox.readOnly=true;exportBox.hidden=true;
-  exportBox.setAttribute("aria-label","Gestructureerde lokale voorkeuren (kopieerbaar)");
-  const exportBtn=button("Voorkeuren exporteren",()=>{
+  exportBox.setAttribute("aria-label","Gestructureerde lokale voorkeuren voor alle apps (kopieerbaar)");
+  const exportBtn=button("Voorkeuren exporteren (alle apps)",()=>{
     if(exportBox.hidden){
       exportBox.value=exporteerVoorkeuren(local)||"";
       exportBox.hidden=false;exportBox.focus();exportBox.select();
       exportBtn.textContent="Export sluiten";
-      say("Export is alleen bedoeld om zelf te kopiëren; geen vrije tekst.");
+      say("Export bevat de lokale voorkeuren voor alle apps, ook buiten de huidige appselectie. Alleen zelf kopiëren; geen vrije tekst.");
     }else{
-      exportBox.hidden=true;exportBox.value="";exportBtn.textContent="Voorkeuren exporteren";
+      exportBox.hidden=true;exportBox.value="";exportBtn.textContent="Voorkeuren exporteren (alle apps)";
       exportBtn.focus();
     }
   });
