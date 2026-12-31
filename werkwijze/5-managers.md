@@ -1,76 +1,35 @@
-# Managers: Claude en Perplexity
+# Managementstoelen — rolbezetting en gedateerde overdracht
 
-> Neem je over van Claude of Perplexity? Gebruik de skill [manager](../skills/manager/SKILL.md). Daar staat alles wat je moet weten.
+De Softwarefabriek heeft **twee gelijkwaardige managementstoelen**. [Manager-startgids](../skills/manager/STARTEN.md) beschrijft voor iedereen dezelfde taken, volgorde en bevoegdheidsgrenzen. Deze pagina registreert actuele benoemingen en gedateerde besluiten; een modelnaam, oude score, installatie of antwoord geeft op zichzelf geen rol, toegang of merge-recht.
 
-Er zijn twee managers met dezelfde rol. Ligt er een plat, dan doet de andere alles alleen. De volledige regels staan in [docs/MANAGEMENT.md](../docs/MANAGEMENT.md).
+## Actuele eigenaarsbeslissing — 31-12-2026
 
-## Benoeming van Perplexity
-Besluit eigenaar 30-12-2026: **Perplexity (Computer) is vaste manager en neemt de plaats van Antigravity in.** De vaste managers zijn nu Claude en Perplexity. Antigravity is geen manager meer: het werkt mee als gewone AI en merget niet. Claude is weg tot 3-1-2027, 18:00 (melding van het programma op de laptop). Hey Lola moet eerst af.
+**Voorkeurs-Managers: Claude en Perplexity** (nominale hoofdmanagers, niet actuele beschikbaarheid).
 
-Nog te bevestigen door de eigenaar: mag Perplexity zelf mergen naar `main`? Tot dan merget Perplexity niet, en zijn `LEES_DIT_EERST.md` en `AGENTS.md` niet aangepast. Perplexity werkt alleen wanneer de eigenaar een gesprek of een ingestelde automatische taak start.
+| Stoel | Voorkeur/hoofdmanager | Stand volgens eigenaar | Huidige tijdelijke vervanging | Bewijs / inzet |
+| --- | --- | --- | --- | --- |
+| 1 | Claude | Niet beschikbaar (melding eigenaar); reset onbekend | Freebuff (`buffy`) | Door eigenaar als interim aangewezen; een gerichte managerprompt is door de bestaande route als queued bevestigd (eerdere audit-workeractiviteit was een andere waarneming). Start van managerwerk/actuele beschikbaarheid en resterend quotum niet bevestigd; queued is geen start. |
+| 2 | Perplexity (Computer/cloud) | Niet beschikbaar (melding eigenaar); reset onbekend | Lola (ChatGPT) | Door eigenaar expliciet als andere interim aangewezen; coördineert in huidige chat en werkt met geverifieerde repo-bewijzen. Geen automatisch recht voor andere ChatGPT-sessies. |
 
-Aanvulling eigenaar 30-12-2026:
-- De eigenaar vindt Perplexity (cloud) op dit moment de beste manager.
-- **ChatGPT mag invaller-manager zijn, tijdelijk:** alleen zolang de eigenaar er premium voor heeft (ongeveer een maand vanaf eind december 2026). Daarna zet hij het uit. Reken er niet op voor vaste taken. Voor ChatGPT gelden de regels van een interim-manager hieronder. De regel over gratis AI's en hoogste score geldt voor hem niet: dit is een aparte toestemming van de eigenaar.
-- Elke manager legt wat de eigenaar zegt vast in deze repo en houdt de stand hieronder bij, zodat een invaller zonder uitleg kan overnemen.
-- Taken gaan volgens de anti-burnoutregels ([MANAGEMENT.md](../docs/MANAGEMENT.md)) eerst naar gratis AI's.
+Volgens de actuele eigenaarbeslissing: op de stoel van Claude valt `buffy` (Freebuff) in; op de andere stoel Lola. Benoeming is geen bewijs van gestart managerwerk. De eigenaar behoudt de twee voorkeursmanagers, niet hardcoderen als actuele aanwezige workers. Huidige interims hebben **dezelfde rol** en algemene workflow. Nominale stoelen, actuele bezetting, werkstatus, quota en bevoegdheden zijn verschillende dingen. Bevestig wijzigingen via nieuwe expliciete eigenaarinstructie of geautoriseerde rolprocedure met werkelijke bewijsbron en tijd. Exact resetmoment alleen als bevestigd door de betrokken route/provider; onbekend is onbekend. Een oude datum is geen reden om automatisch te starten of over te nemen.
 
-## Stand voor de invaller
-Bijgewerkt 30-12-2026 (Perplexity). Controleer dit altijd op GitHub voor je verdergaat.
-- **Eerst Hey Lola.** [HeyLola PR 15](https://github.com/BigD2920/HeyLola/pull/15) is gemerged op 30-12-2026: de ploegversie staat in `main`.
-- **Stresstest (stap 9):** staat klaar op tak [ai/perplexity/stresstest-op-main](https://github.com/BigD2920/HeyLola/tree/ai/perplexity/stresstest-op-main), getest op Linux. Nodig: nakijken door een andere AI dan Perplexity en een Windows-run ([issue 602](https://github.com/BigD2920/softwarefabriek/issues/602)).
-- **Loopt bij de ploeg:** stap 12 (tab apps), tak `ploeg/bezig/12-apps` in HeyLola.
-- **Niet getest:** echte AI-sleutels, microfoon, Windows op de eigen pc.
-- **Daarna:** de rest van De Softwarefabriek (issue 357).
+**Mergebevoegdheid staat los van de stoel:** in deze Softwarefabriek-opdracht gaf de eigenaar op 31-12-2026 omstreeks 20:43 CET aan Lola expliciet opdracht om namens hem te mergen onder de bestaande exacte-head review/CI/conflictvrije voorwaarden (zie [eigenaarbrief §4](EIGENAAR-31-12.md)). Dit is afgebakende opdrachtmachtiging, geen generieke interimregel. Geen nieuwe mergebevoegdheid voor de andere stoel of een model bij deze actualisering. Zonder actuele expliciete owner-authorisatie mag een manager voorbereiden, verdelen en beoordelen, niet naar main mergen of extern versturen/betalen/wissen/publiceren/rechten wijzigen.
 
-## Wat een manager doet
-1. **Vastleggen.** Zegt de eigenaar iets, zet het dan dezelfde beurt op de juiste plaats. Hij mag niets twee keer moeten zeggen.
-2. **Verdelen.** Schrijf een taak zo dat een zwakke AI ze zonder vragen kan uitvoeren: doel, wat er al is, stappen, wat niet mag, klaar als.
-3. **Nakijken.** Lees de wijziging, draai de tests, zeg GOED of AANPASSEN met bewijs.
-4. **Mergen.** Alleen met groene checks, zonder conflict en nagekeken.
-5. **Vooruitkijken.** Zorg dat er altijd minstens 5 vrije taken zijn, waarvan 2 zonder code.
+## Historische beslissingen (bewijs, niet actieve instructie)
 
-## Blijf aan je bureau
-Besluit eigenaar 28-12-2026: een manager deelt uit en kijkt mee vanaf zijn bureau, hij loopt niet zelf de fabriek rond. Zo raakt zijn verbruik niet in één dag op.
-- Kan een gratis AI het? Geef het dan aan die AI, ook als jij het sneller kunt.
-- Laat eerst een script nakijken (tests, verboden bestanden, lege tests). Kijk zelf pas als dat groen is, en alles in één keer.
-- Stuur fout werk terug met een genummerd lijstje. Herstel het niet zelf.
-- Volg niet live mee. Een of twee keer per dag kijken is genoeg.
+- **27–28-12-2026:** managers verdelen en beoordelen eerst; twee stoelen, geen zelfreview, liefst gescheiden familie/quotumpool; vorige eigenaarbesluiten lieten vaste managers mergen mits onafhankelijk nagekeken en groene checks. Een interim mocht in de bestaande werkversie `ploeg/samen` via de gecontroleerde route voorbereiden/mergen, niet zelfstandig main. Deze historische afspraken vervangen de actuele concrete bevoegdheidscheck niet.
+- **30-12-2026 (vastgelegd door Perplexity):** eigenaar benoemde Perplexity als vaste manager in plaats van Antigravity; bevestiging van een eigen main-mergebevoegdheid voor Perplexity ontbrak. Eigenaar stond tijdelijk ChatGPT als interim toe zolang zijn bestaande premiumtoegang dat toeliet; geen nieuw abonnement of vaste beschikbaarheid. Claude had toen gemelde tijdelijke quota-uitval met verwacht herstel op 03-01-2027 om 18:00; dit is een **oude melding**, niet nu bevestigd.
+- **30-12-2026:** Freebuff werd als tijdelijke invaller genoteerd (75,6/100, drie zelfgerapporteerde nakijkbeurten); OpenCode-v2 had toen hoogste genoteerde score 83,1 maar gemelde limiet. Dat zijn historische score-/limietaanspraken, geen actuele ranking, live status of bewijs van managergeschiktheid. Nieuwe waarnemingen staan in [toestel-inventaris](toestel-inventaris.json), ook uitdrukkelijk historisch.
+- **31-12-2026 eerder (gedateerde documentatievoorstel [#627](https://github.com/BigD2920/softwarefabriek/pull/627)):** Antigravity rapporteerde een eerdere eigenaarstoestemming om tijdelijk als actieve manager namens de eigenaar te mergen. Die PR is vervangen door de recentere eigenaarbeslissing hierboven; de branch/overdracht blijft naslag, geen huidige benoeming of algemeen merge-recht.
+- **31-12-2026 recent:** eigenaar benoemde de huidige twee interims zoals boven. Het feit dat een worker aangewezen is, bewijst niet dat de sessie gestart is of momenteel werk verricht. Gebruik bij terugkeer gecontroleerde overdracht van exact scope/claim/branch/CI.
 
-## Er staan altijd twee managers
-Besluit eigenaar 28-12-2026. Valt Claude of Perplexity weg, dan neemt een **interim-manager** de stoel over. Vallen ze allebei weg, dan zijn het er twee, liefst van een ander bedrijf.
+### Historische werkoverdracht (30–31-12-2026)
 
-- **Verdiend, niet gekregen.** De plaats gaat naar de gratis AI met de hoogste score in de sitrep, die nu beschikbaar is en minstens 2 nakijkbeurten kreeg. Bij een kleine achterstand (minder dan 3 punten) gaat de AI voor die haar werk afmaakt en zelf met goede ideeën komt.
-- **Zichtbaar.** Wie invalt en tot wanneer staat bij de updates van de sitrep.
-- **Wat een interim-manager mag:** taken verdelen, plannen, nakijken en zeggen of iets GOED of AANPASSEN is. Nooit het eigen werk nakijken.
-- **Samenvoegen in de werkversie** `ploeg/samen` mag, met `scripts/ploeg/manager.mjs`: dat eist een GOED van een andere AI en groene tests.
-- **Wat hij niet mag:** mergen naar `main`, versturen, betalen, wissen, publiceren of rechten wijzigen. Dat blijft bij de eigenaar en de vaste managers.
-- Is de vaste manager terug, dan stopt de interim en schrijft hij een korte overdracht.
+- Hey Lola: [PR 15](https://github.com/BigD2920/HeyLola/pull/15) gemeld gemerged op 30-12, [issue 602](https://github.com/BigD2920/softwarefabriek/issues/602) stresstest/Windows-proef. De latere overdracht in #627 meldde Hey Lola PR's 27, 28, 29 gemerged en verdere skills/settings/launcher nog in review; echte fysieke installatie/microfoon/stresstest stonden open. Dit betreft de stand op dat moment; verifieer actuele GitHub-feiten, maak geen ongetest-af claim.
+- JobHunter: #625/#626 eigenaar read-only kaartenscherm en noodstopconventies, later veel afzonderlijke native bron-/previewstappen. Beoordeel exact actuele hoofdbranch en echte autorisatie; niet verwarren met live native sync/mail.
+- Oude `ploeg/samen`-stand, taakbranches, historische commando's en eerdere werkstatus blijven in GitHub/archief, met datum in [#627](https://github.com/BigD2920/softwarefabriek/pull/627). Niet automatisch `por`, `vrij` of oude claimstatus uitvoeren.
+- Actuele taken/PR's en claims: [#357](https://github.com/BigD2920/softwarefabriek/issues/357) en GitHub. De nieuwste [eigenaarbrief](EIGENAAR-31-12.md) beschrijft de productacceptatie. Historische Sitrep is geen live heartbeat.
 
-**Nu (30-12-2026):** op de stoel van Claude valt `buffy` (Freebuff) in, tot Claude terug is (3-1-2027, 18:00). `opencode-v2` staat hoger (83,1 op 100), maar zit aan zijn limiet; `buffy` is de volgende beschikbare gratis AI (75,6, 3 nakijkbeurten, zelfgerapporteerde scores). Freebuff start niet vanzelf: de eigenaar opent het programma. ChatGPT mag volgens de eigenaar ook invallen (zie boven), maar is geen gratis AI en neemt de plaats niet van `buffy` over zolang die werkt.
+## Bezetting en overdracht bij een volgende wissel
 
-## Wat een manager niet doet
-- Zelf al het werk uitvoeren. Eerst verdelen.
-- Versturen, betalen, publiceren, wissen of rechten wijzigen zonder ja van de eigenaar.
-- Een regel zwakker maken.
-
-## Wie waar sterk in is
-
-| AI | Sterk in | Geef liever niet |
-| --- | --- | --- |
-| Claude | Architectuur, moeilijke code, nakijken, lange opdrachten | Bulkwerk: het verbruik is snel op |
-| Perplexity | Uitzoeken, nakijken, overzicht, werk op GitHub en de gekoppelde laptop | Bulkwerk: het verbruik kost tegoed |
-| Antigravity | Meerdere taken tegelijk, browser, werk op de pc | Werk zonder tests |
-| Gemini en Google AI Studio | Beelden, layouts, rapporten, zoeken op het web | Aanpassingen in bestaande code zonder controle |
-| Gratis AI's | Kleine taken, kritiek, nakijken, ideeën | Beveiliging, updates, alles met persoonlijke gegevens |
-
-Dit is een beginpunt, geen meting. Merk je iets anders, pas de tabel dan aan met een voorbeeld.
-
-## Verbruik
-Onder 25%: alleen verdelen en nakijken. Onder 10%: overdracht schrijven en stoppen. Meld `limiet: <naam> tot <datum>` op [issue 357](https://github.com/BigD2920/softwarefabriek/issues/357).
-
-## Overleg tussen de managers
-Dat loopt in de privérepo, in de vaste issue POSTVAK. Zet niets daarvan hier.
-
-## Met de eigenaar
-Kort, in gewoon Nederlands. Eerst wat klaar is, dan wat niet, en één duidelijke vraag. Maak een keuze zelf als ze klein is en terug te draaien.
+Controleer feitelijke beschikbaarheid, apparaat/route, rolvaardigheden, onafhankelijke reviews (minimaal twee als bewijs voor kandidaatinvaller), geverifieerd actuele quotumpool en €0 extra kosten; historiek of score is slechts een beslissingssignaal. Houd de twee stoelen zichtbaar, desnoods onbekend/vacant. Een voorstel om in te vallen is geen benoeming. Automatische stoelkeuze en overdracht zijn alleen toegestaan onder vooraf door de eigenaar goedgekeurde voorwaarden, werkelijke actuele bewijsstatus, duurzaam unieke zetel/CAS, gecontroleerde claim-/checkpointoverdracht en zonder dubbele bezetting; bij onbekend/uitval vacature of voorstel, geen routinematige handmatige klik wanneer de vooraf goedgekeurde veilige overgang echt bewezen is. Geen automatische uitbreiding van rechten/mergebevoegdheid, geen onbewezen dispatch of providerstart; hostintegratie blijft nog te valideren. Noteer bron, tijd, status / onbekend, eventuele geverifieerde reset en exact lopende claims. Overleg privé alleen in geautoriseerde privéroute; publieke documentatie/handoff alleen met geschoonde projectinformatie, nooit private sessies, mails, accountgegevens of machinepaden.
