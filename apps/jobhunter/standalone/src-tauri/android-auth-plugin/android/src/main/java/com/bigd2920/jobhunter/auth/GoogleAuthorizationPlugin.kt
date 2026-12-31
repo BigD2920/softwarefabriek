@@ -24,8 +24,7 @@ import com.google.android.gms.common.api.Scope
 class GoogleAuthorizationPlugin(activity: Activity) : Plugin(activity) {
     // Fixed scope policy; never parsed from invoke arguments.
     private val requestedScopes = listOf(
-        Scope("openid"),
-        Scope("email"),
+        Scope("https://www.googleapis.com/auth/userinfo.email"),
         Scope("https://www.googleapis.com/auth/spreadsheets.readonly")
     )
 
