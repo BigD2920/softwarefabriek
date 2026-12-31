@@ -5,7 +5,7 @@ use serde_json::{json,Value};
 use std::{fs,path::Path,time::{Duration,Instant}};
 use zeroize::Zeroize;
 
-pub const REQUESTED_SCOPES:[&str;3]=["openid","email","https://www.googleapis.com/auth/spreadsheets.readonly"];
+pub const REQUESTED_SCOPES:[&str;2]=["https://www.googleapis.com/auth/userinfo.email","https://www.googleapis.com/auth/spreadsheets.readonly"];
 const CONFIG_NAME:&str="native-oauth.json";
 
 #[derive(Deserialize,PartialEq,Eq)]
@@ -48,20 +48,19 @@ pub fn load_config(dir:&Path)->Option<NativeConfig>{
     parse_config(&raw,platform())
 }
 pub fn exact_scopes(scopes:&[String])->bool{
-    let mut oid=false;let mut mail=false;let mut sheets=false;
+    // Exact currently approved Apps Script scope pair, no openid/profile alias.
+    let mut mail=false;let mut sheets=false;
     for s in scopes{match s.as_str(){
-        "openid"=>oid=true,
-        "email"|"https://www.googleapis.com/auth/userinfo.email"=>mail=true,
+        "https://www.googleapis.com/auth/userinfo.email"=>mail=true,
         "https://www.googleapis.com/auth/spreadsheets.readonly"=>sheets=true,
         _=>return false,
     }}
-    oid&&mail&&sheets
+    mail&&sheets
 }
 pub fn verified_owner(body:&[u8],expected:&str)->bool{
     if body.len()>16384{return false;}
     let Ok(v)=serde_json::from_slice::<Value>(body)else{return false;};
-    v["email_verified"]==true&&v["email"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(expected))&&
-      v["sub"].as_str().is_some_and(|s|bounded(s,256))
+    v["verified_email"]==true&&v["email"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(expected))
 }
 pub struct Grant{
     pub access:String,
@@ -80,7 +79,8 @@ pub struct Session{
 }
 impl Drop for Session{fn drop(&mut self){self.access.zeroize();}}
 impl Session{
-    pub fn valid_for(&self,cfg:&NativeConfig)->bool{self.config==*cfg&&self.expires_at>Instant::now()+Duration::from_secs(10)}
+    pub fn matches_config(&self,cfg:&NativeConfig)->bool{self.config==*cfg}
+    pub fn valid_for(&self,cfg:&NativeConfig)->bool{self.matches_config(cfg)&&self.expires_at>Instant::now()+Duration::from_secs(10)}
     pub fn access(&self)->&str{&self.access}
     pub fn config(&self)->&NativeConfig{&self.config}
 }
@@ -95,7 +95,7 @@ pub async fn verify(grant:&Grant,cfg:NativeConfig,remembered:bool)->Result<Sessi
     };
     let http=reqwest::Client::builder().redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(15)).build().map_err(|_|"AUTH")?;
-    let mut response=http.get("https://openidconnect.googleapis.com/v1/userinfo")
+    let mut response=http.get("https://www.googleapis.com/oauth2/v2/userinfo?fields=email,verified_email")
         .bearer_auth(&grant.access).send().await.map_err(|_|"AUTH")?;
     if !response.status().is_success()||response.content_length().is_some_and(|n|n>16384){return Err("AUTH");}
     let mut bytes=Vec::new();
@@ -106,14 +106,16 @@ pub async fn verify(grant:&Grant,cfg:NativeConfig,remembered:bool)->Result<Sessi
     if !verified_owner(&bytes,&cfg.owner_email){return Err("OWNER");}
     Ok(Session{access:grant.access.clone(),expires_at:Instant::now()+Duration::from_secs(seconds),remembered,config:cfg})
 }
-#[derive(Default)]
-pub struct AuthState{pub session:Option<Session>,pub block_refresh:bool}
+pub struct AuthState{pub session:Option<Session>,pub block_refresh:bool,pub cleanup_failed:bool}
+// A fresh process never resumes a stored token without explicit owner action.
+impl Default for AuthState{fn default()->Self{Self{session:None,block_refresh:true,cleanup_failed:false}}}
+impl AuthState{pub fn invalidate(&mut self){self.session=None;self.block_refresh=true;}pub fn auto_refresh_allowed(&self)->bool{!self.block_refresh&&!self.cleanup_failed}}
 pub struct SharedAuth(pub tokio::sync::Mutex<AuthState>);
 impl Default for SharedAuth{fn default()->Self{Self(tokio::sync::Mutex::new(AuthState::default()))}}
 pub fn error(code:&str)->Value{json!({"ok":false,"code":code,"alleen_lezen":true,"items":[]})}
-pub fn status(configured:bool,authorized:bool,remembered:bool)->Value{
+pub fn status(configured:bool,authorized:bool,remembered:bool,can_resume:bool,cleanup_failed:bool)->Value{
     json!({"configured":configured,"authorized":authorized,"remembered":remembered,"platform":platform(),
-      "remember_supported":cfg!(target_os="windows")})
+      "remember_supported":cfg!(target_os="windows"),"can_resume":can_resume,"cleanup_failed":cleanup_failed})
 }
 
 /// Only an OS credential store may retain this record. Never serialize to a
@@ -150,19 +152,25 @@ mod tests{
     #[test]fn strict_scope_and_identity(){
         let good=REQUESTED_SCOPES.map(String::from);
         assert!(exact_scopes(&good));
-        let bad=[good[0].clone(),good[1].clone(),"https://www.googleapis.com/auth/spreadsheets".into()];
+        let bad=[good[0].clone(),"https://www.googleapis.com/auth/spreadsheets".into()];
         assert!(!exact_scopes(&bad));
-        let mut broad=good.to_vec();broad.push("profile".into());assert!(!exact_scopes(&broad));
-        assert!(!exact_scopes(&good[..2]));
-        assert!(verified_owner(br#"{"email":"OWNER@example.invalid","email_verified":true,"sub":"fake"}"#,"owner@example.invalid"));
-        assert!(!verified_owner(br#"{"email":"other@example.invalid","email_verified":true,"sub":"fake"}"#,"owner@example.invalid"));
-        assert!(!verified_owner(br#"{"email":"owner@example.invalid","email_verified":false,"sub":"fake"}"#,"owner@example.invalid"));
+        let mut broad=good.to_vec();broad.push("openid".into());assert!(!exact_scopes(&broad));
+        assert!(!exact_scopes(&good[..1]));
+        assert!(!exact_scopes(&["email".into(),good[1].clone()]));
+        assert!(verified_owner(br#"{"email":"OWNER@example.invalid","verified_email":true}"#,"owner@example.invalid"));
+        assert!(!verified_owner(br#"{"email":"other@example.invalid","verified_email":true}"#,"owner@example.invalid"));
+        assert!(!verified_owner(br#"{"email":"owner@example.invalid","verified_email":false}"#,"owner@example.invalid"));
     }
     #[test]fn remember_binding_rejects_other_config(){
         let w=parse_config(config("windows").to_string().as_bytes(),"windows").unwrap();
         let k=Remembered::new(&w,"FAKE_REFRESH_NOT_REAL").unwrap();assert!(k.matches(&w));
         let mut other=config("windows");other["owner_email"]=json!("other@example.invalid");
         let o=parse_config(other.to_string().as_bytes(),"windows").unwrap();assert!(!k.matches(&o));
-        assert!(!status(false,false,false).to_string().contains("owner@example"));
+        assert!(!status(false,false,false,false,false).to_string().contains("owner@example"));
+        assert!(!AuthState::default().auto_refresh_allowed()); // restart never auto-resumes
+        let mut live=AuthState{session:None,block_refresh:false,cleanup_failed:false};assert!(live.auto_refresh_allowed());
+        live.invalidate();live.cleanup_failed=true;assert!(!live.auto_refresh_allowed());
+        // even if OS deletion fails and an old encrypted record remains, a new process can't read automatically
+        assert!(k.matches(&w));assert!(!AuthState::default().auto_refresh_allowed());
     }
 }
