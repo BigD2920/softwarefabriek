@@ -204,7 +204,7 @@ test('de gebundelde echte kaart-UI toont mocklijst en laat goedkeuren uit',async
     get innerHTML(){return '';}
   }
   const elementen=new Map();
-  const document={hidden:false,getElementById(id){if(!elementen.has(id))elementen.set(id,new El());return elementen.get(id);},createElement:()=>new El(),addEventListener(){}};
+  const document={hidden:false,documentElement:{setAttribute(){}},getElementById(id){if(!elementen.has(id))elementen.set(id,new El());return elementen.get(id);},createElement:()=>new El(),addEventListener(){}};
   let succes;
   const runner={withSuccessHandler(fn){succes=fn;return this;},withFailureHandler(){return this;},
     jhLijstVoorEigenaar(){succes({ok:true,alleen_lezen:true,noodstop:false,score_max:5,items:[{id:'demo-test',titel:'Voorbeeldfunctie',bedrijf:'Voorbeeld BV',status:'concept_wacht',score:4,link:'https://example.invalid/job'},{id:'demo-oud',titel:'Verlopen voorbeeld',bedrijf:'Voorbeeld BV',status:'vervallen',score:5}]});}};
@@ -223,4 +223,53 @@ test('de gebundelde echte kaart-UI toont mocklijst en laat goedkeuren uit',async
   assert.equal(document.getElementById('k-eigenaar-historie-teller').textContent,'Niet te beoordelen · 1');
   assert.equal(document.getElementById('k-eigenaar-historie-lijst').children.length,1);
   assert.match(document.getElementById('k-eigenaar-historie-lijst').children[0].textContent,/Verlopen voorbeeld.*Vervallen/);
+});
+
+test('vier thema’s, veilige style-only opslag en sessiefallback, werkende navigatie',()=>{
+  const {THEMES,initTheme}=require('./thema.cjs');
+  assert.deepEqual(THEMES.map(t=>t.id),['folio','signal','nordic','lounge']);
+  const els=new Map(), attr={}, writes=[];
+  const doc={documentElement:{setAttribute(k,v){attr[k]=v;}},getElementById(id){
+    if(!els.has(id))els.set(id,{open:false,checked:false,textContent:'',classList:{contains:()=>false},focus(){this.focused=true;},scrollIntoView(){this.scrolled=true;},querySelector(){return this;}});
+    return els.get(id);
+  }};
+  const win={localStorage:{getItem:k=>'signal',setItem:(k,v)=>writes.push([k,v])}};
+  initTheme(win,doc);
+  assert.equal(attr['data-jh-theme'],'signal');
+  assert.equal(doc.getElementById('jh-theme-signal').checked,true);
+  for(const id of THEMES.map(t=>t.id)){
+    doc.getElementById('jh-theme-'+id).onchange();
+    assert.equal(attr['data-jh-theme'],id);
+    assert.deepEqual(writes.at(-1),['jobhunter.eigenaar.thema.v1',id]);
+    assert.equal(THEMES.filter(t=>doc.getElementById('jh-theme-'+t.id).checked).length,1);
+  }
+  doc.getElementById('jh-nav-history').onclick();
+  assert.equal(doc.getElementById('k-eigenaar-historie').open,true);
+  assert.equal(doc.getElementById('k-eigenaar-historie').scrolled,true);
+  doc.getElementById('jh-nav-settings').onclick();
+  assert.equal(doc.getElementById('jh-settings').focused,true);
+  initTheme({get localStorage(){throw new Error('opslag geblokkeerd');}},doc);
+  assert.equal(attr['data-jh-theme'],'folio');
+  doc.getElementById('jh-theme-nordic').onchange();
+  assert.equal(attr['data-jh-theme'],'nordic');
+  assert.match(doc.getElementById('jh-theme-status').textContent,/sessie/);
+  initTheme({localStorage:{getItem:()=>'<script>'}},doc);
+  assert.equal(attr['data-jh-theme'],'folio');
+  const html=bundle();
+  assert.equal((html.match(/class="jh-lola"/g)||[]).length,1);
+  assert.equal((html.match(/name="jh-theme"/g)||[]).length,4);
+  assert.match(html,/@media\(max-width:700px\)/);
+  assert.doesNotMatch(html,/https?:\/\/[^\s'"]+\.(?:woff2?|ttf|css|js)/i);
+});
+test('thematische tekst-, status-, actie- en focuskleuren voldoen aan WCAG AA',()=>{
+  const {THEMES,css}=require('./thema.cjs');
+  function lum(hex){return hex.match(/[0-9a-f]{2}/gi).map(h=>parseInt(h,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);}
+  function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+  for(const t of THEMES){
+    const block=css.split('html[data-jh-theme='+t.id+']{')[1].split('}')[0];
+    const vars=Object.fromEntries([...block.matchAll(/--([a-z]+):(#(?:[a-f0-9]{6}|[a-f0-9]{3}))(?:;|$)/gi)].map(m=>[m[1],m[2].length===4?'#'+m[2].slice(1).split('').map(v=>v+v).join(''):m[2]]));
+    for(const [a,b] of [['ink','bg'],['ink','card'],['muted','bg'],['muted','card'],['muted','chip'],['acc','card'],['acc','chip'],['acc','accink'],['ok','card'],['warn','card'],['bad','card'],['link','bg']]){
+      assert.ok(ratio(vars[a],vars[b])>=4.5,t.id+' '+a+'/'+b+' '+ratio(vars[a],vars[b]));
+    }
+  }
 });
