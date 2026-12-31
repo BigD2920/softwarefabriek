@@ -12,7 +12,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { existsSync, writeFileSync } from 'node:fs';
 import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud } from './kringloop.mjs';
-import { kiesOpenPrVoorNakijken, formatPrNakijkOpdracht } from './pr-nakijken.mjs';
+import { bouwerVanBranch, kiesOpenPrVoorNakijken, formatPrNakijkOpdracht, NAKIJK_VERVAL_MS } from './pr-nakijken.mjs';
 const REPO = 'BigD2920/softwarefabriek', LOLA = 'BigD2920/HeyLola';
 const LOLA_URL = `https://github.com/${LOLA}.git`;
 const START = 357; // Het issue met de vaste volgorde van BigD. Wijzig de volgorde daar, niet hier.
@@ -154,40 +154,62 @@ async function voorrangPr(naam) {
     const prs = await alles(`repos/${REPO}/pulls?state=open`);
     const open = prs.filter(p => !p.draft);
     if (!open.length) return '';
+    const openNrs = new Set(open.map(p => p.number));
     const nakijkRefs = refs(SF_URL, 'refs/nakijk-pr/*');
     const actieveClaims = new Map();
     for (const r of nakijkRefs.keys()) {
       const nr = Number(r.slice('refs/nakijk-pr/'.length));
-      if (!Number.isInteger(nr)) continue;
+      if (!Number.isInteger(nr) || !openNrs.has(nr)) continue;
       try {
         const d = JSON.parse(leesRef(r));
         if (d && d.wie) actieveClaims.set(nr, d);
       } catch { /* corrupte ref negeren */ }
     }
-    const verrijkt = [];
-    for (const p of open.slice(0, 15)) {
-      const [reviews, comments] = await Promise.all([
-        api(`repos/${REPO}/pulls/${p.number}/reviews`).catch(() => []),
-        api(`repos/${REPO}/issues/${p.number}/comments`).catch(() => []),
-      ]);
-      verrijkt.push({
+    const eigenNaam = String(naam || '').toLowerCase();
+    const eigenFam = familie(eigenNaam);
+    const nuMs = Date.now();
+    for (const p of open) {
+      const bouwer = bouwerVanBranch(p.head?.ref || '');
+      if (bouwer && familie(bouwer) === eigenFam) continue;
+      const bestaande = actieveClaims.get(p.number);
+      if (bestaande && bestaande.wie) {
+        const laatstActiefMs = Math.max(Number(bestaande.laatsteActiviteitMs || 0), Number(bestaande.sindsMs || 0));
+        if (nuMs - laatstActiefMs < NAKIJK_VERVAL_MS && String(bestaande.wie).toLowerCase() !== eigenNaam) continue;
+      }
+      let reviews, comments;
+      try {
+        [reviews, comments] = await Promise.all([
+          alles(`repos/${REPO}/pulls/${p.number}/reviews`),
+          alles(`repos/${REPO}/issues/${p.number}/comments`),
+        ]);
+      } catch {
+        // Onvolledige API-opvraging mag nooit als "geen review" worden behandeld
+        continue;
+      }
+      const kandidaat = {
         number: p.number,
         title: p.title,
         draft: p.draft,
         headRef: p.head?.ref || '',
         headSha: p.head?.sha || '',
-        headCommitDate: p.updated_at || p.created_at,
         reviews,
         comments,
-      });
+      };
+      const keuze = kiesOpenPrVoorNakijken({ naam, prs: [kandidaat], actieveClaims, nuMs });
+      if (!keuze) continue;
+      const refNaam = `refs/nakijk-pr/${keuze.number}`;
+      const oudeSha = nakijkRefs.get(refNaam) || '';
+      const leeg = git('hash-object', '-t', 'tree', '-w', '--stdin');
+      const tijd = Date.now();
+      const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', JSON.stringify({ wie: naam, sindsMs: tijd, laatsteActiviteitMs: tijd }));
+      try {
+        git('push', `--force-with-lease=${refNaam}:${oudeSha}`, SF_URL, `${c}:${refNaam}`);
+      } catch {
+        return '';
+      }
+      return formatPrNakijkOpdracht(naam, REPO, keuze);
     }
-    const keuze = kiesOpenPrVoorNakijken({ naam, prs: verrijkt, actieveClaims });
-    if (!keuze) return '';
-    const refNaam = `refs/nakijk-pr/${keuze.number}`;
-    const leeg = git('hash-object', '-t', 'tree', '-w', '--stdin');
-    const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', JSON.stringify({ wie: naam, sindsMs: Date.now() }));
-    try { git('push', '--force', SF_URL, `${c}:${refNaam}`); } catch { return ''; }
-    return formatPrNakijkOpdracht(naam, REPO, keuze);
+    return '';
   } catch {
     return '';
   }
