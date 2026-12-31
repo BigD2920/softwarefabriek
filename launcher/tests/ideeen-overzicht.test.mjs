@@ -49,3 +49,13 @@ test("missing canonical source and invalid local storage are honest; no fake row
  label(container,"Titel").value="Fictief";label(container,"Probleem").value="Fictief";label(container,"Voorstel").value="Fictief";
  walk(container).find(n=>n.tagName==="FORM").trigger("submit");assert.equal(writes,0);assert.match(container.textContent,/Alleen deze sessie/);
 });
+
+test("repeated new concept ID preserves prior stored record and allows explicit edit",()=>{
+ const doc=new Doc(),container=doc.createElement("div");let raw=null,writes=0;
+ mountIdeeen(container,{snapshot:fake,storage:{getItem:()=>raw,setItem:(k,v)=>{raw=v;writes++}},makeId:()=>"lokaal-collision",now:()=>"2027-01-01T10:00:00.000Z"});
+ const fill=title=>{label(container,"Titel").value=title;label(container,"Probleem").value="Fictief";label(container,"Voorstel").value="Fictief";walk(container).find(n=>n.tagName==="FORM").trigger("submit")};
+ button(container,"+ Nieuw concept").trigger("click");fill("Eerste");const old=raw;
+ button(container,"+ Nieuw concept").trigger("click");fill("Tweede");
+ assert.equal(raw,old);assert.equal(writes,1);assert.match(container.textContent,/bestaande concepten zijn behouden/);assert.equal(JSON.parse(raw).drafts[0].title,"Eerste");
+ button(container,"Annuleren").trigger("click");button(container,"Bewerk concept").trigger("click");fill("Verfijnd");assert.equal(writes,2);assert.equal(JSON.parse(raw).drafts.length,1);assert.equal(JSON.parse(raw).drafts[0].title,"Verfijnd");
+});
