@@ -16,6 +16,7 @@ assert.equal(packed.sitrepAvailable,true,"Actual reviewed Sitrep evidence module
 const dist=join(root,"dist");
 const manifest=JSON.parse(await readFile(join(dist,"native-build.json"),"utf8"));
 const paths=new Set(manifest.entries.map(e=>e.pad));
+const inventory=packed.inventoryAvailable?JSON.parse(await readFile(join(dist,"werkwijze/toestel-inventaris.json"),"utf8")):null;
 const mime={html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",mjs:"text/javascript; charset=utf-8",js:"text/javascript; charset=utf-8",json:"application/json; charset=utf-8",png:"image/png"};
 const server=createServer(async(req,res)=>{
   const path=(req.url??"").split("?")[0].replace(/^\//,"");
@@ -73,6 +74,7 @@ try{
     await page.locator(".sf-sitrep").waitFor();
     assert.match(await page.locator("[data-sitrep-freshness]").innerText(),/Historische GitHub-feiten zijn verouderd/);
     assert.ok(await page.locator(".sr-agent-list").count());
+    if(inventory){const dev=await page.locator(".sr-devices").innerText();assert.match(dev,/Laatst waargenomen.*historische momentopname.*geen live heartbeat/s);for(const d of inventory.devices){assert.ok(dev.includes(String(d.installedCommands.length)+" geïnstalleerde commando"));assert.ok(dev.includes(String(d.registeredSessions.total)+" geregistreerde sessies"));}}
     await widthCheck();await screenshot("werkploeg-"+width);
     await nav.getByRole("button",{name:"Stijlbibliotheek"}).click();
     await page.locator(".sl-status").filter({hasText:"24 geverifieerde beelden"}).waitFor();

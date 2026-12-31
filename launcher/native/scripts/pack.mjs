@@ -128,7 +128,7 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
     if(!leesSitrep(bron.toString("utf8")))throw Error("Sitrep-bron niet geverifieerd");
     bestanden.set("docs/sitrep/sitrep.json",bron);
     const inventaris=await lees(root,"werkwijze/toestel-inventaris.json",false);
-    if(inventaris){if(inventaris.length>128*1024||typeof leesToestelInventaris!=="function"||!leesToestelInventaris(inventaris.toString("utf8")))throw Error("Toestelinventaris niet geverifieerd");bestanden.set("werkwijze/toestel-inventaris.json",inventaris);inventoryAvailable=true;}
+    if(inventaris){if(inventaris.length>32*1024||typeof leesToestelInventaris!=="function"||!leesToestelInventaris(inventaris.toString("utf8")))throw Error("Toestelinventaris niet geverifieerd");bestanden.set("werkwijze/toestel-inventaris.json",inventaris);inventoryAvailable=true;}
     tabs.push('export {monteerSitrep} from "./werkploeg-ui/sitrep-weergave.mjs";');
     sitrepAvailable=true;
   }else tabs.push("export const monteerSitrep=null;");
