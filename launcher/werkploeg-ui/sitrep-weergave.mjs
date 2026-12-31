@@ -1,11 +1,11 @@
 // Read-only SITREP panel for the Werkploeg tab. No network, storage or dispatch.
-import { leesSitrep, filterSitrep, sourceLabel, MANAGERZETELS, GROEPEN, SCORE_GROEPEN, SITREP_BRON, ROL_DATUM } from "./sitrep-kern.mjs";
+import { leesSitrep, leesToestelInventaris, filterSitrep, sourceLabel, MANAGERZETELS, GROEPEN, SCORE_GROEPEN, SITREP_BRON, ROL_DATUM } from "./sitrep-kern.mjs";
 const LABEL=Object.freeze({alle:"Alle",ontwerp:"Ontwerp",code:"Code",research:"Research",review:"Review"});
 const SCORE_LABEL=Object.freeze({coderen:"Code",testen:"Tests",reviewen:"Review",communicatie:"Communicatie",ideeen:"Ideeën",bijdrage:"Bijdrage"});
 const fmt=n=>typeof n==="number"?new Intl.NumberFormat("nl-BE",{maximumFractionDigits:2}).format(n):"N/B";
-export function monteerSitrep(root,{snapshot=null,now=()=>Date.now()}={}){
+export function monteerSitrep(root,{snapshot=null,inventory=null,now=()=>Date.now()}={}){
  if(!root||typeof root.replaceChildren!=="function"||!root.ownerDocument)throw new TypeError("SITREP-container ontbreekt");
- const doc=root.ownerDocument,data=leesSitrep(snapshot,{now:typeof now==="function"?now():now});
+ const doc=root.ownerDocument,clock=typeof now==="function"?now():now,data=leesSitrep(snapshot,{now:clock}),deviceData=leesToestelInventaris(inventory,{now:clock});
  let group="alle",query="",includeProposed=false,disposed=false;
  const el=(tag,cls="",t=null)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(t!==null)n.textContent=t;return n};
  const section=el("section","sf-sitrep"),head=el("header","sr-head");
@@ -25,7 +25,32 @@ export function monteerSitrep(root,{snapshot=null,now=()=>Date.now()}={}){
    el("p","sr-small",m.interimNote),el("p","sr-source",m.source+" · "+m.date));
   managers.append(card);
  }
- section.append(head,freshness,managers);
+
+ const devices=el("section","sr-devices");devices.setAttribute("aria-label","Historische toestelobservaties");
+ devices.append(el("h3","","Toestelobservaties"));
+ if(!deviceData)devices.append(el("p","sr-small","Geen gevalideerde toestelobservatie beschikbaar. Actuele installatie, sessies en beschikbaarheid onbekend."));
+ else{
+  const time=el("p","sr-source","Laatst waargenomen: ongeveer "+deviceData.observedAt+" · historische momentopname"+(deviceData.freshness==="stale"?" (verouderd)":deviceData.freshness==="unknown"?" (leeftijd onbekend)":"")+" · geen live heartbeat.");
+  devices.append(time);
+  const grid=el("div","sr-device-grid");
+  for(const d of deviceData.devices){
+   const item=el("details","sr-device"),summary=el("summary");
+   summary.append(el("strong","",d.label),el("span","sr-small",d.installedCount+" geïnstalleerde commando's · "+d.registeredCount+" geregistreerde sessies"));
+   item.append(summary,el("p","sr-unknown","Actueel beschikbaar: onbekend. Geen beschikbaarheidsbewijs in deze momentopname."),
+    el("p","sr-copy","Toen gevonden commando's: "+d.commands.join(", ")));
+   const records=el("ul","sr-session-list");
+   for(const r of d.sessions)records.append(el("li","",r.worker+(r.harness?" · "+r.harness:"")+" · "+r.count+" · toen geregistreerd: "+r.state));
+   item.append(records);
+   if(d.followup){
+    item.append(el("h4","","Historisch verzendbewijs"),el("p","sr-copy",d.followup.worker+" · "+d.followup.model+" · afgeleverd"),
+     el("p","sr-copy",d.followup.action),el("p","sr-small","Toen waargenomen sessiestatus: "+d.followup.observedSessionState+". "+d.followup.decision),
+     el("p","sr-unknown","Geen voltooiingsbewijs, actuele quota of facturering geverifieerd."));
+   }
+   item.append(el("p","sr-source",deviceData.source+" · "+d.source));grid.append(item);
+  }
+  devices.append(grid);
+ }
+ section.append(head,freshness,managers,devices);
  const toolbar=el("div","sr-toolbar"),filterBar=el("div","sr-filters");
  filterBar.setAttribute("role","group");filterBar.setAttribute("aria-label","Filter op rol of bewijs");
  const filters=new Map();
