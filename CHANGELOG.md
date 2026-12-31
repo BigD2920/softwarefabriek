@@ -1,3 +1,6 @@
+## Unreleased - Managerroute naar ontwerpbibliotheek
+- De verplichte managerstart en bestaande taakverdeling verwijzen bij visueel werk naar de centrale ontwerpbibliotheek en per-app referentiecatalogus; één bron voor het ontwerp- en kwaliteitsproces.
+
 ## Unreleased - Launcher: zuiver lokaal maandreviewregister (D4)
 - Deterministische afgesloten Brusselse maanden, begrensde revisies van één aangewezen lokale worker, reservatie/reconciliatie/ack en alleen-lezen anti-replay-export. Nog geen actieve scheduler of notificatie.
 

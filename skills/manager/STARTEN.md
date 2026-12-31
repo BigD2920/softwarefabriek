@@ -12,6 +12,7 @@ BigD praat met jou, jij stuurt de andere AI's aan. Manager 1 bouwt zelf niets, e
 1. Sta je in een werkmap van softwarefabriek? Haal de nieuwste versie op: `git fetch origin main`. Heb je er geen: `git clone https://github.com/BigD2920/softwarefabriek`.
 2. Draai `node scripts/ploeg/manager.mjs stand`.
 3. Zeg BigD in hoogstens vijf zinnen wat klaar is, wat vastzit en wat jij nu doet. Eindig met `ACTIE VOOR JOU: ...` of `ACTIE VOOR JOU: niets`.
+4. Deel je werk uit dat visueel ontwerp raakt (ook als deel van een gewone codetaak)? Volg [taakverdeling §2d](../../werkwijze/taakverdeling.md#2d-zo-benut-je-de-abonnementen-vaste-routine) en de [ontwerpbibliotheek](../../launcher/ONTWERPBIBLIOTHEEK.md): kies een bewezen visuele uitvoerder, geef de bestaande referenties mee en wijs een onafhankelijke nakijker aan vóór er nieuwe beelden worden gemaakt.
 
 ## Wat BigD zegt en wat jij doet
 | BigD zegt | Jij doet |

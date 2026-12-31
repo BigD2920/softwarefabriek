@@ -55,6 +55,8 @@ Jules stopt op 31-12-2026: niet meer gebruiken.
 | Beelden die in een app of de repo horen (iconen, schetsen, mascotte) | Antigravity op de laptop | Nano Banana 3 zet het bestand in het project, met een persoonlijk account ([Google](https://antigravity.google/blog/nano-banana-3/)) |
 | Losse beelden met de hoogste kwaliteit | ChatGPT | Zolang de gratis maand loopt |
 
+**Visueel werk in een app (ook iconen, mock-ups en animaties)?** Gebruik de [ontwerpbibliotheek van De Softwarefabriek](../launcher/ONTWERPBIBLIOTHEEK.md), in het bijzonder §3a voor de werkelijke skill, beschikbaarheid, quota, nul-extra-kostengate en onafhankelijke beoordeling. De actuele geverifieerde route en dit taakbewijs uit §3a gaan altijd vóór de algemene modelaanbevelingen in de tabellen hierboven; kies nooit alleen op merknaam. Inventariseer vóór iedere nieuwe ontwerpronde de gekozen referenties en hun versies via `docs/design/templates/<app-id>/index.json` zodra zo'n catalogus aanwezig is; bouw voort op die referenties in plaats van ze opnieuw te genereren. Een voorkeur is geen toestemming om de echte app te wijzigen. Het maandritme en de opname van nieuwe versies volgen de bibliotheek, niet een tweede managerregister.
+
 ## 3. Een taak goed opdelen (taakkaart)
 Elke taak voor een uitvoerder bevat:
 - **Soort werk** (een rij uit §2) en **voorgestelde AI** + reserve.
