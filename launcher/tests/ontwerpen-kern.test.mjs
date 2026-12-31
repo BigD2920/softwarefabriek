@@ -16,7 +16,7 @@ const index = (entries = [item()], extra = {}) => JSON.stringify({ schemaVersion
 const manifest = (extra = {}) => ({
   schemaVersion: 1, appId: app, candidateId: "ronde-een", version: 1, roundId: "ronde-01",
   parentVersion: null, generatorId: "voorbeeld-visual", model: null, createdAt: "2026-12-31",
-  kind: "static-mockup", selectionStatus: "selected-reference",
+  kind: "static-mockup", selectionStatus: "selected-reference", status: "te-beoordelen",
   assets: { reference: { path: "reference.png", sha256: hash, mediaType: "image/png", width: 100, height: 200, panels: ["mobile", "desktop"] } },
   provenance: { sourceSha256: andereHash }, review: { privacy: "passed", functional: "not-tested" },
   approval: { state: "not-approved-for-build" }, ...extra
@@ -82,13 +82,16 @@ test("manifest projecteert alleen een onveranderlijke, onbevoegde statische refe
 test("manifest weigert mismatch, niet-gekozen of actieve/bouwgoedgekeurde inhoud", () => {
   for (const verandering of [
     { appId: "ander" }, { candidateId: "ander" }, { roundId: "ander" }, { version: 2 }, { schemaVersion: 2 },
-    { selectionStatus: "archived" }, { kind: "interactive-demo" }, { kind: "motion-demo" },
+    { selectionStatus: "archived" }, { status: "approved-for-build" }, { status: "klaar" }, { status: undefined }, { kind: "interactive-demo" }, { kind: "motion-demo" },
     { approval: { state: "approved-for-build" } }, { review: { privacy: "pending", functional: "not-tested" } },
     { review: { privacy: "passed", functional: "passed" } }, { createdAt: "2026-02-31" },
     { generatorId: "https://voorbeeld.test"}, { model: "x".repeat(129) },
+    { model: "https://voorbeeld.test/model" }, { model: "a@voorbeeld.test" }, { model: "<b>model</b>" },
+    { model: "model:naam" }, { model: "model/naam" }, { model: "model\nnaam" }, { model: "" }, { model: " " },
     { parentVersion: 1 }, { parentVersion: -1 }, { provenance: { sourceSha256: "onbekend" } }
   ]) assert.equal(leesManifest(manifest(verandering)), null, JSON.stringify(verandering));
   assert.equal(leesManifest(manifest({ createdAt: null, model: "generieke visual 1.0" })).createdAt, null);
+  assert.equal(leesManifest(manifest({ model: "Model_1.2-bèta" })).model, "Model_1.2-bèta");
   assert.equal(leesManifest(null), null);
 });
 
