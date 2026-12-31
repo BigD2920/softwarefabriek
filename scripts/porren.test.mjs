@@ -58,3 +58,13 @@ test('limiet tot wanneer', () => {
   assert.equal(limietTot('Free usage limit reached', nu), nu + 36e5);
   assert.equal(limietTot('gewoon tekst', nu), 0);
 });
+
+test('overloop (#594): heylola-sessie schakelt bij < 2 vrije stappen door naar neem-taak.mjs', () => {
+  const genoeg = werkPrompt({ p: 'heylola', n: 'kilo - bouwer', h: 'kilocode' }, false, { lolaVrijAantal: 2 });
+  assert.match(genoeg, /\.ploeg\/MEEDOEN\.md/);
+  assert.doesNotMatch(genoeg, /neem-taak\.mjs/);
+
+  const overloop = werkPrompt({ p: 'heylola', n: 'kilo - bouwer', h: 'kilocode' }, false, { lolaVrijAantal: 1 });
+  assert.match(overloop, /neem-taak\.mjs kilo/);
+  assert.match(overloop, /Hey Lola/);
+});

@@ -28,3 +28,30 @@ test('Hey Lola: alleen taken waarvan alles ervoor klaar is en die niemand heeft'
 | x-1-a | jacht | 1-a | x |`;
   assert.deepEqual(leesLola(tabel, new Set(['1-a']), ['refs/heads/ai/kiro/x-1-a']), [{ t: '2-b', wat: 'twee' }]);
 });
+
+test('overloop (#594): bij 1 vrije Hey Lola-taak en 3 vrije AI\'s krijgt AI 1 Hey Lola en stromen AI 2 en 3 atomisch door', async () => {
+  const { kiesEnClaimBouwTaak } = await import('./ploeg/neem-taak.mjs');
+  const geclaimd = new Set();
+  const claimFn = (taak) => {
+    const key = String(taak);
+    if (geclaimd.has(key)) return false;
+    geclaimd.add(key);
+    return true;
+  };
+  const isVrij = (t) => !geclaimd.has(String(t));
+  const lola = [{ t: '23-stap', wat: 'enige vrije lola-stap' }];
+  const bouw = [472, 537, 540];
+
+  const r1 = await kiesEnClaimBouwTaak({ naam: 'kilo', lola, bouw, isVrij, claimFn });
+  const r2 = await kiesEnClaimBouwTaak({ naam: 'deepseek', lola, bouw, isVrij, claimFn });
+  const r3 = await kiesEnClaimBouwTaak({ naam: 'nemotron', lola, bouw, isVrij, claimFn });
+
+  assert.equal(r1?.soort, 'hey-lola');
+  assert.equal(r1?.taak?.t, '23-stap');
+  assert.equal(r1?.overloop, true);
+  assert.equal(r2?.soort, 'overloop');
+  assert.equal(r2?.taak, 472);
+  assert.equal(r3?.soort, 'overloop');
+  assert.equal(r3?.taak, 537);
+  assert.deepEqual([...geclaimd], ['23-stap', '472', '537']);
+});

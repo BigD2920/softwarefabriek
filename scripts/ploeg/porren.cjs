@@ -69,11 +69,13 @@ function volgorde(sessies, vorige = [], vast = ["claude-code", "agy"]) {
 const managerPrompt = (naam, rol) => `Jij bent ${naam} en nu manager ${rol} van 2 van De Softwarefabriek: ${SF}. Rond eerst je lopende bouwtaak af: push je werk en meld het klaar, of geef de taak vrij met node scripts/ploeg/neem-taak.mjs ${naam} vrij <taak>. Haal dan de laatste versie op met git fetch origin main en lees git show origin/main:skills/manager/STARTEN.md en git show origin/main:apps/hey-lola/OVERNEMEN.md (startpunt nu Claude weg is: wat draait waar, volgorde, veiligheidsregels, eerste opdracht). ${rol === 1
   ? "Jij verdeelt het werk. Doe nu een ronde: stand bekijken, opdrachten geven, wat goedgekeurd is samenvoegen, daarna por."
   : `Jij kijkt werk na met node scripts/ploeg/neem-taak.mjs ${naam} en neemt over als manager 1 stilvalt. Geeft dat script je een bouwtaak omdat er niets na te kijken is, bouw die dan gewoon.`} Je eigen werk keur je nooit goed. Hey Lola (${HL}) gaat voor. Zet niets op main.`;
-function werkPrompt(s, licht) {
+const LOLA_OVERLOOP_DREMPEL = 2;
+function werkPrompt(s, licht, opties = {}) {
   const naam = naamVan(s);
   if (s.p === "drive") return `Jij bent ${naam} en werkt in het project Drive. Alles blijft in deze map op deze pc: zet niets op GitHub of online en verstuur niets. Lees REGELS, PROFIEL, TAKEN en AL-GEDAAN in deze map. Dit is een nieuwe beurt. Werk eerst je open taak af, neem anders de volgende uit TAKEN en zet je resultaat in resultaten/${naam}/. Lukt iets niet, schrijf dan precies op waarom.`;
-  if (s.p === "heylola") return `Jij bent ${naam} en bouwt mee aan Hey Lola: ${HL}. Haal de laatste versie op en lees .ploeg/MEEDOEN.md op de tak ploeg/samen. Dit is een nieuwe beurt. Werk eerst je open stap af, neem anders de volgende vrije stap zoals daar staat. Werk op je eigen tak, test je werk en push het. Een andere AI kijkt het na. Zit je vast, schrijf dan precies op waarom.`;
-  if (s.p !== "softwarefabriek") return "ga verder";
+  const overloopNaarPloeg = s.p === "heylola" && Number.isFinite(opties.lolaVrijAantal) && opties.lolaVrijAantal < LOLA_OVERLOOP_DREMPEL;
+  if (s.p === "heylola" && !overloopNaarPloeg) return `Jij bent ${naam} en bouwt mee aan Hey Lola: ${HL}. Haal de laatste versie op en lees .ploeg/MEEDOEN.md op de tak ploeg/samen. Dit is een nieuwe beurt. Werk eerst je open stap af, neem anders de volgende vrije stap zoals daar staat. Werk op je eigen tak, test je werk en push het. Een andere AI kijkt het na. Zit je vast, schrijf dan precies op waarom.`;
+  if (s.p !== "softwarefabriek" && !overloopNaarPloeg) return "ga verder";
   return `Jij bent ${naam} en werkt als bouwer mee aan De Softwarefabriek: ${SF}. Je bent nu geen manager. Haal de laatste versie op met git fetch origin main en lees scripts/ploeg/REGELS.md. Dit is een nieuwe beurt, je teller van 3 taken begint opnieuw. Werk eerst je open taak af. Neem anders een taak met node scripts/ploeg/neem-taak.mjs ${naam}${licht ? " --licht" : ""}: dat script kiest zelf de juiste, Hey Lola (${HL}) gaat voor, en geeft ook werk van een andere AI om na te kijken of een idee om uit te werken. Werk op je eigen tak, test, push en meld klaar. Geef een taak niet te snel op: is ze echt geblokkeerd, schrijf dan precies op waarom en wat je probeerde voor je ze loslaat.`;
 }
 module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts };
@@ -230,8 +232,9 @@ async function main() {
     return x;
   });
 
+  const lolaVrijAantal = Array.isArray(ploeg.stappen) ? ploeg.stappen.filter((st) => st && !st.klaar && !st.bezig).length : undefined;
   async function probeer(x, rol, nr) {
-    const s = x.s, naam = titel(s), tekst = rol === "manager" ? managerPrompt(naamVan(s), nr) : werkPrompt(s, licht.includes(s.h));
+    const s = x.s, naam = titel(s), tekst = rol === "manager" ? managerPrompt(naamVan(s), nr) : werkPrompt(s, licht.includes(s.h), { lolaVrijAantal });
     if (proef) { x.stand = "bezig"; x.proef = true; return true; }
     const mis = stuur(s, tekst, rol === "manager"), r = mis ? ["WERKT NIET", mis] : (await volg([s])).get(s);
     if (r[0] === "WERKT") { x.stand = "bezig"; x.waarom = r[1]; return true; }
