@@ -37,6 +37,7 @@ try{
   await page.route("**/*",route=>{const url=route.request().url();if(url.startsWith(base+"/"))return route.continue();outbound.push(url);return route.abort();});
   await page.addInitScript(()=>{window.__sfCalls=[];window.__TAURI__={core:{invoke:async(cmd,args)=>{window.__sfCalls.push({cmd,args});if(cmd!=="open_external")throw Error("Unexpected native effect");}}};});
   const screenshot=async(name)=>{if(process.env.NATIVE_SCREENSHOTS_DIR){const dir=resolve(process.env.NATIVE_SCREENSHOTS_DIR);await mkdir(dir,{recursive:true});await page.screenshot({path:join(dir,name+".png"),fullPage:false});if(name.endsWith("-390"))await page.screenshot({path:join(dir,name+"-full.png"),fullPage:true});}};
+  const laadGalerij=async()=>{const imgs=await page.locator(".sf-stijlbibliotheek .og-picture img").all();assert.ok(imgs.length>0);for(const img of imgs){await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());assert.ok(await img.evaluate(i=>i.complete&&i.naturalWidth>0));}await page.evaluate(()=>window.scrollTo(0,0));};
   const nav=page.locator(".sf-nav");
   const widthCheck=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,"Horizontal page overflow");
   const visible=(id)=>page.locator(id).isVisible();
@@ -59,12 +60,20 @@ try{
     await page.getByRole("button",{name:"Bekijk JobHunter-ontwerpen",exact:true}).click();
     await page.locator(".sl-status").filter({hasText:jhNew+" geverifieerde beelden"}).waitFor();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
-    assert.equal(await page.locator(".sl-app").count(),1);
+    assert.equal(await page.locator(".sl-app").count(),1);await laadGalerij();
     await widthCheck();await screenshot("jobhunter-stijlen-"+width);
     await page.getByRole("button",{name:"← Alle ontwerpen",exact:true}).click();
     await page.locator(".sl-status").filter({hasText:allNew+" geverifieerde beelden"}).waitFor();
     assert.equal(await page.locator(".sl-app").count(),2);
     await nav.getByRole("button",{name:"Werkploeg / Porstok"}).click();
+    await page.locator(".sf-sitrep").waitFor();
+    assert.match(await page.locator("[data-sitrep-freshness]").innerText(),/Historische GitHub-feiten zijn verouderd/);
+    assert.ok(await page.locator(".sr-agent-list").count());
+    if(inventory){const dev=await page.locator(".sr-devices").innerText();assert.match(dev,/Laatst waargenomen.*historische momentopname.*geen live heartbeat/s);for(const d of inventory.devices){assert.ok(dev.includes(String(d.installedCommands.length)+" toen gevonden commando"));assert.ok(dev.includes(String(d.registeredSessions.total)+" geregistreerde sessies"));}}
+    assert.equal(await page.locator(".sr-manager").count(),2);assert.equal(await page.locator(".sf-manager-suit").count(),2);
+    assert.equal(await page.locator("[data-werkploeg-ui]").count(),0);
+    await widthCheck();await screenshot("werkploeg-"+width);
+    await page.getByRole("button",{name:"Porstok / Live werk",exact:true}).click();
     await page.locator("[data-werkploeg-ui]").waitFor();
     assert.match(await page.locator(".wp-source").innerText(),/Geen bron verbonden/);
     if(width===390)await page.locator('[data-wp-focus="managers-toggle"]').click();
@@ -75,23 +84,21 @@ try{
     await page.getByRole("button",{name:"Ververs status",exact:true}).click();
     assert.match(await page.locator(".native-werkploeg-status").first().innerText(),/Geen gekoppelde bron/);
     assert.deepEqual(await page.evaluate(()=>window.__sfCalls),[]);
-    await page.locator(".sf-sitrep").waitFor();
-    assert.match(await page.locator("[data-sitrep-freshness]").innerText(),/Historische GitHub-feiten zijn verouderd/);
-    assert.ok(await page.locator(".sr-agent-list").count());
-    if(inventory){const dev=await page.locator(".sr-devices").innerText();assert.match(dev,/Laatst waargenomen.*historische momentopname.*geen live heartbeat/s);for(const d of inventory.devices){assert.ok(dev.includes(String(d.installedCommands.length)+" toen gevonden commando"));assert.ok(dev.includes(String(d.registeredSessions.total)+" geregistreerde sessies"));}}
-    await widthCheck();await screenshot("werkploeg-"+width);
+    await widthCheck();await screenshot("porstok-"+width);
+    await page.getByRole("button",{name:"Ploeg & Sitrep",exact:true}).click();
+    assert.equal(await page.locator("[data-werkploeg-ui]").count(),0);
     await nav.getByRole("button",{name:"Stijlbibliotheek"}).click();
     await page.locator(".sl-status").filter({hasText:allNew+" geverifieerde beelden"}).waitFor();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
-    await widthCheck();await screenshot("stijlbibliotheek-kandidaten-"+width);
+    await laadGalerij();await widthCheck();const galleryImage=page.locator(".sf-stijlbibliotheek .og-picture img").first();await galleryImage.waitFor();if(width===1440){const box=await galleryImage.boundingBox();assert.ok(box&&box.y<850,"At least one actual mockup visible on initial desktop screen");}else{const jump=page.getByRole("button",{name:"Bekijk ontwerpen ↓",exact:true});assert.equal(await jump.isEnabled(),true);const box=await jump.boundingBox();assert.ok(box&&box.y<750,"Mobile jump visible before examples");}await screenshot("stijlbibliotheek-kandidaten-"+width);if(width===390){await page.getByRole("button",{name:"Bekijk ontwerpen ↓",exact:true}).click();assert.ok((await galleryImage.boundingBox()).y<800);await screenshot("stijlbibliotheek-images-"+width);}
     await page.getByRole("button",{name:"Gekozen referenties",exact:true}).click();
     await page.locator(".sl-status").filter({hasText:allChosen+" geverifieerde beelden"}).waitFor();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
-    await screenshot("stijlbibliotheek-referenties-"+width);
+    await laadGalerij();await screenshot("stijlbibliotheek-referenties-"+width);
     await nav.getByRole("button",{name:"Ideeën",exact:true}).click();
     await page.locator(".sf-ideeen .i-card").first().waitFor();
     assert.ok(await page.locator(".sf-ideeen .i-card").count()>0);
-    await widthCheck();await screenshot("ideeen-"+width);
+    await widthCheck();await screenshot("ideeen-"+width);if(width===390){await page.locator(".sf-ideeen .i-card").nth(1).click();assert.ok(await page.evaluate(()=>document.activeElement?.closest(".i-detail")!==null));await screenshot("idee-detail-"+width);}
     await nav.getByRole("button",{name:"Instellingen",exact:true}).click();
     assert.equal(await visible("#uit"),false);
     await page.getByRole("button",{name:"Open oude bediening / koppelingen"}).click();
@@ -102,6 +109,7 @@ try{
     assert.equal(await page.locator("[data-werkploeg-ui]").count(),0);
   }
   await nav.getByRole("button",{name:"Werkploeg / Porstok"}).click();
+  await page.getByRole("button",{name:"Porstok / Live werk",exact:true}).click();
   await page.getByRole("button",{name:"Open takenlijst",exact:true}).click();
   assert.deepEqual(await page.evaluate(()=>window.__sfCalls),[{cmd:"open_external",args:{url:"https://github.com/BigD2920/softwarefabriek/issues/357"}}]);
   // Separate synthetic connection fixture: an existing saved link is opened only on explicit click.

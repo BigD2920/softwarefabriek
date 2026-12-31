@@ -79,7 +79,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   const detail=el("section","sf-view");detail.id="sf-view-appdetail";detail.hidden=true;detail.setAttribute("aria-label","Appdossier");views.set("appdetail",detail);work.append(detail);
   const feedback=el("p","sf-feedback","");feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");work.append(feedback);
   shell.append(nav,work);archiefMain.hidden=true;doc.body.append(shell);
-  let current="",apps=null,rawApps=null,appLoad=null,fout=false,query="",group="",workforce=null,sitrep=null,sitrepHost=null,gallery=null,ideas=null,closed=false,token=0;
+  let current="",apps=null,rawApps=null,appLoad=null,fout=false,query="",group="",workforce=null,sitrep=null,sitrepHost=null,porstokHost=null,teamTabs=null,gallery=null,ideas=null,closed=false,token=0;
   let archiefOpen=false,selectedApp=null,styleApp=null,activeStyleApp=null,previewUrl=null,previewAbort=null;
   const galleryFetcher=maakNativeGalerijFetcher(fetcher,nativeGalleryFiles);
   function stopPreview(){previewAbort?.abort();previewAbort=null;if(previewUrl){win.URL.revokeObjectURL(previewUrl);previewUrl=null;}}
@@ -176,6 +176,11 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     toggle.setAttribute("aria-expanded","false");archive.append(toggle,btn("Open publiek Sitrep-archief",()=>void open(ARCHIEF)));
     const legacy=el("div","sf-archive");legacy.append(archiefMain);archiefMain.hidden=true;archive.append(legacy);archiefOpen=false;cards.append(archive);v.append(cards);
   }
+  function kiesTeam(id){
+    if(current!=="werkploeg"||!teamTabs)return;const live=id==="porstok";sitrepHost.hidden=live;porstokHost.hidden=!live;
+    teamTabs.overview.setAttribute("aria-pressed",String(!live));teamTabs.live.setAttribute("aria-pressed",String(live));
+    if(live)workforce?.open();else workforce?.close();
+  }
   async function toon(id){
     if(closed||!views.has(id)||current===id)return;
     const t=++token;
@@ -192,13 +197,23 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     if(id==="appdetail")appDetail();
     if(id==="werkploeg"){
       const v=views.get(id);
-      if(!workforce){workforce=installeerWerkploeg(win,doc,{host:v,onTerug:()=>void toon("apps"),openRepo:bridge?.mode==="native"?bridge.open:null});sitrepHost=el("div","sf-evidence");v.append(sitrepHost);}
-      workforce?.open();
-      if(sitrepHost){sitrepHost.replaceChildren();if(typeof monteerSitrep!=="function"){sitrepHost.append(el("p","sf-empty","Historisch Sitrep-bewijs is nog niet gebundeld."));}else{let snapshot=null,inventory=null;try{const r=await fetcher(new URL("../docs/sitrep/sitrep.json",import.meta.url));if(r?.ok)snapshot=await r.json();}catch{}try{const r=await fetcher(new URL("../werkwijze/toestel-inventaris.json",import.meta.url));if(r?.ok)inventory=await r.json();}catch{}if(closed||t!==token)return;try{sitrep=monteerSitrep(sitrepHost,{snapshot,inventory});}catch{sitrepHost.append(el("p","sf-empty","Sitrep-bron kon niet veilig worden weergegeven."));}}}
+      if(!sitrepHost){
+        const tabs=el("div","sf-team-tabs"),overview=btn("Ploeg & Sitrep",()=>kiesTeam("sitrep"),"sf-btn"),live=btn("Porstok / Live werk",()=>kiesTeam("porstok"),"sf-btn");
+        tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Werkploeg onderdelen");tabs.append(overview,live);teamTabs={overview,live};
+        v.append(pageHead("WERKRUIMTE / AI-TEAM","Werkploeg","Twee managerzetels, historische kwaliteit en actuele werkstatus zonder aannames."),tabs);
+        sitrepHost=el("div","sf-evidence");porstokHost=el("div","sf-live-pane");v.append(sitrepHost,porstokHost);
+        workforce=installeerWerkploeg(win,doc,{host:porstokHost,onTerug:()=>void toon("apps"),openRepo:bridge?.mode==="native"?bridge.open:null});
+      }
+      kiesTeam("sitrep");sitrepHost.replaceChildren();
+      if(typeof monteerSitrep!=="function"){sitrepHost.append(el("p","sf-empty","Historisch Sitrep-bewijs is nog niet gebundeld."));}
+      else{let snapshot=null,inventory=null;try{const r=await fetcher(new URL("../docs/sitrep/sitrep.json",import.meta.url));if(r?.ok)snapshot=await r.json();}catch{}try{const r=await fetcher(new URL("../werkwijze/toestel-inventaris.json",import.meta.url));if(r?.ok)inventory=await r.json();}catch{}if(closed||t!==token)return;
+        try{sitrep=monteerSitrep(sitrepHost,{snapshot,inventory});for(const card of sitrepHost.querySelectorAll(".sr-manager")){const icon=el("span","sf-manager-suit");icon.append(svg("M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M4 21v-6a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v6z M9 10l3 4 3-4 M12 14l-2 5 2 2 2-2z"));card.prepend(icon);}}
+        catch{sitrepHost.append(el("p","sf-empty","Sitrep-bron kon niet veilig worden weergegeven."));}
+      }
     }
     if(id==="stijl"){
       if(typeof monteerOntwerpbibliotheek!=="function"){legeView(id,"CREATIEF","Stijlbibliotheek","Referenties, nieuwe ontwerpen en je voorkeuren.",STIJL,"Open bronbibliotheek","De gevalideerde ontwerpbron wordt pas gemonteerd nadat het volledige pakket klaar is.");}
-      else {const v=views.get(id);v.replaceChildren();activeStyleApp=styleApp;if(activeStyleApp){v.append(btn("← Alle ontwerpen",()=>{styleApp=null;gallery?.vernietig?.();gallery=null;current="";void toon("stijl");},"sf-btn sf-secondary"));}const mount=el("div","sf-tab-mount");v.append(mount);try{v.append(el("p","sf-source-note","Tijdelijke voorkeuren vervallen bij het verlaten van deze tab; kies in de bibliotheek bewust voor bewaren op dit toestel."));const m=monteerOntwerpbibliotheek(mount,{opslag,appId:styleApp,fetcher:galleryFetcher});gallery=m;styleApp=null;await m.ready;if(closed||t!==token){m.vernietig();return;}}catch{if(!closed&&t===token)feedback.textContent="Ontwerpbron niet beschikbaar; geen voorbeeldvervanging.";}}
+      else {const v=views.get(id);v.replaceChildren();activeStyleApp=styleApp;if(activeStyleApp){v.append(btn("← Alle ontwerpen",()=>{styleApp=null;gallery?.vernietig?.();gallery=null;current="";void toon("stijl");},"sf-btn sf-secondary"));}const mount=el("div","sf-tab-mount");v.append(mount);try{const jump=btn("Bekijk ontwerpen ↓",()=>{const grid=mount.querySelector(".og-grid");if(!grid)return;grid.tabIndex=-1;grid.focus({preventScroll:true});grid.scrollIntoView({block:"start"});},"sf-btn sf-primary");jump.disabled=true;const acties=add(el("div","sf-style-actions"),jump,el("p","sf-source-note","Tijdelijke voorkeuren vervallen bij het verlaten van deze tab; kies in de bibliotheek bewust voor bewaren op dit toestel."));v.insertBefore(acties,mount);const m=monteerOntwerpbibliotheek(mount,{opslag,appId:styleApp,fetcher:galleryFetcher});gallery=m;styleApp=null;const klaar=await m.ready;if(closed||t!==token){m.vernietig();return;}jump.disabled=!klaar;}catch{if(!closed&&t===token)feedback.textContent="Ontwerpbron niet beschikbaar; geen voorbeeldvervanging.";}}
     }
     if(id==="ideeen"){
       if(typeof mountIdeeen!=="function"){legeView(id,"DENKTANK","Ideeën","Ideeën, voorstellen en beslissingen op basis van de bestaande bron.",IDEE,"Open Denktank-bron","Het gevalideerde ideeënonderdeel wordt pas getoond als het volledig is gebundeld.");}
