@@ -1,6 +1,18 @@
 ## Unreleased - Managerroute naar ontwerpbibliotheek
 - De verplichte managerstart en bestaande taakverdeling verwijzen bij visueel werk naar de centrale ontwerpbibliotheek en per-app referentiecatalogus; één bron voor het ontwerp- en kwaliteitsproces.
 
+## Unreleased - Launcher: zuiver lokaal maandreviewregister (D4)
+- Deterministische afgesloten Brusselse maanden, begrensde revisies van één aangewezen lokale worker, reservatie/reconciliatie/ack en alleen-lezen anti-replay-export. Nog geen actieve scheduler of notificatie.
+
+## Unreleased - Launcher: geverifieerde werkploeg en veilige Porstok-contracten
+- Pure coördinatielaag voor twee gelijkwaardige managers, workers per toestel/project, echte heartbeat/capability/claim-bewijzen, lokale dispatchlease en Porstok sent/start/reconciliatie. Geen actieve dispatcher of extra providerrechten.
+
+## Unreleased - De Softwarefabriek: native Windows/Android-preview
+- Afzonderlijk Tauri-app-pakket met lokale canonical UI, streng gecontroleerde native app-links, Windows-/Android-previewbuilds en zuiver lokaal profiel-synccontract; geen actieve sync, release of productieacties.
+
+## Unreleased - Launcher: zuivere ontwerpcatalogus en lokale voorkeuren (D1)
+- Nieuwe D1-kern valideert begrensde per-app catalogus/gekozen statische referenties en exacte beeldhash; lokale scores, favorieten en export/import zonder vrije tekst; synthetische regressietests. Nog geen gemonteerde galerij, netwerk of automatische AI-router.
+
 ## Unreleased - Launcher: lokale server robuuster
 - Lokale launcher weigert methoden anders dan GET/HEAD en houdt de server beschikbaar als een toegelaten bestand ontbreekt; nieuwe HTTP-integratietests.
 
