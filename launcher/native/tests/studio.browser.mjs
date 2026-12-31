@@ -56,6 +56,9 @@ try{
     await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
     assert.equal(await page.locator(".sl-app").count(),1);
     await widthCheck();await screenshot("jobhunter-stijlen-"+width);
+    await page.getByRole("button",{name:"← Alle ontwerpen",exact:true}).click();
+    await page.locator(".sl-status").filter({hasText:"24 geverifieerde beelden"}).waitFor();
+    assert.equal(await page.locator(".sl-app").count(),2);
     await nav.getByRole("button",{name:"Werkploeg / Porstok"}).click();
     await page.locator("[data-werkploeg-ui]").waitFor();
     assert.match(await page.locator(".wp-source").innerText(),/Geen bron verbonden/);

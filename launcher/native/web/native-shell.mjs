@@ -55,7 +55,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   const nav=el("nav","sf-nav");nav.setAttribute("aria-label","Softwarefabriek navigatie");
   const brand=add(el("div","sf-brand"),el("span","sf-logo","SF"),add(el("div","sf-brand-text"),el("strong","","Softwarefabriek"),el("small","","Persoonlijke studio")));
   const navlist=el("div","sf-navlist");const navbuttons=new Map();
-  for(const [id,title,path] of NAV){const b=btn("",()=>{if(id==="stijl")styleApp=null;void toon(id);},"sf-navitem");b.append(svg(path),el("span","",title));b.setAttribute("aria-controls","sf-view-"+id);navbuttons.set(id,b);navlist.append(b);}
+  for(const [id,title,path] of NAV){const b=btn("",()=>{if(id==="stijl"){styleApp=null;if(current==="stijl"&&activeStyleApp!==null){gallery?.vernietig?.();gallery=null;current="";}}void toon(id);},"sf-navitem");b.append(svg(path),el("span","",title));b.setAttribute("aria-controls","sf-view-"+id);navbuttons.set(id,b);navlist.append(b);}
   const railFoot=add(el("div","sf-nav-foot"),el("span","sf-dot"),el("span","","Lokaal · preview"));
   nav.append(brand,navlist,railFoot);
   const work=el("main","sf-work");work.id="sf-native-content";
@@ -68,7 +68,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   const feedback=el("p","sf-feedback","");feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");work.append(feedback);
   shell.append(nav,work);archiefMain.hidden=true;doc.body.append(shell);
   let current="",apps=null,rawApps=null,appLoad=null,fout=false,query="",group="",workforce=null,sitrep=null,sitrepHost=null,gallery=null,ideas=null,closed=false,token=0;
-  let archiefOpen=false,selectedApp=null,styleApp=null;
+  let archiefOpen=false,selectedApp=null,styleApp=null,activeStyleApp=null;
   const stand=()=>{try{return leesStand(opslag?.getItem(SLEUTEL))??legeStand();}catch{return legeStand();}};
   const open=async url=>{
     if(closed||typeof bridge?.open!=="function"){feedback.textContent="Openen niet beschikbaar in deze preview.";return false;}
@@ -158,7 +158,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     if(closed||!views.has(id)||current===id)return;
     const t=++token;
     if(current==="werkploeg"){workforce?.close();sitrep?.destroy?.();sitrep=null;if(sitrepHost)sitrepHost.replaceChildren();}
-    if(current==="stijl"){gallery?.vernietig?.();gallery=null;}
+    if(current==="stijl"){gallery?.vernietig?.();gallery=null;activeStyleApp=null;}
     if(current==="ideeen"){ideas?.dispose?.();ideas=null;}
     if(current==="instellingen"){archiefOpen=false;archiefMain.hidden=true;}
     current=id;feedback.textContent="";
@@ -171,11 +171,11 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
       const v=views.get(id);
       if(!workforce){workforce=installeerWerkploeg(win,doc,{host:v,onTerug:()=>void toon("apps"),openRepo:bridge?.mode==="native"?bridge.open:null});sitrepHost=el("div","sf-evidence");v.append(sitrepHost);}
       workforce?.open();
-      if(sitrepHost){sitrepHost.replaceChildren();if(typeof monteerSitrep!=="function"){sitrepHost.append(el("p","sf-empty","Historisch Sitrep-bewijs is nog niet gebundeld."));}else{let snapshot=null;try{const r=await fetcher(new URL("../docs/sitrep/sitrep.json",import.meta.url));if(r?.ok)snapshot=await r.json();}catch{}if(closed||t!==token)return;try{sitrep=monteerSitrep(sitrepHost,{snapshot});}catch{sitrepHost.append(el("p","sf-empty","Sitrep-bron kon niet veilig worden weergegeven."));}}}
+      if(sitrepHost){sitrepHost.replaceChildren();if(typeof monteerSitrep!=="function"){sitrepHost.append(el("p","sf-empty","Historisch Sitrep-bewijs is nog niet gebundeld."));}else{let snapshot=null,inventory=null;try{const r=await fetcher(new URL("../docs/sitrep/sitrep.json",import.meta.url));if(r?.ok)snapshot=await r.json();}catch{}try{const r=await fetcher(new URL("../werkwijze/toestel-inventaris.json",import.meta.url));if(r?.ok)inventory=await r.json();}catch{}if(closed||t!==token)return;try{sitrep=monteerSitrep(sitrepHost,{snapshot,inventory});}catch{sitrepHost.append(el("p","sf-empty","Sitrep-bron kon niet veilig worden weergegeven."));}}}
     }
     if(id==="stijl"){
       if(typeof monteerOntwerpbibliotheek!=="function"){legeView(id,"CREATIEF","Stijlbibliotheek","Referenties, nieuwe ontwerpen en je voorkeuren.",STIJL,"Open bronbibliotheek","De gevalideerde ontwerpbron wordt pas gemonteerd nadat het volledige pakket klaar is.");}
-      else {const v=views.get(id);v.replaceChildren();const mount=el("div","sf-tab-mount");v.append(mount);try{const m=monteerOntwerpbibliotheek(mount,{opslag,appId:styleApp});gallery=m;styleApp=null;await m.ready;if(closed||t!==token){m.vernietig();return;}}catch{if(!closed&&t===token)feedback.textContent="Ontwerpbron niet beschikbaar; geen voorbeeldvervanging.";}}
+      else {const v=views.get(id);v.replaceChildren();activeStyleApp=styleApp;if(activeStyleApp){v.append(btn("← Alle ontwerpen",()=>{styleApp=null;gallery?.vernietig?.();gallery=null;current="";void toon("stijl");},"sf-btn sf-secondary"));}const mount=el("div","sf-tab-mount");v.append(mount);try{const m=monteerOntwerpbibliotheek(mount,{opslag,appId:styleApp});gallery=m;styleApp=null;await m.ready;if(closed||t!==token){m.vernietig();return;}}catch{if(!closed&&t===token)feedback.textContent="Ontwerpbron niet beschikbaar; geen voorbeeldvervanging.";}}
     }
     if(id==="ideeen"){
       if(typeof mountIdeeen!=="function"){legeView(id,"DENKTANK","Ideeën","Ideeën, voorstellen en beslissingen op basis van de bestaande bron.",IDEE,"Open Denktank-bron","Het gevalideerde ideeënonderdeel wordt pas getoond als het volledig is gebundeld.");}

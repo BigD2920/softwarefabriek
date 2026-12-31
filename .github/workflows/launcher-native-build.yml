@@ -19,6 +19,7 @@ on:
       - "launcher/ideeen/**"
       - "docs/denktank/ideas.json"
       - "docs/sitrep/sitrep.json"
+      - "werkwijze/toestel-inventaris.json"
       - "apps/overzicht.json"
       - "studio-kit/studio-kit.*"
       - "docs/design/templates/**"

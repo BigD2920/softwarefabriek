@@ -34,7 +34,7 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
     assert.deepEqual(await readFile(join(dist,pad)),await bron(pad));
   }
   assert.equal(result.galleryMounted,false);
-  assert.equal(result.workforceManualAvailable,true);assert.equal(result.styleLibraryAvailable,false);assert.equal(result.ideasAvailable,false);assert.equal(result.sitrepAvailable,false);
+  assert.equal(result.workforceManualAvailable,true);assert.equal(result.styleLibraryAvailable,false);assert.equal(result.ideasAvailable,false);assert.equal(result.sitrepAvailable,false);assert.equal(result.inventoryAvailable,false);
   assert.match(html,/native-shell\.css/);assert.match(html,/werkploeg-ui\/dashboard\.css/);
   await assert.rejects(readFile(join(dist,'launcher/werkploeg-ui/fictieve-fixture.mjs')));
   await assert.rejects(readFile(join(dist,'launcher/werkploeg/kern.mjs')));

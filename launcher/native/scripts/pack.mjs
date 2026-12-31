@@ -90,7 +90,7 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
   }
   // Optional native tabs are compiled to literal imports only when their complete,
   // reviewed module groups exist. Partial groups fail closed, never fake content.
-  let styleLibraryAvailable=false,ideasAvailable=false,sitrepAvailable=false;
+  let styleLibraryAvailable=false,ideasAvailable=false,sitrepAvailable=false,inventoryAvailable=false;
   const tabs=[];
   if(await lees(root,"launcher/ontwerpen/mount.mjs",false)){
     if(galerie)throw new Error("Dubbele galerijmount vereist reconciliatie");
@@ -124,9 +124,11 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
     for(const pad of ["launcher/werkploeg-ui/sitrep-kern.mjs","launcher/werkploeg-ui/sitrep-weergave.mjs","launcher/werkploeg-ui/sitrep.css"])bestanden.set(pad,await lees(root,pad));
     const bron=await lees(root,"docs/sitrep/sitrep.json");
     if(bron.length>512*1024)throw Error("Sitrep-bron te groot");
-    const {leesSitrep}=await import(pathToFileURL(join(root,"launcher/werkploeg-ui/sitrep-kern.mjs")).href);
+    const {leesSitrep,leesToestelInventaris}=await import(pathToFileURL(join(root,"launcher/werkploeg-ui/sitrep-kern.mjs")).href);
     if(!leesSitrep(bron.toString("utf8")))throw Error("Sitrep-bron niet geverifieerd");
     bestanden.set("docs/sitrep/sitrep.json",bron);
+    const inventaris=await lees(root,"werkwijze/toestel-inventaris.json",false);
+    if(inventaris){if(inventaris.length>128*1024||typeof leesToestelInventaris!=="function"||!leesToestelInventaris(inventaris.toString("utf8")))throw Error("Toestelinventaris niet geverifieerd");bestanden.set("werkwijze/toestel-inventaris.json",inventaris);inventoryAvailable=true;}
     tabs.push('export {monteerSitrep} from "./werkploeg-ui/sitrep-weergave.mjs";');
     sitrepAvailable=true;
   }else tabs.push("export const monteerSitrep=null;");
@@ -143,7 +145,7 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
   bestanden.set("index.html", Buffer.from('<!doctype html><html lang="nl"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=launcher/index.html"><title>De Softwarefabriek</title></html>'));
   controleerGebundeldeImports(bestanden);
   const manifest = [...bestanden.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([pad, bytes]) => ({ pad, sha256: HASH(bytes), bytes: bytes.length }));
-  bestanden.set("native-build.json", Buffer.from(JSON.stringify({ schemaVersion: 1, galleryMounted: galerie, workforceManualAvailable: true, styleLibraryAvailable, ideasAvailable, sitrepAvailable, entries: manifest }, null, 2)));
+  bestanden.set("native-build.json", Buffer.from(JSON.stringify({ schemaVersion: 1, galleryMounted: galerie, workforceManualAvailable: true, styleLibraryAvailable, ideasAvailable, sitrepAvailable, inventoryAvailable, entries: manifest }, null, 2)));
   await rm(tmp, { recursive: true, force: true });
   await mkdir(tmp);
   try {
@@ -159,7 +161,7 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
     await rm(tmp, { recursive: true, force: true });
     throw e;
   }
-  return { galleryMounted: galerie, workforceManualAvailable: true, styleLibraryAvailable, ideasAvailable, sitrepAvailable, files: bestanden.size };
+  return { galleryMounted: galerie, workforceManualAvailable: true, styleLibraryAvailable, ideasAvailable, sitrepAvailable, inventoryAvailable, files: bestanden.size };
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const result = await bouwPakket();
