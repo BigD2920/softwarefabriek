@@ -214,6 +214,12 @@
         return { ok: false, fout: `Scripteigenschap ${naam} ontbreekt.` };
       }
     }
+    // Default blijft achterwaarts compatibel. Alleen de twee expliciete,
+    // veilige conventies zijn toegestaan; een configuratiefout sluit af.
+    const noodstopUitWaarde = e.NOODSTOP_UIT_WAARDE === undefined ? 'uit' : e.NOODSTOP_UIT_WAARDE;
+    if (noodstopUitWaarde !== 'uit' && noodstopUitWaarde !== 'NEE') {
+      return { ok: false, fout: 'NOODSTOP_UIT_WAARDE moet exact uit of NEE zijn.' };
+    }
     const koppen = leesKoppen(e.KOLOMMEN);
     if (!koppen.ok) return { ok: false, fout: koppen.fout };
     return {
@@ -222,6 +228,7 @@
         sleutel: e.SLEUTEL,
         spreadsheetId: e.SPREADSHEET_ID.trim(),
         noodstopCel: e.NOODSTOP_CEL.trim(),
+        noodstopUitWaarde,
         bladen: {
           goedkeuren: e.BLAD_GOEDKEUREN.trim(),
           sollicitaties: e.BLAD_SOLLICITATIES.trim(),
@@ -256,18 +263,18 @@
     return { ok: afwijkingen.length === 0, index, afwijkingen };
   }
 
-  function noodstopIsUit(waarde) {
-    const s = waarde == null ? '' : String(waarde);
-    return s.trim() === 'uit';
+  function noodstopIsUit(waarde, verwachteWaarde = 'uit') {
+    if (verwachteWaarde !== 'uit' && verwachteWaarde !== 'NEE') return false;
+    return typeof waarde === 'string' && waarde.trim() === verwachteWaarde;
   }
 
   function leesNoodstop(omgeving, config) {
     try {
       const waarde = omgeving.leesCel(config.noodstopCel);
-      if (noodstopIsUit(waarde)) return { uit: true, melding: '' };
+      if (noodstopIsUit(waarde, config.noodstopUitWaarde)) return { uit: true, melding: '' };
       return {
         uit: false,
-        melding: 'De noodstop staat niet op "uit"; wijzigingen zijn geblokkeerd (alleen lezen).',
+        melding: 'De noodstop staat niet op de ingestelde veilige waarde; wijzigingen zijn geblokkeerd (alleen lezen).',
       };
     } catch (_) {
       return {
