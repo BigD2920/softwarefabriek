@@ -19,13 +19,16 @@ jobs:
       run:
         working-directory: apps/jobhunter/standalone
     steps:
+      - name: Keep source checkout LF on Windows
+        working-directory: .
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
-      - name: Install pinned Tauri CLI
-        run: npm install --no-audit --no-fund
+      - name: Install locked Tauri CLI
+        run: npm ci --no-audit --no-fund
       - name: Build exact local assets and run synthetic tests
         run: |
           npm run build
@@ -43,6 +46,12 @@ jobs:
           path: |
             apps/jobhunter/standalone/src-tauri/target/release/bundle/nsis/*.exe
             apps/jobhunter/standalone/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jobhunter-preview-cargo-lock
+          path: apps/jobhunter/standalone/src-tauri/Cargo.lock
           if-no-files-found: error
           retention-days: 14
   android-native:
@@ -68,14 +77,14 @@ jobs:
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
-          NDK="$SDK/ndk/27.2.12479018"
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+          NDK="$SDK/ndk/28.2.13676358"
           echo "NDK_HOME=$NDK" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$NDK" >> "$GITHUB_ENV"
       - name: Local asset build and synthetic tests
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm run build
           npm test
       - name: Generate project icon and initialize Android
@@ -83,6 +92,11 @@ jobs:
           npm run tauri -- icon ../app/icon.svg
           npm run tauri -- android init --ci
           npm run tauri -- icon ../app/icon.svg
+      - name: Verify generated compile/target SDK and use installed API 36
+        shell: bash
+        run: |
+          node -e 'const fs=require("node:fs"),p="src-tauri/gen/android/app/build.gradle.kts",s=fs.readFileSync(p,"utf8");if(!/compileSdk\s*=\s*(35|36|37)\b/.test(s)||!/targetSdk\s*=\s*(35|36|37)\b/.test(s))throw Error("Unexpected generated Android SDK configuration");const t=s.replace(/compileSdk\s*=\s*(35|36|37)\b/,"compileSdk = 36").replace(/targetSdk\s*=\s*(35|36|37)\b/,"targetSdk = 36");fs.writeFileSync(p,t);console.log(t.match(/(?:compileSdk|targetSdk)\s*=\s*\d+/g))'
+          test -d "$ANDROID_HOME/platforms/android-36"
       - name: Build own Android debug APK (arm64)
         run: npm run tauri -- android build --apk true --debug --target aarch64
       - uses: actions/upload-artifact@v4
