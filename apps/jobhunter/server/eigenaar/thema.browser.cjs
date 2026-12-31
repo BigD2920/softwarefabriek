@@ -23,7 +23,9 @@ const html=bundel({html:read('../../kaarten/kaarten.html'),css:read('../../kaart
       let success;
       const runner={withSuccessHandler(fn){success=fn;return runner;},withFailureHandler(){return runner;},jhLijstVoorEigenaar(){
         success({ok:true,alleen_lezen:true,score_max:5,items:[
-          {id:'sample1',titel:'Voorbeeldcoördinator',bedrijf:'Fictief BV',status:'concept_wacht',score:4,reistijd_min:25,loon_van:3000,brief:'Fictief testconcept'},
+          {id:'sample1',titel:'Voorbeeldcoördinator',bedrijf:'Fictief BV',status:'concept_wacht',score:4,reistijd_min:25,loon_van:3000,deadline:'FORMULIER: fictieve route · deadline 2027-01-11',brief:'Fictief testconcept'},
+          {id:'sample3',titel:'Fictieve planner',bedrijf:'Fictief Noord',gemeente:'Schoten',status:'concept_wacht',score:5,reistijd_min:15,loon_van:3200,deadline:'FORMULIER: fictieve route · deadline 2027-01-16'},
+          {id:'sample4',titel:'Fictieve testrol',bedrijf:'Fictief Zuid',gemeente:'Antwerpen',status:'concept_wacht',score:3},
           {id:'sample2',titel:'Voorbeeld vroeger',bedrijf:'Fictief BV',status:'vervallen',score:3},
         ]});
       }};
@@ -32,8 +34,8 @@ const html=bundel({html:read('../../kaarten/kaarten.html'),css:read('../../kaart
     const url='http://127.0.0.1:'+server.address().port;
     await page.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
     await page.goto(url);
-    await page.locator('#k-vacatures .k-card').waitFor();
-    assert.equal(await page.locator('#k-teller').textContent(),'1 te bekijken');
+    await page.locator('#k-vacatures .k-card').first().waitFor();
+    assert.equal(await page.locator('#k-teller').textContent(),'3 te bekijken');
     for(const width of [360,390,1280]){
       await page.setViewportSize({width,height:800});
       for(const selector of ['#jh-settings summary','#k-filter-box summary','#k-eigenaar-historie summary']){
@@ -53,8 +55,28 @@ const html=bundel({html:read('../../kaarten/kaarten.html'),css:read('../../kaart
       assert.equal(await page.locator('#k-eigenaar-historie').getAttribute('open'),'');
       assert.match(await page.locator('#k-eigenaar-historie-lijst').textContent(),/Voorbeeld vroeger/);
       await page.locator('#jh-nav-jobs').click();
+      await page.locator('#jh-zoek').fill('coordinator');
+      assert.equal(await page.locator('#k-vacatures .k-card').count(),1);
+      await page.locator('#jh-zoek').fill('geen-resultaat-123');
+      assert.match(await page.locator('#k-vacatures').textContent(),/Geen vacatures voor/);
+      await page.locator('#jh-reset').click();
+      assert.equal(await page.locator('#k-vacatures .k-card').count(),3);
+      await page.locator('#jh-sorteer').selectOption('deadline');
+      assert.equal(await page.locator('#k-vacatures .k-card').first().getAttribute('data-id'),'sample1');
+      await page.locator('#jh-sorteer').selectOption('reistijd');
+      assert.equal(await page.locator('#k-vacatures .k-card').first().getAttribute('data-id'),'sample3');
+      await page.locator('.jh-vergelijk-knop').nth(0).click();
+      assert.equal(await page.locator('.jh-vergelijk-knop').nth(0).evaluate(el=>el===document.activeElement),true);
+      await page.locator('.jh-vergelijk-knop').nth(1).click();
+      await page.locator('.jh-vergelijk-knop').nth(2).click();
+      assert.equal(await page.locator('.jh-vergelijk-kaart').count(),2);
+      assert.match(await page.locator('#jh-vergelijk-melding').textContent(),/maximaal twee/);
+      await page.locator('#jh-vergelijk-wis').click();
+      assert.equal(await page.locator('.jh-vergelijk-kaart').count(),0);
+      await page.locator('#jh-reset').click();
       await page.locator('.k-mail-knop').first().click();
       assert.equal(await page.locator('#k-detail').isVisible(),true);
+      assert.equal(await page.locator('.k-detail-kop').evaluate(el=>{const p=el.parentElement;const style=getComputedStyle(p);return Math.abs(el.getBoundingClientRect().width-Math.min(1280,p.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)))<=2;}),true);
       await page.locator('#jh-nav-settings').click();
       assert.equal(await page.locator('#k-detail').isVisible(),false);
       assert.equal(await page.locator('#jh-settings summary').evaluate(el=>el===document.activeElement),true);
@@ -62,10 +84,10 @@ const html=bundel({html:read('../../kaarten/kaarten.html'),css:read('../../kaart
       await page.locator('#jh-theme-nordic').check();
     }
     await page.reload();
-    await page.locator('#k-vacatures .k-card').waitFor();
+    await page.locator('#k-vacatures .k-card').first().waitFor();
     assert.equal(await page.locator('html').getAttribute('data-jh-theme'),'nordic');
     assert.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))),{'jobhunter.eigenaar.thema.v1':'nordic'});
     assert.deepEqual(errs,[]);
-    console.log('OK: 360/390/1280, 4 thema’s, historie, maildetail, focus, lokale opslag.');
+    console.log('OK: 360/390/1280, 4 thema’s, zoeken/sorteren/vergelijken, historie, maildetailbreedte, focus, lokale opslag.');
   } finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(err=>{console.error(err);process.exitCode=1;});

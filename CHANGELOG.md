@@ -1,6 +1,9 @@
 ## Unreleased - Launcher: zuiver lokaal maandreviewregister (D4)
 - Deterministische afgesloten Brusselse maanden, begrensde revisies van één aangewezen lokale worker, reservatie/reconciliatie/ack en alleen-lezen anti-replay-export. Nog geen actieve scheduler of notificatie.
 
+## Unreleased - Launcher: lokale server robuuster
+- Lokale launcher weigert methoden anders dan GET/HEAD en houdt de server beschikbaar als een toegelaten bestand ontbreekt; nieuwe HTTP-integratietests.
+
 ## Unreleased - Launcher: volledige testdekking in Scripttests
 - De bestaande read-only CI-workflow draait alle `launcher/tests/*.test.mjs` in plaats van alleen `kern.test.mjs`; geen nieuwe rechten of gewijzigde veiligheidscontroles.
 
