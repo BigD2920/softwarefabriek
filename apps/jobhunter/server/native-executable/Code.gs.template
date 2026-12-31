@@ -104,8 +104,10 @@ function jhNativeLijst() {
       }
     }
     const rawScale=readProp(store,'SCORE_MAX');
-    if (rawScale!==undefined && !['5','10','100'].includes(rawScale)) return fail('CONFIG');
-    scale=rawScale===undefined?5:Number(rawScale);
+    if (rawScale!==undefined && typeof rawScale!=='string') return fail('CONFIG');
+    const scaleText=rawScale===undefined?'':rawScale.trim();
+    if (scaleText!=='' && !['5','10','100'].includes(scaleText)) return fail('CONFIG');
+    scale=scaleText===''?5:Number(scaleText);
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(properties.SPREADSHEET_ID||'')) return fail('CONFIG');
     tabs=[properties.BLAD_GOEDKEUREN,properties.BLAD_SOLLICITATIES,properties.BLAD_LOGBOEK];
     if (!tabs.every(secretSafeName)||new Set(tabs.map(t=>t.toLowerCase())).size!==3) return fail('CONFIG');
