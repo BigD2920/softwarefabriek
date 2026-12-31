@@ -60,10 +60,10 @@ export function leesIndex(inhoud, appId) {
  *  Leest een veilige, kleine projectie. Privacy/teststatus = gerapporteerde metadata, geen eigen testbewijs.
  *  SHA-256 van de echte bytes wordt afzonderlijk gecontroleerd met controleerReferentieBytes.
  */
-export function leesReferentie(inhoud, appId, indexItem) {
+function leesStatisch(inhoud, appId, indexItem, selectionStatus) {
   const verwacht = indexRegel(indexItem);
   const m = parse(inhoud);
-  if (!id(appId) || !verwacht || verwacht.selectionStatus !== "selected-reference" || !record(m) ||
+  if (!id(appId) || !verwacht || verwacht.selectionStatus !== selectionStatus || !record(m) ||
       m.schemaVersion !== 1 || m.appId !== appId || m.candidateId !== verwacht.candidateId ||
       m.roundId !== verwacht.roundId || m.version !== verwacht.version || m.selectionStatus !== verwacht.selectionStatus ||
       m.kind !== "static-mockup" || m.status !== "te-beoordelen" || !record(m.review) || m.review.privacy !== "passed" ||
@@ -85,6 +85,10 @@ export function leesReferentie(inhoud, appId, indexItem) {
     sourceSha256: m.provenance.sourceSha256, referenceOnly: true, functional: "not-tested"
   };
 }
+
+/** De bestaande referentie-route blijft gekozen-only; kandidaten worden apart getoond, nooit automatisch geselecteerd. */
+export const leesReferentie = (inhoud, appId, indexItem) => leesStatisch(inhoud, appId, indexItem, "selected-reference");
+export const leesKandidaat = (inhoud, appId, indexItem) => leesStatisch(inhoud, appId, indexItem, "not-selected");
 
 const PNG = [137, 80, 78, 71, 13, 10, 26, 10];
 
