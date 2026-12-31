@@ -278,7 +278,14 @@
       "kosten": "0 euro. Er komt geen server, database of betaalde API bij: werkbonnen zijn platte tekstbestanden in de bestaande GitHub-repository, het script gebruikt alleen Node.js en git en draait in de bestaande gratis GitHub Actions of lokaal. De werkkamer leest dezelfde bestanden die er toch al staan. Het kost alleen een paar seconden rekentijd en één extra kleine bestandswijziging per taak.",
       "risico": "Het eerlijke zwakke punt: een werkbon is een afspraak, geen harde blokkade. Elke AI moet het script ook echt draaien en de waarschuwing opvolgen; een sessie die main niet ophaalt of het script overslaat, botst alsnog. Ook is claimen per bestand te grof: twee AI's die aan verschillende functies in een groot bestand zoals duo.js werken, krijgen onnodig een overlapmelding en gaan onnodig op elkaar wa",
       "status": "idee",
-      "kritiek": [],
+      "kritiek": [
+        {
+          "door": "antigravity",
+          "date": "2026-12-31",
+          "tekst": "Zwakste plek: een werkbon-JSON in werkbonnen/ op origin/main is pas zichtbaar voor andere AI's nadat die werkbon eerst naar main gemerged is, wat een extra PR-ronde vóór elke taak kost én een derde claimsysteem naast refs/claims/<nr> (scripts/ploeg/neem-taak.mjs) en claim:<gebied> (scripts/guard-check.sh) introduceert. Verbetering: voeg geen werkbonnen/-map op main toe, maar leg het verwachte bestandenlijstje vast in de bestaande git-ref refs/claims/<nr> (direct zichtbaar voor elke AI zonder merge) en laat guard-check.sh bij open PR's op bestands-overlap waarschuwen.",
+          "verwerkt": false
+        }
+      ],
       "steun": []
     },
     {
