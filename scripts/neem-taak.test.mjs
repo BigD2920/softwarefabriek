@@ -1,6 +1,6 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leesVolgorde, leesLola } from './ploeg/neem-taak.mjs';
+import { leesVolgorde, leesLola, lichtEerst, wipBlok } from './ploeg/neem-taak.mjs';
 
 test('volgorde: bouwtaken en denkwerk apart, later en Hey Lola overgeslagen', () => {
   const v = leesVolgorde(`uitleg #1
@@ -27,4 +27,44 @@ test('Hey Lola: alleen taken waarvan alles ervoor klaar is en die niemand heeft'
 | 3-c | drie | 2-b | x |
 | x-1-a | jacht | 1-a | x |`;
   assert.deepEqual(leesLola(tabel, new Set(['1-a']), ['refs/heads/ai/kiro/x-1-a']), [{ t: '2-b', wat: 'twee' }]);
+});
+
+test('wipBlok: geen eigen claims = mag nemen', () => {
+  const claims = new Map([['refs/claims/100', 'sha']]);
+  const blok = wipBlok('kilo', claims, { eigenaar: () => 'ander', fase: () => ({ fase: 'bezig' }) });
+  assert.equal(blok, '');
+});
+
+test('wipBlok: eigen claim bezig blokkeert nieuwe bouwtaak', () => {
+  const claims = new Map([['refs/claims/100', 'sha']]);
+  const blok = wipBlok('kilo-laptop', claims, { eigenaar: () => 'kilo', fase: () => ({ fase: 'bezig' }) });
+  assert.match(blok, /100/);
+  assert.match(blok, /bezig|af|vrij/i);
+});
+
+test('wipBlok: eigen claim aanpassen blokkeert nieuwe bouwtaak', () => {
+  const claims = new Map([['refs/claims/100', 'sha']]);
+  const blok = wipBlok('kilo', claims, { eigenaar: () => 'kilo', fase: () => ({ fase: 'aanpassen' }) });
+  assert.match(blok, /100/);
+});
+
+test('wipBlok: eigen claim nakijken mag, maar tweede claim blokkeert (max 2)', () => {
+  const claims = new Map([['refs/claims/100', 'a'], ['refs/claims/200', 'b']]);
+  const fases = { '100': { fase: 'nakijken' }, '200': { fase: 'nakijken' } };
+  const blok = wipBlok('kilo', claims, { eigenaar: () => 'kilo', fase: (t) => fases[t] });
+  assert.match(blok, /2|hoogstens|max/i);
+});
+
+test('wipBlok: eigen claim goed/nakijken staat 1 extra toe', () => {
+  const claims = new Map([['refs/claims/100', 'a']]);
+  const blok = wipBlok('kilo', claims, { eigenaar: () => 'kilo', fase: () => ({ fase: 'nakijken' }) });
+  assert.equal(blok, '');
+});
+
+test('wipBlok: andere familie telt niet mee', () => {
+  const claims = new Map([['refs/claims/100', 'a'], ['refs/claims/200', 'b']]);
+  const eig = { '100': 'kilo', '200': 'buffy' };
+  const blok = wipBlok('kilo', claims, { eigenaar: (t) => eig[t], fase: () => ({ fase: 'bezig' }) });
+  assert.match(blok, /100/);
+  assert.doesNotMatch(blok, /200/);
 });

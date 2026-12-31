@@ -126,5 +126,49 @@ if git diff "$BASE_SHA...$HEAD_SHA" -- app/src-tauri/tauri.conf.json app/package
   fail=1
 fi
 
+# WIP-limiet (issue #590): een AI-familie mag niet meerdere ongereviewde code-PR's tegelijk openhouden.
+if printf '%s\n' "$head_ref" | grep -qE '^ai/[^/]+/'; then
+  ai_name=$(printf '%s\n' "$head_ref" | sed -E 's#^ai/([^/]+)/.*#\1#' | tr 'A-Z' 'a-z')
+  ai_fam=$(printf '%s\n' "$ai_name" | sed -E 's/-(laptop|huispc|pc|online)$//')
+  docs_only=1
+  while IFS= read -r p; do
+    [ -z "$p" ] && continue
+    if ! printf '%s\n' "$p" | grep -qE '^(docs/|ideas/|skills/|[^/]+\.md$)'; then docs_only=0; break; fi
+  done <<< "$changed"
+  if [ "$ai_fam" != "claude" ] && [ "$ai_fam" != "antigravity" ] && [ "$docs_only" = "0" ]; then
+    others_all=$(gh api "repos/$REPO/pulls?state=open&per_page=100") || {
+      echo "::error::Kan open PR's niet controleren voor WIP-limiet; weigeren om zonder controle door te gaan."
+      exit 1
+    }
+    same_fam=$(printf '%s' "$others_all" | jq -r --argjson pr "$PR_NUMBER" --arg base "${PR_BASE_REF:-}" --arg repo "$REPO" --arg fam "$ai_fam" '
+      [.[] | select(.number != $pr) | select(.draft == false)
+        | select(.head.ref | test("^ai/[^/]+/"))
+        | select((.head.ref | capture("^ai/(?<n>[^/]+)/").n | ascii_downcase | sub("-(laptop|huispc|pc|online)$";"")) == $fam)
+        | select(.head.ref != $base or .head.repo.full_name != $repo)
+        | {n:.number, ref:.head.ref}
+      ]')
+    unreviewed=0
+    while IFS= read -r other_pr; do
+      [ -z "$other_pr" ] && continue
+      n=$(printf '%s' "$other_pr" | jq -r '.n')
+      ref=$(printf '%s' "$other_pr" | jq -r '.ref')
+      ofiles=$(gh api "repos/$REPO/pulls/$n/files?per_page=100" 2>/dev/null | jq -r '.[].filename' 2>/dev/null || true)
+      other_docs=1
+      while IFS= read -r op; do [ -z "$op" ] && continue; if ! printf '%s\n' "$op" | grep -qE '^(docs/|ideas/|skills/|[^/]+\.md$)'; then other_docs=0; break; fi; done <<< "$ofiles"
+      if [ "$other_docs" = "1" ]; then continue; fi
+      reviews=$(gh api "repos/$REPO/pulls/$n/reviews?per_page=100" 2>/dev/null || echo '[]')
+      has_other=$(printf '%s' "$reviews" | jq -r --arg fam "$ai_fam" '[.[] | (.user.login|ascii_downcase|sub("-(laptop|huispc|pc|online)$";"")) as $rf | select($rf != $fam) | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "COMMENTED")] | length')
+      if [ "${has_other:-0}" = "0" ]; then
+        unreviewed=$((unreviewed+1))
+        echo "WIP-limiet: andere ongereviewde code-PR van dezelfde familie: #$n ($ref)"
+      fi
+    done < <(printf '%s' "$same_fam" | jq -c '.[]')
+    if [ "$unreviewed" -ge 1 ]; then
+      echo "::error::WIP-limiet: de familie '$ai_fam' heeft al $unreviewed andere open code-PR zonder review van een andere AI. Maak eerst die PR reviewklaar of kijk een PR van een ander na, en houd hoogstens 1 open bouw-PR per familie aan."
+      fail=1
+    fi
+  fi
+fi
+
 [ "$fail" = 0 ] && echo "Samenwerkingsbewaker: alles in orde."
 exit $fail

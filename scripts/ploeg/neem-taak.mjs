@@ -1,8 +1,8 @@
-// Geeft een AI de volgende vrije taak en claimt ze, ook tussen twee pc's.
+﻿// Geeft een AI de volgende vrije taak en claimt ze, ook tussen twee pc's.
 // Een claim is een verwijzing refs/claims/<taak> op GitHub: alleen de eerste kan ze maken.
 // Gebruik (in je eigen werkmap van softwarefabriek):
 //   node scripts/ploeg/neem-taak.mjs <naam>                     volgende taak
-//   node scripts/ploeg/neem-taak.mjs <naam> --licht             eerst licht werk (foutenjacht, tests, teksten), nakijken pas als er niets anders is
+//   node scripts/ploeg/neem-taak.mjs <naam> --licht             eerst licht werk (foutenjachten, tests, teksten), nakijken pas als er niets anders is
 //   node scripts/ploeg/neem-taak.mjs <naam> klaar <taak>        werk is gepusht, een andere AI kijkt het na
 //   node scripts/ploeg/neem-taak.mjs <naam> oordeel <taak> GOED|AANPASSEN "<bewijs>"
 //   node scripts/ploeg/neem-taak.mjs <naam> vrij <taak>         teruggeven
@@ -37,6 +37,20 @@ export function leesVolgorde(tekst) {
 export function leesLola(tekst, klaar, takken) {
   return tekst.split('\n').filter(r => /^\| (x-)?\d/.test(r)).map(r => r.split('|').map(s => s.trim())).filter(([, t, , na]) =>
     !klaar.has(t) && !takken.some(k => k.endsWith('/' + t)) && (na === 'niets' || na.split(',').every(x => klaar.has(x.trim())))).map(([, t, wat]) => ({ t, wat }));
+}
+// WIP-limiet: een AI-familie mag niet meerdere bouwtaken tegelijk openhouden.
+export function wipBlok(naam, claims, dep = {}) {
+  const eigenVan = dep.eigenaar || eigenaar;
+  const faseVan = dep.fase || fase;
+  const familieVan = dep.familie || familie;
+  const eigen = [...claims.keys()].map(r => r.slice(12)).filter(t => familieVan(eigenVan(t)) === familieVan(naam));
+  if (!eigen.length) return '';
+  const statussen = eigen.map(t => ({ t, ...faseVan(t) }));
+  const bezig = statussen.filter(s => s.fase === 'bezig' || s.fase === 'aanpassen');
+  if (bezig.length) return `Je familie heeft al een open taak (${bezig.map(s => `${s.t}: ${s.fase}`).join(', ')}). Maak die eerst af, push en meld klaar, of geef haar vrij, voor je iets nieuws neemt.`;
+  // Alleen nakijken/goed: mag 1 taak van een ander nakijken en daarna hoogstens 1 extra taak nemen (max 2 open claims).
+  if (statussen.length >= 2) return `Je familie heeft al ${statussen.length} open claims (${statussen.map(s => s.t).join(', ')}). Rond er eerst een af of geef er een vrij; hoogstens 2 open claims per familie.`;
+  return '';
 }
 let token = process.env.GH_TOKEN || '';
 if (!token) try { token = execFileSync('gh', ['auth', 'token'], STIL).trim(); } catch { /* werkt ook zonder */ }
@@ -150,6 +164,8 @@ try { const weg = ruimOud(); if (weg.length) console.log(`Vrijgemaakt, 12 uur st
 const bezet = refs(SF_URL, 'refs/claims/*'), over = overslaan(naam);
 const eerst = voorrang(naam, bezet, !licht);
 if (eerst) { console.log(eerst); process.exit(0); }
+const blok = wipBlok(naam, bezet);
+if (blok) { console.log(blok); process.exit(0); }
 const isVrij = t => !bezet.has(`refs/claims/${t}`) && !over.has(String(t));
 const lola = (await lolaTaken()).filter(x => isVrij(x.t));
 for (const { t, wat } of licht ? lichtEerst(lola, x => x.t) : lola) if (claim(t, naam)) {

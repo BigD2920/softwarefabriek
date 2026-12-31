@@ -42,20 +42,36 @@ function maakRepo(files) {
   git(dir, ["add", "-A"]);
   git(dir, ["commit", "-q", "-m", "wijziging"]);
   const head = git(dir, ["rev-parse", "HEAD"]);
-  // Nep-gh: geeft de open PR's terug uit open-prs.json (standaard een lege lijst).
+  // Nep-gh: antwoordt op PR-lijsten, files en reviews op basis van env-var bestanden.
   const bin = join(dir, ".fakebin");
   mkdirSync(bin, { recursive: true });
   writeFileSync(join(bin, "open-prs.json"), "[]\n");
-  writeFileSync(join(bin, "gh"), '#!/usr/bin/env bash\ncat "${FAKE_GH_OPEN_PRS:-/dev/null}" 2>/dev/null || echo \'[]\'\n');
+  const ghScript = [
+    '#!/usr/bin/env bash',
+    'set -e',
+    'if [ "$1" = "api" ]; then',
+    '  case "$2" in',
+    '    *"/pulls?state=open"*) cat "${FAKE_GH_OPEN_PRS:-/dev/null}" 2>/dev/null || echo "[]"; exit 0 ;;',
+    '    *"/files"*) n=$(echo "$2" | sed -E "s#.*/pulls/([0-9]+)/files.*#\\1#"); cat "${FAKE_GH_FILES_DIR:-/dev/null}/$n.json" 2>/dev/null || echo "[]"; exit 0 ;;',
+    '    *"/reviews"*) n=$(echo "$2" | sed -E "s#.*/pulls/([0-9]+)/reviews.*#\\1#"); cat "${FAKE_GH_REVIEWS_DIR:-/dev/null}/$n.json" 2>/dev/null || echo "[]"; exit 0 ;;',
+    '  esac',
+    'fi',
+    'echo "[]"',
+  ].join('\n') + '\n';
+  writeFileSync(join(bin, "gh"), ghScript);
   chmodSync(join(bin, "gh"), 0o755);
   return { dir, base, head, bin };
 }
 
 const posix = pad => String(pad).replace(/\\/g, "/");
 
-function draai(repo, { headRef, body = "", openPrs = [] }) {
+function draai(repo, { headRef, body = "", openPrs = [], prFiles = {}, prReviews = {} }) {
   const openPrsPad = join(repo.bin, "open-prs.json");
   writeFileSync(openPrsPad, `${JSON.stringify(openPrs)}\n`);
+  const filesDir = join(repo.bin, "files"); mkdirSync(filesDir, { recursive: true });
+  for (const [n, files] of Object.entries(prFiles)) writeFileSync(join(filesDir, `${n}.json`), JSON.stringify(files.map(f => ({ filename: f }))));
+  const reviewsDir = join(repo.bin, "reviews"); mkdirSync(reviewsDir, { recursive: true });
+  for (const [n, revs] of Object.entries(prReviews)) writeFileSync(join(reviewsDir, `${n}.json`), JSON.stringify(revs));
   const scheiding = process.platform === "win32" ? ";" : ":";
   const r = spawnSync("bash", [script], {
     cwd: repo.dir,
@@ -64,6 +80,8 @@ function draai(repo, { headRef, body = "", openPrs = [] }) {
       ...process.env,
       PATH: `${repo.bin}${scheiding}${process.env.PATH || ""}`,
       FAKE_GH_OPEN_PRS: posix(openPrsPad),
+      FAKE_GH_FILES_DIR: posix(filesDir),
+      FAKE_GH_REVIEWS_DIR: posix(reviewsDir),
       PR_NUMBER: "999",
       PR_BODY: body,
       PR_BASE_REF: "main",
@@ -256,4 +274,52 @@ test("gedeelde gebieden blokkeren andere open PR's niet; rules blijft exclusief"
   const clash = draai(repoC, { headRef: "ai/opencode-v2/regels", body: "claim: rules\n", openPrs: ander });
   assert.equal(clash.status, 1, clash.out);
   assert.match(clash.out, /gebied 'rules' is al geclaimd door open PR #123/);
+});
+
+test("wip-limiet: eerste code-PR van een familie mag", t => {
+  const repo = maakRepo({ "scripts/ploeg/x.js": "// wijziging\n" });
+  t.after(() => rmSync(repo.dir, { recursive: true, force: true }));
+  const r = draai(repo, { headRef: "ai/buffy/taak-1", body: "claim: rules\n" });
+  assert.equal(r.status, 0, r.out);
+});
+
+test("wip-limiet: tweede ongereviewde code-PR van dezelfde familie faalt", t => {
+  const repo = maakRepo({ "scripts/ploeg/x.js": "// wijziging\n" });
+  t.after(() => rmSync(repo.dir, { recursive: true, force: true }));
+  const ander = [{ number: 111, draft: false, head: { ref: "ai/buffy/oude-taak", repo: { full_name: "BigD2920/the-council" } }, body: "claim: rules" }];
+  const r = draai(repo, { headRef: "ai/buffy-laptop/nieuwe-taak", body: "claim: rules\n", openPrs: ander, prFiles: { 111: ["scripts/ploeg/y.js"] }, prReviews: { 111: [] } });
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /WIP-limiet/);
+});
+
+test("wip-limiet: andere familie mag wel", t => {
+  const repo = maakRepo({ "scripts/ploeg/x.js": "// wijziging\n" });
+  t.after(() => rmSync(repo.dir, { recursive: true, force: true }));
+  const ander = [{ number: 111, draft: false, head: { ref: "ai/kilo/oude-taak", repo: { full_name: "BigD2920/the-council" } }, body: "claim: rules" }];
+  const r = draai(repo, { headRef: "ai/buffy/nieuwe-taak", body: "claim: rules\n", openPrs: ander, prFiles: { 111: ["scripts/ploeg/y.js"] }, prReviews: { 111: [] } });
+  assert.equal(r.status, 0, r.out);
+});
+
+test("wip-limiet: docs-PR uitgezonderd", t => {
+  const repo = maakRepo({ "docs/iets.md": "tekst\n" });
+  t.after(() => rmSync(repo.dir, { recursive: true, force: true }));
+  const ander = [{ number: 111, draft: false, head: { ref: "ai/buffy/oude-taak", repo: { full_name: "BigD2920/the-council" } }, body: "" }];
+  const r = draai(repo, { headRef: "ai/buffy-laptop/nieuwe-taak", body: "", openPrs: ander, prFiles: { 111: ["scripts/ploeg/y.js"] }, prReviews: { 111: [] } });
+  assert.equal(r.status, 0, r.out);
+});
+
+test("wip-limiet: vaste managers uitgezonderd", t => {
+  const repo = maakRepo({ "scripts/ploeg/x.js": "// wijziging\n" });
+  t.after(() => rmSync(repo.dir, { recursive: true, force: true }));
+  const ander = [{ number: 111, draft: false, head: { ref: "ai/claude/oude-taak", repo: { full_name: "BigD2920/the-council" } }, body: "claim: rules" }];
+  const r = draai(repo, { headRef: "ai/claude/nieuwe-taak", body: "claim: rules\n", openPrs: ander, prFiles: { 111: ["scripts/ploeg/y.js"] }, prReviews: { 111: [] } });
+  assert.equal(r.status, 0, r.out);
+});
+
+test("wip-limiet: review van andere familie heft blokkade op", t => {
+  const repo = maakRepo({ "scripts/ploeg/x.js": "// wijziging\n" });
+  t.after(() => rmSync(repo.dir, { recursive: true, force: true }));
+  const ander = [{ number: 111, draft: false, head: { ref: "ai/buffy/oude-taak", repo: { full_name: "BigD2920/the-council" } }, body: "claim: rules" }];
+  const r = draai(repo, { headRef: "ai/buffy-laptop/nieuwe-taak", body: "claim: rules\n", openPrs: ander, prFiles: { 111: ["scripts/ploeg/y.js"] }, prReviews: { 111: [{ user: { login: "kilo" }, state: "COMMENTED" }] } });
+  assert.equal(r.status, 0, r.out);
 });
