@@ -12,6 +12,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { existsSync, writeFileSync } from 'node:fs';
 import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud } from './kringloop.mjs';
+import { kiesOpenPrVoorNakijken, formatPrNakijkOpdracht } from './pr-nakijken.mjs';
 const REPO = 'BigD2920/softwarefabriek', LOLA = 'BigD2920/HeyLola';
 const LOLA_URL = `https://github.com/${LOLA}.git`;
 const START = 357; // Het issue met de vaste volgorde van BigD. Wijzig de volgorde daar, niet hier.
@@ -147,8 +148,53 @@ if (actie) {
   process.exit(0);
 }
 try { const weg = ruimOud(); if (weg.length) console.log(`Vrijgemaakt, 12 uur stil: ${weg.join(', ')}`); } catch { /* opruimen mag nooit een taak tegenhouden */ }
+// Deelt open PR's zonder onafhankelijke review uit als NAKIJKEN, met 2-uurs claim-ref (#619).
+async function voorrangPr(naam) {
+  try {
+    const prs = await alles(`repos/${REPO}/pulls?state=open`);
+    const open = prs.filter(p => !p.draft);
+    if (!open.length) return '';
+    const nakijkRefs = refs(SF_URL, 'refs/nakijk-pr/*');
+    const actieveClaims = new Map();
+    for (const r of nakijkRefs.keys()) {
+      const nr = Number(r.slice('refs/nakijk-pr/'.length));
+      if (!Number.isInteger(nr)) continue;
+      try {
+        const d = JSON.parse(leesRef(r));
+        if (d && d.wie) actieveClaims.set(nr, d);
+      } catch { /* corrupte ref negeren */ }
+    }
+    const verrijkt = [];
+    for (const p of open.slice(0, 15)) {
+      const [reviews, comments] = await Promise.all([
+        api(`repos/${REPO}/pulls/${p.number}/reviews`).catch(() => []),
+        api(`repos/${REPO}/issues/${p.number}/comments`).catch(() => []),
+      ]);
+      verrijkt.push({
+        number: p.number,
+        title: p.title,
+        draft: p.draft,
+        headRef: p.head?.ref || '',
+        headSha: p.head?.sha || '',
+        headCommitDate: p.updated_at || p.created_at,
+        reviews,
+        comments,
+      });
+    }
+    const keuze = kiesOpenPrVoorNakijken({ naam, prs: verrijkt, actieveClaims });
+    if (!keuze) return '';
+    const refNaam = `refs/nakijk-pr/${keuze.number}`;
+    const leeg = git('hash-object', '-t', 'tree', '-w', '--stdin');
+    const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', JSON.stringify({ wie: naam, sindsMs: Date.now() }));
+    try { git('push', '--force', SF_URL, `${c}:${refNaam}`); } catch { return ''; }
+    return formatPrNakijkOpdracht(naam, REPO, keuze);
+  } catch {
+    return '';
+  }
+}
+
 const bezet = refs(SF_URL, 'refs/claims/*'), over = overslaan(naam);
-const eerst = voorrang(naam, bezet, !licht);
+const eerst = voorrang(naam, bezet, !licht) || (!licht ? await voorrangPr(naam) : '');
 if (eerst) { console.log(eerst); process.exit(0); }
 const isVrij = t => !bezet.has(`refs/claims/${t}`) && !over.has(String(t));
 const lola = (await lolaTaken()).filter(x => isVrij(x.t));
