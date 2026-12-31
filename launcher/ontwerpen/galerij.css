@@ -65,3 +65,8 @@
   .sf-ontwerpen .og-image-status{color:#e1e4e9}
 }
 @media(prefers-reduced-motion:reduce){.sf-ontwerpen *{scroll-behavior:auto!important}}
+
+.sf-ontwerpen .og-reason{display:grid;gap:4px;font-size:.81rem;font-weight:600}
+.sf-ontwerpen .og-reason[hidden]{display:none!important}
+.sf-ontwerpen .og-reason select{width:100%}
+@media(max-width:600px){.sf-ontwerpen .og-grid{touch-action:pan-y pinch-zoom}}
