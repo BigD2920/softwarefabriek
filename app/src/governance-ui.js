@@ -142,6 +142,7 @@ export function selfImproveView(data, govRuntime, esc) {
   ${govRuntime.impStatus ? `<p class="council-status">${esc(govRuntime.impStatus)}</p>` : ""}
   ${govRuntime.impError ? `<div class="conn-result err"><p>${esc(govRuntime.impError)}</p></div>` : ""}
   ${govRuntime.impSummary ? `<div class="conn-result ok"><p>${esc(govRuntime.impSummary)}</p></div>` : ""}
+  ${Array.isArray(govRuntime.impOverflow) && govRuntime.impOverflow.length ? `<details class="obs-more" id="imp-overflow" style="margin-top:10px"><summary>Overige voorstellen uit deze ronde (${govRuntime.impOverflow.length}, ingeklapt bewaard)</summary><div class="message-body" style="margin-top:8px">${govRuntime.impOverflow.map((p, i) => `<article style="padding:8px 0;border-top:1px solid var(--border, #2a3348)"><b>${esc(p.title)}</b> <small class="obs-sub">(${esc(p.source || "Raad")})</small><p style="margin:4px 0 6px">${esc(p.detail || "")}</p><button type="button" data-imp-promote="${i}">Zet op Verbeteringen</button></article>`).join("")}</div></details>` : ""}
   <details class="obs-more" style="margin-top:10px"><summary>Bekijk exact welke geanonimiseerde data gedeeld wordt</summary><div class="message-body"><pre><code>${esc(JSON.stringify(telemetry, null, 2))}</code></pre></div></details>
 </div>
 <div class="learning-grid">
@@ -361,8 +362,10 @@ export function bindGovernanceControls({ getData, connRuntime, govRuntime, invok
         onProgress: t => { govRuntime.impStatus = t; rerender(); },
       });
       getData().proposals.unshift(...res.proposals);
-      govRuntime.impSummary = `${res.proposals.length} verbetervoorstel(len) gegenereerd door ${res.participantCount} raadsleden en toegevoegd aan Verbeteringen.${res.repeatedCount ? ` ${res.repeatedCount} overgeslagen: die wees je eerder al af.` : ""}`;
-      addLog(`Improvement Cycle: ${res.proposals.length} nieuwe voorstellen toegevoegd`);
+      govRuntime.impOverflow = Array.isArray(res.extraProposals) ? res.extraProposals : [];
+      const extraTxt = govRuntime.impOverflow.length ? ` ${govRuntime.impOverflow.length} extra voorstel(len) ingeklapt bewaard.` : "";
+      govRuntime.impSummary = `${res.proposals.length} verbetervoorstel(len) gegenereerd door ${res.participantCount} raadsleden en toegevoegd aan Verbeteringen.${extraTxt}${res.repeatedCount ? ` ${res.repeatedCount} overgeslagen: die wees je eerder al af.` : ""}`;
+      addLog(`Improvement Cycle: ${res.proposals.length} nieuwe voorstellen toegevoegd${govRuntime.impOverflow.length ? ` (${govRuntime.impOverflow.length} ingeklapt bewaard)` : ""}`);
       save();
     } catch (e) {
       govRuntime.impError = String(e?.message ?? e);
@@ -371,6 +374,18 @@ export function bindGovernanceControls({ getData, connRuntime, govRuntime, invok
       rerender();
     }
   };
+
+  document.querySelectorAll("[data-imp-promote]").forEach(b => b.onclick = () => {
+    const idx = Number(b.dataset.impPromote);
+    const list = Array.isArray(govRuntime.impOverflow) ? govRuntime.impOverflow : [];
+    const chosen = Number.isInteger(idx) ? list[idx] : null;
+    if (!chosen) return;
+    list.splice(idx, 1);
+    getData().proposals.unshift(chosen);
+    addLog(`Ingeklapt voorstel op Verbeteringen gezet: ${chosen.title}`);
+    save();
+    rerender();
+  });
 }
 
 export function seatProposalCheck(data, candidate) {

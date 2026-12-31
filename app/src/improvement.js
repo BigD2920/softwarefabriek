@@ -64,7 +64,18 @@ export function parseImprovementProposal(rawText, authorLabel) {
   };
 }
 
-export async function runImprovementCycle({ data, keys = {}, claudeAvailable = false, ask, onProgress = () => {} }) {
+export const MAX_PROPOSALS_PER_ROUND = 3;
+
+export function capRoundProposals(proposals, max = MAX_PROPOSALS_PER_ROUND) {
+  const list = Array.isArray(proposals) ? proposals : [];
+  const limit = Number.isInteger(max) && max >= 0 ? max : MAX_PROPOSALS_PER_ROUND;
+  return {
+    shown: list.slice(0, limit),
+    overflow: list.slice(limit),
+  };
+}
+
+export async function runImprovementCycle({ data, keys = {}, claudeAvailable = false, ask, onProgress = () => {}, maxProposals = MAX_PROPOSALS_PER_ROUND }) {
   const telemetry = buildAnonymizedTelemetry(data);
   const { members, claudeChair, benchPool } = roundMembers(data, { keys, claudeAvailable });
   const participants = members.length ? members.slice(0, 6) : (claudeChair ? [claudeChair] : []);
@@ -105,8 +116,9 @@ export async function runImprovementCycle({ data, keys = {}, claudeAvailable = f
     throw new Error("Geen enkel raadslid kon een verbetervoorstel genereren.");
   }
   // Een model kan de lijst hierboven negeren; daarom beslist gewone code wat er op het bord komt.
-  const { fresh: proposals, repeats } = splitRepeats(parsedAll.map(x => x.parsed), rejected);
-  const rawOutputs = parsedAll.filter(x => proposals.includes(x.parsed)).map(x => x.raw);
+  const { fresh, repeats } = splitRepeats(parsedAll.map(x => x.parsed), rejected);
+  const { shown: proposals, overflow: extraProposals } = capRoundProposals(fresh, maxProposals);
+  const rawOutputs = parsedAll.filter(x => fresh.includes(x.parsed)).map(x => x.raw);
 
   // Kritiekronde door onafhankelijk lid (bewaart minderheidsstandpunten)
   let critique = "";
@@ -116,7 +128,7 @@ export async function runImprovementCycle({ data, keys = {}, claudeAvailable = f
   const independentCritic = criticPool.find(p => !authorKeys.has(critKey(p)));
   const critic = independentCritic || participants.find(p => p.kind === "cloud") || participants[0];
   const criticIsIndependent = !!independentCritic;
-  if (proposals.length >= 2 && critic) {
+  if (fresh.length >= 2 && critic) {
     onProgress("Onafhankelijke kritiek op verbetervoorstellen…");
     try {
       critique = String(await ask(critic, [
@@ -128,8 +140,9 @@ export async function runImprovementCycle({ data, keys = {}, claudeAvailable = f
 
   if (critique) {
     for (const p of proposals) p.critique = clip(critique, 600);
+    for (const p of extraProposals) p.critique = clip(critique, 600);
   }
-  return { proposals, critique, telemetry, participantCount: participants.length, criticIsIndependent, repeatedCount: repeats.length };
+  return { proposals, extraProposals, critique, telemetry, participantCount: participants.length, criticIsIndependent, repeatedCount: repeats.length };
 }
 
 export function formatProposalHandoffBrief(proposal) {
