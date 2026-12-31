@@ -16,6 +16,9 @@ assert.equal(packed.sitrepAvailable,true,"Actual reviewed Sitrep evidence module
 const dist=join(root,"dist");
 const manifest=JSON.parse(await readFile(join(dist,"native-build.json"),"utf8"));
 const paths=new Set(manifest.entries.map(e=>e.pad));
+const corpus=JSON.parse(await readFile(join(dist,"launcher/ontwerpen/corpus.json"),"utf8"));
+const count=(scope,appId=null)=>corpus.sections.filter(x=>x.scope===scope&&x.state==="ready"&&(!appId||x.appId===appId)).reduce((n,x)=>n+x.items.length,0);
+const jhNew=count("not-selected","jobhunter"),allNew=count("not-selected"),allChosen=count("selected-reference");assert(jhNew>0&&allNew>=jhNew&&allChosen>0);
 const inventory=packed.inventoryAvailable?JSON.parse(await readFile(join(dist,"werkwijze/toestel-inventaris.json"),"utf8")):null;
 const mime={html:"text/html; charset=utf-8",css:"text/css; charset=utf-8",mjs:"text/javascript; charset=utf-8",js:"text/javascript; charset=utf-8",json:"application/json; charset=utf-8",png:"image/png"};
 const server=createServer(async(req,res)=>{
@@ -54,12 +57,12 @@ try{
     assert.equal(await page.locator("#sf-view-appdetail").getByRole("button",{name:"Open app",exact:true}).isDisabled(),true);
     await widthCheck();await screenshot("jobhunter-dossier-"+width);
     await page.getByRole("button",{name:"Bekijk JobHunter-ontwerpen",exact:true}).click();
-    await page.locator(".sl-status").filter({hasText:"7 geverifieerde beelden"}).waitFor();
+    await page.locator(".sl-status").filter({hasText:jhNew+" geverifieerde beelden"}).waitFor();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
     assert.equal(await page.locator(".sl-app").count(),1);
     await widthCheck();await screenshot("jobhunter-stijlen-"+width);
     await page.getByRole("button",{name:"← Alle ontwerpen",exact:true}).click();
-    await page.locator(".sl-status").filter({hasText:"24 geverifieerde beelden"}).waitFor();
+    await page.locator(".sl-status").filter({hasText:allNew+" geverifieerde beelden"}).waitFor();
     assert.equal(await page.locator(".sl-app").count(),2);
     await nav.getByRole("button",{name:"Werkploeg / Porstok"}).click();
     await page.locator("[data-werkploeg-ui]").waitFor();
@@ -78,11 +81,11 @@ try{
     if(inventory){const dev=await page.locator(".sr-devices").innerText();assert.match(dev,/Laatst waargenomen.*historische momentopname.*geen live heartbeat/s);for(const d of inventory.devices){assert.ok(dev.includes(String(d.installedCommands.length)+" toen gevonden commando"));assert.ok(dev.includes(String(d.registeredSessions.total)+" geregistreerde sessies"));}}
     await widthCheck();await screenshot("werkploeg-"+width);
     await nav.getByRole("button",{name:"Stijlbibliotheek"}).click();
-    await page.locator(".sl-status").filter({hasText:"24 geverifieerde beelden"}).waitFor();
+    await page.locator(".sl-status").filter({hasText:allNew+" geverifieerde beelden"}).waitFor();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
     await widthCheck();await screenshot("stijlbibliotheek-kandidaten-"+width);
     await page.getByRole("button",{name:"Gekozen referenties",exact:true}).click();
-    await page.locator(".sl-status").filter({hasText:"13 geverifieerde beelden"}).waitFor();
+    await page.locator(".sl-status").filter({hasText:allChosen+" geverifieerde beelden"}).waitFor();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
     await screenshot("stijlbibliotheek-referenties-"+width);
     await nav.getByRole("button",{name:"Ideeën",exact:true}).click();
@@ -109,5 +112,5 @@ try{
   assert.deepEqual(await linked.evaluate(()=>window.__sfCalls),[]);assert.equal(await card.getByRole("button",{name:"Open app",exact:true}).isEnabled(),true);
   await card.getByRole("button",{name:"Open app",exact:true}).click();assert.deepEqual(await linked.evaluate(()=>window.__sfCalls),[{cmd:"open_external",args:{url:"https://example.invalid/synthetic-linked-app"}}]);await linked.close();
   assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
-  console.log("Integrated native studio Chromium: 1440/390, 8 real registry apps and details, 2 unknown managers plus historical Sitrep, no dispatch, filtered 7 and full 24/13 verified gallery assets, real canonical Ideas snapshot, archived old controls, fixed manual repo link only.");
+  console.log("Integrated native studio Chromium: 1440/390, 8 real registry apps and details, 2 unknown managers plus historical Sitrep, no dispatch, filtered "+jhNew+" and full "+allNew+"/"+allChosen+" verified gallery assets, real canonical Ideas snapshot, archived old controls, fixed manual repo link only.");
 }catch(e){if(browser){for(const context of browser.contexts())for(const p of context.pages()){try{console.error("Page state on failure:",(await p.locator("body").innerText()).slice(0,3500));}catch{}}}throw e;}finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}

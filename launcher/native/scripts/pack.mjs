@@ -112,7 +112,7 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
     await lees(root,"launcher/ontwerpen/http-adapter.mjs");
     const {bouwOntwerpCatalogus}=await import(pathToFileURL(join(root,"launcher/ontwerpen/http-adapter.mjs")).href);
     const reg=await bouwOntwerpCatalogus(root),corpus=reg.json(),data=JSON.parse(corpus.toString("utf8"));
-    const appIds=new Set(JSON.parse(bestanden.get("apps/overzicht.json").toString("utf8")).filter(a=>a.id!=="teampulse"&&a.id!=="launcher").map(a=>a.id));
+    const appIds=new Set(JSON.parse(bestanden.get("apps/overzicht.json").toString("utf8")).filter(a=>a.id!=="teampulse").map(a=>a.id==="launcher"?"softwarefabriek":a.id));
     const expectedAssets=valideerOntwerpPaden(reg,data,appIds);
     const nativeGalleryFiles={"./corpus.json":{bytes:corpus.length,type:"application/json; charset=utf-8"}};
     bestanden.set("launcher/ontwerpen/corpus.json",corpus);
