@@ -16,6 +16,11 @@
   ],
   "updates": [
     {
+      "at": "2026-12-31",
+      "by": "ploeg",
+      "text": "Wie doet wat aan Hey Lola: 1-programma: klaar (iceman); 4-toestemming: klaar (kilo-open); 5a-taken: klaar (nemotron-vl); 6a-stemmen: klaar (flint); 8a-rondes: klaar (particle); x-1-programma: klaar (kilo); 5b-uitdelen: klaar (gemini-licht); 6b-praten: klaar (particle); x-4-toestemming: klaar (claude-code); x-5a-taken: klaar (codex); x-6a-stemmen: klaar (kiro); x-8a-rondes: bezig (kilo-open); 2-claude: klaar (gemini); x-6b-praten: klaargezet (kiro); 8b-rondes: klaar (particle); x-2-claude: klaar (muse-thuis); x-5b-uitdelen: klaargezet (iceman-thuis); 5c-koppelen: klaar (kilo-auto); x-8b-rondes: klaargezet (antigravity-laptop); 7-meekijken: klaar (kilo-auto); x-5c-koppelen: klaargezet (kilo); 12-apps: klaar (particle); 9-stresstest: nakijken (particle). Aangemeld en geslaagd: kilo-auto 10/10, solar 8/10, kilo-open 10/10, nemotron-vl 10/10, particle 10/10, hy4 8/10, deepseek 10/10, big-pickle 10/10, iceman 10/10, muse-ember 10/10. Niet geslaagd: flint (geen geldig antwoord: using this specific tool call. Here ar), intellect (geen geldig antwoord: e is temporarily rate-limited upstream), mimo (geen geldig antwoord: cripts/cleanup.mjs Wrote file successf)."
+    },
+    {
       "at": "2026-12-28",
       "by": "ploeg",
       "text": "Wie doet wat aan Hey Lola: 1-programma: nakijken (iceman); 4-toestemming: nakijken (kilo-app); 5a-taken: bezig (flint); 6a-stemmen: klaargezet (iceman); 8a-rondes: wacht op start met de hand (freebuff). Aangemeld en geslaagd: kilo-auto 10/10, solar 8/10, flint 10/10, kilo-open 10/10, nemotron-vl 8/10, particle 10/10, hy4 10/10, deepseek 10/10, big-pickle 10/10, iceman 10/10, muse-ember 10/10, mimo 10/10. Niet geslaagd: intellect (geen geldig antwoord: e is temporarily rate-limited upstream)."
