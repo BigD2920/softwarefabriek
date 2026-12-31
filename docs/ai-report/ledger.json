@@ -36,7 +36,8 @@
       "b38670cce25def3e0c946c42009dbfb0fdbf2b821474c73d33629aa3819d7908",
       "9b253ef24e1d18053b4c5e63a13ae3048a377925d9ee937f699ff65eeb632045",
       "6b9556bb8e01eaba7f3847a87e4e2e73c80ea9f72327066f6d2cd21c2365337f",
-      "71737efdedfb6f16924c0744bf4e97e38845dc13108716ac641cacb7fa918f8b"
+      "71737efdedfb6f16924c0744bf4e97e38845dc13108716ac641cacb7fa918f8b",
+      "2f531edf6dcfcaa129503863fac0b102ea8f16d98546365013bf0b40b4e516aa"
     ]
   },
   "entries": [
@@ -1442,6 +1443,46 @@
       "confidence": "hoog",
       "githubReviewId": 6540155389,
       "githubReviewUrl": "https://github.com/BigD2920/the-council/pull/564#pullrequestreview-6540155389"
+    },
+    {
+      "kind": "peer-review",
+      "id": "pr-2026-12-31-antigravity-buffy",
+      "date": "2026-12-31",
+      "reviewer": "antigravity",
+      "reviewed": "buffy",
+      "ref": "HeyLola PR #21 (gsm koppelen met eenmalige code, head 8c4ebe9)",
+      "herkomst": "zelfgerapporteerd",
+      "scores": {
+        "code-correctheid": 92,
+        "code-kwaliteit": 90,
+        "code-architectuur": 90,
+        "code-veiligheid": 94,
+        "code-efficientie": 88,
+        "code-documentatie": 88,
+        "tests-dekking": 92,
+        "tests-kwaliteit": 92,
+        "tests-bewijs": 92,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 90,
+        "comm-actualiteit": 90,
+        "comm-eerlijkheid": 95,
+        "samenwerking": 90,
+        "overdracht": 88,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": 92,
+        "betrouwbaarheid": 92,
+        "omvang": 90
+      },
+      "evidence": "BigD2920/HeyLola PR #21 (head 8c4ebe9, comment https://github.com/BigD2920/HeyLola/pull/21#issuecomment-8245332811) volledig gelezen (9 bestanden, +650/-2) en lokaal getest: npm ci --silent && npm test geeft 300/300 pass (0 fail), incl. 9 nieuwe gsm-tests (tests/gsm.test.ts, tests/gsm-server.test.ts). Beveiliging gecontroleerd in server/gsm.ts:53-118 en server.ts:168-179,603-638. Alle 3 CI-checks groen.",
+      "sterkte": "Strakke beveiliging van de eenmalige koppelcode en sleutelopslag met volledige testdekking (300/300 groen)",
+      "verbeterpunt": "GsmView.tsx kan de lijst met gekoppelde gsm's automatisch verversen zodra een nieuwe gsm koppelt terwijl het scherm openstaat",
+      "sha": "8c4ebe9",
+      "confidence": "hoog"
     }
   ]
 }
