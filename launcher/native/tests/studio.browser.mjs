@@ -35,7 +35,7 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   const errors=[];const outbound=[];page.on("pageerror",e=>{errors.push(e.message);console.error("UI error:",e.message);});
   await page.route("**/*",route=>{const url=route.request().url();if(url.startsWith(base+"/"))return route.continue();outbound.push(url);return route.abort();});
-  await page.addInitScript(()=>{window.__sfCalls=[];window.__TAURI__={core:{invoke:async(cmd,args)=>{window.__sfCalls.push({cmd,args});if(cmd!=="open_external")throw Error("Unexpected native effect");}}};});
+  await page.addInitScript(()=>{window.__sfCalls=[];window.__TAURI__={core:{invoke:async(cmd,args)=>{window.__sfCalls.push({cmd,args});if(cmd==="discover_known_apps")return [{appId:"jobhunter",status:"unverified",observationId:null}];if(cmd!=="open_external")throw Error("Unexpected native effect");}}};});
   const screenshot=async(name)=>{if(process.env.NATIVE_SCREENSHOTS_DIR){const dir=resolve(process.env.NATIVE_SCREENSHOTS_DIR);await mkdir(dir,{recursive:true});await page.screenshot({path:join(dir,name+".png"),fullPage:false});if(name.endsWith("-390"))await page.screenshot({path:join(dir,name+"-full.png"),fullPage:true});}};
   const laadGalerij=async()=>{const imgs=await page.locator(".sf-stijlbibliotheek .og-picture img").all();assert.ok(imgs.length>0);for(const img of imgs){await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());assert.ok(await img.evaluate(i=>i.complete&&i.naturalWidth>0));}await page.evaluate(()=>window.scrollTo(0,0));};
   const nav=page.locator(".sf-nav");
@@ -47,7 +47,7 @@ try{
   assert.equal(await visible("#uit"),false);assert.equal(await visible("#adres"),false);
   assert.equal(await page.locator("body").innerText().then(s=>s.includes("http://localhost:3000")),false);
   const links=await page.locator(".sf-app-card .sf-primary").all();for(const b of links)assert.equal(await b.isDisabled(),true);
-  assert.deepEqual(await page.evaluate(()=>window.__sfCalls),[]);
+  assert.deepEqual(await page.evaluate(()=>window.__sfCalls.filter(c=>c.cmd!=="discover_known_apps")),[]);
   for(const width of [1440,390]){
     await page.setViewportSize({width,height:900});
     await nav.getByRole("button",{name:"Studio",exact:true}).click();
@@ -83,7 +83,7 @@ try{
     assert.equal(await page.locator(".wp-por-button").isDisabled(),true);
     await page.getByRole("button",{name:"Ververs status",exact:true}).click();
     assert.match(await page.locator(".native-werkploeg-status").first().innerText(),/Geen gekoppelde bron/);
-    assert.deepEqual(await page.evaluate(()=>window.__sfCalls),[]);
+    assert.deepEqual(await page.evaluate(()=>window.__sfCalls.filter(c=>c.cmd!=="discover_known_apps")),[]);
     await widthCheck();await screenshot("porstok-"+width);
     await page.getByRole("button",{name:"Ploeg & Sitrep",exact:true}).click();
     assert.equal(await page.locator("[data-werkploeg-ui]").count(),0);
@@ -111,14 +111,36 @@ try{
   await nav.getByRole("button",{name:"Werkploeg / Porstok"}).click();
   await page.getByRole("button",{name:"Porstok / Live werk",exact:true}).click();
   await page.getByRole("button",{name:"Open takenlijst",exact:true}).click();
-  assert.deepEqual(await page.evaluate(()=>window.__sfCalls),[{cmd:"open_external",args:{url:"https://github.com/BigD2920/softwarefabriek/issues/357"}}]);
+  assert.deepEqual(await page.evaluate(()=>window.__sfCalls.filter(c=>c.cmd!=="discover_known_apps")),[{cmd:"open_external",args:{url:"https://github.com/BigD2920/softwarefabriek/issues/357"}}]);
   // Separate synthetic connection fixture: an existing saved link is opened only on explicit click.
   const linked=await browser.newPage({viewport:{width:1440,height:900}});
   await linked.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort());
-  await linked.addInitScript(()=>{localStorage.setItem("softwarefabriek-launcher-v1",JSON.stringify({soort:"softwarefabriek-launcher-v1",adressen:{jobhunter:"https://example.invalid/synthetic-linked-app"}}));window.__sfCalls=[];window.__TAURI__={core:{invoke:async(cmd,args)=>{window.__sfCalls.push({cmd,args});}}};});
+  await linked.addInitScript(()=>{localStorage.setItem("softwarefabriek-launcher-v1",JSON.stringify({soort:"softwarefabriek-launcher-v1",adressen:{jobhunter:"https://example.invalid/synthetic-linked-app"}}));window.__sfCalls=[];window.__TAURI__={core:{invoke:async(cmd,args)=>{window.__sfCalls.push({cmd,args});if(cmd==="discover_known_apps")return [{appId:"jobhunter",status:"unverified",observationId:null}];}}};});
   await linked.goto(base+"/launcher/index.html");const card=linked.locator('.sf-app-card[data-app="jobhunter"]');await card.waitFor();
-  assert.deepEqual(await linked.evaluate(()=>window.__sfCalls),[]);assert.equal(await card.getByRole("button",{name:"Open app",exact:true}).isEnabled(),true);
-  await card.getByRole("button",{name:"Open app",exact:true}).click();assert.deepEqual(await linked.evaluate(()=>window.__sfCalls),[{cmd:"open_external",args:{url:"https://example.invalid/synthetic-linked-app"}}]);await linked.close();
+  assert.deepEqual(await linked.evaluate(()=>window.__sfCalls.filter(c=>c.cmd!=="discover_known_apps")),[]);assert.equal(await card.getByRole("button",{name:"Open app",exact:true}).isEnabled(),true);
+  await card.getByRole("button",{name:"Open app",exact:true}).click();assert.deepEqual(await linked.evaluate(()=>window.__sfCalls.filter(c=>c.cmd!=="discover_known_apps")),[{cmd:"open_external",args:{url:"https://example.invalid/synthetic-linked-app"}}]);await linked.close();
+  // A verified native app can request launch only after explicit click and fresh observation.
+  const verified=await browser.newPage({viewport:{width:1440,height:900}});
+  await verified.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort());
+  await verified.addInitScript(()=>{window.__sfCalls=[];let serial=0;window.__TAURI__={core:{invoke:async(cmd,args)=>{window.__sfCalls.push({cmd,args});if(cmd==="discover_known_apps")return [{appId:"jobhunter",status:"verified",observationId:String(++serial)}];if(cmd==="open_known_app")return;throw Error("Unexpected native effect");}}};});
+  await verified.goto(base+"/launcher/index.html");const nativeCard=verified.locator('.sf-app-card[data-app="jobhunter"]');
+  await nativeCard.getByText("Laatst geverifieerde native app · geen live status",{exact:true}).waitFor();
+  assert.deepEqual(await verified.evaluate(()=>window.__sfCalls.map(x=>x.cmd)),["discover_known_apps"]);
+  await nativeCard.getByRole("button",{name:"Open app",exact:true}).click();
+  await verified.waitForFunction(()=>window.__sfCalls.some(x=>x.cmd==="open_known_app"));
+  assert.deepEqual(await verified.evaluate(()=>window.__sfCalls.map(c=>c.args===undefined?{cmd:c.cmd}:c)),[{cmd:"discover_known_apps"},{cmd:"discover_known_apps"},{cmd:"open_known_app",args:{appId:"jobhunter",observationId:"2"}}]);
+  await verified.close();
+  const race=await browser.newPage({viewport:{width:1440,height:900}});
+  await race.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort());
+  await race.addInitScript(()=>{window.__sfCalls=[];let serial=0;window.__TAURI__={core:{invoke:async(cmd,args)=>{window.__sfCalls.push({cmd,args});if(cmd==="discover_known_apps"){const id=String(++serial);if(serial===2)await new Promise(r=>{window.__releaseObservation=r;});return [{appId:"jobhunter",status:"verified",observationId:id}];}if(cmd==="open_known_app")return;throw Error("Unexpected native effect");}}};});
+  await race.goto(base+"/launcher/index.html");const raceCard=race.locator('.sf-app-card[data-app="jobhunter"]');
+  await raceCard.getByText("Laatst geverifieerde native app · geen live status",{exact:true}).waitFor();await raceCard.getByRole("button",{name:"Open app",exact:true}).click();
+  await race.waitForFunction(()=>typeof window.__releaseObservation==="function");
+  await race.locator(".sf-nav").getByRole("button",{name:"Ideeën",exact:true}).click();
+  await race.locator(".sf-nav").getByRole("button",{name:"Studio",exact:true}).click();
+  await race.evaluate(async()=>{window.__releaseObservation();await new Promise(r=>setTimeout(r,0));});
+  assert.equal(await race.evaluate(()=>window.__sfCalls.some(c=>c.cmd==="open_known_app")),false,"No launch after view left and returned");
+  await race.close();
   assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
   console.log("Integrated native studio Chromium: 1440/390, 8 real registry apps and details, 2 unknown managers plus historical Sitrep, no dispatch, filtered "+jhNew+" and full "+allNew+"/"+allChosen+" verified gallery assets, real canonical Ideas snapshot, archived old controls, fixed manual repo link only.");
 }catch(e){if(browser){for(const context of browser.contexts())for(const p of context.pages()){try{console.error("Page state on failure:",(await p.locator("body").innerText()).slice(0,3500));}catch{}}}throw e;}finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
