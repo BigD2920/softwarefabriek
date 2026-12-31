@@ -1,6 +1,6 @@
 // Explicit fictional fixture only. Never used as fallback for missing telemetry.
 export function fictiefBeeld(asOf=Date.now()){
- const worker=(id,deviceId,family,roles,status,quotaStatus,activeTaskId,capabilities,reden)=>({id,deviceId,family,roles,status,quotaStatus,activeTaskId,capabilities,reden,heartbeatAt:status==='offline'||status==='unknown'?null:asOf-12000,quotaResetAt:quotaStatus==='exhausted'?asOf+3600000:null});
+ const worker=(id,deviceId,family,roles,status,quotaStatus,activeTaskId,capabilities,reden)=>({id,deviceId,family,roles,status,quotaStatus,activeTaskId,capabilities,reden,projectIds:roles.includes('manager')?['demo-studio','demo-portaal']:id==='demo-ai-d'?['demo-studio']:id==='demo-ai-e'?['demo-portaal']:['demo-studio','demo-portaal'],heartbeatAt:status==='offline'||status==='unknown'?null:status==='stale'?asOf-180000:asOf-12000,quotaResetAt:quotaStatus==='exhausted'?asOf+3600000:null});
  const skill=(skill,evidenceCount,score)=>({skill,evidenceCount,score,verifiedAt:asOf-60000});
  return {schemaVersion:1,mode:'synthetic',asOf,revision:1,
  devices:[
@@ -8,7 +8,7 @@ export function fictiefBeeld(asOf=Date.now()){
  {id:'demo-desktop',kind:'desktop',inventoryAt:asOf-90000,heartbeatAt:asOf-9000,status:'online',workerIds:['demo-manager-b','demo-ai-c','demo-ai-d']},
  {id:'demo-cloud',kind:'cloud',inventoryAt:asOf-240000,heartbeatAt:asOf-180000,status:'stale',workerIds:['demo-ai-e']}
  ],
- managers:[{seat:1,workerId:'demo-manager-a',status:'available',reden:null},{seat:2,workerId:'demo-manager-b',status:'available',reden:null}],
+ managers:[{seat:1,workerId:'demo-manager-a',status:'available',reden:null,fallbackWorkerId:null},{seat:2,workerId:'demo-manager-b',status:'available',reden:null}],
  workers:[
  worker('demo-manager-a','demo-laptop','model-a',['manager'],'idle','available',null,[skill('planning',5,89)],null),
  worker('demo-manager-b','demo-desktop','model-b',['manager'],'idle','available',null,[skill('review',4,91)],null),
@@ -22,6 +22,7 @@ export function fictiefBeeld(asOf=Date.now()){
  {id:'demo-ontwerp',projectId:'demo-studio',requiredSkills:['interface'],state:'running',workerId:'demo-ai-a',deviceId:'demo-laptop',checkpointSha:'a'.repeat(40),reden:null},
  {id:'demo-tests',projectId:'demo-studio',requiredSkills:['testen'],state:'running',workerId:'demo-ai-c',deviceId:'demo-desktop',checkpointSha:'b'.repeat(40),reden:null},
  {id:'demo-review',projectId:'demo-portaal',requiredSkills:['review'],state:'review',workerId:'demo-ai-c',deviceId:'demo-desktop',checkpointSha:'c'.repeat(40),reden:'review'},
+ {id:'demo-verzoek',projectId:'demo-studio',requiredSkills:['documentatie'],state:'sent',workerId:'demo-ai-d',deviceId:'demo-desktop',checkpointSha:null,reden:'verzoek-verstuurd'},
  {id:'demo-handoff',projectId:'demo-portaal',requiredSkills:['analyse'],state:'reconcile',workerId:'demo-ai-e',deviceId:'demo-cloud',checkpointSha:'d'.repeat(40),reden:'handover'},
  {id:'demo-nieuw',projectId:'demo-studio',requiredSkills:['documentatie'],state:'queued',workerId:null,deviceId:null,checkpointSha:null,reden:'no-task'}
  ],
