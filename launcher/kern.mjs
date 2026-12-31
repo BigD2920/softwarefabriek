@@ -1,7 +1,10 @@
 // Zuivere logica van de launcher: geen scherm, geen netwerk. Zo is alles los te testen.
 export const SLEUTEL = "softwarefabriek-launcher-v1";
+export const PRIVE_SLEUTEL = "softwarefabriek-prive-v1";
 
 const ID = /^[a-z0-9-]+$/;
+const PRIVE_ID = /^prive-[a-z0-9-]+$/;
+const ICOON = /^[\p{L}\p{N}\p{Emoji_Presentation}\p{Extended_Pictographic} ]{1,4}$/u;
 
 /** Geeft een veilig adres terug, of null. */
 export function veiligAdres(tekst) {
@@ -120,4 +123,57 @@ export function verplaatsVolgorde(apps, stand, appId, richting) {
   volg[i] = volg[j];
   volg[j] = h;
   return volg;
+}
+
+export const legePrive = () => ({ soort: PRIVE_SLEUTEL, apps: [] });
+
+function schoonNaam(tekst) {
+  const naam = String(tekst ?? "").trim().slice(0, 40);
+  return naam || null;
+}
+
+function schoonIcoon(tekst) {
+  const icoon = String(tekst ?? "").trim();
+  return ICOON.test(icoon) ? icoon : null;
+}
+
+/** Leest privé-apps van dit toestel. Onbekende of kapotte inhoud wordt genegeerd. */
+export function leesPrive(tekst) {
+  let ruw;
+  try { ruw = JSON.parse(tekst); } catch { return null; }
+  if (!ruw || typeof ruw !== "object" || ruw.soort !== PRIVE_SLEUTEL) return null;
+  const apps = Array.isArray(ruw.apps) ? ruw.apps.flatMap((a) => {
+    if (!a || typeof a !== "object") return [];
+    const id = typeof a.id === "string" && PRIVE_ID.test(a.id) ? a.id : null;
+    const naam = schoonNaam(a.naam);
+    const adres = typeof a.adres === "string" ? veiligAdres(a.adres) : null;
+    const icoon = schoonIcoon(a.icoon) ?? (naam ? naam[0] : "?");
+    if (!id || !naam || !adres) return [];
+    return [{ id, naam, icoon, adres, prive: true }];
+  }) : [];
+  return { soort: PRIVE_SLEUTEL, apps };
+}
+
+/** Maakt een privé-app. Alleen https-adressen. Geeft null bij ongeldige invoer. */
+export function maakPriveApp({ naam, icoon, adres }, nu = Date.now()) {
+  const n = schoonNaam(naam);
+  const a = veiligAdres(adres);
+  if (!n || !a || !a.startsWith("https://")) return null;
+  const i = schoonIcoon(icoon) ?? n[0];
+  const id = `prive-${Number(nu).toString(36)}`;
+  return { id, naam: n, icoon: i, adres: a, prive: true };
+}
+
+export function voegPriveToe(lijst, app) {
+  if (!app || !PRIVE_ID.test(String(app.id)) || lijst.apps.some((a) => a.id === app.id)) return lijst;
+  return { ...lijst, apps: [...lijst.apps, app] };
+}
+
+export function verwijderPrive(lijst, id) {
+  return { ...lijst, apps: lijst.apps.filter((a) => a.id !== id) };
+}
+
+/** Voor weergave/zoeken: privé-apps als tegels, zonder ze in stand te mengen. */
+export function alsTegels(priveApps) {
+  return priveApps.map((a) => ({ id: a.id, naam: a.naam, wat: "Privé-app", groep: "prive", start: a.adres, voorrang: 999, stand: "prive", prive: true, icoon: a.icoon }));
 }
