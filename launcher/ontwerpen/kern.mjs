@@ -20,6 +20,7 @@ const versie = n => Number.isInteger(n) && n > 0 && n <= LIMIET.versie;
 const hash = t => typeof t === "string" && /^[a-f0-9]{64}$/.test(t);
 const dimensie = n => Number.isInteger(n) && n > 0 && n <= LIMIET.pixels;
 const tekst = (t, max) => typeof t === "string" && t.length <= max && !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(t);
+const modellabel = t => t === null || (typeof t === "string" && t.length <= 128 && t.trim() === t && /^[\p{L}\p{N} ._-]+$/u.test(t));
 const datum = t => t === null || (typeof t === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t) &&
   Number.isFinite(Date.parse(t)) && new Date(t).toISOString().slice(0, 10) === t);
 const sleutel = x => [x.appId, x.candidateId, x.version].join(":");
@@ -65,10 +66,10 @@ export function leesReferentie(inhoud, appId, indexItem) {
   if (!id(appId) || !verwacht || verwacht.selectionStatus !== "selected-reference" || !record(m) ||
       m.schemaVersion !== 1 || m.appId !== appId || m.candidateId !== verwacht.candidateId ||
       m.roundId !== verwacht.roundId || m.version !== verwacht.version || m.selectionStatus !== verwacht.selectionStatus ||
-      m.kind !== "static-mockup" || !record(m.review) || m.review.privacy !== "passed" ||
+      m.kind !== "static-mockup" || m.status !== "te-beoordelen" || !record(m.review) || m.review.privacy !== "passed" ||
       m.review.functional !== "not-tested" || !record(m.approval) || m.approval.state !== "not-approved-for-build" ||
       !record(m.assets) || !record(m.provenance) || !hash(m.provenance.sourceSha256) ||
-      !id(m.generatorId) || !datum(m.createdAt) || (m.model !== null && !tekst(m.model, 128))) return null;
+      !id(m.generatorId) || !datum(m.createdAt) || !modellabel(m.model)) return null;
   if (m.parentVersion !== null && (!versie(m.parentVersion) || m.parentVersion >= m.version)) return null;
   const a = m.assets.reference;
   if (!record(a) || a.path !== "reference.png" || a.mediaType !== "image/png" || !hash(a.sha256) ||
