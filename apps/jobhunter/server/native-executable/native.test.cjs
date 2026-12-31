@@ -159,3 +159,14 @@ test('output validation resolves the actual parent, rejecting symlink-to-repo (m
   assert.throws(()=>controleerUitvoer(path.join(alias,'build'),root,real),/buiten de repo/);
   assert.equal(controleerUitvoer(path.join(outside,'build'),root,real),path.join(outside,'build'));
 });
+
+test('optional native SCORE_MAX absent or blank defaults to 5; canonical explicit scales remain strict',()=>{
+  const cases=[[undefined,5],[null,5],['',5],['   ',5],['5',5],['10',10],['100',100],[' 10 ',10],['7',null],['abc',null],['0',null],['0x5',null],[5,null]];
+  for(const [raw,expected] of cases){
+    const f=fixture({properties:{SCORE_MAX:raw}}),r=f.result();
+    if(expected===null){assertError(r,'CONFIG');assert.equal(f.calls.reads,0);}
+    else{assert.equal(r.ok,true);assert.equal(r.alleen_lezen,true);assert.equal(r.score_max,expected);assert.equal(f.calls.reads,1);}
+    assert.equal(f.calls.writes,0);
+    const denied=fixture({active:'other@example.invalid',properties:{SCORE_MAX:raw}});assertError(denied.result(),'GEEN_TOEGANG');assert.deepEqual(denied.calls.properties,['OWNER_EMAIL']);assert.equal(denied.calls.reads,0);assert.equal(denied.calls.writes,0);
+  }
+});
