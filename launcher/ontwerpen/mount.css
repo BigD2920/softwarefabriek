@@ -24,7 +24,7 @@
 .sf-stijlbibliotheek .sl-toolbar{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
 .sf-stijlbibliotheek .sl-tabs{display:flex;gap:7px;flex-wrap:wrap}
 .sf-stijlbibliotheek .sl-tab{min-height:44px;background:var(--sl-surface);color:var(--sl-ink);border:1px solid var(--sl-line);border-radius:9px;padding:8px 15px;font:inherit;font-weight:700;cursor:pointer}
-.sf-stijlbibliotheek .sl-tab[aria-pressed=true]{background:var(--sl-accent);color:#08241f;border-color:var(--sl-accent)}
+.sf-stijlbibliotheek .sl-tab[aria-pressed=true]{background:#27675a;color:#fff;border-color:#27675a}
 .sf-stijlbibliotheek .sl-tab:disabled{opacity:.55;cursor:not-allowed}
 .sf-stijlbibliotheek .sl-storage{display:flex;align-items:center;gap:7px;min-height:44px;font-size:.8rem;color:var(--sl-muted)}
 .sf-stijlbibliotheek .sl-storage input{width:22px;height:22px;accent-color:var(--sl-accent)}
@@ -35,7 +35,6 @@
 .sf-stijlbibliotheek .sf-ontwerpen .og-header{margin-bottom:12px;gap:4px}
 .sf-stijlbibliotheek .sf-ontwerpen .og-picture{aspect-ratio:16/10;min-height:150px}
 .sf-stijlbibliotheek .sf-ontwerpen .og-compare-grid .og-picture{aspect-ratio:auto}
-@media(prefers-color-scheme:light){.sf-stijlbibliotheek .sl-tab[aria-pressed=true]{color:#fff}}
 @media(max-width:650px){
  .sf-stijlbibliotheek{padding:8px;gap:9px}
  .sf-stijlbibliotheek .sl-hero{padding:12px;flex-direction:column;gap:7px}
@@ -50,3 +49,11 @@
  .sf-stijlbibliotheek .sl-storage{min-height:48px}
  .sf-stijlbibliotheek .sf-ontwerpen .og-picture{min-height:120px}
 }
+
+/* Direct loopback fallback page only; the native host embeds the component. */
+.sl-fallback-page{margin:0;background:#f4f3ee;color:#20262c;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.sl-fallback-page main{max-width:1220px;margin:auto;padding:12px}
+.sl-fallback-page nav{padding:10px 12px}
+.sl-fallback-page nav a{color:#276a57;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+.sl-fallback-page nav a:focus-visible{outline:2px solid #276a57;outline-offset:3px}
+@media(prefers-color-scheme:dark){.sl-fallback-page{background:#121923;color:#f1f5f8;--tekst:#f1f5f8;--zacht:#b7c5d3;--kaart:#202c3b;--rand:#46566a;--teal:#7dd6de}.sl-fallback-page nav a{color:#7dd6de}}
