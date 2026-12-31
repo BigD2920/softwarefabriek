@@ -2,7 +2,7 @@
 // Local native shell adapter. No Google WebView sign-in, no remote page, no
 // tracking data in storage. Demo is explicit and session-only.
 function nativeUI(win,doc){
-  let demo=false,screen='jobs';
+  const demo=win.location.hash==='#demo';let screen='jobs';
   const favorites=new Set();
   const get=id=>doc.getElementById(id);
   const api=()=>win.__TAURI__?.core?.invoke;
@@ -25,7 +25,6 @@ function nativeUI(win,doc){
     if(typeof invoke!=='function'){setStatus('Native koppeling niet beschikbaar · geen echte gegevens');return {ok:false,code:'CONFIG'};}
     try{
       const data=await invoke('lees_vacatures');
-      if(demo)return {ok:false,code:'CONFIG'}; // discard an in-flight response when switching to demo
       if(data?.ok===true&&data.alleen_lezen===true&&Array.isArray(data.items)){
         setStatus('Privé · Alleen lezen · Echte gesynchroniseerde tracker');
         return data;
@@ -90,10 +89,10 @@ function nativeUI(win,doc){
     get('jn-settings-gear').onclick=()=>show('settings');
     get('jh-nav-filters').onclick=()=>{show('jobs');get('k-filter-box').open=true;get('k-filter-box').querySelector('summary')?.focus();};
     get('jn-demo-toggle').onclick=()=>{
-      // Explicitly clear native data and selection before switching source.
-      demo=!demo;favorites.clear();get('jh-vergelijk-wis').click();
-      setStatus(demo?'DEMONSTRATIE · uitsluitend fictieve vacatures · geen synchronisatie':'Niet gekoppeld · geen echte trackerdata · alleen lezen');
-      show('jobs');get('k-ververs-btn').click();
+      // New local page lifecycle, not mixed data. Clear DOM while reloading
+      // and use a harmless mode fragment (never credentials or record IDs).
+      doc.documentElement.setAttribute('data-jn-reloading','true');
+      win.location.hash=demo?'':'demo';win.location.reload();
     };
     doc.addEventListener('click',event=>{
       const link=event.target?.closest?.('a.k-link');
@@ -107,6 +106,7 @@ function nativeUI(win,doc){
       ob.observe(get('jh-vergelijk-kop'),{childList:true,subtree:true,characterData:true});
       ob.observe(get('jh-vergelijk-melding'),{childList:true,subtree:true,characterData:true});
     }
+    setStatus(demo?'DEMONSTRATIE · uitsluitend fictieve vacatures · geen synchronisatie':'Niet gekoppeld · geen echte trackerdata · alleen lezen');
     show('jobs');naKaarten();
   }
   return {lees,install,favoriteButton,herstelFavorieten,naKaarten};
