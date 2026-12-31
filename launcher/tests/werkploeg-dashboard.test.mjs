@@ -18,7 +18,7 @@ test('stale snapshots never retain busy, quota or dispatch proposal claims',()=>
  const p=leesBeeld(echt(),{now:now+121000});
  assert.equal(p.staat,'oud');assert.equal(p.next,null);
  assert.ok(p.workers.every(w=>w.status==='stale'&&w.activeTaskId===null&&w.quotaStatus==='unknown'));
- assert.ok(p.tasks.every(t=>t.state!=='running'&&t.state!=='reserved'));
+ assert.ok(p.tasks.every(t=>t.state!=='running'&&t.state!=='reserved'&&t.state!=='sent'));
 });
 test('running claims need a connected device, current heartbeat and matching task',()=>{
  const variants=[
@@ -64,7 +64,7 @@ test('DOM fixture has no synthetic defaults, live control or raw markup',()=>{
  const root=dom();const u=monteerWerkploeg(root,{klok:()=>now,timer:false});
  assert.match(root.textContent,/Geen bron verbonden/);assert.doesNotMatch(root.textContent,/Demo Ai|Model A|Werkt/);
  const h=root.all().filter(n=>n.tagName==='H1');assert.equal(h.length,1);
- assert.ok(root.all().filter(n=>n.tagName==='BUTTON').every(n=>['Control Room','Folio Studio','Nordic Werkbank','Wis filters'].includes(n.textContent)));
+ assert.ok(root.all().filter(n=>n.tagName==='BUTTON').every(n=>['Control Room','Folio Studio','Nordic Werkbank','Wis filters','Overzicht','Uitvoerders','Werkstroom','Toestellen','Porstok'].includes(n.textContent)));
  u.destroy();assert.equal(root.children.length,0);
 });
 test('three distinct layouts, labels, two suit icons, filters and safe update',()=>{
@@ -76,4 +76,21 @@ test('three distinct layouts, labels, two suit icons, filters and safe update',(
  for(const id of ['folio','nordic','control']){const b=root.querySelector('[data-wp-focus="variant-'+id+'"]');b.focus();b.onclick();assert.equal(root.dataset.variant,id);assert.equal(root.querySelector('[data-wp-focus="variant-'+id+'"]').getAttribute('aria-pressed'),'true');assert.equal(root.ownerDocument.activeElement.dataset.wpFocus,'variant-'+id);}
  const d=root.querySelector('[data-wp-focus="device"]');d.value='demo-laptop';d.onchange();assert.equal(root.all().filter(n=>n.className==='wp-worker').length,2);assert.equal(root.all().filter(n=>n.className==='wp-manager').length,2);
  u.update(echt());assert.equal(root.dataset.bron,'ongeldig');assert.doesNotMatch(root.textContent,/Demo Ai/);u.destroy();
+});
+
+test('sent is never running, proven project allocations and manager fallback are optional',()=>{
+ const b=echt();b.workers[0].projectIds=['demo-studio'];b.managers[0].fallbackWorkerId='demo-manager-b';
+ const p=leesBeeld(b,{now});assert.equal(p.staat,'actueel');assert.equal(p.tasks.find(t=>t.id==='demo-verzoek').state,'sent');assert.equal(p.workers.find(w=>w.id==='demo-ai-d').activeTaskId,null);assert.equal(p.managers[0].fallbackWorkerId,'demo-manager-b');
+ assert.ok(filterBeeld(p,{project:'demo-studio'}).workers.some(w=>w.id==='demo-ai-d'));
+ const bad=echt();bad.workers[0].projectIds=['../unsafe'];assert.equal(leesBeeld(bad,{now}).staat,'ongeldig');
+});
+test('Porstok selects a project-scoped target but never dispatches, including demos',()=>{
+ const root=dom();const u=monteerWerkploeg(root,{beeld:fixture(),synthetic:true,klok:()=>now,timer:false});
+ const choose=(key,value)=>{const a=root.querySelector('[data-wp-focus="por-'+key+'"]');a.value=value;a.onchange();};
+ choose('device','demo-desktop');choose('project','demo-studio');choose('worker','demo-ai-d');choose('task','demo-nieuw');
+ const btn=root.all().find(n=>n.className==='wp-por-button');
+ assert.equal(btn.disabled,true);assert.equal(btn.onclick,undefined);assert.match(root.textContent,/geen opdracht wordt verstuurd/);
+ assert.equal(root.querySelector('[data-wp-focus="por-task"]').value,'demo-nieuw');
+ assert.ok(root.all().some(n=>n.className==='wp-device-group'));
+ u.destroy();
 });
