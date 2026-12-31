@@ -67,10 +67,10 @@ export function leesLokaleStand(raw){
 }
 export function schrijfLokaleStand(s){try{const raw=JSON.stringify(s);return leesLokaleStand(raw)?raw:null}catch{return null}}
 const bekendeApp=(a,apps)=>a===null||apps.some(x=>x.id===a);
-export function bewaarConcept(stand,velden,{id,now,apps}){
+export function bewaarConcept(stand,velden,{id,now,apps,bewerken=false}){
   if(!record(velden)||!Array.isArray(apps)||!LOCAL.test(id)||!instant(now)||!bekendeApp(velden.appId,apps)||!cat(velden.categorie))return null;
   const old=stand.drafts.find(d=>d.id===id);
-  if(old?.archief||(!old&&stand.drafts.length>=LIMIET.drafts))return null;
+  if(typeof bewerken!=="boolean"||bewerken!==!!old||old?.archief||(!old&&stand.drafts.length>=LIMIET.drafts))return null;
   const d={id,title:velden.title,probleem:velden.probleem,voorstel:velden.voorstel,bewijs:velden.bewijs,kosten:velden.kosten,risico:velden.risico,appId:velden.appId,categorie:velden.categorie,fase:"concept",keuze:null,archief:false,gemaakt:old?.gemaakt??now,gewijzigd:now};
   if(!draftValid(d))return null;
   for(const k of ["title","probleem","voorstel","bewijs","kosten","risico"])d[k]=clean(d[k]);
@@ -110,7 +110,7 @@ export function canoniekeActie(stand,i,actie,waarde,apps=[]){
 export function combineer(canoniek,stand){
   return [
     ...stand.drafts.map(d=>({source:"lokaal",id:d.id,title:d.title,appId:d.appId,categorie:d.categorie,status:d.fase,keuze:d.keuze,archief:d.archief,data:d})),
-    ...(canoniek??[]).map(i=>{const n=annotatieVoor(stand,i);return {source:"denktank",id:i.id,title:i.title,appId:n?.appId??null,categorie:null,status:i.status,keuze:n?.keuze??null,review:n?.review??false,archief:n?.archief??false,data:i}})
+    ...(canoniek??[]).map(i=>{const n=annotatieVoor(stand,i);return {source:"denktank",id:i.id,title:i.title,appId:n?.appId??null,categorie:null,status:i.status,keuze:i.status==="voorstel"&&independent(i)?n?.keuze??null:null,review:i.status==="idee"&&n?.review===true,archief:n?.archief??false,data:i}})
   ];
 }
 /** Detect stale other-tab storage before writing; no claim of cross-tab atomic CAS. */
