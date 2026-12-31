@@ -40,9 +40,14 @@
     const kop = document.getElementById('k-eigenaar-historie-teller');
     const lijst = document.getElementById('k-eigenaar-historie-lijst');
     const rijen = historieItems(items);
-    details.hidden = rijen.length === 0;
+    details.hidden = false;
     kop.textContent = 'Niet te beoordelen · ' + rijen.length;
     lijst.innerHTML = '';
+    if (!rijen.length) {
+      const leeg = document.createElement('li');
+      leeg.textContent = 'Geen historiek beschikbaar.';
+      lijst.appendChild(leeg);
+    }
     for (const item of rijen) {
       const li = document.createElement('li');
       li.textContent = (item.titel || 'Onbekende functie') + ' · ' + (item.bedrijf || 'bedrijf onbekend') + ' · ' + statusTekst(item.status);
