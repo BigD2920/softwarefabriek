@@ -36,6 +36,13 @@ test("optional device section shows historical counts and no live availability c
  const inventory={version:1,kind:"historical-observation",observedAt:"2026-12-31T20:15:00Z",timePrecision:"minute-approximate",source:"Synthetic",notice:"Historical",devices:[device("laptop","Laptop"),device("desktop","Vaste pc")]};
  monteerSitrep(root,{snapshot:snap,inventory,now:()=>Date.parse("2026-12-31T20:30:00Z")});
  assert.match(root.textContent,/Toestelobservaties/);assert.match(root.textContent,/Laatst waargenomen: ongeveer 2026-12-31T20:15:00Z/);
- assert.match(root.textContent,/1 geïnstalleerde commando's · 1 geregistreerde sessies/);
+ assert.match(root.textContent,/1 toen gevonden commando's · 1 geregistreerde sessies/);
  assert.match(root.textContent,/geen live heartbeat/);assert.match(root.textContent,/Actueel beschikbaar: onbekend/);assert.match(root.textContent,/toen geregistreerd: working/);
+});
+
+test("inherited-property contributor safely renders as an ordinary evidence row",()=>{
+ const doc=new Doc(),root=doc.createElement("div");
+ const raw={...snap,scores:[{name:"constructor",average:50,reviews:1,reviewers:1,provisional:true,unconfirmed:true,herkomst:"zelfgerapporteerd",lastDate:"2026-12-30",perGroup:{coderen:50}}]};
+ monteerSitrep(root,{snapshot:raw});assert.match(root.textContent,/constructor/);assert.match(root.textContent,/Code · SITREP/);
+ assert.doesNotMatch(root.textContent,/Voorgestelde rol: undefined/);
 });
