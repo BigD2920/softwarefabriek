@@ -7,7 +7,7 @@ Dit script hoort bij de spreadsheet van JobHunter. Het beantwoordt twee vragen v
 
 Wat het script **niet** doet: mail versturen, rijen verwijderen, bladen aanmaken, iets aanvinken in de kolom "AI mag versturen" of rechten vragen buiten de spreadsheet. Nieuwe rijen toevoegen hoort pas bij een latere taak (J11); nu alleen bestaande rijen bijwerken en één regel in het Logboek schrijven.
 
-> **Nog niet met echte gegevens getest.** Alle tests draaien met een verzonnen voorbeeldtabel. De eerste keer op een echte spreadsheet is dus een proef: zet de noodstop eerst op iets anders dan `uit`, kijk wat `lijst` teruggeeft, en test daarna pas met één rij.
+> **Nog niet met echte gegevens getest.** Alle tests draaien met een verzonnen voorbeeldtabel. De eerste keer op een echte spreadsheet is dus een proef: zet de noodstop eerst op een waarde die niet de ingestelde veilige waarde is, kijk wat `lijst` teruggeeft, en test daarna pas met één rij.
 
 ## 1. Voorbeeldspreadsheet (verzonnen)
 
@@ -46,7 +46,8 @@ Klik links op **Projectinstellingen** (tandwiel) en scrol naar **Scripteigenscha
 |---|---|---|
 | `SLEUTEL` | `verzin-een-lange-geheime-tekst-123` | Gedeeld geheim dat elke aanvraag meestuurt. Gebruik iets langer en onvoorspelbaars; zet het nooit in de code of in een publieke repo. |
 | `SPREADSHEET_ID` | `1AbCdEfGhIjKlMnOpQrStUvWxYz` | Het lange nummer uit het spreadsheet-adres tussen `/d/` en `/edit`. |
-| `NOODSTOP_CEL` | `Stop!B1` | De cel met de noodstop, met bladnaam ervoor. Alleen exact `uit` (spaties eromheen mogen) laat wijzigen toe. |
+| `NOODSTOP_CEL` | `Stop!B1` | De cel met de noodstop, met bladnaam ervoor. Alleen de ingestelde veilige waarde (spaties eromheen mogen) laat wijzigen toe. |
+| `NOODSTOP_UIT_WAARDE` | `uit` | Optioneel: uitsluitend exact `uit` (standaard) of `NEE` voor een bestaande JA/NEE-noodstop. |
 | `BLAD_GOEDKEUREN` | `Goedkeuren` | Naam van het blad met de voorstellen. |
 | `BLAD_SOLLICITATIES` | `Sollicitaties` | Naam van het blad met de sollicitaties. |
 | `BLAD_LOGBOEK` | `Logboek` | Naam van het blad waar elke poging in komt. |
@@ -65,15 +66,11 @@ Verplicht in `goedkeuren`: `goedkeuring`, `afwijzing`, `id`, `bedrijf`, `soort`,
 
 ## 4. Noodstop instellen
 
-Zet in de noodstopcel (voorbeeld `Stop!B1`) precies:
+Kies eerst de conventie die de bestaande spreadsheet al gebruikt; wijzig de noodstopcel niet om deze app geschikt te maken. De eigenaar bedient de noodstop zelf. Standaard geldt alleen `uit`. Voor een bestaande JA/NEE-noodstop stelt de eigenaar `NOODSTOP_UIT_WAARDE` expliciet in op `NEE`.
 
-```
-uit
-```
-
-- `uit` of `  uit  `: wijzigen mag.
-- Al het andere (`ja`, `NEE`, leeg, `UIT`, een getal, een fout bij het lezen): **alleen lezen**. `lijst` werkt nog wel en meldt `noodstop: true` en `alleen_lezen: true`; `beslis` antwoordt met `NOODSTOP` en wijzigt niets.
-- De noodstop wordt vlak vóór elke wijziging opnieuw gelezen. Staat hij niet op `uit`, dan stopt het script direct.
+- Alleen de ingestelde waarde (`uit` of `NEE`, hoofdletters exact, witruimte aan de randen toegestaan): wijzigen mag.
+- Al het andere (waaronder `JA`, leeg, een andere conventie, een getal of een fout bij het lezen): **alleen lezen**. `lijst` werkt nog wel en meldt `noodstop: true` en `alleen_lezen: true`; `beslis` antwoordt met `NOODSTOP` en wijzigt niets.
+- De noodstop wordt vlak vóór elke wijziging opnieuw gelezen. Staat hij niet op de ingestelde veilige waarde, dan stopt het script direct.
 - Het script schrijft nooit in de noodstopcel.
 
 ## 5. Publiceren als web-app
@@ -142,7 +139,7 @@ Een `antwoord`-status uit `STATUS_ANTWOORD` krijgt in `lijst` de status `antwoor
 |---|---|---|
 | `SLEUTEL` | Verkeerde of ontbrekende sleutel, of te veel foute pogingen. Het antwoord bevat alleen deze code, nooit uitleg of gegevens. Na 10 foute pogingen binnen korte tijd is alles 10 minuten geblokkeerd. | Sleutel controleren; daarna opnieuw proberen. |
 | `VERANDERD` | De rij is intussen gewijzigd (nieuwe `versie`), of de keuze botst met de huidige stand (bijvoorbeeld al afgewezen, of een actieve `BEZIG`-melding van een andere AI). Het antwoord bevat `item` met de nieuwe stand. | Lijst verversen en de keuze opnieuw doen met de nieuwe `versie` en een nieuw `verzoek_id`. |
-| `NOODSTOP` | De noodstopcel staat niet exact op `uit` of kon niet gelezen worden. | Eerst de noodstop bekijken; pas daarna verder. |
+| `NOODSTOP` | De noodstopcel staat niet exact op de ingestelde veilige waarde of kon niet gelezen worden. | Eerst de noodstop bekijken; pas daarna verder. |
 | `NIET_GEVONDEN` | Geen rij met dat `Nr`, die `Organisatie` en dat `Soort` (of bij `antwoord`: geen rij in Sollicitaties). | Lijst verversen. |
 | `DUBBEL` | Meerdere rijen passen bij hetzelfde `Nr`, `Organisatie` (en `Soort`). Er is niets gewijzigd. | De dubbele rijen in de spreadsheet zelf opschonen. |
 | `FOUT` | Ongeldige aanvraag, ontbrekende instelling, afwijkende kolomkop, of de controle na het schrijven mislukte. | `melding` bij `lijst` of de uitleg bekijken; kolomkoppen en instellingen controleren. |
