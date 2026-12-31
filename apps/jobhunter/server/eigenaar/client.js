@@ -12,6 +12,52 @@
       rpc.withSuccessHandler(resolve).withFailureHandler(reject).jhLijstVoorEigenaar();
     });
   }
+  // Owner-only card presentation. Historical and already-decided items remain
+  // visible in a separate read-only status list; never alter tracker statuses.
+  const HISTORIE = new Set(['vervallen','overgeslagen','afgewezen','zelf_afgehaakt',
+    'mislukt','aangenomen','geen_antwoord','concept_klaar','verstuurd','goedgekeurd','antwoord_ontvangen']);
+  const STATUS = {
+    concept_wacht:'Te beoordelen', zelf_invullen:'Zelf invullen', aandacht:'Aandacht nodig',
+    niet_verstuurd:'Niet verstuurd', bezig:'Bezig', bezig_verlopen:'Bezig verlopen',
+    aanbod:'Aanbod', gesprek_gepland:'Gesprek gepland', gesprek_gehad:'Gesprek gehad',
+    lopend_contact:'Lopend contact', vervallen:'Vervallen / link werkt niet meer',
+    overgeslagen:'Overgeslagen', afgewezen:'Afgewezen', zelf_afgehaakt:'Zelf afgehaakt',
+    mislukt:'Mislukt', aangenomen:'Aangenomen', geen_antwoord:'Geen antwoord',
+    concept_klaar:'Concept klaar', verstuurd:'Verstuurd', goedgekeurd:'Goedgekeurd',
+    antwoord_ontvangen:'Antwoord ontvangen',
+  };
+  function statusTekst(status) {
+    return Object.prototype.hasOwnProperty.call(STATUS,status) ? STATUS[status] : 'Status onbekend';
+  }
+  function actieveItems(items) {
+    return (Array.isArray(items) ? items : []).filter(item => item && !HISTORIE.has(item.status));
+  }
+  function historieItems(items) {
+    return (Array.isArray(items) ? items : []).filter(item => item && HISTORIE.has(item.status));
+  }
+  function toonHistorie(items, document) {
+    const details = document.getElementById('k-eigenaar-historie');
+    const kop = document.getElementById('k-eigenaar-historie-teller');
+    const lijst = document.getElementById('k-eigenaar-historie-lijst');
+    const rijen = historieItems(items);
+    details.hidden = rijen.length === 0;
+    kop.textContent = 'Niet te beoordelen · ' + rijen.length;
+    lijst.innerHTML = '';
+    for (const item of rijen) {
+      const li = document.createElement('li');
+      li.textContent = (item.titel || 'Onbekende functie') + ' · ' + (item.bedrijf || 'bedrijf onbekend') + ' · ' + statusTekst(item.status);
+      lijst.appendChild(li);
+    }
+  }
+  function kaartScore(item, max = 5) {
+    const s = item && item.score;
+    const n = Number(s);
+    if (s == null || s === '' || !Number.isFinite(n) || ![5,10,100].includes(max) || n < 0 || n > max) {
+      return { bekend:false, tekst:'score onbekend', klasse:'onbekend' };
+    }
+    const pct = n / max * 100;
+    return { bekend:true, tekst:String(n) + '/' + max, klasse:pct >= 75 ? 'ok' : pct >= 60 ? 'm' : 'l' };
+  }
   function maakBron(rpc, opties = {}) {
     const listeners = new Set();
     const zicht = opties.zichtbaar || (() => typeof document === 'undefined' || !document.hidden);
@@ -22,7 +68,7 @@
     let klok = null;
     let lopend = null;
     // No browser storage: while unauthenticated or offline, show no stale data.
-    let stand = { toestand: 'bezig', aantal: 0, items: [], alleen_lezen: true, noodstop: false };
+    let stand = { toestand: 'bezig', aantal: 0, items: [], alleen_lezen: true, noodstop: false, score_max: 5 };
     const kopie = (x) => JSON.parse(JSON.stringify(x));
     function meld(nieuw) {
       stand = Object.assign({}, stand, nieuw, { alleen_lezen: true, aantal: 0 });
@@ -49,6 +95,7 @@
           return meld({
             ok: true, toestand: 'gelijk', code: null, uitleg: '',
             items: kopie(r.items), noodstop: r.noodstop === true,
+            score_max: [5,10,100].includes(r.score_max) ? r.score_max : 5,
             gelezen_op: typeof r.gelezen_op === 'string' ? r.gelezen_op : null,
           });
         } catch (_) {
@@ -75,5 +122,5 @@
     }
     return { lees, ververs: lees, start, stop, stand: () => kopie(stand), opVerandering, beslis };
   }
-  return { googleRpc, maakBron };
+  return { googleRpc, maakBron, kaartScore, actieveItems, historieItems, statusTekst, toonHistorie };
 });
