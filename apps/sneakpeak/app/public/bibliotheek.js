@@ -212,7 +212,7 @@ window.Bib = (() => {
       else if (t.id === 'dPrompt') {
         const { prompt } = await api(`/api/lessen/${enc(id)}/samenvatting-prompt`);
         await navigator.clipboard.writeText(prompt);
-        toast('📋 Gekopieerd — plak in Claude (claude.ai) en plak het antwoord terug bij “Samenvatting zelf plakken”.', 6000);
+        toast('📋 Gekopieerd — plak in je AI-chat naar keuze en plak het antwoord terug bij “Samenvatting zelf plakken”.', 6000);
       } else if (t.id === 'dPlakOk') { await api(`/api/lessen/${enc(id)}/samenvatting`, { method: 'POST', body: { tekst: $('#dPlak').value } }); vernieuw(); }
       else if (t.matches('.fotos-grid img')) openViewer(id, t.dataset.l, t.dataset.o, t.title);
     } catch (err) { toast(err.message, 6000); }

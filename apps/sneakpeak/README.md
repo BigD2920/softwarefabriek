@@ -22,14 +22,18 @@ Lessen opnemen met laptopcamera, scherm en gsm-camera; samenvoegen tot één afl
 ## Nooit in Git (zie `.gitignore`)
 `config.json` (bevat gsm-sleutel en eventueel API-sleutel), `.studio-token`, `cert/`, `node_modules/`, `modellen/`, opnames.
 
-## Ontwikkelen en testen
+## Snel aan de slag (zonder Claude: installeren, starten en testen)
 ```bash
-cd app
-npm ci --ignore-scripts   # snel, zonder ffmpeg- en modeldownloads; volstaat voor de tests
-npm test                  # node --test: eenheids- en integratietests
-npm audit
+cd app && npm ci --ignore-scripts   # 1. Installeren (snel, zonder ffmpeg-/modeldownloads; volstaat voor tests)
+node start.mjs                      # 2. Starten (vanuit apps/sneakpeak/): opent http://127.0.0.1:8080
+cd app && npm test                  # 3. Testen: eenheids-, server- en los/Claude-paneeltests
 ```
 De integratietests starten de echte server op willekeurige poorten in een tijdelijke map, met een eigen opslagmap. Ze raken je echte opnames niet.
+
+## Los van Claude (`window.SneakPeakHost`)
+- De lokale opname-server (`app/server.js`) draait volledig zelfstandig zonder Claude op `http://127.0.0.1:8080` (studio) en `https://0.0.0.0:8443` (gsm).
+- Het bedieningspaneel (`index.html`) gebruikt `window.SneakPeakHost`: binnen Claude blijft `window.claude.use('desktop')` ongewijzigd werken; erbuiten opent het paneel rechtstreeks de lokale studio, bewaart het studio- en AI-adres lokaal (`sp-los-instellingen-v1`) en biedt uitvoer/invoer als JSON.
+- Samenvatten zonder API-sleutel werkt met elke AI-chat (*Prompt kopiëren* → plakken in je AI → *Samenvatting zelf plakken*).
 
 ## Beveiligingsmodel (v1.4.0)
 - **Studiopoort**: elke aanvraag moet `Host` `localhost`/`127.0.0.1` hebben (tegen DNS-rebinding), een eventuele `Origin` moet de studio zelf zijn, en `Sec-Fetch-Site: cross-site` is alleen toegelaten voor gewone navigatie naar de studiopagina. `/api`, `/media`, `/ws` en `/gsm/tunnel` vragen bovendien een sessietoken: als cookie `lrs` (HttpOnly, SameSite=Strict, gezet bij het laden van de studio) of als header `X-LR-Token` (paneel, leest `.studio-token`). Het token is nieuw bij elke start.

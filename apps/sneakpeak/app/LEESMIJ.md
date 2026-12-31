@@ -34,8 +34,8 @@ Lessen opnemen met je laptop én je gsm. Alles wordt bewaard op je laptop in **D
 - **📸 Bord vastleggen (F)** maakt een foto en daarnaast een "scanner"-versie (zwart op wit).
 - Een lagere framerate (bv. 15 fps) geeft scherpere tekst.
 
-## Samenvatting met Claude
-- **Zonder API-sleutel**: klik *Prompt kopiëren*, plak in claude.ai en plak het antwoord terug bij *Samenvatting zelf plakken*.
+## Samenvatting met AI
+- **Zonder API-sleutel**: klik *Prompt kopiëren*, plak in een AI-chat naar keuze (bv. Claude, ChatGPT of Gemini) en plak het antwoord terug bij *Samenvatting zelf plakken*.
 - **Automatisch**: zet je sleutel in de omgevingsvariabele `ANTHROPIC_API_KEY` (veiligst) of in `config.json` bij `"anthropicApiKey"`, en herstart. De omgevingsvariabele gaat voor. De API wordt apart betaald. Deel of zip `config.json` nooit mee.
 
 ## Beveiliging (vanaf v1.4.0)

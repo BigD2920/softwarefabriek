@@ -390,23 +390,136 @@ async function na() {
   await controleer();
   setInterval(() => { if (!bezig && document.visibilityState === 'visible') serverStatus(!$('#btnSrv').disabled || draait); }, 5000);
 }
+/* ---------- host-tussenlaag (binnen én buiten Claude) ---------- */
+const LOS_SLEUTEL = 'sp-los-instellingen-v1';
+const STANDAARD_STUDIO = 'http://127.0.0.1:8080/';
+function veiligAdres(tekst) {
+  try {
+    const u = new URL(String(tekst ?? '').trim());
+    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : null;
+  } catch { return null; }
+}
+function leesLosInstellingen() {
+  const basis = { studioUrl: STANDAARD_STUDIO, aiUrl: '' };
+  try {
+    const ruw = JSON.parse(localStorage.getItem(LOS_SLEUTEL) || 'null');
+    if (!ruw || typeof ruw !== 'object') return basis;
+    const studioUrl = veiligAdres(ruw.studioUrl) || STANDAARD_STUDIO;
+    const aiUrl = ruw.aiUrl ? (veiligAdres(ruw.aiUrl) || '') : '';
+    return { studioUrl, aiUrl };
+  } catch { return basis; }
+}
+function bewaarLosInstellingen(nieuw) {
+  const studioUrl = veiligAdres(nieuw?.studioUrl);
+  if (!studioUrl) return null;
+  const aiRuw = String(nieuw?.aiUrl ?? '').trim();
+  const aiUrl = aiRuw ? veiligAdres(aiRuw) : '';
+  if (aiRuw && !aiUrl) return null;
+  const data = { studioUrl, aiUrl };
+  try { localStorage.setItem(LOS_SLEUTEL, JSON.stringify(data)); } catch { }
+  return data;
+}
+function exporteerLosInstellingen() {
+  return JSON.stringify({ soort: 'sneakpeak-paneel-v1', ...leesLosInstellingen() }, null, 2);
+}
+function importeerLosInstellingen(tekst) {
+  let ruw;
+  try { ruw = JSON.parse(String(tekst ?? '')); } catch { return null; }
+  if (!ruw || typeof ruw !== 'object' || ruw.soort !== 'sneakpeak-paneel-v1') return null;
+  return bewaarLosInstellingen({ studioUrl: ruw.studioUrl, aiUrl: ruw.aiUrl || '' });
+}
+function downloadTekst(naam, inhoud) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([inhoud], { type: 'application/json' }));
+  a.download = naam;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const SneakPeakHost = {
+  inClaude: () => !!(window.claude && typeof window.claude.use === 'function'),
+  desktop: async () => (window.claude && typeof window.claude.use === 'function' ? window.claude.use('desktop') : null),
+  veiligAdres,
+  leesInstellingen: leesLosInstellingen,
+  bewaarInstellingen: bewaarLosInstellingen,
+  exporteerInstellingen: exporteerLosInstellingen,
+  importeerInstellingen: importeerLosInstellingen,
+  downloadBestand: downloadTekst,
+};
+window.SneakPeakHost = SneakPeakHost;
+
 async function buitenStart(desktop) {
   $('#buiten').classList.remove('verborgen');
-  $('#kopStatus').textContent = 'werkt als desktop-app';
   const p = $('#buitenActie');
   const st = await desktop?.install?.state().catch(() => 'unavailable');
-  const knop = document.createElement('button'); knop.className = 'groot';
   if (st === 'available' || (st === 'installed' && desktop.install.open)) {
+    $('#kopStatus').textContent = 'werkt als desktop-app';
+    const knop = document.createElement('button'); knop.className = 'groot';
     knop.textContent = st === 'installed' ? 'App openen' : 'Installeren als app';
     knop.onclick = () => desktop.install[st === 'installed' ? 'open' : 'request']().then(r => { if (r === 'installed') knop.textContent = 'Geïnstalleerd — open SneakPeak bij je apps'; }).catch(() => { });
     p.append(knop);
-  } else if (st === 'installed') {
+    return;
+  }
+  if (st === 'installed') {
+    $('#kopStatus').textContent = 'werkt als desktop-app';
     p.innerHTML = '<b>Dit is enkel de infopagina — de knoppen staan in de app zelf.</b><br>Druk op de <b>Windows-toets</b>, typ <b>SneakPeak</b> (of <b>LesRecorder</b> als je de app eerder installeerde) en open de app met het oranje icoon. Daar staan Installeren, Starten, de QR-codes en je lessen.';
-  } else p.textContent = 'Open dit artifact in de Claude-desktopapp op je laptop en kies “Installeren als app”.';
+    return;
+  }
+  $('#kopStatus').textContent = 'zelfstandig (zonder Claude)';
+  const inst = leesLosInstellingen();
+  const link = document.createElement('a');
+  link.id = 'losStudioLink';
+  link.className = 'groot';
+  link.href = inst.studioUrl;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = '● Studio openen';
+  p.append(link);
+
+  const vak = document.createElement('div');
+  vak.className = 'kaart';
+  vak.style.marginTop = '16px';
+  vak.innerHTML = '<h2>Zonder Claude starten</h2>'
+    + '<p style="font-size:14px;color:var(--dim);margin:0 0 10px">Start lokaal met <code>node start.mjs</code> (of <code>cd app &amp;&amp; npm start</code>) en open daarna de studio hierboven.</p>'
+    + '<div class="veld"><label for="losStudioUrl">Studio-adres</label><input id="losStudioUrl" type="url"></div>'
+    + '<div class="veld"><label for="losAiUrl">AI-chat link (optioneel)</label><input id="losAiUrl" type="url" placeholder="https://..."></div>'
+    + '<div class="rij"><button class="knop rood" id="btnLosBewaar" type="button">Bewaren</button>'
+    + '<button class="knop" id="btnLosUit" type="button">Instellingen bewaren</button>'
+    + '<button class="knop" id="btnLosIn" type="button">Instellingen inlezen</button>'
+    + '<input id="losBestand" type="file" accept="application/json" class="verborgen"></div>'
+    + '<p id="losStatus" style="font-size:14px;color:var(--dim);margin:10px 0 0" role="status"></p>';
+  p.append(vak);
+  const urlVeld = $('#losStudioUrl');
+  const aiVeld = $('#losAiUrl');
+  const statusEl = $('#losStatus');
+  if (urlVeld) urlVeld.value = inst.studioUrl;
+  if (aiVeld) aiVeld.value = inst.aiUrl;
+  $('#btnLosBewaar').onclick = () => {
+    const opgeslagen = bewaarLosInstellingen({ studioUrl: urlVeld.value, aiUrl: aiVeld.value });
+    if (!opgeslagen) { statusEl.textContent = '✗ Gebruik een geldig http(s)-adres.'; return; }
+    link.href = opgeslagen.studioUrl;
+    urlVeld.value = opgeslagen.studioUrl;
+    aiVeld.value = opgeslagen.aiUrl;
+    statusEl.textContent = '✓ Bewaard op dit toestel.';
+  };
+  $('#btnLosUit').onclick = () => {
+    downloadTekst('sneakpeak-instellingen.json', exporteerLosInstellingen());
+    statusEl.textContent = '✓ Instellingen uitgevoerd.';
+  };
+  $('#btnLosIn').onclick = () => $('#losBestand').click();
+  $('#losBestand').onchange = async (e) => {
+    const bestand = e.target.files?.[0];
+    if (!bestand) return;
+    const ingelezen = importeerLosInstellingen(await bestand.text());
+    if (!ingelezen) { statusEl.textContent = '✗ Bestand niet herkend als SneakPeak-instellingen.'; return; }
+    link.href = ingelezen.studioUrl;
+    urlVeld.value = ingelezen.studioUrl;
+    aiVeld.value = ingelezen.aiUrl;
+    statusEl.textContent = '✓ Instellingen ingelezen.';
+  };
 }
 (async () => {
   let desktop = null;
-  try { desktop = window.claude ? await window.claude.use('desktop') : null; } catch { }
+  try { desktop = await SneakPeakHost.desktop(); } catch { }
   if (desktop?.fs) { D = desktop; binnenStart(); } else buitenStart(desktop);
 })();
 }
