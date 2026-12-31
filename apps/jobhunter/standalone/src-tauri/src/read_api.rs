@@ -15,13 +15,6 @@ pub fn local_navigation(url: &Url) -> bool {
       ("http",Some("tauri.localhost")) | ("https",Some("tauri.localhost"))) &&
       url.port().is_none() && url.username().is_empty() && url.password().is_none()
 }
-pub fn external_link(raw: &str) -> Option<String> {
-    if raw.len()>4096 { return None; }
-    let url=Url::parse(raw).ok()?;
-    if !matches!(url.scheme(),"http"|"https") || !url.username().is_empty() ||
-       url.password().is_some() || url.host_str().is_none() {return None;}
-    Some(url.to_string())
-}
 fn script_request(script_id: &str) -> Option<(Url,Value)> {
     if !(20..=200).contains(&script_id.len()) ||
       !script_id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') {return None;}
@@ -35,6 +28,7 @@ fn read_result(raw: &[u8]) -> Value {
     if v["done"]!=true || v.get("error").is_some() {return error();}
     let r=&v["response"]["result"];
     if r["ok"]!=true || r["alleen_lezen"]!=true{return error();}
+    let Some(noodstop)=r["noodstop"].as_bool()else{return error();};
     let Some(max)=r["score_max"].as_u64().filter(|n|[5,10,100].contains(n))else{return error();};
     let Some(items)=r["items"].as_array().filter(|rows|rows.len()<=MAX_ITEMS)else{return error();};
     let mut out=Vec::with_capacity(items.len());
@@ -55,7 +49,7 @@ fn read_result(raw: &[u8]) -> Value {
         out.push(Value::Object(item));
     }
     json!({"ok":true,"alleen_lezen":true,"score_max":max,
-      "noodstop":r["noodstop"]==true,"items":out})
+      "noodstop":noodstop,"items":out})
 }
 
 /// Fixed Google endpoint, fixed read-only method, no redirects and bounded
@@ -92,20 +86,20 @@ mod tests {
     }
     #[test] fn response_must_be_read_only_and_projection_removes_extra_fields(){
         let raw=json!({"done":true,"response":{"result":{"ok":true,"alleen_lezen":true,
-          "score_max":5,"items":[{"id":"fictief","titel":"Voorbeeld","score":4,"notitie":"not for the UI","token":"fake"}]}}});
+          "score_max":5,"noodstop":false,"items":[{"id":"fictief","titel":"Voorbeeld","score":4,"notitie":"not for the UI","token":"fake"}]}}});
         let v=read_result(raw.to_string().as_bytes());
         assert_eq!(v["ok"],true);assert_eq!(v["items"][0]["score"],4);
         assert!(v["items"][0].get("notitie").is_none());assert!(v["items"][0].get("token").is_none());
+        let mut missing=raw.clone();missing["response"]["result"].as_object_mut().unwrap().remove("noodstop");
+        assert_eq!(read_result(missing.to_string().as_bytes())["ok"],false);
         let mut denied=raw;denied["response"]["result"]["alleen_lezen"]=json!(false);
         assert_eq!(read_result(denied.to_string().as_bytes())["items"],json!([]));
         assert_eq!(read_result(b"bad")["ok"],false);
     }
-    #[test] fn navigation_local_only_and_external_protocol_validation(){
+    #[test] fn navigation_local_only(){
         assert!(local_navigation(&Url::parse("http://tauri.localhost/index.html").unwrap()));
         assert!(local_navigation(&Url::parse("tauri://localhost/index.html").unwrap()));
         assert!(!local_navigation(&Url::parse("https://accounts.google.com/").unwrap()));
         assert!(!local_navigation(&Url::parse("https://tauri.localhost.example.invalid/").unwrap()));
-        assert!(external_link("https://example.invalid/vacature").is_some());
-        assert!(external_link("javascript:alert(1)").is_none());assert!(external_link("https://a:b@example.invalid/").is_none());
     }
 }
