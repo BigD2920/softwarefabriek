@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobHunter</title>
+<style>
+  :root { color-scheme: dark; --bg:#0B1220; --kaart:#16213A; --rand:#22304D; --tekst:#E8EDF7; --teal:#2DD4BF; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--tekst); font:15px/1.4 system-ui,sans-serif; }
+  .balk { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; background:var(--kaart); border-bottom:1px solid var(--rand); }
+  .knoppen { display:flex; gap:6px; flex-wrap:wrap; }
+  button { min-height:36px; padding:0 12px; border-radius:10px; border:1px solid var(--rand); background:var(--bg); color:var(--tekst); font:inherit; cursor:pointer; }
+  button.actief { background:var(--teal); border-color:var(--teal); color:var(--bg); font-weight:650; }
+  iframe { display:block; width:100%; height:calc(100% - 53px); border:0; }
+</style>
+</head>
+<body>
+<header class="balk">
+  <strong>JobHunter</strong>
+  <div class="knoppen">
+    <button id="btn-kaarten" type="button">Kaarten</button>
+    <button id="btn-desktop" type="button">Overzicht</button>
+    <button id="btn-wis" type="button">Wis koppeling</button>
+    <button id="btn-terug" type="button">Terug</button>
+  </div>
+</header>
+<iframe id="scherm" title="JobHunter weergave"></iframe>
+<script type="module">
+  import { kiesWeergave, maakKoppelingOpslag } from "./launcher-koppeling.mjs";
+  const kader = document.getElementById("scherm");
+  const opslag = maakKoppelingOpslag();
+  const btnK = document.getElementById("btn-kaarten");
+  const btnD = document.getElementById("btn-desktop");
+
+  function open(voorkeur = null) {
+    const doel = kiesWeergave(window.innerWidth, voorkeur);
+    kader.src = doel;
+    btnK.classList.toggle("actief", doel.startsWith("kaarten/"));
+    btnD.classList.toggle("actief", doel.startsWith("app/"));
+  }
+
+  btnK.onclick = () => open("kaarten");
+  btnD.onclick = () => open("desktop");
+  document.getElementById("btn-wis").onclick = async () => { await opslag.wis(); };
+  document.getElementById("btn-terug").onclick = () => {
+    if (window.studio && typeof window.studio.terug === "function") window.studio.terug();
+    else history.back();
+  };
+
+  open();
+</script>
+</body>
+</html>
