@@ -1,6 +1,7 @@
 // #676 pure equipment projection. No native sensor, host, IPC, network,
 // persistence or action. The future native caller must authenticate source and
-// exact paired identity before constructing the separate trusted context.
+// exact paired identity and exact compact wire JSON before constructing the
+// separate trusted context. A context object itself is not cryptographic proof.
 // Merely putting "verified" in JSON never grants source trust or sensor rights.
 export const APPARATUUR_SOORT="softwarefabriek-apparatuur-v1";
 export const MAX_BRON_BYTES=32*1024;
@@ -17,9 +18,11 @@ const exact=(x,keys)=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.g
 const alias=x=>typeof x==="string"&&/^device-[a-f0-9]{32}$/.test(x);
 const tijd=x=>Number.isSafeInteger(x)&&x>=0;
 const keuze=(x,values)=>values.includes(x);
-const geldigCtx=c=>exact(c,["source","deviceId","pairedPeerId","now","proofAt","minRevision"])&&SOURCES.includes(c.source)&&alias(c.deviceId)&&
+const geldigCtx=c=>exact(c,["source","deviceId","pairedPeerId","now","proofAt","minRevision","expectedRevision","authenticatedRaw"])&&SOURCES.includes(c.source)&&alias(c.deviceId)&&
  (c.pairedPeerId===null||alias(c.pairedPeerId)&&c.pairedPeerId!==c.deviceId)&&
- (c.source!=="peer-verified"||c.pairedPeerId!==null)&&tijd(c.now)&&tijd(c.proofAt)&&c.proofAt<=c.now&&tijd(c.minRevision);
+ (c.source!=="peer-verified"||c.pairedPeerId!==null)&&tijd(c.now)&&tijd(c.proofAt)&&c.proofAt<=c.now&&
+ (c.minRevision===-1||tijd(c.minRevision))&&tijd(c.expectedRevision)&&c.expectedRevision>c.minRevision&&
+ typeof c.authenticatedRaw==="string"&&c.authenticatedRaw.length<=MAX_BRON_BYTES;
 const recent=(at,now)=>tijd(at)&&at<=now&&now-at<=MAX_VERSHEID_MS;
 const unknownResource=(kind,versheid="unknown")=>({kind,installed:"unknown",capability:"unknown",permission:"unknown",scope:"unknown",
  activity:"unknown",capture:SENSOR.has(kind)?"unknown":"not-applicable",bewijs:"none",versheid,observedAt:null});
@@ -65,24 +68,32 @@ function leesResource(r,c,asOf){
  return r;
 }
 function leesMetriek(m,asOf){
- if(!exact(m,["kind","value","observedAt"])||!Object.hasOwn(METRICS,m.kind))return null;
+ if(!exact(m,["kind","value","observedAt"])||typeof m.kind!=="string"||!Object.hasOwn(METRICS,m.kind))return null;
  if(m.value===null)return m.observedAt===null?m:null;
  const grens=METRICS[m.kind];
  return typeof m.value==="number"&&Number.isFinite(m.value)&&m.value>=grens.min&&m.value<=grens.max&&tijd(m.observedAt)&&m.observedAt<=asOf?m:null;
 }
 /** Snapshot is exact bounded JSON. Context is provided only by a separately
  * authenticated future native adapter, not derived from payload/status strings.
+ * Adapter supplies the exact authenticated compact bytes and authenticated
+ * revision, plus durable exclusive last-accepted revision floor (-1 first).
+ * Equal/replayed revisions are rejected; host must maintain floor across
+ * restarts and expire already rendered projection without reaccepting evidence.
  * Test fixtures may exercise both branches but prove no actual device trust.
  */
 export function leesApparatuur(raw,context){
- if(!geldigCtx(context)||typeof raw!=="string"||raw.length>MAX_BRON_BYTES)return legeProjectie();
+ if(!geldigCtx(context)||typeof raw!=="string"||raw.length>MAX_BRON_BYTES||raw!==context.authenticatedRaw)return legeProjectie();
  const c=context;
  try{
    if(new TextEncoder().encode(raw).length>MAX_BRON_BYTES)return legeProjectie();
    const x=JSON.parse(raw);
+   // Exact compact JSON wire form, not a permissive parse/reconstruction.
+   // Roundtrip equality rejects duplicate object keys (even identical), alternate
+   // encodings and trailing/leading whitespace before any field projection.
+   if(JSON.stringify(x)!==raw)return legeProjectie();
    if(!exact(x,["soort","schemaVersion","deviceId","revision","asOf","resources","metrics"])||
      x.soort!==APPARATUUR_SOORT||x.schemaVersion!==1||x.deviceId!==c.deviceId||
-     !tijd(x.revision)||x.revision<c.minRevision||!tijd(x.asOf)||x.asOf>c.proofAt||
+     !tijd(x.revision)||x.revision!==c.expectedRevision||x.revision<=c.minRevision||!tijd(x.asOf)||x.asOf>c.proofAt||
      !Array.isArray(x.resources)||x.resources.length>RESOURCE.length||!Array.isArray(x.metrics)||x.metrics.length>Object.keys(METRICS).length)return legeProjectie();
    const rs=new Map(),ms=new Map();
    for(const v of x.resources){const r=leesResource(v,c,x.asOf);if(!r||rs.has(r.kind))return legeProjectie();rs.set(r.kind,r);}

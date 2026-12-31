@@ -6,7 +6,7 @@ import {APPARATUUR_SOORT,MAX_BRON_BYTES,MAX_VERSHEID_MS,leesApparatuur} from "..
 // No device or sensor observation, no real authorization or IPC.
 const D="device-"+"a".repeat(32),P="device-"+"b".repeat(32),X="device-"+"c".repeat(32);
 const NOW=1800000000000;
-const ctx=(patch={})=>({source:"local-verified",deviceId:D,pairedPeerId:P,now:NOW,proofAt:NOW-100,minRevision:3,...patch});
+const ctx=(patch={})=>({source:"local-verified",deviceId:D,pairedPeerId:P,now:NOW,proofAt:NOW-100,minRevision:2,expectedRevision:3,authenticatedRaw:null,...patch});
 const row=(kind,patch={})=>({kind,installed:"yes",capability:"unknown",permission:"unknown",scope:"unknown",activity:"unknown",
  capture:["display","microphone","camera"].includes(kind)?"unknown":"not-applicable",observedAt:NOW-200,evidence:"inventory",peerId:null,...patch});
 const metric=(kind,value,observedAt=NOW-200)=>({kind,value,observedAt});
@@ -20,7 +20,9 @@ const fixture=()=>({soort:APPARATUUR_SOORT,schemaVersion:1,deviceId:D,revision:3
   row("connection",{capability:"supported",permission:"not-required",scope:"shared",activity:"active",evidence:"effective",peerId:P})
  ],
  metrics:[metric("ramPct",41.5),metric("diskPct",76),metric("gpuTempC",61),metric("cpuTempC",null,null)]});
-const read=(x=fixture(),c=ctx())=>leesApparatuur(JSON.stringify(x),c);
+// Normal schema cases bind exact fixture bytes to the injected synthetic proof
+// so a bad shape cannot pass just because an unrelated byte check fails first.
+const read=(x=fixture(),c=ctx())=>{const raw=JSON.stringify(x);return leesApparatuur(raw,{...c,authenticatedRaw:raw});};
 const res=(result,k)=>result.resources.find(x=>x.kind===k);
 const met=(result,k)=>result.metrics.find(x=>x.kind===k);
 function unknown(result){
@@ -60,7 +62,9 @@ test("no trusted context, wrong device, source strings in payload, unknown peer 
  unknown(read(fixture(),ctx({deviceId:X})));
  unknown(read(fixture(),ctx({pairedPeerId:null})));
  unknown(read(fixture(),ctx({pairedPeerId:X})));
+ unknown(read(fixture(),ctx({minRevision:3}))); // equal revision never reaccepted
  unknown(read(fixture(),ctx({minRevision:4})));
+ unknown(read(fixture(),ctx({expectedRevision:4})));
  unknown(read({...fixture(),source:"local-verified"}));
  unknown(read(fixture(),ctx({source:"local"})));
  unknown(read(fixture(),ctx({source:"peer-verified",pairedPeerId:null})));
@@ -98,7 +102,7 @@ test("one stale sensor/metric within fresh snapshot degrades independently, neve
  assert.equal(met(r,"ramPct").value,41.5);
 });
 test("null/empty/malformed inputs and absent source measurements explicitly unknown",()=>{
- for(const bad of [null,"","{","[]"," ".repeat(MAX_BRON_BYTES+1)])unknown(leesApparatuur(bad,ctx()));
+ for(const bad of [null,"","{","[]"," ".repeat(MAX_BRON_BYTES+1)])unknown(leesApparatuur(bad,ctx({authenticatedRaw:bad})));
  const x=fixture();x.resources=[];x.metrics=[];
  const r=read(x);assert.equal(r.staat,"unknown");assert.equal(r.live,false);assert.equal(r.asOf,x.asOf);
  assert.ok(r.metrics.every(m=>m.value===null));assert.ok(r.resources.every(v=>v.versheid==="unknown"));
@@ -111,6 +115,7 @@ test("duplicate categories/metrics, private fields, invalid/future timestamps an
   x=>x.resources[0].observedAt=NOW+1,x=>x.metrics[0].observedAt=NOW+1,
   x=>x.metrics[0].value=101,x=>x.metrics[2].value=999,x=>x.metrics[0].value="41%",
   x=>x.metrics[0].value=null,x=>x.resources[0].kind="unknown-sensor",
+  x=>x.metrics[0].kind=["ramPct"],x=>x.metrics[0].kind={kind:"ramPct"},
   x=>x.resources[0].peerId=P,x=>x.resources[0].evidence="invented"
  ]){const x=fixture();mutate(x);unknown(read(x));}
 });
@@ -131,4 +136,29 @@ test("contradictory capture/activity, missing permission or evidence never parse
   x=>{x.resources[4].capture="off";}, // permission proof is not an effective off receipt
   x=>{x.resources[0].activity="blocked";x.resources[0].permission="granted";}
  ]){const x=fixture();mutate(x);unknown(read(x));}
+});
+
+test("exact authenticated compact payload and strict exclusive revision prevent changed bytes or same-revision equivocation",()=>{
+ const x=fixture(),raw=JSON.stringify(x),bound=ctx({authenticatedRaw:raw});
+ assert.equal(leesApparatuur(raw,bound).staat,"observed");
+ const altered=structuredClone(x);altered.metrics[0].value=99;
+ const changed=JSON.stringify(altered);
+ unknown(leesApparatuur(changed,bound)); // exact evidence bytes do not match
+ unknown(leesApparatuur(changed,ctx({authenticatedRaw:changed,minRevision:3}))); // even newly bound same revision must not replace prior
+ unknown(leesApparatuur(raw,ctx({authenticatedRaw:raw,minRevision:3}))); // unchanged replay also refused
+ altered.revision=4;const newer=JSON.stringify(altered);
+ unknown(leesApparatuur(newer,ctx({authenticatedRaw:newer,minRevision:2,expectedRevision:3}))); // mismatch authenticated envelope
+ assert.equal(met(leesApparatuur(newer,ctx({authenticatedRaw:newer,minRevision:3,expectedRevision:4})),"ramPct").value,99);
+ x.revision=0;const first=JSON.stringify(x);
+ assert.equal(leesApparatuur(first,ctx({authenticatedRaw:first,minRevision:-1,expectedRevision:0})).staat,"observed");
+ unknown(leesApparatuur(first,ctx({authenticatedRaw:first,minRevision:0,expectedRevision:0})));
+});
+test("duplicate object keys at top/nested levels and noncompact wire encoding rejected even when bytes explicitly bound",()=>{
+ const raw=JSON.stringify(fixture());
+ for(const altered of [
+   raw.replace('"revision":3','"revision":3,"revision":3'),
+   raw.replace('"value":41.5','"value":0,"value":41.5'),
+   raw.replace('"kind":"ramPct"','"kind":"cpuPct","kind":"ramPct"'),
+   ' '+raw,raw+'\n',raw.replace('"value":76','"value":76.0')
+ ])unknown(leesApparatuur(altered,ctx({authenticatedRaw:altered})));
 });
