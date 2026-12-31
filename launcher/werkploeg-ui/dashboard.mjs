@@ -19,7 +19,7 @@ const sha=x=>x===null||typeof x==='string'&&/^[a-f0-9]{40,64}$/.test(x);
 const plain=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const assert=x=>{if(!x)throw Error('Ongeldig werkploegbeeld');};
 const STATUS=Object.freeze({
-  unknown:'Onbekend',observed:'Gezien · niet live',online:'Online bevestigd',stale:'Verouderd',offline:'Offline',idle:'Beschikbaar',busy:'Werkt',blocked:'Geblokkeerd',limited:'Beperkt',vacant:'Niet bevestigd',available:'Beschikbaar',exhausted:'Opgebruikt',queued:'Wachtrij',reserved:'Gereserveerd',sent:'Verzoek verstuurd · niet gestart',running:'In uitvoering',review:'Nakijken',done:'Afgerond',reconcile:'Verifiëren',voorstel:'Voorstel',wacht:'Wachten',geblokkeerd:'Geblokkeerd'
+  unknown:'Onbekend',observed:'Gezien · niet live',online:'Online bevestigd',stale:'Verouderd',offline:'Offline',idle:'Vrij bevestigd',busy:'Werkt',blocked:'Geblokkeerd',limited:'Beperkt',vacant:'Niet bevestigd',available:'Beschikbaar',exhausted:'Opgebruikt',queued:'Wachtrij',reserved:'Gereserveerd',sent:'Verzoek verstuurd · niet gestart',running:'In uitvoering',review:'Nakijken',done:'Afgerond',reconcile:'Verifiëren',voorstel:'Voorstel',wacht:'Wachten',geblokkeerd:'Geblokkeerd'
 });
 const KIND={laptop:'Laptop',desktop:'Desktop',cloud:'Cloud',phone:'Telefoon'};
 const labels={control:'Control Room',folio:'Folio Studio',nordic:'Nordic Werkbank'};
