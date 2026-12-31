@@ -70,3 +70,32 @@ Aubergine/roze aantrekkelijk; verwijder tweede Lola in inhoud, maximaal één su
 - Beeldbestand + machineleesbaar manifest in versiepad; centraal `index.json` wijst naar huidige geselecteerde referenties. Nieuwe kandidaatversies krijgen nieuwe mappen, nooit een reeds gekozen referentie overschrijven. Bewaar provider, model indien bevestigd, hash, ronde, feedback en selectie-/goedkeuringsstatus. Bij ontbrekende herkomstgegevens eerlijk null; geen extra kosten/credits zonder toestemming.
 - Zie ontwerpstudio-plan [#628](https://github.com/BigD2920/softwarefabriek/pull/628) en stuurlijst [#629](https://github.com/BigD2920/softwarefabriek/issues/629). Dit is de eerste verzameling; nog geen blijvende generator of galerijruntime.
 
+
+## Ronde 02 · gekozen themapakket A–D
+
+De vier hele beeldborden zijn door de eigenaar gekozen als **stijlrichting voor een wisselbaar themapakket in de instellingen van JobHunter**. De originele PNG-bestanden worden byte voor byte bewaard, inclusief aanwezige C2PA-herkomstmetadata. Het afzonderlijke E-ontwerp en het F-interactievoorbeeld worden niet hier als gekozen beeldvariant toegevoegd. De gevraagde snelle afwijsflow is een functionele eis, geen uitbreiding van live leesrechten. Het echte afwijzen/versturen vraagt een aparte veilige implementatietaak; het bestaande read-only contract blijft gelden.
+
+### A · Folio Focus
+
+Gekozen voor het themapakket; gebaseerd op #04 Folio, #08 Focus en #11 Scandinavian.
+
+<img src="r02-01-folio-focus/v1/reference.png" width="640" alt="Folio Focus — desktop en gsm, fictieve data">
+
+### B · Signal Terminal
+
+Gekozen voor het themapakket; gebaseerd op #05 Terminal, #08 Focus en #15 Signal.
+
+<img src="r02-02-signal-terminal/v1/reference.png" width="640" alt="Signal Terminal — desktop en gsm, fictieve data">
+
+### C · Nordic Lola
+
+Gekozen voor het themapakket; gebaseerd op #07 Nordic, #08 Focus, #11 Scandinavian en #14 Lola’s Studio.
+
+<img src="r02-03-nordic-lola/v1/reference.png" width="640" alt="Nordic Lola — desktop en gsm, fictieve data">
+
+### D · Lounge Ink
+
+Gekozen voor het themapakket; gebaseerd op #08 Focus, #09 Zine en #17 Lola’s Lounge.
+
+<img src="r02-04-lounge-ink/v1/reference.png" width="640" alt="Lounge Ink — desktop en gsm, fictieve data">
+

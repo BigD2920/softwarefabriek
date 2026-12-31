@@ -64,6 +64,34 @@
       "version": 1,
       "manifest": "r01-17-lolas-lounge/v1/manifest.json",
       "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r02-01-folio-focus",
+      "roundId": "ronde-02",
+      "version": 1,
+      "manifest": "r02-01-folio-focus/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r02-02-signal-terminal",
+      "roundId": "ronde-02",
+      "version": 1,
+      "manifest": "r02-02-signal-terminal/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r02-03-nordic-lola",
+      "roundId": "ronde-02",
+      "version": 1,
+      "manifest": "r02-03-nordic-lola/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r02-04-lounge-ink",
+      "roundId": "ronde-02",
+      "version": 1,
+      "manifest": "r02-04-lounge-ink/v1/manifest.json",
+      "selectionStatus": "selected-reference"
     }
   ]
 }

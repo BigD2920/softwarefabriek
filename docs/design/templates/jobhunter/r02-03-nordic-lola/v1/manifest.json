@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-02",
+  "candidateId": "r02-03-nordic-lola",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "f3782cdc2cbbc655231d79422e4e63785bdaada66a12a63fbcd2f95327966505",
+      "mediaType": "image/png",
+      "width": 1717,
+      "height": 916,
+      "panels": [
+        "mobile",
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "review": {
+    "privacy": "passed",
+    "privacyEvidence": "Beeld bevat fictieve vacatures en generieke UI; originele C2PA metadata gecontroleerd op account-/privédata. Alleen provider certificaatinformatie aangetroffen waar van toepassing.",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending"
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "identity-reference-copy",
+    "sourceName": "JobHunter concepten ronde 02 – C Nordic Lola",
+    "sourceSha256": "f3782cdc2cbbc655231d79422e4e63785bdaada66a12a63fbcd2f95327966505",
+    "missingMetadataReason": "Exacte backendmodelversie, bronprompt-/fixturehash en basiscommit niet vastgelegd in de oorspronkelijke proef. Kosten niet gemeten, geen aankoopactie uitgevoerd. Gebruiker gaf toestemming geselecteerde beelden in eigen repo te bewaren. Geen licentieclaim."
+  },
+  "inspiredBy": [
+    {
+      "candidateId": "r01-07-nordic",
+      "version": 1,
+      "sha256": "2988cf5bb7dc448f1ac0799ce63ea2e4e72c7c58bc6b16dee3cf50de9a6b1813"
+    },
+    {
+      "candidateId": "r01-08-focus",
+      "version": 1,
+      "sha256": "ec0f70df39c183f47ec26ecfc53d75277cf7f593b11fa7e992845bb034607995"
+    },
+    {
+      "candidateId": "r01-11-scandinavian",
+      "version": 1,
+      "sha256": "d6a3dea4b3491beb8cebc462a2e0cce88f4064785d4c84f703958ec37ef2d1db"
+    },
+    {
+      "candidateId": "r01-14-lolas-studio",
+      "version": 1,
+      "sha256": "e67b0562ddf24845895f2f054e2bbc9c2ad1810d5fa8013c81dae86a0f12b485"
+    }
+  ],
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "selected-reference",
+  "selectionFeedback": "Opgenomen in gekozen themapakket A–D; #07 Nordic, #08 Focus, #11 Scandinavian en #14 Lola’s Studio.",
+  "themeDirectionApproved": {
+    "state": "approved",
+    "scope": "Wisselbare thema-interface in instellingen van JobHunter, huidige beveiligde alleen-lezen koppeling behouden",
+    "liveWriteOrSendApproved": false
+  },
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build",
+    "note": "Dit is inspiratiebeeld, niet de geteste codeversie; afzonderlijke implementatie-PR vereist."
+  }
+}
