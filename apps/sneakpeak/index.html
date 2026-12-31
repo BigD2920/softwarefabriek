@@ -392,7 +392,8 @@ async function na() {
 }
 async function buitenStart(desktop) {
   $('#buiten').classList.remove('verborgen');
-  $('#kopStatus').textContent = 'werkt als desktop-app';
+  const isGsm = typeof window !== 'undefined' && window.innerWidth < 768;
+  $('#kopStatus').textContent = isGsm ? 'server op laptop nodig' : 'lokale server nodig';
   const p = $('#buitenActie');
   const st = await desktop?.install?.state().catch(() => 'unavailable');
   const knop = document.createElement('button'); knop.className = 'groot';
@@ -402,7 +403,19 @@ async function buitenStart(desktop) {
     p.append(knop);
   } else if (st === 'installed') {
     p.innerHTML = '<b>Dit is enkel de infopagina — de knoppen staan in de app zelf.</b><br>Druk op de <b>Windows-toets</b>, typ <b>SneakPeak</b> (of <b>LesRecorder</b> als je de app eerder installeerde) en open de app met het oranje icoon. Daar staan Installeren, Starten, de QR-codes en je lessen.';
-  } else p.textContent = 'Open dit artifact in de Claude-desktopapp op je laptop en kies “Installeren als app”.';
+  } else if (isGsm) {
+    p.innerHTML = '<b>Op de gsm werkt SneakPeak alleen samen met je laptop.</b><br>Zonder de opname-server op je laptop kan je hier niet opnemen, uitschrijven of samenvatten. Start eerst SneakPeak op je laptop en scan daar de QR-code (poort 8443).';
+  } else {
+    p.innerHTML = '<b>SneakPeak draait lokaal op je pc (zonder Claude).</b><br>Start de opname-server op je pc en open daarna <a href="http://localhost:8080" style="color:inherit;text-decoration:underline">http://localhost:8080</a>.';
+  }
+  if (window.studio && typeof window.studio.terug === 'function') {
+    const terug = document.createElement('button');
+    terug.className = 'knop';
+    terug.textContent = 'Terug naar Mijn apps';
+    terug.style.marginLeft = '10px';
+    terug.onclick = () => window.studio.terug();
+    p.append(terug);
+  }
 }
 (async () => {
   let desktop = null;

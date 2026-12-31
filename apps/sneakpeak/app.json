@@ -4,7 +4,7 @@
   "pictogram": "pictogram.svg",
   "start": "index.html",
   "versie": "1.5.0",
-  "toestellen": ["desktop"],
+  "toestellen": ["gsm", "desktop"],
   "netwerk": ["https://fonts.googleapis.com", "https://fonts.gstatic.com"],
   "klaar": false
 }
