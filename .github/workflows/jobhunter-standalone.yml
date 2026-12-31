@@ -34,6 +34,14 @@ jobs:
           npm run build
           npm test
           node --test ../server/eigenaar/eigenaar.test.cjs
+      - name: Real local Chromium UI smoke (synthetic only)
+        shell: pwsh
+        run: |
+          $candidates = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe")
+          $chrome = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $chrome) { throw 'Installed Chromium/Chrome not found' }
+          $env:CHROMIUM_PATH = $chrome
+          node test/native.browser.cjs
       - name: Generate project icon
         run: npm run tauri -- icon ../app/icon.svg
       - name: Native boundary tests (no credentials or network)
