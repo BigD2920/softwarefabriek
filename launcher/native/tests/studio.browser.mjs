@@ -60,7 +60,7 @@ try{
     await page.getByRole("button",{name:"Bekijk JobHunter-ontwerpen",exact:true}).click();
     await page.locator(".sl-status").filter({hasText:jhNew+" geverifieerde beelden"}).waitFor();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll(".sf-stijlbibliotheek img")).some(i=>i.complete&&i.naturalWidth>0));
-    assert.equal(await page.locator(".sl-app").count(),1);assert.ok((await page.locator(".og-card .og-meta").allTextContents()).every(x=>x.startsWith("jobhunter ·")));await laadGalerij();
+    assert.equal(await page.locator(".sl-app").count(),1);for(const card of await page.locator(".og-card").all())assert.match(await card.locator(".og-meta").first().textContent(),/^jobhunter ·/);await laadGalerij();
     await widthCheck();await screenshot("jobhunter-stijlen-"+width);
     await page.getByRole("button",{name:"← Alle ontwerpen",exact:true}).click();
     await page.locator(".sl-status").filter({hasText:allNew+" geverifieerde beelden"}).waitFor();
