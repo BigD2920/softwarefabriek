@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const {maakNative}=require('../build.cjs');
+const {maakNative,controleerDist}=require('../build.cjs');
 const {nativeUI}=require('../native-ui.cjs');
 const read=p=>fs.readFileSync(path.resolve(__dirname,p),'utf8');
 test('native bundle uses exact owner source and only local static resources',()=>{
@@ -15,7 +15,11 @@ test('native bundle uses exact owner source and only local static resources',()=
   assert.match(a.js,/maakBron\(window\.JHNativeUI\.lees\)/);
   assert.doesNotMatch(a.js,/maakBron\(window\.JHEigenaarBron\.googleRpc/);
   assert.match(a.html,/Niet gekoppeld/);
-  assert.match(a.html,/Open fictieve demo/);
+  assert.match(a.html,/Open demo/);
+  assert.match(a.html,/<h1 id="jn-page-title">Vacatures/);
+  assert.match(a.html,/role="tab"/);
+  assert.match(a.js,/filterScreen/);
+  assert.doesNotMatch(a.js,/open_vacature_link/);
   assert.doesNotThrow(()=>new vm.Script(a.js));
   for(const name of ['jobs','favorites','compare','history','settings'])assert.match(a.html,new RegExp('id="jh-nav-'+name+'"'));
   assert.match(a.css,/@media\(min-width:1100px\)/);
@@ -57,4 +61,17 @@ test('native app config and capabilities have distinct identity, no remote acces
   const cap=JSON.parse(read('../src-tauri/capabilities/main.json'));
   assert.deepEqual(cap.windows,['main']);assert.equal(cap.remote,undefined);
   assert.ok(cap.permissions.every(p=>p.startsWith('core:')));
+});
+
+test('native build accepts CRLF checkout and refuses stale/symlinked output',()=>{
+  const keys=['html','css','logica','scherm','client'];
+  const paths=['../../kaarten/kaarten.html','../../kaarten/kaarten.css','../../kaarten/logica.js','../../kaarten/kaarten.js','../../server/eigenaar/client.js'];
+  const bronnen=Object.fromEntries(keys.map((k,i)=>[k,read(paths[i]).replace(/\r?\n/g,'\r\n')]));
+  assert.doesNotThrow(()=>new vm.Script(maakNative(bronnen,read('../native.css')).js));
+  const dir={isDirectory:()=>true,isSymbolicLink:()=>false};
+  const file={isFile:()=>true,isSymbolicLink:()=>false};
+  const io={lstatSync:p=>p.endsWith('dist')?dir:file,readdirSync:()=>['index.html','app.js','style.css']};
+  assert.doesNotThrow(()=>controleerDist('dist',io));
+  assert.throws(()=>controleerDist('dist',{...io,readdirSync:()=>['index.html','voorbeeld-private.txt']}),/Unexpected/);
+  assert.throws(()=>controleerDist('dist',{...io,lstatSync:p=>p.endsWith('dist')?dir:{...file,isSymbolicLink:()=>true}}),/Unsafe/);
 });
