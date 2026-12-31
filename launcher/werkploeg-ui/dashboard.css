@@ -217,3 +217,35 @@
  [data-werkploeg-ui][data-variant=folio] .wp-worker>.wp-status{grid-column:2}
  [data-werkploeg-ui][data-variant=folio] .wp-worker>.wp-facts,[data-werkploeg-ui][data-variant=folio] .wp-worker>p{grid-column:1/-1;grid-row:auto}
 }
+
+/* Mobile quick overview: details opt-in, scoped actions remain available by jump. */
+[data-werkploeg-ui] [hidden]{display:none!important}
+[data-werkploeg-ui] .wp-coord-toggle{display:none}
+@media(max-width:760px){
+ [data-werkploeg-ui] .wp-top{gap:4px;margin-bottom:5px}
+ [data-werkploeg-ui] .wp-brand{gap:8px}
+ [data-werkploeg-ui] h1{font-size:1.55rem}
+ [data-werkploeg-ui] .wp-source{gap:2px 6px}
+ [data-werkploeg-ui] .wp-commandbar{gap:4px;padding-bottom:5px;margin-bottom:5px}
+ [data-werkploeg-ui] .wp-nav{display:flex;flex-wrap:wrap;gap:3px}
+ [data-werkploeg-ui] .wp-navbtn{flex:1 1 92px;padding:4px 3px;border:1px solid var(--wp-border);border-radius:8px}
+ [data-werkploeg-ui] .wp-navbtn[data-wp-focus=nav-people]{order:-1;background:var(--wp-accent);color:var(--wp-accent-ink);border-color:var(--wp-accent)}
+ [data-werkploeg-ui] .wp-designs{gap:4px}
+ [data-werkploeg-ui] .wp-filters{margin-bottom:5px;padding:5px;gap:5px}
+ [data-werkploeg-ui] .wp-summary{margin-bottom:5px;gap:5px}
+ [data-werkploeg-ui] .wp-metric{gap:2px 5px;padding:6px;grid-template-rows:auto;grid-template-columns:auto minmax(0,1fr)}
+ [data-werkploeg-ui] .wp-num{grid-row:1;font-size:1.25rem}
+ [data-werkploeg-ui] .wp-metric small{display:none}
+ [data-werkploeg-ui] .wp-coordination{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ [data-werkploeg-ui] .wp-coordination>.wp-panel{padding:7px;min-width:0}
+ [data-werkploeg-ui] .wp-coordination>.wp-panel[data-wp-expanded=true]{grid-column:1/-1}
+ [data-werkploeg-ui] .wp-coordination .wp-panelhead{margin-bottom:3px}
+ [data-werkploeg-ui] .wp-coordination .wp-panelhead p{display:none}
+ [data-werkploeg-ui] .wp-coord-toggle{display:block;width:100%;min-height:48px;padding:5px;font-size:.74rem;line-height:1.25;text-align:left;background:var(--wp-card)}
+ [data-werkploeg-ui] .wp-coord-toggle::after{content:" +";color:var(--wp-accent);font-weight:850}
+ [data-werkploeg-ui] .wp-coord-toggle[aria-expanded=true]::after{content:" −"}
+ [data-werkploeg-ui] .wp-coordination>.wp-panel[data-wp-expanded=true] .wp-coord-toggle{margin-bottom:6px}
+ [data-werkploeg-ui] .wp-deck{margin-top:5px;gap:6px}
+ [data-werkploeg-ui] .wp-panelhead{margin-bottom:5px}
+ [data-werkploeg-ui] .wp-device-group{gap:5px}
+}
