@@ -73,7 +73,7 @@
 #sf-native-shell .sf-setting-card h2,#sf-native-shell .sf-setting-card p,#sf-native-shell .sf-setting-card .sf-archive{flex-basis:100%}
 #sf-native-shell .sf-setting-card p{color:#bbcadb}
 #sf-native-shell .sf-archive-card{grid-column:1/-1}
-#sf-native-shell .sf-archive main{max-width:none;margin:0;padding:14px;background:#0d1724;border:1px solid #405469;border-radius:14px}
+#sf-native-shell .sf-archive main{max-width:none;margin:0;padding:14px;background:var(--bg);color:var(--tekst);border:1px solid var(--rand);border-radius:14px}
 #sf-native-shell .sf-tab-mount{min-width:0}
 #sf-native-shell .sf-feedback{min-height:22px;color:#c2d2df;font-size:12px;margin-top:20px}
 @media(max-width:900px){#sf-native-shell{grid-template-columns:174px minmax(0,1fr)}#sf-native-shell .sf-nav{padding:20px 10px}#sf-native-shell .sf-brand-text strong{font-size:12px}#sf-native-shell .sf-navitem{font-size:12px}}

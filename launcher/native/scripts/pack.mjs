@@ -103,10 +103,12 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
     const expected=[["jobhunter","selected-reference",13],["jobhunter","not-selected",7],["softwarefabriek","not-selected",17]];
     if(reg.assetCount!==37||reg.paths.length!==37||new Set(reg.paths).size!==37||data.schemaVersion!==1||data.kind!=="static-design-corpus"||
       !Array.isArray(data.sections)||data.sections.length!==3||!expected.every(([app,scope,n])=>data.sections.some(s=>s.appId===app&&s.scope===scope&&s.state==="ready"&&Array.isArray(s.items)&&s.items.length===n)))throw Error("Ontwerpcorpus niet volledig geverifieerd");
+    const expectedAssets=new Map(data.sections.flatMap(section=>section.items.map(item=>["/launcher/ontwerpen/assets/"+section.appId+"/"+section.scope+"/"+item.assetPath,item.assetSha256])));
+    if(expectedAssets.size!==37||reg.paths.some(route=>!expectedAssets.has(route)))throw Error("Ontwerpcorpus en assetpaden komen niet overeen");
     bestanden.set("launcher/ontwerpen/corpus.json",corpus);
     for(const route of reg.paths){
       if(!/^\/launcher\/ontwerpen\/assets\/(jobhunter|softwarefabriek)\/(selected-reference|not-selected)\/[a-z0-9]+(?:-[a-z0-9]+)*\/v1\/reference\.png$/.test(route))throw Error("Onveilig ontwerppad");
-      const item=reg.zoek(route);if(!item||item.mediaType!=="image/png"||HASH(item.bytes)!==item.sha256)throw Error("Ontwerpbeeld niet geverifieerd");
+      const item=reg.zoek(route);if(!item||item.mediaType!=="image/png"||item.sha256!==expectedAssets.get(route)||HASH(item.bytes)!==item.sha256)throw Error("Ontwerpbeeld niet geverifieerd");
       bestanden.set(route.slice(1),item.bytes);
     }
     tabs.push('export {monteerOntwerpbibliotheek} from "./ontwerpen/mount.mjs";');

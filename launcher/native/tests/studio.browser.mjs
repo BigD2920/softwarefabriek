@@ -74,7 +74,7 @@ try{
     await page.locator(".sf-sitrep").waitFor();
     assert.match(await page.locator("[data-sitrep-freshness]").innerText(),/Historische GitHub-feiten zijn verouderd/);
     assert.ok(await page.locator(".sr-agent-list").count());
-    if(inventory){const dev=await page.locator(".sr-devices").innerText();assert.match(dev,/Laatst waargenomen.*historische momentopname.*geen live heartbeat/s);for(const d of inventory.devices){assert.ok(dev.includes(String(d.installedCommands.length)+" geïnstalleerde commando"));assert.ok(dev.includes(String(d.registeredSessions.total)+" geregistreerde sessies"));}}
+    if(inventory){const dev=await page.locator(".sr-devices").innerText();assert.match(dev,/Laatst waargenomen.*historische momentopname.*geen live heartbeat/s);for(const d of inventory.devices){assert.ok(dev.includes(String(d.installedCommands.length)+" toen gevonden commando"));assert.ok(dev.includes(String(d.registeredSessions.total)+" geregistreerde sessies"));}}
     await widthCheck();await screenshot("werkploeg-"+width);
     await nav.getByRole("button",{name:"Stijlbibliotheek"}).click();
     await page.locator(".sl-status").filter({hasText:"24 geverifieerde beelden"}).waitFor();
@@ -100,6 +100,13 @@ try{
   await nav.getByRole("button",{name:"Werkploeg / Porstok"}).click();
   await page.getByRole("button",{name:"Open takenlijst",exact:true}).click();
   assert.deepEqual(await page.evaluate(()=>window.__sfCalls),[{cmd:"open_external",args:{url:"https://github.com/BigD2920/softwarefabriek/issues/357"}}]);
+  // Separate synthetic connection fixture: an existing saved link is opened only on explicit click.
+  const linked=await browser.newPage({viewport:{width:1440,height:900}});
+  await linked.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort());
+  await linked.addInitScript(()=>{localStorage.setItem("softwarefabriek-launcher-v1",JSON.stringify({soort:"softwarefabriek-launcher-v1",adressen:{jobhunter:"https://example.invalid/synthetic-linked-app"}}));window.__sfCalls=[];window.__TAURI__={core:{invoke:async(cmd,args)=>{window.__sfCalls.push({cmd,args});}}};});
+  await linked.goto(base+"/launcher/index.html");const card=linked.locator('.sf-app-card[data-app="jobhunter"]');await card.waitFor();
+  assert.deepEqual(await linked.evaluate(()=>window.__sfCalls),[]);assert.equal(await card.getByRole("button",{name:"Open app",exact:true}).isEnabled(),true);
+  await card.getByRole("button",{name:"Open app",exact:true}).click();assert.deepEqual(await linked.evaluate(()=>window.__sfCalls),[{cmd:"open_external",args:{url:"https://example.invalid/synthetic-linked-app"}}]);await linked.close();
   assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
   console.log("Integrated native studio Chromium: 1440/390, 8 real registry apps and details, 2 unknown managers plus historical Sitrep, no dispatch, filtered 7 and full 24/13 verified gallery assets, real canonical Ideas snapshot, archived old controls, fixed manual repo link only.");
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}

@@ -1,4 +1,5 @@
-import { SLEUTEL, leesStand, legeStand, veiligAdres } from "./kern.mjs";
+import { SLEUTEL, leesStand, legeStand } from "./kern.mjs";
+import { veiligNativeAdres } from "./native-bridge.mjs";
 import { installeerWerkploeg } from "./werkploeg-entry.mjs";
 import { monteerOntwerpbibliotheek, mountIdeeen, monteerSitrep } from "./native-tabs.mjs";
 
@@ -33,20 +34,20 @@ export function leesPortefeuille(raw){
     if(a.id==="launcher")continue;
     if(!Object.hasOwn(APPS,a.id)||!TXT(a.naam,80)||!TXT(a.groep,80)||!TXT(a.wat,300)||!TXT(a.stand,40)||!Number.isSafeInteger(a.voorrang))return null;
     // Do not infer native installations from a repository status or a localhost default.
-    const start=typeof a.start==="string"&&a.start.startsWith("https://")?veiligAdres(a.start):null;
+    const start=typeof a.start==="string"&&a.start.startsWith("https://")?veiligNativeAdres(a.start):null;
     out.push({id:a.id,naam:a.naam,groep:a.groep,wat:a.wat,stand:a.stand,voorrang:a.voorrang,start});
   }
   return out.sort((a,b)=>a.voorrang-b.voorrang||a.naam.localeCompare(b.naam));
 }
 export function veiligeAppLink(app,stand){
-  const bewaard=typeof stand?.adressen?.[app.id]==="string"?veiligAdres(stand.adressen[app.id]):null;
+  const bewaard=typeof stand?.adressen?.[app.id]==="string"?veiligNativeAdres(stand.adressen[app.id]):null;
   if(bewaard)return {url:bewaard,bron:"Bewaarde koppeling"};
   if(app.start)return {url:app.start,bron:"Registerlink · niet gecontroleerd"};
   return null;
 }
 export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(win),opslag}={}){
   if(opslag===undefined)try{opslag=win.localStorage;}catch{opslag=null;}
-  const archiefMain=doc.querySelector("main");if(!archiefMain||doc.getElementById("sf-native-shell"))return null;
+  const archiefMain=doc.querySelector("main");if(!archiefMain||doc.getElementById("sf-native-shell"))return null;const oudeVerborgen=archiefMain.hidden;
   const el=(tag,c,txt)=>{const a=doc.createElement(tag);if(c)a.className=c;if(txt!==undefined)a.textContent=txt;return a;};
   const add=(a,...items)=>{a.append(...items);return a;};
   const svg=path=>{const ns="http://www.w3.org/2000/svg",s=doc.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.7");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.setAttribute("aria-hidden","true");const p=doc.createElementNS(ns,"path");p.setAttribute("d",path);s.append(p);return s;};
@@ -84,7 +85,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     const pulse=add(el("section","sf-work-pulse"),add(el("div","sf-pulse-text"),el("span","sf-pulse-kicker","WERKSTATUS"),el("strong","","Live status onbekend"),el("p","","Geen geverifieerde toestel- of workerverbinding. Historische Sitrep-gegevens zijn apart zichtbaar.")),btn("Bekijk Werkploeg / Porstok",()=>void toon("werkploeg"),"sf-btn"));
     v.append(pulse);
     const stats=el("div","sf-stats");
-    for(const [n,title,caption] of [[apps?.length??"—","Apps in jouw Studio","Launcher zelf niet dubbel; privé-app alleen placeholder"],[apps?.filter(a=>a.stand==="in gebruik").length??"—","In gebruik","Status volgens repo, geen installatiemeting"],[apps?.filter(a=>veiligeAppLink(a,s)).length??"—","Openbare of bewaarde koppelingen","Bereikbaarheid nog niet bevestigd"]])stats.append(add(el("article","sf-stat"),el("span","sf-stat-label",title),el("strong","",String(n)),el("small","",caption)));
+    for(const [n,title,caption] of [[apps?.length??"—","Apps in jouw Studio","Launcher zelf niet dubbel; privé-app alleen placeholder"],[apps?.filter(a=>a.stand==="in gebruik").length??"—","In gebruik","Status volgens projectregister, geen installatiemeting"],[apps?.filter(a=>veiligeAppLink(a,s)).length??"—","Openbare of bewaarde koppelingen","Bereikbaarheid nog niet bevestigd"]])stats.append(add(el("article","sf-stat"),el("span","sf-stat-label",title),el("strong","",String(n)),el("small","",caption)));
     v.append(stats);
     const tools=el("div","sf-toolbar");const search=el("input","sf-search");search.type="search";search.placeholder="Zoek een app";search.setAttribute("aria-label","Zoek een app");search.value=query;
     const groepen=[...new Set((apps??[]).map(a=>a.groep))];const sel=el("select","sf-select");sel.setAttribute("aria-label","Filter appgroep");
@@ -100,7 +101,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
       for(const app of filtered){
         const info=APPS[app.id],link=veiligeAppLink(app,stand());const card=el("article","sf-app-card");card.dataset.app=app.id;
         const icon=el("span","sf-app-icon");icon.dataset.tone=info.tone;icon.append(svg(info.icon));
-        card.append(add(el("div","sf-cardhead"),icon,el("span","sf-pill","Repo · "+app.stand)));
+        card.append(add(el("div","sf-cardhead"),icon,el("span","sf-pill","Project · "+app.stand)));
         card.append(el("span","sf-group",app.groep),add(el("h2",""),btn(app.naam,()=>openAppDossier(app.id),"sf-card-title")),el("p","sf-card-copy",app.wat));
         const source=el("p","sf-link-state",link?link.bron+" · geen installatiebewijs":"Nog geen geverifieerde koppeling");
         card.append(source);
@@ -113,7 +114,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
       }
     }
     search.oninput=()=>{query=search.value;tekenKaarten();};sel.onchange=()=>{group=sel.value;tekenKaarten();};tekenKaarten();
-    v.append(add(el("aside","sf-note"),el("strong","","Geen installatiebewijs?"),el("p","","We tonen alleen bekende koppelingen. Geen standaard localhost-route of app die vanzelf opstart. Geavanceerde koppelingen staan onder Instellingen.")));
+    v.append(add(el("aside","sf-note"),el("strong","","Nog geen koppeling?"),el("p","","Apps openen alleen wanneer een koppeling bekend is. Niets start vanzelf. Geavanceerde koppelingen staan onder Instellingen.")));
   }
   function openAppDossier(id){if(!apps?.some(a=>a.id===id))return;selectedApp=id;if(current==="appdetail")appDetail();else void toon("appdetail");}
   function appDetail(){
@@ -182,7 +183,7 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
       else {const v=views.get(id);v.replaceChildren();v.append(el("p","sf-source-note","Gebundelde canonieke momentopname · geen live synchronisatie."));const mount=el("div","sf-tab-mount");v.append(mount);try{await appLoad;if(closed||t!==token)return;let snapshot=null;try{const r=await fetcher(new URL("../docs/denktank/ideas.json",import.meta.url));if(r?.ok)snapshot=await r.json();}catch{}if(closed||t!==token)return;const m=mountIdeeen(mount,{snapshot,apps:rawApps,storage:opslag});if(closed||t!==token){m?.dispose?.();return;}ideas=m;}catch{if(!closed&&t===token)feedback.textContent="Ideeënbron niet beschikbaar.";}}
     }
     if(id==="instellingen")settings();
-    work.scrollTop=0;const h=views.get(id).querySelector("h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
+    work.scrollTop=0;win.scrollTo?.(0,0);const h=views.get(id).querySelector("h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
   }
   async function laad(){
     if(typeof fetcher!=="function"){fout=true;if(current==="apps")appsView();return;}
@@ -193,6 +194,6 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
   void toon("apps");appLoad=laad();
   return Object.freeze({toon,destroy(){
     if(closed)return;closed=true;token++;workforce?.destroy();sitrep?.destroy?.();gallery?.vernietig?.();ideas?.dispose?.();archiefMain.hidden=true;
-    doc.body.append(archiefMain);shell.remove();
+    doc.body.append(archiefMain);archiefMain.hidden=oudeVerborgen;shell.remove();
   }});
 }

@@ -39,12 +39,15 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
   await assert.rejects(readFile(join(dist,'launcher/werkploeg-ui/fictieve-fixture.mjs')));
   await assert.rejects(readFile(join(dist,'launcher/werkploeg/kern.mjs')));
   const studio=await import(pathToFileURL(join(dist,'launcher/native-shell.mjs')).href);
-  const portfolio=studio.leesPortefeuille(JSON.parse(await readFile(join(dist,'apps/overzicht.json'),'utf8')));
+  const rawApps=JSON.parse(await readFile(join(dist,'apps/overzicht.json'),'utf8'));
+  const portfolio=studio.leesPortefeuille(rawApps);
   assert.equal(portfolio.length,8);assert.equal(portfolio.some(x=>x.id==='launcher'),false);
   assert.equal(studio.veiligeAppLink(portfolio.find(x=>x.id==='hey-lola'),{adressen:{}}),null);
   assert.equal(studio.veiligeAppLink(portfolio[0],{adressen:{[portfolio[0].id]:'javascript:alert(1)'}}),null);
+  assert.equal(studio.veiligeAppLink(portfolio[0],{adressen:{[portfolio[0].id]:'https://tauri.localhost./'}}),null);
   assert.equal(studio.leesPortefeuille([{id:'fake',naam:'fake'}]),null);
   assert.equal(studio.veiligeAppLink(portfolio[0],{adressen:{[portfolio[0].id]:'https://example.invalid/app'}}).bron,'Bewaarde koppeling');
+  await testStudioLifecycle(studio,rawApps);
   const w=await import(pathToFileURL(join(dist,'launcher/werkploeg-entry.mjs')).href);
   testManualWorkbon(w);
   const manifest = JSON.parse(await readFile(join(dist,"native-build.json"),"utf8"));
@@ -200,4 +203,31 @@ function testManualWorkbon(w){
   const blocked=structuredClone(view);blocked.tasks[0].state="reserved";
   assert.equal(w.maakHandmatigeOpdracht(blocked,selection,now),null);
   assert.equal(w.maakHandmatigeOpdracht(null,selection,now),null);
+}
+
+async function testStudioLifecycle(studio,rawApps){
+  // Strict small DOM fixture for navigation/archive, not a layout/browser claim.
+  class El{
+    constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.hidden=false;this.attributes={};this.dataset={};this.value="";this.parent=null;this.ownerDocument=doc;}
+    append(...xs){for(const x of xs){if(x.parent)x.remove();this.children.push(x);x.parent=this;}}
+    replaceChildren(...xs){for(const x of this.children)x.parent=null;this.children=[];this.append(...xs);}
+    remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);this.parent=null;}
+    setAttribute(k,v){this.attributes[k]=String(v);}removeAttribute(k){delete this.attributes[k];}focus(){}
+    querySelector(q){return all(this).find(x=>q==="header"&&x.tagName==="HEADER"||q==="h1"&&x.tagName==="H1")??null;}
+  }
+  const all=n=>n.children.flatMap(x=>[x,...all(x)]);
+  const doc={createElement:t=>new El(t),createElementNS:(_,t)=>new El(t),querySelector:q=>q==="main"?all(doc.body).find(x=>x.tagName==="MAIN"):null,getElementById:id=>all(doc.body).find(x=>x.id===id)||null};
+  doc.body=new El("body");const legacy=new El("main"),hdr=new El("header");legacy.append(hdr);doc.body.append(legacy);
+  const calls=[],win={localStorage:{getItem(){return null}},fetch:async()=>({ok:true,json:async()=>rawApps})};
+  const ui=studio.installeerNativeShell(win,doc,{bridge:{mode:"native",open:async u=>{calls.push(u);return true;}},fetcher:win.fetch});
+  assert.ok(ui);await new Promise(r=>setImmediate(r));
+  assert.equal(legacy.hidden,true);assert.equal(all(doc.body).filter(x=>x.className==="sf-app-card").length,8);
+  assert.equal(studio.installeerNativeShell(win,doc),null,"Never mount a second shell");
+  const card=all(doc.body).find(x=>x.dataset.app==="jobhunter");all(card).find(x=>x.textContent==="Dossier").onclick();
+  await Promise.resolve();assert.equal(doc.getElementById("sf-view-appdetail").hidden,false);
+  assert.ok(all(doc.getElementById("sf-view-appdetail")).some(x=>x.textContent==="JobHunter"));
+  await ui.toon("instellingen");assert.equal(legacy.hidden,true);
+  const toggle=all(doc.body).find(x=>x.textContent==="Open oude bediening / koppelingen");
+  toggle.onclick();assert.equal(legacy.hidden,false);toggle.onclick();assert.equal(legacy.hidden,true);
+  assert.deepEqual(calls,[]);ui.destroy();assert.equal(legacy.hidden,false);
 }

@@ -2,11 +2,13 @@
 #native-werkploeg-paneel{width:min(100%,1600px);margin:0 auto;padding:clamp(10px,2vw,24px)}
 #native-werkploeg-paneel[hidden]{display:none!important}
 #native-werkploeg-paneel .native-werkploeg-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-#native-werkploeg-paneel .native-werkploeg-status{margin:0;color:var(--zacht);font-size:.84rem;overflow-wrap:anywhere}
+#native-werkploeg-paneel .native-werkploeg-status{margin:0;color:var(--sf-muted,var(--zacht));font-size:.84rem;overflow-wrap:anywhere}
 #native-werkploeg-open{white-space:normal;min-height:44px}
-#native-werkploeg-paneel .native-werkploeg-handmatig{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;border:1px solid var(--rand);border-radius:16px;background:var(--kaart);padding:16px;margin-top:12px}
+#native-werkploeg-paneel .native-werkploeg-handmatig{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;border:1px solid var(--sf-line,var(--rand));border-radius:16px;background:var(--sf-panel,var(--kaart));padding:16px;margin-top:12px}
 #native-werkploeg-paneel .native-werkploeg-handmatig h2,#native-werkploeg-paneel .native-werkploeg-handmatig p{flex-basis:100%;margin:0}
-#native-werkploeg-paneel .native-werkploeg-handmatig textarea{width:100%;min-height:140px;padding:12px;color:inherit;background:var(--bg);border:1px solid var(--rand);border-radius:10px;font:inherit;resize:vertical;overflow-wrap:anywhere}
+#native-werkploeg-paneel .native-werkploeg-handmatig textarea{width:100%;min-height:140px;padding:12px;color:var(--sf-ink,var(--tekst));background:var(--sf-bg,var(--bg));border:1px solid var(--sf-line,var(--rand));border-radius:10px;font:inherit;resize:vertical;overflow-wrap:anywhere}
 #native-werkploeg-paneel .native-werkploeg-handmatig textarea[hidden]{display:none!important}
 #native-werkploeg-paneel button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:480px){#native-werkploeg-paneel .native-werkploeg-nav button{flex:1;padding:4px 6px;font-size:.81rem}#native-werkploeg-paneel .native-werkploeg-nav .native-werkploeg-status{flex-basis:100%}}
+
+#native-werkploeg-paneel .native-werkploeg-nav .knop,#native-werkploeg-paneel .native-werkploeg-handmatig .knop{color:var(--sf-ink,var(--tekst));background:var(--sf-elev,var(--kaart));border-color:var(--sf-line,var(--rand));font-weight:650}
