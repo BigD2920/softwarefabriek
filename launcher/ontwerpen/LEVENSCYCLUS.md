@@ -16,4 +16,4 @@ Doel eigenaar: ca. 20 **actief te beoordelen** ontwerpen per app, niet 20 varian
 ## Volgorde
 Merge #636 voor deze PR en retarget naar actuele main. #630 is bestaande assetbron; nieuwe asset-PR's met `candidate-index-*.json` volgen de D1 exact shape, referentiebeelden blijven ongemoeid. D3 #641→#644, D4 #642, #638 UI en #640 veilige assetroute moeten afzonderlijk review/merge/mount krijgen. Deze module heeft expres geen runtime-import van nog niet gemergde sibling D3; de geïntegreerde host moet de echte D3 uitkomst onder één veilige schrijfvolgorde gebruiken, niet handmatig een "true" fabriceren. Live maandplanning, quota-probes, provideruitvoering, server mount, device-sync, UI-montage en echte beelden zijn niet door deze pure tests bewezen.
 
-Tests: `node --test launcher/tests/ontwerpen-levenscyclus.test.mjs launcher/tests/ontwerpen-kern.test.mjs`, 26 geslaagd (12 nieuw +14 bestaande) met synthetische fixtures. Geen private data of providerkosten.
+Tests: `node --test launcher/tests/ontwerpen-levenscyclus.test.mjs launcher/tests/ontwerpen-kern.test.mjs`, 27 geslaagd (13 nieuw +14 bestaande) met synthetische fixtures. Geen private data of providerkosten.

@@ -47,7 +47,7 @@ function replay(events,startAt){
      fenceHighwater=x.fence;j.status="reserved";j.routeProof=copy(x);proofs.add(x.routeProofHash);
    }else if(e.kind==="reconcile"){
      if(!exact(x,["taskId","packageHash","leaseId","fence","journalRevision","reconciliationProofHash"])||!hash(x.reconciliationProofHash)||proofs.has(x.reconciliationProofHash)||!Number.isSafeInteger(x.fence)||!Number.isSafeInteger(x.journalRevision))return null;
-     const j=jobs.find(y=>y.taskId===x.taskId);if(!j||j.status!=="reserved"||j.packageHash!==x.packageHash||j.routeProof.leaseId!==x.leaseId||x.fence<=j.routeProof.fence||x.journalRevision<=j.routeProof.journalRevision||jobs.some(y=>y.routeProof?.fence===x.fence)||!takeRevision(x.journalRevision,true))return null;
+     const j=jobs.find(y=>y.taskId===x.taskId);if(!j||j.status!=="reserved"||j.packageHash!==x.packageHash||j.routeProof.leaseId!==x.leaseId||x.fence<=j.routeProof.fence||x.journalRevision<=j.routeProof.journalRevision||jobs.some(y=>y.routeProof?.fence===x.fence)||x.fence<=fenceHighwater||!takeRevision(x.journalRevision,true))return null;
      fenceHighwater=x.fence;j.routeProof.fence=x.fence;j.routeProof.journalRevision=x.journalRevision;proofs.add(x.reconciliationProofHash);
    }else if(e.kind==="withdraw"){
      if(!exact(x,["taskId","noJournalTicketProofHash"])||!hash(x.noJournalTicketProofHash)||proofs.has(x.noJournalTicketProofHash))return null;

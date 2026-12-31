@@ -99,3 +99,11 @@ test("D3 highwater includes terminal receipts, rejects stale reserve or reused r
  s=step(s,"admit",{ref:ref(44),catalogProof:null,taskId:j.taskId,reviewProofHash:h(80044),receipt:old});
  let k;[s,k]=queue(s);assert.equal(reserve(s,k,{journalRevision:100}),null);assert.equal(reserve(s,k,{journalRevision:99}),null);assert.equal(reserve(s,k,{journalRevision:101,fence:old.fence}),null);assert(reserve(s,k,{journalRevision:101}));
 });
+
+test("reconcile cannot lower global D3 fence after another ticket has newer fence",()=>{
+ let s=initial(),a,b;[s,a]=queue(s);s=reserve(s,a,{fence:1});[s,b]=queue(s);s=reserve(s,b,{fence:10});
+ const old=receipt(s,a,55),rev=100;
+ const rec={taskId:a.taskId,packageHash:a.packageHash,leaseId:old.leaseId,fence:5,journalRevision:rev,reconciliationProofHash:h(90055)};
+ assert.equal(step(s,"reconcile",rec),null);s=step(s,"reconcile",{...rec,fence:11});
+ let c;[s,c]=queue(s);assert.equal(reserve(s,c,{fence:6,journalRevision:101}),null);assert(reserve(s,c,{fence:12,journalRevision:101}));
+});
