@@ -35,7 +35,7 @@ export function monteerSitrep(root,{snapshot=null,inventory=null,now=()=>Date.no
   const grid=el("div","sr-device-grid");
   for(const d of deviceData.devices){
    const item=el("details","sr-device"),summary=el("summary");
-   summary.append(el("strong","",d.label),el("span","sr-small",d.installedCount+" geïnstalleerde commando's · "+d.registeredCount+" geregistreerde sessies"));
+   summary.append(el("strong","",d.label),el("span","sr-small",d.installedCount+" toen gevonden commando's · "+d.registeredCount+" geregistreerde sessies"));
    item.append(summary,el("p","sr-unknown","Actueel beschikbaar: onbekend. Geen beschikbaarheidsbewijs in deze momentopname."),
     el("p","sr-copy","Toen gevonden commando's: "+d.commands.join(", ")));
    const records=el("ul","sr-session-list");
