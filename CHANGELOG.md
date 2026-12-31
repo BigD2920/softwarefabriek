@@ -1,3 +1,6 @@
+## Unreleased - Managerroute naar ontwerpbibliotheek
+- De verplichte managerstart en bestaande taakverdeling verwijzen bij visueel werk naar de centrale ontwerpbibliotheek en per-app referentiecatalogus; één bron voor het ontwerp- en kwaliteitsproces.
+
 ## Unreleased - Launcher: lokale server robuuster
 - Lokale launcher weigert methoden anders dan GET/HEAD en houdt de server beschikbaar als een toegelaten bestand ontbreekt; nieuwe HTTP-integratietests.
 
