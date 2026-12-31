@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const thema = require('./thema.cjs');
+const vinden = require('./vinden.cjs');
 function vervangEens(tekst, patroon, nieuw) {
   const hits = tekst.match(patroon);
   if (!hits || hits.length !== 1) throw new Error('Onverwachte indeling in JobHunter-bron; bundel niet gebouwd.');
@@ -19,22 +20,60 @@ function bundel({html, css, logica, scherm, client}) {
   // Scoped owner-only overrides: same card layout and filtering mechanics,
   // but use the actual score scale and keep historical records outside its count.
   ui = vervangEens(ui, /return filterItems\(alleItems, getFilters\(\)\);/g,
-    'return filterItems(window.JHEigenaarBron.actieveItems(alleItems), getFilters());');
+    'return window.JHVinden.filterSorteer(filterItems(window.JHEigenaarBron.actieveItems(alleItems), getFilters()), document.getElementById("jh-zoek").value, document.getElementById("jh-sorteer").value, syncStand?.score_max);');
   ui = vervangEens(ui, /const scoreInfo = formatScore\(item\);/g,
     'const scoreInfo = window.JHEigenaarBron.kaartScore(item, syncStand?.score_max);');
   ui = vervangEens(ui, /\[formatLoon\(item\), formatKanaal\(item\),/g,
     '[window.JHEigenaarBron.statusTekst(item.status), formatLoon(item), formatKanaal(item),');
   ui = vervangEens(ui, /function tekenAlles\(\) \{/g,
-    'function tekenAlles() { window.JHEigenaarBron.toonHistorie(alleItems, document);');
+    'function tekenAlles() { window.JHEigenaarBron.toonHistorie(alleItems, document); window.JHVinden.tekenVergelijk(document, eigenaarVergelijk, window.JHEigenaarBron.actieveItems(alleItems), syncStand?.score_max, window.JHEigenaarBron.statusTekst, () => { document.getElementById("jh-vergelijk-melding").textContent=""; tekenAlles(); });');
+  ui = vervangEens(ui, /const bron = kiesBron\(\);/g, 'const eigenaarVergelijk = window.JHVinden.maakVergelijker();\nlet vergelijkFocus = null;\nconst bron = kiesBron();');
+  ui = vervangEens(ui, /card\.append\(kop, afstand, meta, mailKnop\);/g, `const compareKnop = document.createElement('button');
+    compareKnop.type = 'button';
+    compareKnop.className = 'jh-vergelijk-knop';
+    compareKnop.textContent = eigenaarVergelijk.gekozen(item) ? 'Gekozen' : 'Vergelijk';
+    compareKnop.setAttribute('aria-pressed', String(eigenaarVergelijk.gekozen(item)));
+    compareKnop.setAttribute('aria-label', 'Vergelijk ' + formatTekst(item.titel, 'vacature') + ' bij ' + formatTekst(item.bedrijf, 'bedrijf onbekend'));
+    compareKnop.disabled = !eigenaarVergelijk.kanKiezen(item, window.JHEigenaarBron.actieveItems(alleItems));
+    if(compareKnop.disabled){compareKnop.title = 'Niet uniek herkenbaar voor vergelijking';compareKnop.textContent = 'Vergelijk (niet uniek)';}
+    compareKnop.onclick = (e) => {
+      e.stopPropagation();
+      const r = eigenaarVergelijk.wissel(item, window.JHEigenaarBron.actieveItems(alleItems));
+      document.getElementById('jh-vergelijk-melding').textContent = r.ok ? '' : r.reden;
+      if(r.ok){vergelijkFocus = window.JHVinden.sleutel(item);tekenAlles();}
+    };
+    const acties = document.createElement('div');
+    acties.className = 'k-card-actie';acties.append(mailKnop,compareKnop);
+    card.append(kop, afstand, meta, acties);
+    if(vergelijkFocus !== null && vergelijkFocus === window.JHVinden.sleutel(item)) {
+      // The card must be in the DOM before focusing; handled below.
+      card._jhFocus = compareKnop;
+    }`);
+  ui = vervangEens(ui, /tekenKaarten\(lijst, actief\);/g, 'tekenKaarten(lijst, actief); vergelijkFocus=null;');
+  ui = vervangEens(ui, /VACATURES_EL\.appendChild\(card\);/g,
+    'VACATURES_EL.appendChild(card); if(card._jhFocus){card._jhFocus.focus?.();vergelijkFocus=null;}');
+  ui = vervangEens(ui, /: 'Geen vacatures te bekijken\.';/g,
+    `: (document.getElementById('jh-zoek').value || getFilters().reistijdMax!==null || getFilters().loonMin!==null || getFilters().kanaal) ? 'Geen vacatures voor deze zoekopdracht of filters.' : 'Geen vacatures te bekijken.';`);
+  ui = vervangEens(ui, /document\.getElementById\('k-reset-btn'\)\.onclick = \(\) => \{/g,
+    `document.getElementById('jh-zoek').oninput = () => tekenAlles();
+document.getElementById('jh-sorteer').onchange = () => tekenAlles();
+document.getElementById('jh-reset').onclick = () => document.getElementById('k-reset-btn').onclick();
+document.getElementById('jh-vergelijk-wis').onclick = () => {
+  eigenaarVergelijk.wis(); document.getElementById('jh-vergelijk-melding').textContent = ''; tekenAlles();
+  document.getElementById('jh-vergelijk-kop').focus?.();
+};
+document.getElementById('k-reset-btn').onclick = () => {
+  document.getElementById('jh-zoek').value = '';
+  document.getElementById('jh-sorteer').value = 'fit';`);
   const helpers = logica.replace(/^export\s+(?=(?:const|function)\b)/gm, '');
   if (/^\s*(?:import|export)\s/m.test(helpers) || /^\s*(?:import|export)\s/m.test(ui)) throw new Error('Onbekende modulevorm');
-  const privéCss = css + '\n#k-eigenaar-label{margin:.5rem 1rem;padding:.65rem .9rem;border:1px solid currentColor;border-radius:.7rem;font-weight:650} #k-actiebalk{display:none!important} #k-eigenaar-historie{margin-bottom:10px} #k-eigenaar-historie li{margin:.5rem 0}' + thema.css;
-  const js = client + '\n' + thema.script + '\nwindow.JHKaartenBron = window.JHEigenaarBron.maakBron(window.JHEigenaarBron.googleRpc(window.google));\n(function(){\n"use strict";\n' + helpers + '\n' + ui + '\n})();';
+  const privéCss = css + '\n#k-eigenaar-label{margin:.5rem 1rem;padding:.65rem .9rem;border:1px solid currentColor;border-radius:.7rem;font-weight:650} #k-actiebalk{display:none!important} #k-eigenaar-historie{margin-bottom:10px} #k-eigenaar-historie li{margin:.5rem 0}' + thema.css + vinden.css;
+  const js = client + '\n' + thema.script + '\n' + vinden.script + '\nwindow.JHKaartenBron = window.JHEigenaarBron.maakBron(window.JHEigenaarBron.googleRpc(window.google));\n(function(){\n"use strict";\n' + helpers + '\n' + ui + '\n})();';
   let pagina = vervangEens(html, /<link rel="stylesheet" href="kaarten\.css">/g, '<style>' + veiligInline(privéCss,'style') + '</style>');
   pagina = vervangEens(pagina, /<html lang="nl">/g, '<html lang="nl" data-jh-theme="folio">');
   pagina = vervangEens(pagina, /<div class="k-shell">/g, '<div class="k-shell">' + thema.nav);
-  pagina = vervangEens(pagina, /JobHunter\s*<small id="k-teller">/g, 'JobHunter ' + thema.mascot + '<small id="k-teller">');
-  pagina = vervangEens(pagina, /<main class="k-main" id="k-main">/g, '<main class="k-main" id="k-main">' + thema.settings);
+  pagina = vervangEens(pagina, /JobHunter\s*<small id="k-teller">/g, 'JobHunter ' + thema.mascot + '<small id="k-teller" aria-live="polite">');
+  pagina = vervangEens(pagina, /<main class="k-main" id="k-main">/g, '<main class="k-main" id="k-main">' + thema.settings + vinden.markup);
   pagina = vervangEens(pagina, /<div class="k-banner hidden" id="k-banner" role="alert"><\/div>/g,
     '<p id="k-eigenaar-label">Privé · Alleen lezen · Echte tracker, geen voorbeeldgegevens</p><div class="k-banner hidden" id="k-banner" role="alert"></div>');
   pagina = vervangEens(pagina, /<section class="k-grid" id="k-vacatures" aria-label="Vacatures"><\/section>/g,

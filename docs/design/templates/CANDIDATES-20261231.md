@@ -1,0 +1,16 @@
+# Creatieve ontwerp-kandidaten · ronde 31-12-2026
+
+**24 nieuwe synthetische concepten, niet geselecteerd of goedgekeurd voor bouw:** 7 JobHunter (J14–J20), 17 Softwarefabriek (S04–S20). De 13 gekozen JobHunter-referenties uit #630 blijven ongewijzigd; naast deze 7 nieuwe beelden zijn er 20 beschikbare beelden, maar **niet 20 nieuwe/actieve onbeoordeelde kandidaten**. De drie bestaande Softwarefabriek-UI-richtingen Control/Folio/Nordic (#651) zijn previews, geen automatisch geïmporteerde statische kandidaten. Nieuwe pool: 17 onbeoordeelde Softwarefabriek-kandidaten. Automatisch aanvullen naar ~20 is later alleen via geverifieerde lifecycle + budget/assetreceipts, niet door deze PR.
+
+Doel: verschillende functies, werkstromen en navigatie bedenken, niet uitsluitend kleurvarianten. Oorspronkelijke ontwerpkeuzes dienen als hints, nooit als creatieve uitsluiting. Ook onbekende of verrassende ideeën zijn welkom. De eigenaar beslist later per exacte kandidaat/hash met goedkeuren/afwijzen en reden; geen automatische selectie, uitvoering, verzending, opslag van echte vacatures, review-goedkeuring of dispatch. Aanvaarding als referentie is geen productiegoedkeuring.
+
+De afbeeldingen zijn originele built-in ImageGen statische UI-concepten, in zes contact sheets gegenereerd. Elk kandidaatbeeld is een afzonderlijk, exact rechthoekig ongeschaald extract (geen nieuwe pixels/retouch), opnieuw gecodeerd naar PNG zonder bronmetadata. De manifesten bevatten bronboard-hash, extractiecoördinaten, exacte PNG-hash/afmetingen en gerapporteerde privacycontrole. Oorspronkelijke boards waren visueel nagekeken en bevatten expliciet fictieve voorbeelden; geen echte werkgever, rekening, sollicitant, apparaat, quota, links, geheimen of foto's. Geen claim over functionaliteit/toegankelijkheid of exacte modelbackend; budget €0, werkelijke kosten onbekend, geen extra aankoopactie. Geen extern paid model, geen private Lola-portret in deze PR.
+
+Indexen zijn aparte D1 schemaVersion 1 kandidaat-indexen, niet de bestaande gekozen index, geen automatisch servepad. `selectionStatus:not-selected`, `status:te-beoordelen`, `approval.state:not-approved-for-build`. #655 lifecycle heeft eigen exacte identiteit/receipt; #640 gekozen pilot-allowlist blijft ongewijzigd. Pas een later bevoegd gemounte kandidaatregistertest kan beelden beschikbaar maken in live launcher. Geen vaste smaakfilter, prioriteit voor variatie en functionele hypotheses.
+
+| App | Concepten |
+|---|---|
+| JobHunter | J14 Reiskaart; J15 Kanban; J16 Bewijs; J17 Briefatelier; J18 Dagselectie; J19 Vergelijklab; J20 Bedrijvenradar |
+| Softwarefabriek | S04 Controlekamer; S05 Tijdlijn; S06 Toestelbanen; S07 Porstokplanner; S08 Reviewkamer; S09 Blokkadekaart; S10 Overdrachtsdossier; S11 Vaardigheidsatlas; S12 Capaciteitsplanner; S13 Offline wachtrij; S14 Ontwerpjury; S15 Projectkamer; S16 Kostenradar; S17 Dagbriefing; S18 Peerlab; S19 Workflowkaart; S20 AI-stations |
+
+Alle zichtbare data is illustratief. Geen echte toestemming tot handelingen, geen bedragen als werkelijke quota, geen daadwerkelijke bereikbaarheidskaart, score, deadline of progressie. Acties in mockups zijn concepten; in implementatie worden ze gedeactiveerd totdat hun echte capability/goedkeuring aantoonbaar bestaat.

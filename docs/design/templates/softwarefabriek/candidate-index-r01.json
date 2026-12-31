@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "appId": "softwarefabriek",
+  "entries": [
+    {
+      "candidateId": "r01-04-controlekamer",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-04-controlekamer/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-05-tijdlijn",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-05-tijdlijn/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-06-toestelbanen",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-06-toestelbanen/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-07-porstokplanner",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-07-porstokplanner/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-08-reviewkamer",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-08-reviewkamer/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-09-blokkadekaart",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-09-blokkadekaart/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-10-overdrachtsdossier",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-10-overdrachtsdossier/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-11-vaardigheidsatlas",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-11-vaardigheidsatlas/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-12-capaciteitsplanner",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-12-capaciteitsplanner/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-13-offline-wachtrij",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-13-offline-wachtrij/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-14-ontwerpjury",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-14-ontwerpjury/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-15-projectkamer",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-15-projectkamer/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-16-kostenradar",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-16-kostenradar/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-17-dagbriefing",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-17-dagbriefing/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-18-peerlab",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-18-peerlab/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-19-workflowkaart",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-19-workflowkaart/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    },
+    {
+      "candidateId": "r01-20-ai-stations",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-20-ai-stations/v1/manifest.json",
+      "selectionStatus": "not-selected"
+    }
+  ]
+}

@@ -198,6 +198,7 @@ test('bundel hergebruikt de kaarten; geen externe scripts of nep-bron',()=>{
 test('de gebundelde echte kaart-UI toont mocklijst en laat goedkeuren uit',async()=>{
   class El {
     constructor(){this.children=[];this.dataset={};this.style={};this.className='';this.value='';this.classList={add(){},remove(){}};}
+    setAttribute(k,v){this[k]=String(v);}
     append(...x){this.children.push(...x);}
     appendChild(x){this.children.push(x);return x;}
     set innerHTML(x){this.children=[];}
@@ -273,4 +274,133 @@ test('thematische tekst-, status-, actie- en focuskleuren voldoen aan WCAG AA',(
       assert.ok(ratio(vars[a],vars[b])>=4.5,t.id+' '+a+'/'+b+' '+ratio(vars[a],vars[b]));
     }
   }
+});
+
+test('zoeken is accentongevoelig en sorteert uitsluitend bekende getypeerde waarden',()=>{
+  const {filterSorteer,deadline}=require('./vinden.cjs');
+  const a={id:'a',titel:'Coördinator',bedrijf:'Voorbeeld A',gemeente:'Schoten',score:4,reistijd_min:21,loon_van:3000,deadline:'2027-01-19'};
+  const b={id:'b',titel:'Fictieve planner',bedrijf:'Voorbeeld B',gemeente:'Antwerpen',score:5,reistijd_min:35,loon_tot:5000,deadline:'2027-01-16 12:15:00'};
+  const c={id:'c',titel:'Testfunctie',bedrijf:'Voorbeeld C',gemeente:'Schoten',score:'5',reistijd_min:null,loon_van:'9000',deadline:'01/02/2027'};
+  const d={id:'d',titel:'Testrol',bedrijf:'Voorbeeld D',gemeente:null,score:9,reistijd_min:10,loon_van:3200,deadline:'2027-02-30'};
+  const rows=[a,b,c,d],ids=x=>x.map(r=>r.id);
+  assert.deepEqual(ids(filterSorteer(rows,'coordinator schoten')),['a']);
+  assert.deepEqual(ids(filterSorteer(rows,'voorbeeld b')),['b']);
+  assert.deepEqual(ids(filterSorteer(rows,'schoten')),['a','c']);
+  assert.deepEqual(ids(filterSorteer(rows,'','fit',5)),['b','a','d','c']);
+  assert.deepEqual(ids(filterSorteer(rows,'','reistijd',5)),['d','a','b','c']);
+  assert.deepEqual(ids(filterSorteer(rows,'','loon',5)),['d','a','b','c']);
+  assert.deepEqual(ids(filterSorteer(rows,'','deadline',5)),['b','a','d','c']);
+  assert.equal(deadline('2027-02-29'),null);assert.equal(deadline('2028-02-29 23:59:59')===null,false);
+  assert.equal(deadline('ASAP'),null);assert.equal(deadline('2027-01-01 24:00'),null);
+  assert.deepEqual(ids(rows),['a','b','c','d']);
+});
+test('vergelijker bewaart alleen twee unieke projecties in geheugen, haalt altijd actuele data op',()=>{
+  const {maakVergelijker,samenvatting}=require('./vinden.cjs');
+  const a={id:'1',bedrijf:'Fictief A',titel:'Rol',score:4,loon_tot:3500};
+  const b={id:'1',bedrijf:'Fictief B',titel:'Rol',score:null};
+  const c={id:'2',bedrijf:'Fictief C',titel:'Test',score:5};
+  const v=maakVergelijker();
+  assert.equal(v.wissel(a,[a,b,c]).ok,true);
+  assert.equal(v.wissel(b,[a,b,c]).ok,true);
+  assert.equal(v.wissel(c,[a,b,c]).ok,false);
+  assert.deepEqual(v.rijen([{...a,score:5},b,c]).map(r=>r.score),[5,null]);
+  assert.equal(v.rijen([b,c]).length,1);
+  assert.equal(v.kanKiezen(b,[b,{...b,score:3}]),false);
+  assert.equal(v.rijen([b,{...b,score:3}]).length,0);
+  assert.equal(v.wissel(a,[a,{...a}]).ok,false);
+  assert.equal(v.wissel(c,[c]).ok,true);assert.equal(v.rijen([]).length,0);
+  assert.equal(v.rijen([c]).length,0); // don't restore stale selection after a failed read
+  const summary=Object.fromEntries(samenvatting(a,5,()=> 'Te beoordelen'));
+  assert.equal(summary['Loon (tracker)'],'tot €3500');assert.equal(summary.Score,'4/5');
+  assert.match(summary.Deadline,/Onbekend/);
+});
+test('gebundelde owner-UI zoekt, sorteert, combineert filters, vergelijkt en wist bij RPC-fout',async()=>{
+  class El{
+    constructor(){this.children=[];this.dataset={};this.style={};this.className='';this.value='';this.attrs={};this.classList={add(){},remove(){},contains(){return false;}};}
+    append(...v){this.children.push(...v);}
+    appendChild(v){this.children.push(v);return v;}
+    set innerHTML(v){this.children=[];}
+    get innerHTML(){return '';}
+    setAttribute(k,v){this.attrs[k]=String(v);}
+    focus(){this.focused=true;}
+  }
+  const elementen=new Map(),doc={hidden:false,documentElement:{setAttribute(){}},getElementById(id){if(!elementen.has(id))elementen.set(id,new El());return elementen.get(id);},createElement:()=>new El(),addEventListener(){}};
+  const get=id=>doc.getElementById(id);
+  const items=[
+    {id:'a',titel:'Coördinator',bedrijf:'Fictief A',gemeente:'Schoten',status:'concept_wacht',score:4,reistijd_min:21,loon_van:3000,deadline:'FORMULIER: fictieve route · deadline 2027-01-11'},
+    {id:'b',titel:'Planner',bedrijf:'Fictief B',gemeente:'Antwerpen',status:'concept_wacht',score:5,reistijd_min:35,loon_van:3100,deadline:'FORMULIER: fictieve route · deadline 2027-01-16'},
+    {id:'c',titel:'Testrol',bedrijf:'Fictief C',gemeente:'Schoten',status:'concept_wacht',score:3,reistijd_min:10},
+    {id:'d',titel:'Verlopen',bedrijf:'Fictief D',status:'vervallen',score:5},
+  ];
+  let success,failure,reads=0,broken=false;
+  const rpc={withSuccessHandler(fn){success=fn;return rpc;},withFailureHandler(fn){failure=fn;return rpc;},
+    jhLijstVoorEigenaar(){reads++;if(broken)failure(new Error('privé'));else success({ok:true,score_max:5,items});}};
+  const sandbox=vm.createContext({document:doc,google:{script:{run:rpc}},setTimeout,clearTimeout,setInterval:()=>1,clearInterval(){},addEventListener(){},URL});
+  sandbox.window=sandbox;
+  vm.runInContext(bundle().match(/<script>([\s\S]*)<\/script>/)[1],sandbox);
+  await new Promise(resolve=>setImmediate(resolve));
+  const cards=()=>get('k-vacatures').children;
+  const ids=()=>cards().map(c=>c.dataset.id);
+  const cmp=i=>cards()[i].children[3].children[1];
+  assert.deepEqual(ids(),['b','a','c']);
+  get('jh-sorteer').value='deadline';get('jh-sorteer').onchange();assert.deepEqual(ids(),['a','b','c']);
+  get('jh-sorteer').value='reistijd';get('jh-sorteer').onchange();assert.deepEqual(ids(),['c','a','b']);
+  get('jh-zoek').value='coordinator';get('jh-zoek').oninput();assert.deepEqual(ids(),['a']);
+  get('f-reistijd').value='10';get('k-filter-btn').onclick();assert.match(cards()[0].children[0].textContent,/Geen vacatures voor/);
+  get('jh-reset').onclick();assert.deepEqual(ids(),['b','a','c']);
+  assert.equal(get('jh-zoek').value,'');assert.equal(get('jh-sorteer').value,'fit');
+  cmp(0).onclick({stopPropagation(){}});assert.equal(cmp(0).attrs['aria-pressed'],'true');assert.equal(cmp(0).focused,true);
+  cmp(1).onclick({stopPropagation(){}});assert.match(get('jh-vergelijk-kop').textContent,/2\/2/);
+  cmp(2).onclick({stopPropagation(){}});assert.match(get('jh-vergelijk-melding').textContent,/maximaal twee/);
+  assert.equal(get('jh-vergelijk-lijst').children.length,2);
+  get('jh-zoek').value='Testrol';get('jh-zoek').oninput();assert.deepEqual(ids(),['c']);
+  assert.equal(get('jh-vergelijk-lijst').children.length,2);
+  assert.equal(get('k-btn-goed').disabled,true);assert.equal(get('k-btn-af').disabled,true);
+  assert.equal(reads,1); // search/compare do not invoke the tracker
+  broken=true;get('k-ververs-btn').onclick();await new Promise(resolve=>setImmediate(resolve));
+  assert.match(get('jh-vergelijk-kop').textContent,/0\/2/);assert.equal(get('jh-vergelijk-lijst').children.length,1);
+  assert.match(get('jh-vergelijk-lijst').children[0].textContent,/Kies Vergelijk/);
+  assert.equal(reads,2);
+  assert.match(bundle(),/\.k-detail>\*\{width:100%;max-width:1280px\}/);
+});
+
+test('eenduidig gelabelde trackerdeadline sorteert op expliciete datum, nooit op willekeurige of conflicterende tekst',()=>{
+  const {filterSorteer,deadline,deadlineLabel,samenvatting}=require('./vinden.cjs');
+  const r=(id,d)=>({id,titel:'Fictieve functie',bedrijf:'Fictief BV',deadline:d,score:4});
+  const rows=[
+    r('a','FORMULIER: fictieve route A · deadline 2027-01-19'),
+    r('b','MAIL: fictieve route B · deadline 2027-01-10'),
+    r('c','FORMULIER: fictieve route C · deadline 2027-01-16'),
+    r('d','SITE · deadline 2027-01-12'),
+    r('e','2027-01-11'),
+    r('f','Voorbeeld 2027-01-01'),
+    r('g','FORMULIER: Permanent · deadline 2027-01-02')
+  ];
+  assert.deepEqual(filterSorteer(rows,'','deadline',5).map(x=>x.id),['b','e','d','c','a','f','g']);
+  assert.equal(deadlineLabel(rows[1].deadline),'2027-01-10');
+  assert.equal(deadlineLabel('FORMULIER: fictieve route · DEADLINE 2028-02-29'),'2028-02-29');
+  assert.equal(deadlineLabel('2027-01-16 12:15:00'),'2027-01-16 12:15:00');
+  assert.equal(deadlineLabel('· deadline 2027-01-02'),'2027-01-02');
+  assert.equal(deadlineLabel('FORMULIER: fictieve start-portal ref ABC · deadline 2027-01-02'),'2027-01-02');
+  for(const d of [
+    'Start 2027-01-01','Voorbeeld 2027-01-01','deadline 2027-01-02',
+    'Startdatum 2027-01-01 · deadline 2027-01-02',
+    'Start 01/01/2027 · deadline 2027-01-02',
+    'Onbekend · deadline 2027-01-02','Permanent · deadline 2027-01-02',
+    'Doorlopend · deadline 2027-01-02','Geen deadline · deadline 2027-01-02',
+    'Geen vervaldatum · deadline 2027-01-02','Tot ingevuld · deadline 2027-01-02',
+    'Start 1 januari 2027 · deadline 2027-01-02','Geen uiterste datum · deadline 2027-01-02',
+    'Voorbeeld 1 maart 2027 · deadline 2027-01-02','Voorbeeld 2027/01/01 · deadline 2027-01-02',
+    'Zonder termijn · deadline 2027-01-02','Open tot nader order · deadline 2027-01-02',
+    'Deadline 2027-01-01 · deadline 2027-01-02',
+    'Voorbeeld · deadline 2027-01-02 · deadline 2027-01-03',
+    'Voorbeeld · deadline 2027-02-29','Voorbeeld · deadline 2027-01-02 extra',
+    'Voorbeeld · deadline 2027-01-02 12:00','Willekeurige beschrijving · deadline 2027-01-02'
+  ]){
+    assert.equal(deadline(d),null,d);assert.equal(deadlineLabel(d),null,d);
+    // Even a supported channel prefix must not override conflicting text.
+    if(!d.startsWith('Willekeurige beschrijving'))assert.equal(deadline('FORMULIER: '+d),null,'Kanaal: '+d);
+  }
+  assert.equal(Object.fromEntries(samenvatting(rows[0],5,()=> 'Te beoordelen')).Deadline,'2027-01-19');
+  assert.equal(Object.fromEntries(samenvatting(rows[6],5,()=> 'Te beoordelen')).Deadline,'Onbekend / niet eenduidig');
 });

@@ -1,6 +1,9 @@
 ## Unreleased - Launcher: zuivere ontwerpcatalogus en lokale voorkeuren (D1)
 - Nieuwe D1-kern valideert begrensde per-app catalogus/gekozen statische referenties en exacte beeldhash; lokale scores, favorieten en export/import zonder vrije tekst; synthetische regressietests. Nog geen gemonteerde galerij, netwerk of automatische AI-router.
 
+## Unreleased - Launcher: lokale server robuuster
+- Lokale launcher weigert methoden anders dan GET/HEAD en houdt de server beschikbaar als een toegelaten bestand ontbreekt; nieuwe HTTP-integratietests.
+
 ## Unreleased - Launcher: volledige testdekking in Scripttests
 - De bestaande read-only CI-workflow draait alle `launcher/tests/*.test.mjs` in plaats van alleen `kern.test.mjs`; geen nieuwe rechten of gewijzigde veiligheidscontroles.
 

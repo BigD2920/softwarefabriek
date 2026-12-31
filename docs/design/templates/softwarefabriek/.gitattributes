@@ -1,0 +1,3 @@
+# Hash-gepinde ontwerp-kandidaatbytes; geen CRLF-conversie.
+*.json -text
+*.png -text
