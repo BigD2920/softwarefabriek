@@ -86,3 +86,19 @@ test("embeddable mount keeps one gallery, switches real scope, and never enables
  assert.doesNotMatch(root.textContent,/localhost|Automatisch versturen|Productie goedkeuren/);
  mount.vernietig();assert.equal(root.children.length,0);
 });
+
+test("per-app embedded detail exposes only matching inventory and asset paths",async()=>{
+ for(const [appId,expected,selected] of [["jobhunter",7,13],["softwarefabriek",17,0]]){
+   const root=harness(),calls=[];
+   const fetcher=async path=>{calls.push(path);const a=snapshot.zoek("/launcher/ontwerpen/"+path.slice(2));return response(a.bytes,a.mediaType);};
+   const mount=monteerOntwerpbibliotheek(root,{appId,corpusTekst:text,fetcher});
+   const result=await mount.ready;assert.equal(result.inventory.length,1);assert.equal(result.inventory[0].appId,appId);
+   assert.match(root.textContent,new RegExp(expected+" geverifieerde beelden"));
+   assert.equal(all(root,n=>n.className==="sl-app").length,1);
+   const button=all(root,n=>n.tagName==="BUTTON"&&n.textContent==="Gekozen referenties")[0];button.click();
+   assert.match(root.textContent,new RegExp(selected+" geverifieerde beelden"));
+   assert.ok(calls.length>0&&calls.every(path=>path.startsWith("./assets/"+appId+"/")));
+   mount.vernietig();
+ }
+ assert.throws(()=>monteerOntwerpbibliotheek(harness(),{appId:"studybuddy",corpusTekst:text}),/geen geverifieerde stijlbibliotheek/i);
+});
