@@ -8,3 +8,5 @@ node_modules/
 *.jks
 *.p12
 *.pem
+
+test-screenshots/

@@ -15,11 +15,11 @@ test('native bundle uses exact owner source and only local static resources',()=
   assert.match(a.js,/maakBron\(window\.JHNativeUI\.lees\)/);
   assert.doesNotMatch(a.js,/maakBron\(window\.JHEigenaarBron\.googleRpc/);
   assert.match(a.html,/Niet gekoppeld/);
-  assert.match(a.html,/Open demo/);
-  assert.match(a.html,/<h1 id="jn-page-title">Vacatures/);
+  assert.match(a.html,/Open demo/);assert.match(a.html,/Google aanmelden/);assert.match(a.html,/jn-filter-open/);
+  assert.match(a.html,/<h1 id="jn-page-title"[^>]*>Vacatures/);
   assert.match(a.html,/role="tab"/);
   assert.match(a.js,/filterScreen/);
-  assert.doesNotMatch(a.js,/open_vacature_link/);
+  assert.doesNotMatch(a.js,/open_vacature_link/);assert.match(a.js,/native_auth_start/);
   assert.doesNotThrow(()=>new vm.Script(a.js));
   for(const name of ['jobs','favorites','compare','history','settings'])assert.match(a.html,new RegExp('id="jh-nav-'+name+'"'));
   assert.match(a.css,/@media\(min-width:1100px\)/);
