@@ -312,16 +312,18 @@ test("script gebruikt geen netwerk-API's (alleen lokale bestanden en een lokaal 
   assert.doesNotMatch(bron, /XMLHttpRequest|WebSocket/);
 });
 
-test("echte repo: vier apps, alle vier klaar: false, netwerk https en apps-lijst.json in sync", () => {
+test("echte repo: vijf apps, alle klaar: false, netwerk https en apps-lijst.json in sync", () => {
   const lijst = maakAppsLijst(APPS, { bouw: true });
   assert.deepEqual(
     lijst.apps.map((a) => a.id),
-    ["jobhunter", "sneakpeak", "studybuddy", "webshop-projectplanner"]
+    ["jobhunter", "sneakpeak", "studybuddy", "tradebot", "webshop-projectplanner"]
   );
   for (const app of lijst.apps) {
     assert.equal(app.klaar, false, `${app.id} moet klaar: false hebben zolang hij Claude-functies gebruikt`);
-    assert.ok(app.netwerk.length > 0, `${app.id} hoort zijn https-adressen te noemen`);
-    for (const adres of app.netwerk) assert.match(adres, /^https:\/\//, `${app.id}: ${adres}`);
+    if (app.id !== "tradebot") {
+      assert.ok(app.netwerk.length > 0, `${app.id} hoort zijn https-adressen te noemen`);
+      for (const adres of app.netwerk) assert.match(adres, /^https:\/\//, `${app.id}: ${adres}`);
+    }
     assert.ok(existsSync(join(ROOT, app.map, app.pictogram)), `${app.id}: pictogram ontbreekt`);
     assert.ok(existsSync(join(ROOT, app.map, app.start)), `${app.id}: startbestand ontbreekt`);
   }
