@@ -1,3 +1,6 @@
+## Unreleased - Launcher: zuiver lokaal maandreviewregister (D4)
+- Deterministische afgesloten Brusselse maanden, begrensde revisies van één aangewezen lokale worker, reservatie/reconciliatie/ack en alleen-lezen anti-replay-export. Nog geen actieve scheduler of notificatie.
+
 ## Unreleased - Launcher: geverifieerde werkploeg en veilige Porstok-contracten
 - Pure coördinatielaag voor twee gelijkwaardige managers, workers per toestel/project, echte heartbeat/capability/claim-bewijzen, lokale dispatchlease en Porstok sent/start/reconciliatie. Geen actieve dispatcher of extra providerrechten.
 
