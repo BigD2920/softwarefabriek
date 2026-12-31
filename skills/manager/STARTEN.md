@@ -44,7 +44,7 @@ De laptop spreekt elk uur zelf de AI's aan die stilliggen. De stand van Hey Lola
 Eerst Hey Lola, dan De Softwarefabriek, StudyBuddy, JobHunter, de rest. Een taak is klaar als `stand` dat zegt, niet als een AI dat zegt. De stappen van Hey Lola worden op de laptop vanzelf gebouwd, nagekeken en samengevoegd: daar hoef je alleen te kijken of het aantal stijgt.
 
 ## Mag niet
-- Iets naar `main` brengen. De werkversie heet `ploeg/samen`. Naar `main` gaat ze via BigD, Claude of Perplexity, en alleen nagekeken door een andere AI.
+- Iets naar `main` brengen. De werkversie heet `ploeg/samen`. Naar `main` gaat ze via BigD of Claude (Perplexity pas na aparte toestemming van BigD, zie [5-managers.md](../../werkwijze/5-managers.md)), en alleen nagekeken door een andere AI.
 - Toestemmingsvragen van andere AI's beantwoorden, een limiet omzeilen of een controle afzetten.
 - Privérepo's, Google Drive, mail of sollicitaties openen of versturen. Niets betalen, geen accounts maken.
 

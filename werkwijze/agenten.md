@@ -5,7 +5,7 @@ Voorstel van Perplexity (manager), 30-12-2026. Bron: inventaris van de laptop (`
 ## Hoe het samenhangt
 - **De Softwarefabriek is het geheel.** De repo `softwarefabriek` bevat de regels, plannen en het werk van The Council (dezelfde repo, alleen hernoemd). Hey Lola heeft een eigen code-repo, `HeyLola`.
 - **Orchestrator-project "Softwarefabriek"** bevat sinds 30-12-2026 beide repo's (`softwarefabriek` en `HeyLola`). Elke agent die je daar start, kan dus aan beide werken.
-- **Managers** (Claude en Perplexity) verdelen het werk via issues en PR's. **Uitvoerders** hieronder doen het werk. De eigenaar start de agents.
+- **Managers** (actuele bezetting in [5-managers.md](5-managers.md)) verdelen het werk via issues en PR's. **Uitvoerders** hieronder doen het werk. De eigenaar start de agents.
 
 ## A. Beschikbaar: aangemeld volgens Orchestrator (laptop)
 | Agent | Voorgestelde rol | Inzet |

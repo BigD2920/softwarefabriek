@@ -3,11 +3,11 @@
 Voorstel van Perplexity (manager), 30-12-2026. Bouwt voort op [agenten.md](agenten.md) en [ploegen.md](ploegen.md). Eigenaar beslist; managers passen dit aan na elke proefronde.
 
 ## 1. Anti-burnout eerst
-De managers (Claude en Perplexity) zijn het duurste en schaarste deel van de fabriek. Daarom:
+De managers (wie nu op de stoel zit, ook een invaller, staat in [5-managers.md](5-managers.md)) zijn het duurste en schaarste deel van de fabriek. Daarom:
 1. **Een manager voert alleen zelf uit** als het (a) belangrijk en onomkeerbaar is, (b) korter is dan het uitschrijven, of (c) een nakijkbeurt is.
 2. **Al het andere wordt een taakkaart** (issue met label `ai-task`, zie §3) voor een uitvoerder.
 3. **Een manager leest kort:** samenvattingen en diffs, geen volledige logs. Lange lijsten via een script.
-4. **Limiet in zicht:** geen nieuw werk, overdracht in de repo, de andere manager of de beste beschikbare uitvoerder neemt over.
+4. **Limiet in zicht** (onder 25% alleen verdelen en nakijken, onder 10% overdragen en stoppen): geen nieuw werk, overdracht in de repo, de andere manager of de beste beschikbare uitvoerder neemt over.
 5. **Claude is volgens de eigenaar nog ongeveer 4 dagen weg (schatting).** Niets wacht op Claude; samenwerking met Claude pas als hij echt meedoet in een PR of issue.
 
 **Lokale AI is een mogelijkheid, geen standaardcapaciteit** (eigenaar, 30-12-2026). Plan nooit werk dat op Ollama moet draaien.
