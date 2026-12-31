@@ -269,30 +269,50 @@ test('browsertest op 360px en 390px: kaarten laden, beste eerst, mail leesbaar, 
       })`);
       assert.deepEqual(naUndo.undoIds, ['demo-101']);
       assert.deepEqual(naUndo.openIds, ['demo-103', 'demo-102']);
+
+      // beforeunload waarschuwt zolang demo-101 nog wacht en wist de timer niet stilzwijgend
+      const voorSluiten = await browser.evalJs(`(() => {
+        const ev = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(ev);
+        return {
+          gewaarschuwd: ev.defaultPrevented,
+          undoNogAanwezig: !!document.querySelector('.k-undo-knop[data-undo-id="demo-101"]'),
+        };
+      })()`);
+      assert.equal(voorSluiten.gewaarschuwd, true, `${naam}: beforeunload moet waarschuwen bij openstaande beslissing`);
+      assert.equal(voorSluiten.undoNogAanwezig, true, `${naam}: beforeunload mag wachtende beslissing niet stilzwijgend weggooien`);
+
+      // Maak ook demo-101 ongedaan -> daarna geen waarschuwing meer bij beforeunload
+      await browser.evalJs(`document.querySelector('.k-undo-knop[data-undo-id="demo-101"]').click();`);
+      const leegSluiten = await browser.evalJs(`(() => {
+        const ev = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(ev);
+        return ev.defaultPrevented;
+      })()`);
+      assert.equal(leegSluiten, false, `${naam}: zonder wachtende beslissing geen beforeunload-waarschuwing`);
     }
 
     // Extra browsercheck: Mail zonder brief schakelt Goedkeuren uit, en ontbrekende score/reistijd tonen nette teksten
-    await browser.send('Page.addScriptToEvaluateOnNewDocument', {
-      source: `window.addEventListener('DOMContentLoaded', () => {}, { once: true });`,
-    });
     await browser.send('Page.navigate', { url: 'about:blank' });
-    await browser.send('Page.addScriptToEvaluateOnNewDocument', {
-      source: `
-        Object.defineProperty(window, 'JHKaartenBron', {
-          configurable: true,
-          get() {
-            if (!window.__customBron && window.JHNepBron) {
-              window.__customBron = window.JHNepBron.maakNepBron({
-                items: [
-                  { id: 'm-leeg', soort: 'Sollicitatie', versie: 'v1', titel: 'Bediende Mail', bedrijf: 'Test NV', gemeente: 'Antwerpen', reistijd_min: null, loon_van: null, loon_tot: null, kanaal: 'Mail', score: null, deadline: null, status: 'concept_wacht', brief: null, link: null, notitie: null, geschiedenis: [] }
-                ]
-              });
+    const scriptId1 = (
+      await browser.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `
+          Object.defineProperty(window, 'JHKaartenBron', {
+            configurable: true,
+            get() {
+              if (!window.__customBron && window.JHNepBron) {
+                window.__customBron = window.JHNepBron.maakNepBron({
+                  items: [
+                    { id: 'm-leeg', soort: 'Sollicitatie', versie: 'v1', titel: 'Bediende Mail', bedrijf: 'Test NV', gemeente: 'Antwerpen', reistijd_min: null, loon_van: null, loon_tot: null, kanaal: 'Mail', score: null, deadline: null, status: 'concept_wacht', brief: null, link: null, notitie: null, geschiedenis: [] }
+                  ]
+                });
+              }
+              return window.__customBron;
             }
-            return window.__customBron;
-          }
-        });
-      `,
-    });
+          });
+        `,
+      })
+    ).identifier;
     await browser.send('Page.navigate', { url: `${baseUrl}/kaarten/kaarten.html` });
     await wachtOp(() => browser.evalJs(`document.querySelectorAll('.k-card').length === 1`));
     const mailLeeg = await browser.evalJs(`({
@@ -307,6 +327,95 @@ test('browsertest op 360px en 390px: kaarten laden, beste eerst, mail leesbaar, 
     assert.equal(mailLeeg.goedDisabled, true, 'Goedkeuren moet uitgeschakeld zijn bij kanaal Mail zonder brief');
     assert.match(mailLeeg.reden, /Nog geen mail/i);
     assert.doesNotMatch(mailLeeg.tekst, /\b(null|undefined)\b/i);
+    await browser.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: scriptId1 });
+
+    // Extra browsercheck 2: echte mobiel/sync/bron.js autoverversing vernieuwt kaarten + noodstop/alleen_lezen,
+    // en lokale VERANDERD tijdens de 10s-timer behoudt de nieuwe versie op het scherm.
+    await browser.send('Page.navigate', { url: 'about:blank' });
+    const scriptId2 = (
+      await browser.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `
+          window.JHKaartenWachttijdMs = 220;
+          window.__serverStand = {
+            noodstop: false,
+            alleen_lezen: false,
+            items: [
+              { id: 's-1', soort: 'Sollicitatie', versie: 'v1', titel: 'Oude stand', bedrijf: 'Sync NV', gemeente: 'Gent', reistijd_min: 20, loon_van: 2500, loon_tot: 2800, kanaal: 'site', score: 8, deadline: '2027-02-01', status: 'concept_wacht', brief: 'Brief tekst', link: 'https://example.invalid/s1', notitie: null, geschiedenis: [] }
+            ],
+          };
+          Object.defineProperty(window, 'JHKaartenBron', {
+            configurable: true,
+            get() {
+              if (!window.__syncBron && window.JHSyncBron) {
+                const opslagData = {};
+                const opslag = {
+                  getItem: (k) => (k in opslagData ? opslagData[k] : null),
+                  setItem: (k, v) => { opslagData[k] = String(v); },
+                };
+                window.__syncBron = window.JHSyncBron.maakBron({
+                  adres: 'https://sync.example.invalid/exec',
+                  opslag,
+                  krijgSleutel: () => 'test-sleutel',
+                  verversMs: 80,
+                  fetchFn: async (_adres, init) => {
+                    const body = JSON.parse(init.body);
+                    if (body.actie === 'lijst') {
+                      return {
+                        ok: true,
+                        json: async () => ({
+                          ok: true,
+                          noodstop: window.__serverStand.noodstop,
+                          alleen_lezen: window.__serverStand.alleen_lezen,
+                          gelezen_op: '2026-12-31T02:00:00.000Z',
+                          items: JSON.parse(JSON.stringify(window.__serverStand.items)),
+                        }),
+                      };
+                    }
+                    return { ok: true, json: async () => ({ ok: true }) };
+                  },
+                });
+              }
+              return window.__syncBron;
+            }
+          });
+        `,
+      })
+    ).identifier;
+    await browser.send('Page.navigate', { url: `${baseUrl}/kaarten/kaarten.html` });
+    await wachtOp(() => browser.evalJs(`document.querySelector('.k-card h2')?.textContent === 'Oude stand'`));
+
+    // Plan goedkeuren (220ms) en laat server intussen v2 + nieuwe titel leveren via de autoverversing (80ms)
+    await browser.evalJs(`
+      document.getElementById('k-btn-goed').click();
+      window.__serverStand.items[0].versie = 'v2';
+      window.__serverStand.items[0].titel = 'Nieuwe stand van server';
+    `);
+    await wachtOp(() => browser.evalJs(`document.querySelector('.k-card h2')?.textContent === 'Nieuwe stand van server'`), 4000);
+    const naAutoVervers = await browser.evalJs(`({
+      titel: document.querySelector('.k-card h2')?.textContent,
+      banner: document.getElementById('k-banner')?.textContent,
+    })`);
+    assert.equal(naAutoVervers.titel, 'Nieuwe stand van server', 'autoverversing + lokale VERANDERD behoudt de nieuwe titel');
+    assert.match(naAutoVervers.banner, /aangepast/i);
+
+    // Zet noodstop aan op de server -> autoverversing schakelt knoppen uit zonder handmatig verversen
+    await browser.evalJs(`window.__serverStand.noodstop = true;`);
+    await wachtOp(() => browser.evalJs(`document.getElementById('k-sync')?.textContent === 'Noodstop'`), 4000);
+    const bijNoodstop = await browser.evalJs(`({
+      goedDisabled: document.getElementById('k-btn-goed').disabled,
+      afDisabled: document.getElementById('k-btn-af').disabled,
+    })`);
+    assert.deepEqual(bijNoodstop, { goedDisabled: true, afDisabled: true });
+
+    // Zet noodstop uit en alleen_lezen aan -> autoverversing werkt beide vlaggen bij
+    await browser.evalJs(`window.__serverStand.noodstop = false; window.__serverStand.alleen_lezen = true;`);
+    await wachtOp(() => browser.evalJs(`document.getElementById('k-sync')?.textContent === 'Gelijk (alleen lezen)'`), 4000);
+    const bijAlleenLezen = await browser.evalJs(`({
+      goedDisabled: document.getElementById('k-btn-goed').disabled,
+      afDisabled: document.getElementById('k-btn-af').disabled,
+    })`);
+    assert.deepEqual(bijAlleenLezen, { goedDisabled: true, afDisabled: true });
+    await browser.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: scriptId2 });
   } finally {
     if (browser) await browser.sluit();
     server.close();

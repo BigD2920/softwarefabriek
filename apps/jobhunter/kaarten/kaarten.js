@@ -52,6 +52,11 @@ let noodstop = false;
 let alleenLezen = false;
 let syncStand = typeof bron.stand === 'function' ? bron.stand() : { toestand: 'gelijk', aantal: 0 };
 let eigenMelding = null;
+let ladenBezig = false;
+let herlaadNodig = false;
+let laatstGelezenOp = typeof syncStand?.gelezen_op === 'string' ? syncStand.gelezen_op : null;
+let zagExternBezig = false;
+let opVeranderingGeregistreerd = false;
 
 const wachtrij = maakBeslisWachtrij({
   bron,
@@ -352,12 +357,37 @@ function kies(keuze) {
   tekenAlles();
 }
 
-async function laad() {
-  const r = await bron.lees();
-  if (Array.isArray(r?.items)) alleItems = r.items;
-  noodstop = r?.noodstop === true;
-  alleenLezen = r?.alleen_lezen === true;
-  tekenAlles();
+function pasLijstToe(r) {
+  if (!r || typeof r !== 'object') return;
+  if (Array.isArray(r.items)) alleItems = r.items;
+  if (typeof r.noodstop === 'boolean') noodstop = r.noodstop;
+  if (typeof r.alleen_lezen === 'boolean') alleenLezen = r.alleen_lezen;
+  if (typeof r.gelezen_op === 'string' && r.gelezen_op) laatstGelezenOp = r.gelezen_op;
+}
+
+async function laad(actie = () => bron.lees()) {
+  if (ladenBezig) {
+    herlaadNodig = true;
+    return;
+  }
+  ladenBezig = true;
+  zagExternBezig = false;
+  try {
+    const r = await actie();
+    pasLijstToe(r);
+  } catch (err) {
+    eigenMelding = {
+      klasse: 'fout',
+      tekst: err instanceof Error ? err.message : 'Laden van vacatures mislukte.',
+    };
+  } finally {
+    ladenBezig = false;
+    tekenAlles();
+  }
+  if (herlaadNodig) {
+    herlaadNodig = false;
+    await laad();
+  }
 }
 
 // Gebeurtenissen
@@ -393,29 +423,61 @@ if (typeof bron.opVerandering === 'function') {
   bron.opVerandering((nieuwStand) => {
     syncStand = nieuwStand;
     wachtrij.synchroniseerBronWachtrij(nieuwStand?.aantal);
+    const heeftDirecteData =
+      Array.isArray(nieuwStand?.items) ||
+      typeof nieuwStand?.noodstop === 'boolean' ||
+      typeof nieuwStand?.alleen_lezen === 'boolean';
+    if (heeftDirecteData) {
+      pasLijstToe(nieuwStand);
+    }
     if (nieuwStand?.code === 'VERANDERD' && nieuwStand.item) {
       vervangOfVoegToe(nieuwStand.item);
     }
     if (nieuwStand?.code === 'NOODSTOP') {
       noodstop = true;
     }
+
+    // Bij mobiel/sync/bron.js (en nep-bron.js) bevat nieuwStand geen items of leesvlaggen.
+    // Na een externe verversing (zoals de 60s-autoverversing) halen we de nieuwste lijst en vlaggen op.
+    if (opVeranderingGeregistreerd && !ladenBezig && !heeftDirecteData) {
+      if (nieuwStand?.toestand === 'bezig') {
+        zagExternBezig = true;
+      } else {
+        const nieuwTijdstip =
+          typeof nieuwStand?.gelezen_op === 'string' &&
+          nieuwStand.gelezen_op &&
+          nieuwStand.gelezen_op !== laatstGelezenOp;
+        const magHerladen =
+          (zagExternBezig || nieuwTijdstip) &&
+          nieuwStand?.toestand === 'gelijk' &&
+          nieuwStand?.offline !== true;
+        zagExternBezig = false;
+        if (magHerladen && typeof bron.lees === 'function') {
+          if (nieuwTijdstip) laatstGelezenOp = nieuwStand.gelezen_op;
+          void laad();
+        }
+      }
+    }
+
     tekenAlles();
   });
+  opVeranderingGeregistreerd = true;
 }
 
-window.addEventListener('beforeunload', () => {
-  wachtrij.stopAlleTimers();
-  if (typeof bron.stop === 'function') bron.stop();
+window.addEventListener('beforeunload', (e) => {
+  if (wachtrij.heeftOnopgeslagen()) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+window.addEventListener('pagehide', (e) => {
+  if (!e.persisted && typeof bron.stop === 'function') bron.stop();
 });
 
 // Start via bron.start() zodat periodiek verversen werkt zoals in mobiel/sync/bron.js.
 if (typeof bron.start === 'function') {
-  bron.start().then((r) => {
-    if (Array.isArray(r?.items)) alleItems = r.items;
-    noodstop = r?.noodstop === true;
-    alleenLezen = r?.alleen_lezen === true;
-    tekenAlles();
-  });
+  void laad(() => bron.start());
 } else {
   void laad();
 }

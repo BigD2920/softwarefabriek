@@ -333,7 +333,7 @@ export function maakBeslisWachtrij(opties) {
           opFout({
             code: 'VERANDERD',
             id: idStr,
-            item,
+            item: null,
             uitleg: 'Niet opgeslagen: deze vacature werd intussen ergens anders aangepast. Bekijk de nieuwste stand en beslis opnieuw.',
           });
           return;
@@ -364,7 +364,7 @@ export function maakBeslisWachtrij(opties) {
           opFout({
             code,
             id: idStr,
-            item: res?.item || item,
+            item: code === 'VERANDERD' ? (res?.item || null) : (res?.item || item),
             uitleg: res?.uitleg || standaard,
           });
         }
@@ -422,6 +422,14 @@ export function maakBeslisWachtrij(opties) {
     opWijziging();
   }
 
+  function heeftOnopgeslagen() {
+    if (onderweg.size > 0) return true;
+    for (const entry of wachtend.values()) {
+      if (entry.keuze !== 'later') return true;
+    }
+    return false;
+  }
+
   function stopAlleTimers() {
     for (const entry of wachtend.values()) wisTimeout(entry.timerId);
     wachtend.clear();
@@ -435,6 +443,7 @@ export function maakBeslisWachtrij(opties) {
     laterIds: () => new Set(laterIds),
     wachtendeLijst,
     heeftWachtend: (id) => wachtend.has(String(id)),
+    heeftOnopgeslagen,
     wisLater,
     stopAlleTimers,
   };

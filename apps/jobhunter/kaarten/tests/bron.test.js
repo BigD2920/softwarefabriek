@@ -268,23 +268,33 @@ test('regressies: gelijke ontbrekende deadlines sorteren op reistijd, offline in
   w1.synchroniseerBronWachtrij(0);
   assert.equal(w1.verborgenIds().has(item.id), false);
 
-  // 3. Versie verandert tijdens 10s -> annuleer met VERANDERD zonder bron.beslis aan te roepen
+  // 3. Versie verandert tijdens 10s -> annuleer met VERANDERD zonder bron.beslis aan te roepen en zonder het oude v1-item terug te schrijven
   const fouten = [];
   let beslisAanroepen = 0;
-  let actueleVersie = 'nep-1';
+  const actueleItems = [{ ...item, titel: 'Oude stand', versie: 'nep-1' }];
   const w2 = maakBeslisWachtrij({
     bron: { async beslis() { beslisAanroepen += 1; return { ok: true }; } },
     wachttijdMs: 10_000,
     zetTimeout: klok.zetTimeout,
     wisTimeout: klok.wisTimeout,
-    huidigeVersie: () => actueleVersie,
-    opFout: (f) => fouten.push(f),
+    huidigeVersie: (id) => actueleItems.find((x) => x.id === id)?.versie ?? null,
+    opFout: (f) => {
+      fouten.push(f);
+      if (f.code === 'VERANDERD' && f.item) {
+        const idx = actueleItems.findIndex((x) => x.id === f.item.id);
+        if (idx >= 0) actueleItems[idx] = f.item;
+      }
+    },
   });
-  w2.plan(item, 'goedkeuren');
-  actueleVersie = 'nep-2';
+  w2.plan(actueleItems[0], 'goedkeuren');
+  // Intussen vernieuwde de lijst met v2
+  actueleItems[0] = { ...item, titel: 'Nieuwe stand', versie: 'nep-2' };
   await klok.spoel(10_000);
   assert.equal(beslisAanroepen, 0);
   assert.equal(fouten[0]?.code, 'VERANDERD');
+  assert.equal(fouten[0]?.item ?? null, null, 'lokale VERANDERD mag het oude v1-item niet teruggeven');
+  assert.equal(actueleItems[0].versie, 'nep-2', 'nieuwe versie blijft behouden');
+  assert.equal(actueleItems[0].titel, 'Nieuwe stand', 'nieuwe titel blijft behouden');
 
   // 4. Alleen-lezen geeft ALLEEN_LEZEN terug, niet NOODSTOP
   const w3 = maakBeslisWachtrij({
@@ -294,4 +304,24 @@ test('regressies: gelijke ontbrekende deadlines sorteren op reistijd, offline in
   });
   w3.plan(item, 'goedkeuren');
   assert.equal(fouten.at(-1)?.code, 'ALLEEN_LEZEN');
+
+  // 5. heeftOnopgeslagen() is alleen true voor echte openstaande beslissingen (niet voor Later)
+  const klok5 = maakNepKlok();
+  const w5 = maakBeslisWachtrij({
+    bron: { async beslis() { return { ok: true }; } },
+    wachttijdMs: 10_000,
+    zetTimeout: klok5.zetTimeout,
+    wisTimeout: klok5.wisTimeout,
+  });
+  assert.equal(w5.heeftOnopgeslagen(), false);
+  w5.plan(item, 'later');
+  assert.equal(w5.heeftOnopgeslagen(), false, 'Later hoeft niet te waarschuwen bij sluiten');
+  w5.ongedaanMaken(item.id);
+  w5.plan(item, 'goedkeuren');
+  assert.equal(w5.heeftOnopgeslagen(), true, 'wachtende goedkeuring telt als onopgeslagen');
+  w5.ongedaanMaken(item.id);
+  assert.equal(w5.heeftOnopgeslagen(), false, 'na ongedaan maken niets meer onopgeslagen');
+  w5.plan(item, 'afwijzen');
+  await klok5.spoel(10_000);
+  assert.equal(w5.heeftOnopgeslagen(), false, 'na opslaan niets meer onopgeslagen');
 });
