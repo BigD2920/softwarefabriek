@@ -34,7 +34,7 @@ Eerst nagaan of ze gratis werken; pas daarna een rol geven.
 | Agent | Waar | Rol |
 |---|---|---|
 | Freebuff | losse app op de laptop, werkt via GitHub | Invaller en uitvoerder (`buffy`) |
-| Ollama + `qwen3.5:9b` | lokaal, laptop | Gratis, voor kleine teksten en privézaken die niet online mogen; server draaide niet op 30-12 |
+| Ollama + `qwen3.5:9b` | lokaal, laptop | Alleen uitzondering (laptop wordt warm, huis-pc lukt niet); niet inplannen. Zie [taakverdeling.md](taakverdeling.md) |
 | ChatGPT/Codex-app, Claude-app, Copilot-app, Gemini-app | laptop | Gesprekken met de eigenaar |
 | Google AI Studio, Gemini via school | online | Beeld en ontwerp (abonnement niet nagekeken) |
 | Perplexity | cloud, gekoppelde laptop | Manager; in Orchestrator niet geïnstalleerd |

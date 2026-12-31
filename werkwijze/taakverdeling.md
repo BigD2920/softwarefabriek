@@ -10,6 +10,8 @@ De managers (Claude en Perplexity) zijn het duurste en schaarste deel van de fab
 4. **Limiet in zicht:** geen nieuw werk, overdracht in de repo, de andere manager of de beste beschikbare uitvoerder neemt over.
 5. **Claude is volgens de eigenaar nog ongeveer 4 dagen weg (schatting).** Niets wacht op Claude; samenwerking met Claude pas als hij echt meedoet in een PR of issue.
 
+**Lokale AI is een mogelijkheid, geen standaardcapaciteit** (eigenaar, 30-12-2026). Plan nooit werk dat op Ollama moet draaien.
+
 ## 2. Routering per soort werk
 "Bewezen" betekent: getest in deze fabriek. Dat is voor **geen enkele** rij nog zo. De kolom "Waarom" geeft openbare benchmarks (december 2026), die zeggen iets over het model, niet over het abonnement of de instellingen van de eigenaar.
 
@@ -17,13 +19,13 @@ De managers (Claude en Perplexity) zijn het duurste en schaarste deel van de fab
 |---|---|---|---|
 | Moeilijke code, meerdere bestanden | Claude Code, Codex | Copilot CLI, Agy (Antigravity) | Terminal-Bench 4.1 (dec 2026): Copilot, Claude Code, Codex en Antigravity CLI aan de top |
 | Gewone codetaak met duidelijke "klaar als" | Kiro, Agy, Kilo Code | OpenHands, Goose, Qwen Code | Spreiden over aparte limieten |
-| Kleine fix, tekst, config | Kilo Code, Crush, Aider | Ollama (lokaal) | Goedkoop, kort |
+| Kleine fix, tekst, config | Kilo Code, Crush, Aider | Copilot CLI | Goedkoop, kort |
 | Nakijken | Een AI van een **andere familie** dan de bouwer (bv. Qwen of Kimi na Claude/OpenAI) | Continue | Regel uit `skills/manager/SKILL.md` |
 | Beelden, ontwerpen, mock-ups | Gemini (app of Google AI Studio) en ChatGPT | Copilot-app | Zie §2a |
 | Dia's, grafieken, documenten met beeld | Gemini | ChatGPT | Nano Banana 3 leidt hier volgens BenchLeader |
 | Zoeken en uitzoeken | Perplexity, Gemini | ChatGPT | |
-| Denktank, kritiek | Pi, Kimi, gratis modellen | Ollama | Goedkoop, andere blik |
-| Privézaken die niet online mogen | Ollama (lokaal, `qwen3.5:9b`) | geen | Blijft op de laptop |
+| Denktank, kritiek | Pi, Kimi, gratis modellen | ChatGPT | Goedkoop, andere blik |
+| Privézaken die niet online mogen | Ollama (lokaal), alleen als uitzondering | eigenaar zelf | Laptop wordt er erg warm van; huis-pc lukt waarschijnlijk niet |
 
 ### 2a. Is Gemini goed voor grafisch werk?
 Uitgezocht in plaats van aangenomen (bronnen 30-12-2026):
@@ -31,6 +33,10 @@ Uitgezocht in plaats van aangenomen (bronnen 30-12-2026):
 - Gemini wint wel bij **dia's, grafieken en documenten** en bij **mensen en anatomie** ([BenchLeader](https://www.benchleader.com/leaderboards/image-generation)).
 - Nano Banana 3 is volgens [The AI Rankings](https://theairankings.com/best-ai-image-generator/) **gratis in de Gemini-app**; GPT Image 2.6 zit ook in gratis ChatGPT.
 - **Conclusie:** Gemini is een goede, gratis keuze voor grafisch werk, vooral voor dia's, schema's en ontwerpen. Voor de mooiste losse beelden eerst ook ChatGPT proberen. Welke versie het schoolaccount geeft, is niet nagekeken.
+
+### 2b. Wat Orchestrator echt weet (laptop, 30-12-2026)
+- `ao agent default` toont maar 3 vaste modellen: agy = claude-opus-5-5-high, claude-code = claude-opus-5-6, codex = gpt-6-luna. Dat is **instelling**, niet getest.
+- `ao agent ls` toont alleen of een agent ingelogd lijkt, geen modellen. **Werkelijk getest: nog geen enkele.** Zie §4.
 
 ## 3. Een taak goed opdelen (taakkaart)
 Elke taak voor een uitvoerder bevat:

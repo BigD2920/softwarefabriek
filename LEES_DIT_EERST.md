@@ -9,6 +9,15 @@ Laatst bijgewerkt: 22-12-2026, door Claude, met akkoord van de eigenaar.
 
 ---
 
+## 0. Vaste wensen van de eigenaar (nooit opnieuw vragen)
+Dit is de enige plek voor zijn blijvende wensen; andere documenten verwijzen hierheen, herhalen niet.
+1. Managers plannen, verdelen en kijken na; uitvoeren doen andere AI's. Spaar je eigen limiet, geef op tijd over via de repo.
+2. Taak naar de AI die er goed in is: zie [werkwijze/taakverdeling.md](werkwijze/taakverdeling.md).
+3. Lokale AI (Ollama) alleen als uitzondering: laptop wordt warm, huis-pc lukt niet.
+4. Alles gratis; nieuwe betaalde diensten of installaties eerst vragen. Sollicitaties keurt hij zelf goed.
+5. Geen nieuwe losse documenten of dubbele regels: vul bestaande aan.
+6. Doel: deze aansturing draait later in Hey Lola. Zeg eerlijk wat al werkt en wat niet getest is.
+
 ## 1. Wat The Council is (in 4 zinnen)
 
 The Council is een Windows-desktopapp (Tauri 2, JavaScript met Vite en Rust; ook een Android-APK). In de app werken gratis AI-modellen samen als een raad.
