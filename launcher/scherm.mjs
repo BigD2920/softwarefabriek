@@ -1,4 +1,5 @@
 import { PRIVE_SLEUTEL, SLEUTEL, adresVan, alsTegels, gebruikt, leesPrive, leesStand, legePrive, legeStand, maakPriveApp, sorteer, tellerVan, testAdresVan, verhoogTeller, verplaatsVolgorde, verwijderPrive, voegPriveToe, voegWachtPunt, veiligAdres, wachtpuntenVan } from "./kern.mjs";
+import { maakKader } from "./kader.mjs";
 
 const $ = (id) => document.getElementById(id);
 let stand = legeStand();
@@ -308,6 +309,53 @@ function verplaats(app, richting) {
   bewaar({ ...stand, volgorde: volg });
   teken();
 }
+
+// Elke app opent in een afgeschermd kader (#473): sandboxed iframe met de veilige brug.
+const kader = maakKader({
+  doc: document,
+  windowObj: window,
+  plek: $("kaderplek"),
+  opTeller: (id, getal) => bewaar({ ...stand, tellers: { ...stand.tellers, [id]: getal } }),
+  opThema: () => (typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches ? "licht" : "donker"),
+  opTerugNaar: () => terugNaarApps(),
+});
+
+function toonKader(app, adres, test) {
+  if (!kader.open(app, adres, { test })) return false;
+  $("kadernaam").textContent = app.naam || "App";
+  const hoofd = document.querySelector("main");
+  if (hoofd) hoofd.hidden = true;
+  $("kader").hidden = false;
+  return true;
+}
+
+function verbergKader() {
+  kader.sluit();
+  $("kader").hidden = true;
+  const hoofd = document.querySelector("main");
+  if (hoofd) hoofd.hidden = false;
+  teken();
+}
+
+function terugNaarApps() {
+  if (history.state && history.state.gsm === "app" && typeof history.back === "function") history.back();
+  else verbergKader();
+}
+
+// De gsm-laag (gsm.mjs) geeft elke app die opent hier door. Zonder kader opent ze in een nieuw tabblad.
+window.sfOpenApp = ({ adres, app, test } = {}) => {
+  if (typeof adres !== "string" || !adres) return false;
+  let a = app;
+  if (!a) {
+    const p = prive.apps.find((x) => x.adres === adres);
+    a = p ? { id: p.id, naam: p.naam } : { id: "app", naam: "App" };
+  }
+  return toonKader(a, adres, Boolean(test));
+};
+$("kaderterug").onclick = () => terugNaarApps();
+window.addEventListener("popstate", () => {
+  if (kader.isOpen()) verbergKader();
+});
 
 try {
   const res = await fetch("../apps/overzicht.json", { cache: "no-cache" });
