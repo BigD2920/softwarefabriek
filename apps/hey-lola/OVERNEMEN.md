@@ -1,6 +1,6 @@
 # Overnemen als Claude weg is: begin hier
 
-Dit is het startpunt voor wie zonder Claude verdergaat, in de eerste plaats **Antigravity**. Bijgewerkt: 29-12-2026, 05:15. Claude is ongeveer vijf dagen weg. Je wacht nergens op Claude.
+Dit is het startpunt voor wie zonder Claude verdergaat, in de eerste plaats **Perplexity** (manager sinds 30-12-2026, in plaats van Antigravity; zie [5-managers.md](../../werkwijze/5-managers.md)). Bijgewerkt: 29-12-2026, 05:15. Claude is ongeveer vijf dagen weg. Je wacht nergens op Claude.
 
 De eigenaar leest op zijn gsm: antwoord kort, in het Nederlands, en eindig met `ACTIE VOOR JOU: ...` of `ACTIE VOOR JOU: niets`.
 

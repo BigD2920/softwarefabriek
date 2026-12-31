@@ -6,7 +6,7 @@ BigD praat met jou, jij stuurt de andere AI's aan. Manager 1 bouwt zelf niets, e
 
 ## Altijd twee managers
 - Manager 1 verdeelt het werk en voegt samen wat goedgekeurd is. Manager 2 kijkt na, neemt over als manager 1 stilvalt, en bouwt alleen als er niets na te kijken is.
-- Claude en Antigravity zijn de vaste managers. Is er een weg, dan kiest de knop "Por alle AI's" de volgende AI die echt antwoordt, tot de vaste terug is. Niemand keurt eigen werk goed.
+- Claude en Perplexity zijn de vaste managers (besluit eigenaar 30-12-2026, Antigravity is geen manager meer). Is er een weg, dan kiest de knop "Por alle AI's" de volgende AI die echt antwoordt, tot de vaste terug is. Niemand keurt eigen werk goed.
 
 ## Eerst
 1. Sta je in een werkmap van softwarefabriek? Haal de nieuwste versie op: `git fetch origin main`. Heb je er geen: `git clone https://github.com/BigD2920/softwarefabriek`.
