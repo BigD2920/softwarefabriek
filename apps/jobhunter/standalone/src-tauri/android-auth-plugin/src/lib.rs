@@ -1,6 +1,7 @@
 //! Private Android-native Google authorization bridge.
 //! The grant is for a trusted Rust caller only, not a Tauri IPC return value.
 use serde::Deserialize;
+use zeroize::Zeroize;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -8,6 +9,8 @@ pub struct AuthorizationGrant {
     pub access_token: String,
     pub granted_scopes: Vec<String>,
 }
+
+impl Drop for AuthorizationGrant { fn drop(&mut self) { self.access_token.zeroize(); } }
 
 // No underlying platform/Google errors are propagated to caller/UI.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -51,7 +54,7 @@ mod android {
             .try_state::<AndroidAuthorization<R>>()
             .ok_or(AuthorizationError::Unavailable)?;
         state
-            .0
+            .inner().0
             .run_mobile_plugin_with_webview_async(webview, "authorize", ())
             .await
             .map_err(|_| AuthorizationError::AuthorizationFailed)
