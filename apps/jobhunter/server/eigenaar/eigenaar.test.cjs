@@ -14,25 +14,31 @@ function bundle() {
     logica: read('../../kaarten/logica.js'), scherm: read('../../kaarten/kaarten.js'), client: read('./client.js'),
   });
 }
-function context({ toegang = true, configFout = false, noodstop = 'NEE', kapot = false, kopFout = false, uitvoerder = true } = {}) {
+function context({ toegang = true, configFout = false, noodstop = 'NEE', kapot = false, kopFout = false, uitvoerder = true, datumTest = false } = {}) {
   const eigenaar = 'eigenaar@example.invalid';
   const props = {
     OWNER_EMAIL:eigenaar, SPREADSHEET_ID:'voorbeeld-id', NOODSTOP_CEL:'Stop!B1',
     NOODSTOP_UIT_WAARDE:'NEE', BLAD_GOEDKEUREN:'Goed', BLAD_SOLLICITATIES:'Sol', BLAD_LOGBOEK:'Log',
     KOLOMMEN:JSON.stringify({
-      goedkeuren:{goedkeuring:'Ja',afwijzing:'Nee',id:'Nr',bedrijf:'Bedrijf',soort:'Soort',verstuurd_op:'Verstuurd',functie:'Rol'},
+      goedkeuren:{goedkeuring:'Ja',afwijzing:'Nee',id:'Nr',bedrijf:'Bedrijf',soort:'Soort',verstuurd_op:'Verstuurd',functie:'Rol',deadline:'Deadline',loon_van:'Loon min',loon_tot:'Loon max',score:'Score',reistijd_min:'Reistijd'},
       sollicitaties:{id:'Nr',bedrijf:'Bedrijf',status:'Status'},
       logboek:{tijdstip:'Tijd',wie:'Wie',actie:'Actie',details:'Details',resultaat:'Resultaat'},
     }),
   };
   if (configFout) delete props.SPREADSHEET_ID;
   const data = [
-    {values:[['Ja','Nee','Nr','Bedrijf','Soort','Verstuurd','Rol'],['FALSE','FALSE','101','Voorbeeld BV','Sollicitatie','','Testfunctie']]},
+    {values:[['Ja','Nee','Nr','Bedrijf','Soort','Verstuurd','Rol','Deadline','Loon min','Loon max','Score','Reistijd'],[false,false,'101','Voorbeeld BV','Sollicitatie','','Testfunctie','','','','','']]},
     {values:[['Nr','Bedrijf','Status'],['101','Voorbeeld BV','Concept – wacht op OK']]},
     {values:[['Tijd','Wie','Actie','Details','Resultaat']]},
     {values:[[noodstop]]},
   ];
   if (kopFout) data[0].values[0][0] = 'Verkeerd';
+  if (datumTest) {
+    const serial = (ms) => (ms - Date.UTC(1899,11,30))/86400000;
+    data[0].values[1] = [false,false,101,'Voorbeeld BV','Sollicitatie',serial(Date.UTC(2026,11,31,13,15,30)),'Testfunctie',serial(Date.UTC(2027,0,15)),1234.5,2345.67,4,36];
+    data[0].values.push([true,false,102,'Test BV','Sollicitatie','','Testfunctie 2',serial(Date.UTC(2027,0,16,23,59,59)),3456.7,4567.89,5,50]);
+    data[1].values.push(['102','Test BV','Concept – wacht op OK']);
+  }
   let leesPogingen=0;
   const sandbox = vm.createContext({
     PropertiesService:{getScriptProperties:()=>({getProperties:()=>props})},
@@ -41,12 +47,13 @@ function context({ toegang = true, configFout = false, noodstop = 'NEE', kapot =
       leesPogingen++;
       assert.equal(id,'voorbeeld-id');
       assert.equal(opts.ranges.length,4);
-      assert.equal(opts.ranges[2],"'Log'!A1:AZ1");
-      assert.equal(opts.valueRenderOption,'FORMATTED_VALUE');
+      assert.deepEqual(Array.from(opts.ranges),["'Goed'","'Sol'","'Log'!1:1","Stop!B1"]);
+      assert.equal(opts.valueRenderOption,'UNFORMATTED_VALUE');
+      assert.equal(opts.dateTimeRenderOption,'SERIAL_NUMBER');
       if (kapot) throw new Error('technisch detail');
       return {valueRanges:data};
     }}}},
-    HtmlService:{createHtmlOutput:s=>({inhoud:s}),createHtmlOutputFromFile:s=>({bestand:s,setTitle(){return this;}})},
+    HtmlService:{createHtmlOutput:s=>({inhoud:s}),createHtmlOutputFromFile:s=>({bestand:s,setTitle(){return this;},addMetaTag(naam,waarde){this.meta={naam,waarde};return this;}})},
   });
   vm.runInContext(read('../logica.js'),sandbox);
   vm.runInContext(read('./Code.gs'),sandbox);
@@ -75,7 +82,10 @@ test('blanco of andere gebruiker ziet niets, doet geen Sheets-aanroep',()=>{
 
 test('eigenaar gebruikt echte lijstcontract alleen-lezen, zonder schrijf-RPC',()=>{
   const {sandbox,reads}=context();
-  assert.equal(sandbox.doGet().bestand,'JobHunter');
+  const html=sandbox.doGet();
+  assert.equal(html.bestand,'JobHunter');
+  assert.equal(html.meta.naam,'viewport');
+  assert.equal(html.meta.waarde,'width=device-width,initial-scale=1,viewport-fit=cover');
   assert.equal(reads(),0);
   const r=sandbox.jhLijstVoorEigenaar();
   assert.equal(r.ok,true);
@@ -90,6 +100,27 @@ test('eigenaar gebruikt echte lijstcontract alleen-lezen, zonder schrijf-RPC',()
   // Apps Script maakt uitsluitend top-level functies zonder underscore beschikbaar.
   const exposed=Object.keys(sandbox).filter(k=>typeof sandbox[k]==='function' && !k.endsWith('_')).sort();
   assert.deepEqual(exposed,['doGet','jhLijstVoorEigenaar']);
+});
+
+test('raw Google-serials normaliseren alleen gemapte datumvelden; loon/score/OV blijven numeriek en boolean werkt',()=>{
+  const {sandbox}=context({datumTest:true});
+  const lijst=sandbox.jhLijstVoorEigenaar();
+  assert.equal(lijst.ok,true);
+  const [a,b]=lijst.items;
+  assert.equal(a.id,'101');
+  assert.equal(a.status,'verstuurd');
+  assert.equal(a.deadline,'2027-01-15');
+  assert.equal(a.loon_van,1234.5);
+  assert.equal(a.loon_tot,2345.67);
+  assert.equal(a.score,4);
+  assert.equal(a.reistijd_min,36);
+  assert.equal(b.id,'102');
+  assert.equal(b.status,'goedgekeurd');
+  assert.equal(b.deadline,'2027-01-16 23:59:59');
+  assert.equal(b.loon_van,3456.7);
+  assert.equal(sandbox.eigenaarSerialDatum_((Date.UTC(2026,11,31,13,15,30)-Date.UTC(1899,11,30))/86400000),'2026-12-31 13:15:30');
+  assert.equal(sandbox.eigenaarSerialDatum_('CONCEPT KLAAR'),'CONCEPT KLAAR');
+  assert.equal(sandbox.eigenaarSerialDatum_(true),true);
 });
 
 test('noodstop en fouten worden geweigerd of alleen-lezen zonder technische gegevens',()=>{
