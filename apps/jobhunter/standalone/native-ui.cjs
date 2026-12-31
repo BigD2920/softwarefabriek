@@ -25,8 +25,8 @@ function nativeUI(win,doc){
     if(typeof invoke!=='function'){setStatus('Niet gekoppeld · geen echte gegevens');return {ok:false,code:'CONFIG'};}
     try{
       const data=await invoke('lees_vacatures');
-      if(data?.ok===true&&data.alleen_lezen===true&&Array.isArray(data.items)){
-        setStatus('Privé · Alleen lezen · Echte gesynchroniseerde tracker');
+      if(data?.ok===true&&data.alleen_lezen===true&&Array.isArray(data.items)&&typeof data.noodstop==='boolean'&&[5,10,100].includes(data.score_max)){
+        setStatus('Privé · Alleen lezen · Tracker gelezen');
         return data;
       }
     }catch{}
