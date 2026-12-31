@@ -147,7 +147,7 @@ function nativeUI(win,doc,flow=reviewFlow()){
     status.textContent=step[0];actions.append(status);
     if(step[1]){
       const b=doc.createElement('button');b.type='button';b.textContent=step[1];b.id='jn-review-step';
-      b.onclick=()=>{if(tab!=='brief'||openKey!==key||!review.advance(step[2],current,item,key))return;toonMail(item,true);};
+      b.onclick=()=>{if(!b.isConnected||tab!=='brief'||openKey!==key||!review.advance(step[2],current,item,key))return;toonMail(item,true);};
       actions.append(b);if(focusNext)b.focus();
     }else if(focusNext){status.tabIndex=-1;status.focus();}
   }
@@ -162,7 +162,7 @@ function nativeUI(win,doc,flow=reviewFlow()){
         const label=doc.createElement('span');label.textContent='DEMO afgewezen · '+saved.reason+(saved.note?' · '+saved.note:'');panel.append(label);
         const remaining=saved.until-Date.now();
         if(remaining>0){
-          const undo=doc.createElement('button');undo.type='button';undo.textContent='Ongedaan maken';undo.onclick=e=>{e.stopPropagation();if(review.undo(item,key,Date.now())){render();}};panel.append(undo);
+          const undo=doc.createElement('button');undo.type='button';undo.textContent='Ongedaan maken';undo.onclick=e=>{e.stopPropagation();if(undo.isConnected&&card.isConnected&&review.undo(item,key,saved,Date.now())){render();}};panel.append(undo);
           win.setTimeout(()=>{if(undo.isConnected)undo.remove();},remaining);
         }
         return;
@@ -170,7 +170,7 @@ function nativeUI(win,doc,flow=reviewFlow()){
       const open=doc.createElement('button');open.type='button';open.className='jn-reject-open';open.textContent='Afwijzen';open.setAttribute('aria-label','Afwijzen (demo): '+(item.titel||'vacature'));open.setAttribute('aria-expanded','false');
       panel.append(open);
       open.onclick=e=>{
-        e.stopPropagation();if(open.getAttribute('aria-expanded')==='true'){show();panel.querySelector('button')?.focus();return;}
+        e.stopPropagation();if(!open.isConnected||!card.isConnected)return;if(open.getAttribute('aria-expanded')==='true'){show();panel.querySelector('button')?.focus();return;}
         open.setAttribute('aria-expanded','true');
         const choices=doc.createElement('div');choices.className='jn-reject-choices';choices.setAttribute('role','group');choices.setAttribute('aria-label','Reden afwijzing');
         let reason=null;
@@ -181,7 +181,7 @@ function nativeUI(win,doc,flow=reviewFlow()){
           const b=doc.createElement('button');b.type='button';b.textContent=value;b.setAttribute('aria-pressed','false');
           b.onclick=e=>{e.stopPropagation();reason=value;for(const c of choices.children)c.setAttribute('aria-pressed',String(c===b));update();};choices.append(b);
         }
-        note.oninput=update;confirm.onclick=e=>{e.stopPropagation();if(!card.isConnected||confirm.disabled)return;if(review.reject(item,key,expected,reason,note.value,Date.now())){render();get('jn-feedback').textContent='DEMO: Afwijzing gesimuleerd. Niets opgeslagen.';}};
+        note.oninput=update;confirm.onclick=e=>{e.stopPropagation();if(!card.isConnected||!confirm.isConnected||confirm.disabled)return;if(review.reject(item,key,expected,reason,note.value,Date.now())){render();get('jn-feedback').textContent='DEMO: Afwijzing gesimuleerd. Niets opgeslagen.';}};
         panel.append(choices,note,confirm);choices.querySelector('button')?.focus();
       };
     }

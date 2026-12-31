@@ -42,7 +42,7 @@ function reviewFlow(){
     function reject(item,key,expectedVersion,reason,note,now){
       const version=stamp(item,key,demo);
       if(demo!==true||typeof item?.id!=='string'||!item.id.startsWith('demo-')||!version||version!==expectedVersion||rejected.has(key)||!reasons.includes(reason)||typeof note!=='string'||note.length>240||!Number.isFinite(now)||(reason==='Anders'&&!note.trim()))return false;
-      rejected.set(key,{version,reason,note,until:now+10000});
+      rejected.set(key,{version,reason,note,until:now+10000,generation:++serial});
       if(current?.key===key)close();return true;
     }
     function rejectedInfo(item,key){
@@ -51,9 +51,9 @@ function reviewFlow(){
       if(r.version!==stamp(item,key,demo)){rejected.delete(key);return null;}
       return {...r};
     }
-    function undo(item,key,now){
+    function undo(item,key,expected,now){
       const r=rejectedInfo(item,key);
-      if(demo!==true||!r||!Number.isFinite(now)||now<r.until-10000||now>=r.until)return false;
+      if(demo!==true||!r||!expected||r.generation!==expected.generation||r.version!==expected.version||!Number.isFinite(now)||now<r.until-10000||now>=r.until)return false;
       rejected.delete(key);return true;
     }
     return {open,close,state,advance,reject,rejectedInfo,undo,stamp:(item,key)=>stamp(item,key,demo)};

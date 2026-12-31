@@ -38,10 +38,12 @@ test('reject reason is deliberate and bounded; local exact card undo within 10 s
  assert.equal(demo.reject(item,k,v,'Anders',' ',0),false);
  assert.equal(demo.reject(item,k,v,'Te ver','x'.repeat(241),0),false);
  assert.equal(demo.reject(item,k,v,'Anders','eigen tekst',0),true);
- assert.equal(demo.state(),null);assert.equal(demo.rejectedInfo(item,k).note,'eigen tekst');
- assert.equal(demo.advance('read',s,item,k),false);assert.equal(demo.undo(item,k,10000),false);
- assert.equal(demo.undo(item,k,9999),true);assert.equal(demo.rejectedInfo(item,k),null);
- assert.equal(demo.reject(item,k,v,'Loon te laag','',20000),true);
- assert.equal(demo.undo(item,'different',20001),false);assert.equal(demo.undo(item,k,19999),false);
- assert.equal(demo.undo(item,k,30000),false);
+ assert.equal(demo.state(),null);const old=demo.rejectedInfo(item,k);assert.equal(old.note,'eigen tekst');
+ assert.equal(demo.advance('read',s,item,k),false);assert.equal(demo.undo(item,k,old,10000),false);
+ assert.equal(demo.undo(item,k,old,9999),true);assert.equal(demo.rejectedInfo(item,k),null);
+ assert.equal(demo.reject(item,k,v,'Loon te laag','',10000),true);const current=demo.rejectedInfo(item,k);
+ assert.equal(demo.undo(item,k,old,10001),false);assert.equal(demo.undo(item,k,current,10001),true);
+ assert.equal(demo.reject(item,k,v,'Te ver','',20000),true);const newer=demo.rejectedInfo(item,k);
+ assert.equal(demo.undo(item,'different',newer,20001),false);assert.equal(demo.undo(item,k,newer,19999),false);
+ assert.equal(demo.undo(item,k,newer,30000),false);
 });
