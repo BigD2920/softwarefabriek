@@ -34,6 +34,14 @@ jobs:
           npm run build
           npm test
           node --test ../server/eigenaar/eigenaar.test.cjs
+      - name: Resolve native dependency graph for follow-up lock
+        run: cargo metadata --manifest-path src-tauri/Cargo.toml --format-version 1 > $null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jobhunter-followup-cargo-lock
+          path: apps/jobhunter/standalone/src-tauri/Cargo.lock
+          if-no-files-found: error
+          retention-days: 14
       - name: Real local Chromium UI smoke (synthetic only)
         shell: pwsh
         run: |
@@ -41,7 +49,14 @@ jobs:
           $chrome = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $chrome) { throw 'Installed Chromium/Chrome not found' }
           $env:CHROMIUM_PATH = $chrome
+          $env:NATIVE_SCREENSHOTS_DIR = 'test-screenshots'
           node test/native.browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jobhunter-visual-preview-screens
+          path: apps/jobhunter/standalone/test-screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
       - name: Generate project icon
         run: npm run tauri -- icon ../app/icon.svg
       - name: Native boundary tests (no credentials or network)
