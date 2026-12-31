@@ -12,6 +12,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { existsSync, writeFileSync } from 'node:fs';
 import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud } from './kringloop.mjs';
+import { LOLA_OVERLOOP_DREMPEL } from './overloop.mjs';
 const REPO = 'BigD2920/softwarefabriek', LOLA = 'BigD2920/HeyLola';
 const LOLA_URL = `https://github.com/${LOLA}.git`;
 const START = 357; // Het issue met de vaste volgorde van BigD. Wijzig de volgorde daar, niet hier.
@@ -152,6 +153,9 @@ const eerst = voorrang(naam, bezet, !licht);
 if (eerst) { console.log(eerst); process.exit(0); }
 const isVrij = t => !bezet.has(`refs/claims/${t}`) && !over.has(String(t));
 const lola = (await lolaTaken()).filter(x => isVrij(x.t));
+if (lola.length < LOLA_OVERLOOP_DREMPEL) {
+  console.error(`Overloop actief (#594): Hey Lola heeft nog ${lola.length} vrije taak (< ${LOLA_OVERLOOP_DREMPEL}); vrije AI's stromen door naar de overige projecten.`);
+}
 for (const { t, wat } of licht ? lichtEerst(lola, x => x.t) : lola) if (claim(t, naam)) {
   try { zetLolaKlaar(naam, t); } catch (e) { wis(t); throw e; }
   console.log(`TAAK ${t} (Hey Lola): ${wat}
