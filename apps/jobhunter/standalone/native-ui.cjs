@@ -118,23 +118,23 @@ function nativeUI(win,doc){
     setTab(tab);if(focus)get('k-detail-titel').focus({preventScroll:true});
   }
   async function authStatus(){
-    const invoke=api(),note=get('jn-auth-status'),start=get('jn-auth-start'),logout=get('jn-auth-logout');
+    const invoke=api(),note=get('jn-auth-status'),start=get('jn-auth-start'),resume=get('jn-auth-resume'),logout=get('jn-auth-logout');
     if(demo||typeof invoke!=='function'){
-      authConfigured=false;start.disabled=true;logout.disabled=true;
+      authConfigured=false;start.disabled=true;resume.hidden=true;resume.disabled=true;logout.disabled=true;
       note.textContent=demo?'Sluit de fictieve demo voor echte aanmelding.':'Native aanmeldconfig nog niet beschikbaar.';
       get('jn-remember-label').hidden=true;return;
     }
     try{
       const a=await invoke('native_auth_status');authConfigured=a?.configured===true;
       get('jn-remember-label').hidden=!authConfigured||a?.remember_supported!==true;
-      start.disabled=!authConfigured||authBusy;logout.disabled=authBusy||!(a?.remember_supported===true||a?.authorized===true);
-      note.textContent=!authConfigured?'Private native OAuth-clientregistratie/config ontbreekt.':a?.authorized===true?(a.remembered?'Aangemeld · machtiging veilig onthouden.':'Aangemeld · alleen huidige sessie.'):'Gereed om met Google aan te melden.';
+      start.disabled=!authConfigured||authBusy;resume.hidden=a?.remember_supported!==true;resume.disabled=authBusy||a?.can_resume!==true||a?.authorized===true||a?.cleanup_failed===true;logout.disabled=authBusy||!(a?.remember_supported===true||a?.authorized===true);
+      note.textContent=a?.cleanup_failed===true?'Opgeslagen machtiging kon niet veilig worden gewist; hervatten uitgeschakeld.':!authConfigured?'Private native OAuth-clientregistratie/config ontbreekt.':a?.authorized===true?(a.remembered?'Aangemeld · machtiging veilig onthouden.':'Aangemeld · alleen huidige sessie.'):'Gereed om met Google aan te melden.';
     }catch{authConfigured=false;start.disabled=true;logout.disabled=true;note.textContent='Native aanmeldconfig nog niet beschikbaar.';}
   }
   async function authStart(){
     if(demo||authBusy||!authConfigured)return;
     const invoke=api();if(typeof invoke!=='function')return;
-    authBusy=true;get('jn-auth-start').disabled=true;get('jn-auth-logout').disabled=true;
+    authBusy=true;get('jn-auth-start').disabled=true;get('jn-auth-resume').disabled=true;get('jn-auth-logout').disabled=true;
     get('jn-auth-status').textContent='Volg de Google-aanmelding buiten deze app.';
     let success=false;
     try{
@@ -145,6 +145,18 @@ function nativeUI(win,doc){
         LOCAL_CREDENTIAL_ERASE_FAILED:'Opgeslagen machtiging kon niet veilig worden gewist.',
       })[r?.code]||'Aanmelding niet voltooid; niets gekoppeld.';
     }catch{get('jn-auth-status').textContent='Aanmelding niet voltooid; niets gekoppeld.';}
+    finally{authBusy=false;get('jn-auth-start').disabled=!authConfigured;get('jn-auth-logout').disabled=false;if(success)await authStatus();get('k-ververs-btn').click();}
+  }
+  async function authResume(){
+    if(demo||authBusy||!authConfigured||get('jn-auth-resume').disabled)return;
+    const invoke=api();if(typeof invoke!=='function')return;
+    authBusy=true;get('jn-auth-start').disabled=true;get('jn-auth-resume').disabled=true;get('jn-auth-logout').disabled=true;
+    let success=false;
+    try{
+      const r=await invoke('native_auth_resume');
+      if(r?.ok===true){success=true;return;}
+      get('jn-auth-status').textContent=r?.code==='LOCAL_CREDENTIAL_ERASE_FAILED'?'Opgeslagen machtiging kon niet veilig worden gewist.':'Hervatten mislukt; meld opnieuw aan.';
+    }catch{get('jn-auth-status').textContent='Hervatten mislukt; meld opnieuw aan.';}
     finally{authBusy=false;get('jn-auth-start').disabled=!authConfigured;get('jn-auth-logout').disabled=false;if(success)await authStatus();get('k-ververs-btn').click();}
   }
   async function authLogout(){
@@ -164,7 +176,7 @@ function nativeUI(win,doc){
     for(const id of ['jobs','favorites','compare','history','settings'])get('jh-nav-'+id).onclick=()=>show(id);
     get('jn-settings-gear').onclick=()=>{show('settings');void authStatus();};
     get('jh-nav-settings').onclick=()=>{show('settings');void authStatus();};
-    get('jn-auth-start').onclick=()=>void authStart();get('jn-auth-logout').onclick=()=>void authLogout();
+    get('jn-auth-start').onclick=()=>void authStart();get('jn-auth-resume').onclick=()=>void authResume();get('jn-auth-logout').onclick=()=>void authLogout();
     for(const id of ['brief','data']){
       const b=get('jn-tab-'+id);b.onclick=()=>setTab(id);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'brief':e.key==='End'?'data':id==='brief'?'data':'brief';setTab(next);get('jn-tab-'+next).focus();}};
     }
