@@ -11,7 +11,7 @@ import { leesIndex, leesKandidaat, controleerReferentieBytes, LIMIET } from "../
 const HASH = bytes => createHash("sha256").update(bytes).digest("hex");
 const repo = await realpath(resolve(fileURLToPath(new URL("../../",import.meta.url))));
 const corpus = app => join(repo,"docs","design","templates",app);
-const failed = e => e instanceof AssetregisterFout && e.message === "Ontwerpbestanden niet beschikbaar.";
+const failed = code => e => e instanceof AssetregisterFout && e.code === code && e.message === "Ontwerpbestanden niet beschikbaar.";
 const make = (app, projectRoot=repo, catalogusPad) => maakKandidaatAssetregister({projectRoot,appId:app,...(catalogusPad?{catalogusPad}:{})});
 async function temporary(t, fn) {
   const parent=await mkdtemp(join(tmpdir(),"kandidaatregister-"));
@@ -70,35 +70,35 @@ test("invalid or untrusted server config rejected before any filesystem discover
  for(const bad of [{},{projectRoot:repo,appId:"../../x"},{projectRoot:repo,appId:"constructor"},{projectRoot:repo,appId:"__proto__"},
    {projectRoot:"relative",appId:"jobhunter"},{projectRoot:repo,appId:"jobhunter",catalogusPad:"../catalogus"},
    {projectRoot:repo,appId:"jobhunter",catalogusPad:"https://x"},{projectRoot:repo,appId:"jobhunter",catalogusPad:"docs/%63atalogus"},
-   {projectRoot:repo,appId:"jobhunter",requestPath:"/x"}]) await assert.rejects(maakKandidaatAssetregister(bad),failed);
+   {projectRoot:repo,appId:"jobhunter",requestPath:"/x"}]) await assert.rejects(maakKandidaatAssetregister(bad),failed("CONFIG"));
 });
 test("missing, modified or oversized candidate index fail closed",async t=>temporary(t,async root=>{
  const name=KANDIDAAT_PINS.jobhunter.indexName;
- await assert.rejects(make("jobhunter",root,"catalogus"),failed);
+ await assert.rejects(make("jobhunter",root,"catalogus"),failed("BESTAND"));
  await mkdir(join(root,"catalogus"));
  await writeFile(join(root,"catalogus",name),'{"schemaVersion":1,"appId":"jobhunter","entries":[]}');
- await assert.rejects(make("jobhunter",root,"catalogus"),failed);
+ await assert.rejects(make("jobhunter",root,"catalogus"),failed("INTEGRITEIT"));
  await writeFile(join(root,"catalogus",name),Buffer.alloc(LIMIET.json+1,32));
- await assert.rejects(make("jobhunter",root,"catalogus"),failed);
+ await assert.rejects(make("jobhunter",root,"catalogus"),failed("GROOTTE"));
 }));
 test("exact index does not admit missing, altered or selected manifest and tampered PNG",async t=>temporary(t,async root=>{
  const [id]=KANDIDAAT_PINS.jobhunter.rows[0], index=KANDIDAAT_PINS.jobhunter.indexName, manifest=id+"/v1/manifest.json", png=id+"/v1/reference.png";
  await copy(root,"jobhunter",index);
- await assert.rejects(make("jobhunter",root,"catalogus"),failed);
+ await assert.rejects(make("jobhunter",root,"catalogus"),failed("BESTAND"));
  const mp=await copy(root,"jobhunter",manifest);
  const m=JSON.parse(await readFile(mp,"utf8"));m.selectionStatus="selected-reference";await writeFile(mp,JSON.stringify(m));
- await assert.rejects(make("jobhunter",root,"catalogus"),failed);
+ await assert.rejects(make("jobhunter",root,"catalogus"),failed("INTEGRITEIT"));
  await copy(root,"jobhunter",manifest);
  const pp=await copy(root,"jobhunter",png);const bytes=await readFile(pp);bytes[bytes.length-1]^=1;await writeFile(pp,bytes);
- await assert.rejects(make("jobhunter",root,"catalogus"),failed);
+ await assert.rejects(make("jobhunter",root,"catalogus"),failed("INTEGRITEIT"));
 }));
 test("candidate index hardlinks and symlink aliases rejected",async t=>temporary(t,async root=>{
  const name=KANDIDAAT_PINS.jobhunter.indexName;
  await mkdir(join(root,"catalogus"));
  const outside=join(root,"copy.json");await copyFile(join(corpus("jobhunter"),name),outside);
  const target=join(root,"catalogus",name);
- await link(outside,target);await assert.rejects(make("jobhunter",root,"catalogus"),failed);
+ await link(outside,target);await assert.rejects(make("jobhunter",root,"catalogus"),failed("PAD"));
  await rm(target);
  try{await symlink(outside,target,"file");}catch(e){if(["EPERM","EACCES","ENOSYS"].includes(e.code)){t.diagnostic("Symlink creation unavailable on this platform; hardlink checked.");return;}throw e;}
- await assert.rejects(make("jobhunter",root,"catalogus"),failed);
+ await assert.rejects(make("jobhunter",root,"catalogus"),failed("PAD"));
 }));
