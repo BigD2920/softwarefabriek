@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "entries": [
+    {
+      "candidateId": "r01-04-folio",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-04-folio/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r01-05-terminal",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-05-terminal/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r01-07-nordic",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-07-nordic/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r01-08-focus",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-08-focus/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r01-09-zine",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-09-zine/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r01-11-scandinavian",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-11-scandinavian/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r01-14-lolas-studio",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-14-lolas-studio/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r01-15-signal",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-15-signal/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    },
+    {
+      "candidateId": "r01-17-lolas-lounge",
+      "roundId": "ronde-01",
+      "version": 1,
+      "manifest": "r01-17-lolas-lounge/v1/manifest.json",
+      "selectionStatus": "selected-reference"
+    }
+  ]
+}
