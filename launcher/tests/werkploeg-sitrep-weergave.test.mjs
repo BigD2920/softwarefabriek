@@ -29,3 +29,13 @@ test("unavailable source displays no invented records or score",()=>{
  assert.match(root.textContent,/Geen scores of reviews verzonnen/);assert.match(root.textContent,/Peer-score N\/B/);assert.match(root.textContent,/Geen gevalideerde SITREP-gegevens/);
  assert.doesNotMatch(root.textContent,/Historische SITREP-vermelding/);
 });
+
+test("optional device section shows historical counts and no live availability claim",()=>{
+ const doc=new Doc(),root=doc.createElement("div");
+ const device=(id,label)=>({id,label,installedCommands:["tool-a"],registeredSessions:{total:1,rows:[{worker:"Synthetic",state:"working",count:1}]},availableVerified:0,availability:"unknown",source:"Synthetic metadata"});
+ const inventory={version:1,kind:"historical-observation",observedAt:"2026-12-31T20:15:00Z",timePrecision:"minute-approximate",source:"Synthetic",notice:"Historical",devices:[device("laptop","Laptop"),device("desktop","Vaste pc")]};
+ monteerSitrep(root,{snapshot:snap,inventory,now:()=>Date.parse("2026-12-31T20:30:00Z")});
+ assert.match(root.textContent,/Toestelobservaties/);assert.match(root.textContent,/Laatst waargenomen: ongeveer 2026-12-31T20:15:00Z/);
+ assert.match(root.textContent,/1 geïnstalleerde commando's · 1 geregistreerde sessies/);
+ assert.match(root.textContent,/geen live heartbeat/);assert.match(root.textContent,/Actueel beschikbaar: onbekend/);assert.match(root.textContent,/toen geregistreerd: working/);
+});
