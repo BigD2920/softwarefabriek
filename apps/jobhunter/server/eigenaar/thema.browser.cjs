@@ -23,8 +23,8 @@ const html=bundel({html:read('../../kaarten/kaarten.html'),css:read('../../kaart
       let success;
       const runner={withSuccessHandler(fn){success=fn;return runner;},withFailureHandler(){return runner;},jhLijstVoorEigenaar(){
         success({ok:true,alleen_lezen:true,score_max:5,items:[
-          {id:'sample1',titel:'Voorbeeldcoördinator',bedrijf:'Fictief BV',status:'concept_wacht',score:4,reistijd_min:25,loon_van:3000,deadline:'Fictieve status · deadline 2027-01-11',brief:'Fictief testconcept'},
-          {id:'sample3',titel:'Fictieve planner',bedrijf:'Fictief Noord',gemeente:'Schoten',status:'concept_wacht',score:5,reistijd_min:15,loon_van:3200,deadline:'Fictieve status · deadline 2027-01-16'},
+          {id:'sample1',titel:'Voorbeeldcoördinator',bedrijf:'Fictief BV',status:'concept_wacht',score:4,reistijd_min:25,loon_van:3000,deadline:'FORMULIER: fictieve route · deadline 2027-01-11',brief:'Fictief testconcept'},
+          {id:'sample3',titel:'Fictieve planner',bedrijf:'Fictief Noord',gemeente:'Schoten',status:'concept_wacht',score:5,reistijd_min:15,loon_van:3200,deadline:'FORMULIER: fictieve route · deadline 2027-01-16'},
           {id:'sample4',titel:'Fictieve testrol',bedrijf:'Fictief Zuid',gemeente:'Antwerpen',status:'concept_wacht',score:3},
           {id:'sample2',titel:'Voorbeeld vroeger',bedrijf:'Fictief BV',status:'vervallen',score:3},
         ]});
