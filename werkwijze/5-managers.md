@@ -4,12 +4,14 @@ De Softwarefabriek heeft **twee gelijkwaardige managementstoelen**. [Manager-sta
 
 ## Actuele eigenaarsbeslissing — 31-12-2026
 
+**Voorkeurs-Managers: Claude en Perplexity** (nominale hoofdmanagers, niet actuele beschikbaarheid).
+
 | Stoel | Voorkeur/hoofdmanager | Stand volgens eigenaar | Huidige tijdelijke vervanging | Bewijs / inzet |
 | --- | --- | --- | --- | --- |
 | 1 | Claude | Niet beschikbaar (melding eigenaar); reset onbekend | Freebuff (`buffy`) | Door eigenaar als interim aangewezen; een gerichte managerprompt is door de bestaande route als queued bevestigd (eerdere audit-workeractiviteit was een andere waarneming). Start van managerwerk/actuele beschikbaarheid en resterend quotum niet bevestigd; queued is geen start. |
 | 2 | Perplexity (Computer/cloud) | Niet beschikbaar (melding eigenaar); reset onbekend | Lola (ChatGPT) | Door eigenaar expliciet als andere interim aangewezen; coördineert in huidige chat en werkt met geverifieerde repo-bewijzen. Geen automatisch recht voor andere ChatGPT-sessies. |
 
-De eigenaar behoudt de twee voorkeursmanagers, niet hardcoderen als actuele aanwezige workers. Huidige interims hebben **dezelfde rol** en algemene workflow. Nominale stoelen, actuele bezetting, werkstatus, quota en bevoegdheden zijn verschillende dingen. Bevestig wijzigingen via nieuwe expliciete eigenaarinstructie of geautoriseerde rolprocedure met werkelijke bewijsbron en tijd. Exact resetmoment alleen als bevestigd door de betrokken route/provider; onbekend is onbekend. Een oude datum is geen reden om automatisch te starten of over te nemen.
+Volgens de actuele eigenaarbeslissing: op de stoel van Claude valt `buffy` (Freebuff) in; op de andere stoel Lola. Benoeming is geen bewijs van gestart managerwerk. De eigenaar behoudt de twee voorkeursmanagers, niet hardcoderen als actuele aanwezige workers. Huidige interims hebben **dezelfde rol** en algemene workflow. Nominale stoelen, actuele bezetting, werkstatus, quota en bevoegdheden zijn verschillende dingen. Bevestig wijzigingen via nieuwe expliciete eigenaarinstructie of geautoriseerde rolprocedure met werkelijke bewijsbron en tijd. Exact resetmoment alleen als bevestigd door de betrokken route/provider; onbekend is onbekend. Een oude datum is geen reden om automatisch te starten of over te nemen.
 
 **Mergebevoegdheid staat los van de stoel:** in deze Softwarefabriek-opdracht gaf de eigenaar op 31-12-2026 omstreeks 20:43 CET aan Lola expliciet opdracht om namens hem te mergen onder de bestaande exacte-head review/CI/conflictvrije voorwaarden (zie [eigenaarbrief §4](EIGENAAR-31-12.md)). Dit is afgebakende opdrachtmachtiging, geen generieke interimregel. Geen nieuwe mergebevoegdheid voor de andere stoel of een model bij deze actualisering. Zonder actuele expliciete owner-authorisatie mag een manager voorbereiden, verdelen en beoordelen, niet naar main mergen of extern versturen/betalen/wissen/publiceren/rechten wijzigen.
 
