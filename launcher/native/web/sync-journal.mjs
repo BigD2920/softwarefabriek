@@ -129,12 +129,20 @@ function envelop(j){
 /** Only call with a receipt already authenticated/bound by the future transport.
  * This pure parser is not an authoritative receipt verifier or provider API.
  */
+function leesVoorstel(x,context){
+ if(!contextOK(context)||!exact(x,["soort","schemaVersion","subjectHash","clientId","verzoekId","verwachtRevision","totVolgnummer","profiel"])||
+    x.soort!==SYNC_SOORT||x.schemaVersion!==1||x.subjectHash!==context.subjectHash||x.clientId!==context.clientId||
+    typeof x.verzoekId!=="string"||!teller(x.verwachtRevision)||!teller(x.totVolgnummer,1))return null;
+ const profiel=leesVoorkeurProfiel(x.profiel);return profiel?{soort:SYNC_SOORT,schemaVersion:1,subjectHash:context.subjectHash,clientId:context.clientId,
+   verzoekId:x.verzoekId,verwachtRevision:x.verwachtRevision,totVolgnummer:x.totVolgnummer,profiel}:null;
+}
 export function verwerkReceipt(raw,context,receipt){
  const j=leesObject(raw,context);if(!j||!j.pending)return geblokkeerd("geen-pending");
  const p=j.pending;
- if(!exact(receipt,["soort","subjectHash","clientId","verzoekId","status","snapshot"])||receipt.soort!==RECEIPT_SOORT||
-    receipt.subjectHash!==j.subjectHash||receipt.clientId!==j.clientId||receipt.verzoekId!==p.verzoekId||
-    !["committed","not-committed"].includes(receipt.status))return geblokkeerd("receipt-niet-passend");
+ if(!exact(receipt,["soort","subjectHash","clientId","verzoekId","status","terminal","voorstel","snapshot"])||receipt.soort!==RECEIPT_SOORT||
+    receipt.subjectHash!==j.subjectHash||receipt.clientId!==j.clientId||receipt.verzoekId!==p.verzoekId||receipt.terminal!==true||
+    !["committed","terminal-not-committed"].includes(receipt.status)||
+    !gelijk(leesVoorstel(receipt.voorstel,context),envelop(j)))return geblokkeerd("receipt-niet-passend");
  const remote=leesSyncSnapshot(receipt.snapshot,j.subjectHash);
  if(!remote||!teller(remote.revision))return geblokkeerd("receipt-niet-passend");
  if(receipt.status==="committed"){
@@ -142,14 +150,18 @@ export function verwerkReceipt(raw,context,receipt){
    return wijzig(j,{basis:remote,laatstGezien:remote,afgehandeld:p.totVolgnummer,wachtrij:j.wachtrij.filter(op=>op.volgnummer>p.totVolgnummer),
      pending:null,laatsteAfhandeling:"receipt-bevestigd"},"receipt-bevestigd");
  }
- // Only authoritative no-commit evidence permits another request; a timeout
- // or arbitrary snapshot never clears this pending marker.
+ // terminal-not-committed means the authenticated server has permanently
+ // sealed this exact request key/payload as never able to commit later.
+ // A timeout, pending/unknown or retryable denial is NOT terminal evidence.
  if(remote.revision<p.remote.revision||(remote.revision===p.remote.revision&&!gelijk(remote.profiel,p.remote.profiel)))return geblokkeerd("receipt-niet-passend");
  return wijzig(j,{pending:null,laatstGezien:remote,laatsteAfhandeling:"niet-gecommit"},"niet-gecommit-herplan");
 }
-export function kiesConflict(raw,context,keuzes){
+export function kiesConflict(raw,context,besluit){
  const j=leesObject(raw,context);
- if(!j||!j.conflict||j.pending||!exact(keuzes,j.conflict.velden)||!Object.values(keuzes).every(v=>["lokaal","remote"].includes(v)))return geblokkeerd("conflict-keuze-ontbreekt");
+ if(!j||!j.conflict||j.pending||!exact(besluit,["verwachtGeneratie","verwachtRemote","keuzes"])||
+    besluit.verwachtGeneratie!==j.generatie||!gelijk(leesSyncSnapshot(besluit.verwachtRemote,context.subjectHash),j.conflict.remote))return geblokkeerd("conflict-keuze-verouderd");
+ const keuzes=besluit.keuzes;
+ if(!exact(keuzes,j.conflict.velden)||!Object.values(keuzes).every(v=>["lokaal","remote"].includes(v)))return geblokkeerd("conflict-keuze-ontbreekt");
  const r=j.conflict.remote,local=lokaalProfiel(j),p={...r.profiel},afgehandeld=einde(j),wachtrij=[];
  // Explicit local resolution supersedes the old sequence, not a remote receipt.
  for(const veld of VELDEN){
@@ -161,7 +173,9 @@ export function kiesConflict(raw,context,keuzes){
 export function journaalBeeld(raw,context){
  const j=leesObject(raw,context);if(!j)return null;
  return {profiel:lokaalProfiel(j),wachtrij:j.wachtrij.length,staat:j.pending?"reconcile":j.conflict?"conflict":j.wachtrij.length?"lokaal-in-wachtrij":"lokaal-geen-wachtrij",
-   basisRevision:j.basis.revision,volgendVolgnummer:einde(j)+1,conflictVelden:j.conflict?[...j.conflict.velden]:[],laatsteAfhandeling:j.laatsteAfhandeling};
+   basisRevision:j.basis.revision,volgendVolgnummer:einde(j)+1,conflictVelden:j.conflict?[...j.conflict.velden]:[],
+   conflictWaarneming:j.conflict?{verwachtGeneratie:j.generatie,verwachtRemote:leesSyncSnapshot(j.conflict.remote,j.subjectHash)}:null,
+   laatsteAfhandeling:j.laatsteAfhandeling};
 }
 
 // Persistence boundary: read() returns string|null. compareAndSwap(old,new)
@@ -169,6 +183,9 @@ export function journaalBeeld(raw,context){
 // No localStorage shim, no automatic retry after uncertain storage/transport.
 // Source adapters must provide verified normalized snapshots/receipts. There is
 // deliberately no default verifier or provider: tests use synthetic fixtures.
+// Client ID and request counter must survive native backup/restart atomically.
+// Lost/rolled-back storage requires a fresh verified client identity or backend
+// ledger reconciliation before staging; never silently reuse the old counter.
 // Actual native storage and trusted account/receipt adapter are separate work.
 const opslagOK=a=>a&&typeof a.read==="function"&&typeof a.compareAndSwap==="function";
 export async function initialiseerJournaal(adapter,context,basis,{bron=null}={}){
@@ -179,6 +196,11 @@ export async function initialiseerJournaal(adapter,context,basis,{bron=null}={})
    let bevestigd;try{bevestigd=await bron.verifieerSnapshot(basis,context);}catch{return geblokkeerd("bron-niet-geverifieerd");}
    const j=maakJournaal(bevestigd,context);
    if(!j)return geblokkeerd("account-of-bron");
+   // Missing/erased journal must never recycle a client identity or request
+   // counter. Require evidence of an already verified fresh client registration;
+   // this planner does not create/register an identity or open any connection.
+   if(typeof bron.verifieerNieuwClient!=="function")return geblokkeerd("client-identiteit-niet-nieuw");
+   try{if(await bron.verifieerNieuwClient(context)!==true)return geblokkeerd("client-identiteit-niet-nieuw");}catch{return geblokkeerd("client-identiteit-niet-nieuw");}
    const ok=await adapter.compareAndSwap(null,JSON.stringify(j));
    return ok===true?{actie:"lokaal-geinitialiseerd",journaal:j}:ok===false?{actie:"opslag-conflict"}:{actie:"opslag-onzeker"};
  }catch{return {actie:"opslag-onzeker"};}
@@ -195,11 +217,12 @@ export async function pasJournaalMutatie(adapter,context,mutatie,{bron=null}={})
        let bevestigd;try{bevestigd=await bron.verifieerSnapshot(mutatie.remote,context);}catch{return geblokkeerd("bron-niet-geverifieerd");}
        uit=planJournaal(j,context,bevestigd);}
    }else if(mutatie.type==="receipt"&&exact(mutatie,["type","receipt"])){
+     if(!j.pending)return geblokkeerd("geen-pending");
      if(typeof bron?.verifieerReceipt!=="function")return geblokkeerd("bron-niet-geverifieerd");
-     let bevestigd;try{bevestigd=await bron.verifieerReceipt(mutatie.receipt,context);}catch{return geblokkeerd("bron-niet-geverifieerd");}
+     let bevestigd;try{bevestigd=await bron.verifieerReceipt(mutatie.receipt,context,envelop(j));}catch{return geblokkeerd("bron-niet-geverifieerd");}
      uit=verwerkReceipt(j,context,bevestigd);
    }
-   else if(mutatie.type==="conflict-keuze"&&exact(mutatie,["type","keuzes"]))uit=kiesConflict(j,context,mutatie.keuzes);
+   else if(mutatie.type==="conflict-keuze"&&exact(mutatie,["type","besluit"]))uit=kiesConflict(j,context,mutatie.besluit);
    else return geblokkeerd("ongeldige-mutatie");
    if(!uit.journaal)return uit;
    if(uit.journaal.generatie!==j.generatie){

@@ -14,12 +14,13 @@ const snap=(revision=0,patch={},c=A)=>({soort:SYNC_SOORT,schemaVersion:1,subject
 const op=(volgnummer,veld,waarde)=>({volgnummer,veld,waarde});
 const json=JSON.stringify;
 // Explicit synthetic verification boundary, never a production source.
-const bronFixture={verifieerSnapshot:async x=>x,verifieerReceipt:async x=>x};
+const bronFixture={verifieerSnapshot:async x=>x,verifieerReceipt:async x=>x,verifieerNieuwClient:async()=>true};
 const opts={bron:bronFixture};
 const mut=(adapter,c,type,props)=>pasJournaalMutatie(adapter,c,{type,...props},opts);
 const wijzig=(adapter,c,volgnummer,veld,waarde)=>mut(adapter,c,"wijzig",{op:op(volgnummer,veld,waarde)});
 const plan=(adapter,c,remote)=>mut(adapter,c,"plan",{remote});
-const receipt=(v,status,snapshot)=>({soort:RECEIPT_SOORT,subjectHash:v.subjectHash,clientId:v.clientId,verzoekId:v.verzoekId,status,snapshot});
+const receipt=(v,status,snapshot)=>({soort:RECEIPT_SOORT,subjectHash:v.subjectHash,clientId:v.clientId,verzoekId:v.verzoekId,status,terminal:true,voorstel:v,snapshot});
+const besluit=(j,c,keuzes)=>({...journaalBeeld(j,c).conflictWaarneming,keuzes});
 function geheugen(initial=null){
  let tekst=initial,writes=0;
  return {read:async()=>tekst,compareAndSwap:async(old,next)=>{if(tekst!==old)return false;tekst=next;writes++;return true;},get writes(){return writes;},get tekst(){return tekst;}};
@@ -93,13 +94,13 @@ test("same-field conflict remains durable; explicit per-field choice rebases wit
  const r=await plan(a,A,remote);assert.equal(r.actie,"conflict");assert.deepEqual(r.journaal.conflict.velden,["thema"]);assert.ok(!r.voorstel);
  const re=geheugen(a.tekst);assert.equal(journaalBeeld(leesJournaal(re.tekst,A),A).staat,"conflict");
  assertBlocked(await plan(re,A,snap(3,{thema:"licht"}))); // known higher remote revision
- assertBlocked(await mut(re,A,"conflict-keuze",{keuzes:{taal:"remote"}}));
- assertBlocked(await mut(re,A,"conflict-keuze",{keuzes:{thema:"lokaal",taal:"remote"}}));
- const choice=await mut(re,A,"conflict-keuze",{keuzes:{thema:"remote"}});assert.equal(choice.actie,"conflict-opgelost");
+ assertBlocked(await mut(re,A,"conflict-keuze",{besluit:besluit(r.journaal,A,{taal:"remote"})}));
+ assertBlocked(await mut(re,A,"conflict-keuze",{besluit:besluit(r.journaal,A,{thema:"lokaal",taal:"remote"})}));
+ const choice=await mut(re,A,"conflict-keuze",{besluit:besluit(r.journaal,A,{thema:"remote"})});assert.equal(choice.actie,"conflict-opgelost");
  let j=choice.journaal;assert.equal(j.afgehandeld,2);assert.equal(j.wachtrij.length,1);assert.equal(j.wachtrij[0].volgnummer,3);
  assert.deepEqual(journaalBeeld(j,A).profiel,{...remote.profiel,taal:"en"});
  const v=(await plan(re,A,remote)).voorstel;assert.equal(v.profiel.thema,"licht");assert.equal(v.profiel.taal,"en");assert.equal(v.profiel.minderBeweging,true);
- const local=kiesConflict(r.journaal,A,{thema:"lokaal"});assert.equal(local.actie,"conflict-opgelost");assert.equal(journaalBeeld(local.journaal,A).profiel.thema,"donker");
+ const local=kiesConflict(r.journaal,A,besluit(r.journaal,A,{thema:"lokaal"}));assert.equal(local.actie,"conflict-opgelost");assert.equal(journaalBeeld(local.journaal,A).profiel.thema,"donker");
 });
 test("observed equal remote satisfies a queue without fabricating a committed receipt",async()=>{
  const a=await begin();await wijzig(a,A,1,"thema","donker");
@@ -121,7 +122,11 @@ test("staged request survives restart and never silently resends or rekeys on un
    {...receipt(first,"committed",snap(1,first.profiel)),clientId:B.clientId},
    {...receipt(first,"committed",snap(1,first.profiel)),subjectHash:X.subjectHash},
    {...receipt(first,"committed",snap(1,first.profiel)),verzoekId:"other"},
-   receipt(first,"timeout",snap()),{...receipt(first,"committed",snap(1,first.profiel)),token:"fake"}
+   receipt(first,"timeout",snap()),{...receipt(first,"committed",snap(1,first.profiel)),token:"fake"},
+   {...receipt(first,"committed",snap(1,first.profiel)),terminal:false},
+   {...receipt(first,"committed",snap(1,first.profiel)),voorstel:{...first,totVolgnummer:first.totVolgnummer+1}},
+   {...receipt(first,"committed",snap(1,first.profiel)),voorstel:{...first,verwachtRevision:first.verwachtRevision+1}},
+   {...receipt(first,"committed",snap(1,first.profiel)),voorstel:{...first,profiel:{...first.profiel,taal:"en"}}}
  ])assertBlocked(await mut(re,A,"receipt",{receipt:wrong}));
  const correct=receipt(first,"committed",snap(1,first.profiel));
  const applied=await mut(re,A,"receipt",{receipt:correct});assert.equal(applied.actie,"receipt-bevestigd");assert.equal(applied.journaal.wachtrij[0].volgnummer,2);
@@ -130,10 +135,15 @@ test("staged request survives restart and never silently resends or rekeys on un
 test("authoritative no-commit only clears pending, rejects stale receipt/snapshot, then safely replans with new key",async()=>{
  const j=maakJournaal(snap(2),A),edited=voorkeurWijzig(j,A,op(1,"thema","donker")).journaal;
  const staged=planJournaal(edited,A,snap(2)).journaal;
- const v={subjectHash:A.subjectHash,clientId:A.clientId,verzoekId:staged.pending.verzoekId};
- assertBlocked(verwerkReceipt(staged,A,receipt(v,"not-committed",snap(1))));
- assertBlocked(verwerkReceipt(staged,A,receipt(v,"not-committed",snap(2,{thema:"licht"}))));
- const r=verwerkReceipt(staged,A,receipt(v,"not-committed",snap(3,{taal:"en"})));assert.equal(r.actie,"niet-gecommit-herplan");
+ const v={soort:SYNC_SOORT,schemaVersion:1,subjectHash:A.subjectHash,clientId:A.clientId,verzoekId:staged.pending.verzoekId,verwachtRevision:staged.pending.remote.revision,totVolgnummer:staged.pending.totVolgnummer,profiel:staged.pending.profiel};
+ assertBlocked(verwerkReceipt(staged,A,receipt(v,"not-committed",snap(2))));
+ assertBlocked(verwerkReceipt(staged,A,{...receipt(v,"terminal-not-committed",snap(2)),terminal:false}));
+ assertBlocked(verwerkReceipt(staged,A,{...receipt(v,"terminal-not-committed",snap(2)),voorstel:{...v,totVolgnummer:2}}));
+ assertBlocked(verwerkReceipt(staged,A,{...receipt(v,"terminal-not-committed",snap(2)),voorstel:{...v,verwachtRevision:1}}));
+ assertBlocked(verwerkReceipt(staged,A,{...receipt(v,"terminal-not-committed",snap(2)),voorstel:{...v,profiel:{...v.profiel,thema:"licht"}}}));
+ assertBlocked(verwerkReceipt(staged,A,receipt(v,"terminal-not-committed",snap(1))));
+ assertBlocked(verwerkReceipt(staged,A,receipt(v,"terminal-not-committed",snap(2,{thema:"licht"}))));
+ const r=verwerkReceipt(staged,A,receipt(v,"terminal-not-committed",snap(3,{taal:"en"})));assert.equal(r.actie,"niet-gecommit-herplan");
  assert.equal(r.journaal.pending,null);assert.equal(r.journaal.wachtrij.length,1);
  assertBlocked(planJournaal(r.journaal,A,snap(2))); // never downgrade known revision
  const next=planJournaal(r.journaal,A,snap(3,{taal:"en"}));assert.equal(next.actie,"voorstel-cas");
@@ -185,4 +195,27 @@ test("two simultaneous local clients using the same store cannot replace the sam
  assert.equal([one,two].filter(r=>r.actie==="lokaal-in-wachtrij").length,1);
  assert.equal([one,two].filter(r=>r.actie==="opslag-conflict"||r.reden==="dubbel-volgnummer").length,1);
  const j=leesJournaal(store.tekst,A);assert.equal(j.wachtrij.length,1);assert.equal(j.wachtrij[0].volgnummer,1);
+});
+
+test("conflict decisions bind exact observed generation and remote snapshot, reject newly recomputed same-field conflict",async()=>{
+ const store=await begin();await wijzig(store,A,1,"tekstgrootte",112);
+ const first=await plan(store,A,snap(1,{tekstgrootte:90}));assert.equal(first.actie,"conflict");
+ const old=besluit(first.journaal,A,{tekstgrootte:"remote"});
+ const second=await plan(store,A,snap(2,{tekstgrootte:125}));assert.equal(second.actie,"conflict");
+ const before=store.tekst,writes=store.writes;
+ assertBlocked(await mut(store,A,"conflict-keuze",{besluit:old}));assert.equal(store.tekst,before);assert.equal(store.writes,writes);
+ assertBlocked(await mut(store,A,"conflict-keuze",{besluit:{...old,verwachtGeneratie:second.journaal.generatie}}));
+ // Local edit and recomputation against the SAME remote revision still changes generation.
+ const observed=besluit(second.journaal,A,{tekstgrootte:"remote"});
+ await wijzig(store,A,2,"taal","en");const third=await plan(store,A,snap(2,{tekstgrootte:125}));
+ assert.equal(third.actie,"conflict");assertBlocked(await mut(store,A,"conflict-keuze",{besluit:observed}));
+ const fresh=await mut(store,A,"conflict-keuze",{besluit:besluit(third.journaal,A,{tekstgrootte:"remote"})});
+ assert.equal(fresh.actie,"conflict-opgelost");assert.deepEqual(journaalBeeld(fresh.journaal,A).profiel,{...profiel,tekstgrootte:125,taal:"en"});
+});
+test("missing journal cannot silently reinitialize an old client identity; fresh proof required before CAS",async()=>{
+ const store=geheugen(),bron={verifieerSnapshot:async x=>x};
+ assertBlocked(await initialiseerJournaal(store,A,snap(),{bron}));
+ assertBlocked(await initialiseerJournaal(store,A,snap(),{bron:{...bron,verifieerNieuwClient:async()=>false}}));
+ assertBlocked(await initialiseerJournaal(store,A,snap(),{bron:{...bron,verifieerNieuwClient:async()=>{throw Error("unknown");}}}));
+ assert.equal(store.writes,0);assert.equal((await initialiseerJournaal(store,A,snap(),opts)).actie,"lokaal-geinitialiseerd");
 });
