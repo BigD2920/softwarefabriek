@@ -12,10 +12,22 @@ Kolommen: **AI**, **Starten** (hoe de eigenaar haar opstart), **Sterk in**, **Li
 
 ## Laptopploeg
 
-| AI | Starten | Sterk in | Limiet | Nagekeken |
-|---|---|---|---|---|
-| Orchestrator | `%LOCALAPPDATA%\Programs\agent-orchestrator\resources\daemon\ao.exe` | AI's starten en elkaar berichten laten sturen | n.v.t. | Pad volgens `skills/manager/STARTEN.md`; welke AI's erin zitten: te inventariseren |
-| Overige AI's | te inventariseren | te inventariseren | te inventariseren | te inventariseren |
+Geïnventariseerd door Perplexity op 30-12-2026 via de gekoppelde laptop: alleen gelezen (programmalijst, PATH, lopende processen), niets gestart of gewijzigd. "Geïnstalleerd" betekent niet dat een AI aangemeld is of nog limiet heeft.
+
+| AI | Soort | Starten | Sterk in | Limiet | Nagekeken |
+|---|---|---|---|---|---|
+| Orchestrator (Orchestrator.inc 0.16.3) | app | `%LOCALAPPDATA%\Programs\agent-orchestrator\resources\daemon\ao.exe` | AI's starten en elkaar berichten laten sturen | n.v.t. | 30-12-2026, draaide; welke AI's erin zitten: te inventariseren |
+| Antigravity 2.43.1 (`agy`) | app + terminal | te inventariseren | zie 5-managers.md | te inventariseren | 30-12-2026, geïnstalleerd |
+| Claude (app) en Claude Code (`claude`) | app + terminal | te inventariseren | zie 5-managers.md | te inventariseren | 30-12-2026, geïnstalleerd |
+| Codex (app en `codex`) | app + terminal | te inventariseren | te inventariseren | te inventariseren | 30-12-2026, geïnstalleerd |
+| Copilot (app, en `copilot` via VS Code) | app + terminal | te inventariseren | te inventariseren | te inventariseren | 30-12-2026, geïnstalleerd |
+| Freebuff 0.0.213 | app | eigenaar opent het programma | te inventariseren | te inventariseren | 30-12-2026, geïnstalleerd |
+| Gemini (app en `gemini`) | app + terminal | te inventariseren | te inventariseren | te inventariseren | 30-12-2026, geïnstalleerd |
+| Kilo 1.0.3 (`kilo`, `kilocode`) | app + terminal | te inventariseren | te inventariseren | gedeeld over alle Kilo-modellen | 30-12-2026, geïnstalleerd |
+| Kiro CLI 3.14 (`kiro-cli`) | terminal | te inventariseren | te inventariseren | te inventariseren | 30-12-2026, draaide |
+| OpenCode (`opencode`) | terminal | te inventariseren | te inventariseren | gedeeld over alle OpenCode-modellen | 30-12-2026, draaide |
+| Cline, Aider, Qwen Code, Crush, Goose | terminal | te inventariseren | te inventariseren | te inventariseren | 30-12-2026, op PATH |
+| Ollama 0.40.26 (lokaal), model `qwen3.5:9b` | lokaal | te inventariseren | gratis, lokaal | geen online limiet | 30-12-2026, programma draaide, server antwoordde niet |
 
 ## Huis-pc-ploeg
 
