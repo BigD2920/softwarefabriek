@@ -34,10 +34,10 @@ De launcher is een installeerbare PWA (`manifest.webmanifest`, `sw.mjs`, PNG-ico
 |---|---|---|
 | 1. Terugknop | `popstate` sluit eerst een open venster, dan terug naar Mijn apps, dan pas sluiten; knop "← Mijn apps" | Nagebootst in eenheidstests; **niet** op een echt Android-toestel |
 | 2. Snelkoppeling per app | Manifest-`shortcuts` (`./?app=<id>`) openen de app meteen zodra het adres op het toestel staat | Manifest en doelkeuze getest; verschijnen op het beginscherm pas na installeren, Android toont er een beperkt aantal |
-| 3. Delen naar JobHunter | `share_target` (GET, `url`/`text`/`title`) leidt een gedeelde https-link door naar JobHunter als `?vacaturelink=…` | Linkvalidatie en doelkeuze getest; **JobHunter leest `vacaturelink` nog niet** (aparte taak), en delen is niet op een echt toestel geprobeerd |
+| 3. Delen naar JobHunter | `share_target` (GET, `url`/`text`/`title`) leidt een gedeelde openbare https-link door naar JobHunter als `?vacaturelink=…`, en alleen naar JobHunter | Linkvalidatie, doelkeuze en openen met browser-stubs getest; **JobHunter leest `vacaturelink` nog niet** (aparte taak), en delen is niet op een echt toestel geprobeerd |
 | 4. Scherm onthouden | Zoekterm, scroll, terugknop en open venster in `sessionStorage`, herstel bij `pageshow` en zichtbaarheid | Rondtrip, herstelbeslissing en afwijzing van vreemde inhoud getest; telefoontje is nagebootst, niet echt uitgevoerd |
 | 5. Toetsenbord | `visualViewport`, `interactive-widget=resizes-content` en `env(safe-area-inset-bottom)` houden invoervelden in beeld | Berekening getest; echt toetsenbord op gsm nog niet geprobeerd |
-| 6. Binnen 2 seconden | Geen framework of externe scripts, service worker network-first met cache-terugval, startshell < 100 KB | Grootte en bereikbaarheid via `start.mjs` getest; **starttijd op een gewone gsm niet gemeten** |
+| 6. Binnen 2 seconden | Geen framework of externe scripts, service worker network-first die de cache bij geslaagde fetches vernieuwt, startshell < 100 KB | Grootte, bereikbaarheid via `start.mjs` en cachegedrag met browser-stubs getest; **starttijd op een gewone gsm niet gemeten** |
 
 ## Testen
 `node --test launcher/tests/*.test.mjs`

@@ -40,18 +40,24 @@ test("gedeelde link is alleen een veilige https-link", () => {
     url: "https://vdab.be/vacature/1",
     tekst: "Bediende",
   });
-  for (const slecht of ["javascript:alert(1)", "http://voorbeeld.test/x", "http://localhost:3000", "data:text/html,x", ""]) {
+  for (const slecht of [
+    "javascript:alert(1)", "http://voorbeeld.test/x", "http://localhost:3000",
+    "https://localhost:3000/x", "https://127.0.0.1/x", "https://[::1]/x",
+    "https://app.localhost/x", "data:text/html,x", "",
+  ]) {
     assert.equal(gedeeldeLink(new URLSearchParams({ url: slecht })), null, slecht);
   }
   assert.deepEqual(gedeeldeLink(new URLSearchParams({ text: "Kijk eens https://vdab.be/vacature/2." })), {
     url: "https://vdab.be/vacature/2", tekst: "Kijk eens .",
   });
   assert.equal(gedeeldeLink(new URLSearchParams({ title: "Geen link", text: " alleen tekst" })), null);
+  assert.equal(gedeeldeLink(new URLSearchParams({ text: "Lokaal https://localhost:3000/vacature/1" })), null);
 });
 
 test("snelkoppeling of gedeelde link bepaalt de app die meteen opent", () => {
   const stand = { adressen: { studybuddy: "https://studie.example/" } };
   assert.equal(doelApp(new URLSearchParams("url=https%3A%2F%2Fvdab.be%2Fvacature%2F1"), apps, stand).id, "jobhunter");
+  assert.equal(doelApp(new URLSearchParams("text=Kijk%20https%3A%2F%2Fvdab.be%2Fvacature%2F2"), apps, stand).id, "jobhunter");
   assert.deepEqual(doelApp(new URLSearchParams("app=studybuddy"), apps, stand), {
     id: "studybuddy", adres: "https://studie.example/", gedeeld: null,
   });
@@ -82,18 +88,6 @@ test("herstel na een onderbreking brengt de dialoog en terugknop terug", () => {
   assert.deepEqual(herstelActie(herstelWeergave(onthoudWeergave({ zoek: "x", scroll: 40 }))), {
     toonTerug: false, dialoog: "",
   });
-});
-
-test("de service worker is network-first en valt terug op de precache", () => {
-  const sw = lees("sw.mjs");
-  assert.ok(sw.includes("../apps/overzicht.json"), "app-lijst moet geprecacht worden");
-  assert.ok(sw.indexOf("fetch(req)") < sw.indexOf("caches.match(sleutel)"), "netwerk vóór cache");
-  assert.ok(!sw.includes("uitCache ||"), "geen cache-first");
-  const gsm = lees("gsm.mjs");
-  assert.ok(gsm.includes("leesStand(localStorage.getItem(SLEUTEL))"), "opslag via kern.mjs");
-  assert.ok(gsm.includes("if (!adres) return null;"), "onveilig adres weigeren");
-  assert.ok(gsm.includes("caches.match(url)"), "cache terugval voor app-lijst buiten SW-scope");
-  assert.ok(gsm.includes("if (appActief) history.pushState"), "geen valse app-stap bij sluiten dialoog");
 });
 
 test("het toetsenbord bedekt geen invoerveld", () => {

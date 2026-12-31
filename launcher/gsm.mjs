@@ -7,16 +7,19 @@ const $ = (id) => document.getElementById(id);
 const WEERGAVE = "softwarefabriek-gsm-weergave-v1";
 const echteOpen = window.open.bind(window);
 const echteFetch = window.fetch.bind(window);
+const CACHE = "softwarefabriek-gsm-v1";
 let apps = [];
 let doelGeopend = false;
 let appActief = false;
 let actieveApp = "";
 let stand = legeStand();
-try {
-  stand = leesStand(localStorage.getItem(SLEUTEL)) ?? legeStand();
-} catch {
-  stand = legeStand();
+
+function leesStandNu() {
+  try { stand = leesStand(localStorage.getItem(SLEUTEL)) ?? legeStand(); }
+  catch { stand = legeStand(); }
+  return stand;
 }
+leesStandNu();
 
 function openDialoog() {
   return document.querySelector("dialog[open]");
@@ -87,17 +90,19 @@ window.addEventListener("popstate", () => {
 
 // Elke app die vanuit de launcher opent, krijgt een terugstap naar Mijn apps.
 // Een onveilig adres wordt geweigerd, nooit doorgegeven aan de browser.
+// Alleen JobHunter krijgt een gedeelde vacaturelink, en de stand wordt elke keer opnieuw gelezen.
 window.open = (...args) => {
   const adres = veiligAdres(args[0]);
   if (!adres) return null;
+  const standNu = leesStandNu();
   const gedeeld = gedeeldeLink(new URLSearchParams(location.search));
+  const app = apps.find((a) => adresVan(a, standNu) === adres || standNu.testadressen?.[a.id] === adres);
   let doel = adres;
-  if (gedeeld) {
+  if (gedeeld && app?.id === "jobhunter") {
     const url = new URL(adres);
     if (!url.searchParams.has("vacaturelink")) url.searchParams.set("vacaturelink", gedeeld.url);
     doel = url.href;
   }
-  const app = apps.find((a) => adresVan(a, stand) === adres || stand.testadressen?.[a.id] === adres);
   appActief = true;
   actieveApp = app?.id ?? actieveApp;
   toonTerug(true);
@@ -110,13 +115,13 @@ $("gsm-terug")?.addEventListener("click", () => {
   if (appActief) history.back();
 });
 
-// Snelkoppeling (?app=<id>) of gedeelde vacaturelink (?url=https://…) meteen openen.
+// Snelkoppeling (?app=<id>) of gedeelde vacaturelink (?url=https://…, ?text=… of ?title=…) meteen openen.
 // De app-lijst komt uit dezelfde fetch als scherm.mjs, dus er is geen extra request.
 function openDoel() {
   if (doelGeopend || !apps.length) return;
   const params = new URLSearchParams(location.search);
-  if (!params.has("app") && !params.has("url")) return;
-  const standNu = (() => { try { return leesStand(localStorage.getItem(SLEUTEL)) ?? legeStand(); } catch { return legeStand(); } })();
+  if (!params.has("app") && !gedeeldeLink(params)) return;
+  const standNu = leesStandNu();
   const doel = doelApp(params, apps, standNu);
   if (!doel) return;
   const app = apps.find((a) => a.id === doel.id);
@@ -139,7 +144,14 @@ window.fetch = async (...args) => {
   try {
     const res = await echteFetch(...args);
     if (res.ok && isLijst) {
-      try { apps = (await res.clone().json()).filter((a) => a.id !== "launcher"); openDoel(); } catch { /* scherm.mjs toont de melding */ }
+      try {
+        apps = (await res.clone().json()).filter((a) => a.id !== "launcher");
+        if (typeof caches !== "undefined") {
+          const cache = await caches.open(CACHE);
+          await cache.put(url, res.clone());
+        }
+        openDoel();
+      } catch { /* scherm.mjs toont de melding */ }
     }
     return res;
   } catch (fout) {

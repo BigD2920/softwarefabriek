@@ -43,8 +43,17 @@ export function manifest(apps) {
   };
 }
 
-/** Een gedeelde link uit de browser (Web Share Target). Alleen https, geen lokaal adres.
+/** Een gedeelde link uit de browser (Web Share Target). Alleen openbare https, geen lokaal adres.
  *  Sommige deelbronnen zetten de link in text of title in plaats van url. */
+function isLokaalAdres(adres) {
+  try {
+    const host = new URL(adres).hostname;
+    return host === "localhost" || host.endsWith(".localhost") || host === "127.0.0.1" || host === "[::1]";
+  } catch {
+    return true;
+  }
+}
+
 export function gedeeldeLink(params) {
   const tekstRuw = params instanceof URLSearchParams ? params.get("text") ?? params.get("title") : params?.text ?? params?.title;
   const tekst = typeof tekstRuw === "string" ? tekstRuw.trim().slice(0, MAX_TEKST) : "";
@@ -55,7 +64,7 @@ export function gedeeldeLink(params) {
     kandidaat = gevonden ? gevonden[0].replace(/[.,;!?]+$/, "") : "";
   }
   const adres = veiligAdres(kandidaat);
-  if (!adres || !adres.startsWith("https://")) return null;
+  if (!adres || !adres.startsWith("https://") || isLokaalAdres(adres)) return null;
   return { url: adres, tekst: tekst.replace(kandidaat, "").trim() };
 }
 
