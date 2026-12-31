@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-01",
+  "candidateId": "r01-17-lolas-lounge",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "6e666b46627763788380b337bfaf33e4c09665da9db37c53bb690617eb40def0",
+      "mediaType": "image/png",
+      "width": 512,
+      "height": 1024,
+      "panels": [
+        "mobile",
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "review": {
+    "privacy": "passed",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending",
+    "privacyEvidence": "Visuele controle geselecteerd origineel paneel: uitsluitend fictieve vacatures en generieke ontwerpvoorbeelden, geen echte accountgegevens, geheime sleutels, trackerlinks of persoonsgegevens."
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "pixel-preserving-panel-extraction",
+    "sourceName": "JobHunter concepten ronde 01 – optie 17 Lola's Lounge",
+    "sourceSha256": "840ccb1a6e498c9343887230b70f301c99f28c6aee2b8a7e9dca01b88d52ef06",
+    "missingMetadataReason": "Bronbeeld uit conceptwedstrijd, geen exacte vastgelegde bronprompt-/fixturehash of basiscommit. Kosten niet gemeten; geen betaalactie uitgevoerd. Gebruiker gaf toestemming de gekozen beelden in eigen repo te bewaren. Geen licentieclaim.",
+    "sourceCrop": "512x1024+1024+0",
+    "providerMethod": "OpenAI ImageGen, visueel contactblad met mobiel en desktop"
+  },
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "selected-reference",
+  "selectionFeedback": "Aubergine/roze aantrekkelijk; verwijder tweede Lola in inhoud, maximaal één subtiel logo/mascotte per scherm.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build"
+  }
+}

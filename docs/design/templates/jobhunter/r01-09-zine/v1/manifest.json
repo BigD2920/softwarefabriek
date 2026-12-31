@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-01",
+  "candidateId": "r01-09-zine",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "google-ai-studio",
+  "model": "gemini-nano-banana-3",
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "faf55ceef5c2298796223170ea1ce61c0276458575390e6fbf4fa8395a9cf0e9",
+      "mediaType": "image/png",
+      "width": 500,
+      "height": 1145,
+      "panels": [
+        "mobile"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "review": {
+    "privacy": "passed",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending",
+    "privacyEvidence": "Visuele controle geselecteerd origineel paneel: uitsluitend fictieve vacatures en generieke ontwerpvoorbeelden, geen echte accountgegevens, geheime sleutels, trackerlinks of persoonsgegevens."
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "pixel-preserving-panel-extraction",
+    "sourceName": "JobHunter concepten ronde 01 – optie 09 Zine",
+    "sourceSha256": "f07d1daa6dd987d50223e1cd19b085a703670f89b10af4477aebc7a5fa012ebb",
+    "missingMetadataReason": "Bronbeeld uit conceptwedstrijd, geen exacte vastgelegde bronprompt-/fixturehash of basiscommit. Kosten niet gemeten; geen betaalactie uitgevoerd. Gebruiker gaf toestemming de gekozen beelden in eigen repo te bewaren. Geen licentieclaim.",
+    "sourceCrop": "500x1145+1625+330",
+    "providerMethod": "Google AI Studio browser, Nano Banana 3 (2K), Gemini Hydrogen conceptbrief"
+  },
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "selected-reference",
+  "selectionFeedback": "Creatieve uitgesproken typografie en details aantrekkelijk; beheerst toepassen.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build"
+  }
+}
