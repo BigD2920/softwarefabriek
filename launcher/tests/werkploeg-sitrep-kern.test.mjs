@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { leesSitrep,filterSitrep,LIMIET,MANAGERZETELS,sourceLabel } from "../werkploeg-ui/sitrep-kern.mjs";
+import { readFileSync, existsSync } from "node:fs";
+import { leesSitrep,leesToestelInventaris,filterSitrep,LIMIET,MANAGERZETELS,sourceLabel } from "../werkploeg-ui/sitrep-kern.mjs";
 const now=Date.parse("2026-12-31T20:12:00Z");
 const score={name:"synthetic-ai",average:0,reviews:1,reviewers:1,provisional:true,unconfirmed:true,herkomst:"zelfgerapporteerd",lastDate:"2026-12-30",perGroup:{coderen:0,reviewen:null}};
 const contribution={name:"synthetic-ai",prs:1,merged:0,commits:0,reviewsGiven:0,reviewsReceived:1,bewijs:"Synthetic evidence"};
@@ -53,4 +53,34 @@ test("projection ignores unrelated URLs and historical active flags; source conf
  assert.equal(leesSitrep(raw,{now:NaN}).freshness.facts,"unknown");
  assert.doesNotMatch(JSON.stringify(d),/private\.invalid|DO NOT PROJECT|KNUFFY|"status":"actief"/);
  assert.equal(raw.fair.rows[0].status,"actief");
+});
+
+const inv=()=>({version:1,kind:"historical-observation",observedAt:"2026-12-31T20:15:00Z",timePrecision:"minute-approximate",source:"Synthetic source",notice:"Synthetic history, not live",devices:[
+ {id:"laptop",label:"Laptop",installedCommands:["tool-a","tool-b"],registeredSessions:{total:2,rows:[{worker:"Synthetic worker",harness:"tool-a",state:"working",count:1},{worker:"Synthetic worker",state:"exited",count:1}]},availableVerified:0,availability:"unknown",source:"Synthetic metadata"},
+ {id:"desktop",label:"Vaste pc",installedCommands:["tool-a"],registeredSessions:{total:1,rows:[{worker:"Second worker",state:"idle",count:1}]},availableVerified:0,availability:"unknown",source:"Synthetic metadata",
+ followup:{worker:"Second worker",model:"synthetic/tool-free",action:"Synthetic one dispatch",delivery:"dispatched",observedSessionState:"working",decision:"No result or quota proof",priceEvidence:"https://example.invalid/docs"}}
+]});
+test("historical device inventory validates aggregate counts, preserves unknown availability and removes price URL",()=>{
+ const d=leesToestelInventaris(inv(),{now:Date.parse("2026-12-31T20:30:00Z")});
+ assert.ok(d);assert.equal(d.freshness,"historical");assert.deepEqual(d.devices.map(x=>[x.installedCount,x.registeredCount]),[[2,2],[1,1]]);
+ assert.ok(d.devices.every(x=>x.availability==="unknown"&&x.availableVerified===0));
+ assert.equal(d.devices[1].followup.delivery,"dispatched");assert.doesNotMatch(JSON.stringify(d),/example\.invalid/);
+ assert.equal(leesToestelInventaris(inv(),{now:Date.parse("2027-01-03T20:30:00Z")}).freshness,"stale");
+ assert.equal(leesToestelInventaris(inv(),{now:Date.parse("2026-12-31T19:00:00Z")}).freshness,"unknown");
+});
+test("device inventory rejects false availability, hidden device data, duplicate or wrong totals",()=>{
+ const bads=[inv(),inv(),inv(),inv(),inv(),inv()];
+ bads[0].devices[0].availableVerified=1;bads[1].devices[0].hostname="private";
+ bads[2].devices[1].registeredSessions.total=4;
+ bads[3].devices[0].registeredSessions.rows[1]={...bads[3].devices[0].registeredSessions.rows[0]};
+ bads[4].devices[0].installedCommands.push("tool-a");bads[5].devices[1].followup.delivery="completed";
+ for(const bad of bads)assert.equal(leesToestelInventaris(bad),null);
+ assert.equal(leesToestelInventaris(" ".repeat(LIMIET.inventory+1)),null);
+});
+const inventoryPath=new URL("../../werkwijze/toestel-inventaris.json",import.meta.url);
+test("actual optional canonical device inventory, when present after its own approved merge",{skip:!existsSync(inventoryPath)},()=>{
+ const raw=readFileSync(inventoryPath,"utf8"),canonical=JSON.parse(raw),d=leesToestelInventaris(raw);
+ assert.ok(d);assert.equal(d.observedAt,canonical.observedAt);
+ assert.deepEqual(d.devices.map(x=>[x.id,x.installedCount,x.registeredCount]),canonical.devices.map(x=>[x.id,x.installedCommands.length,x.registeredSessions.total]));
+ assert.ok(d.devices.every(x=>x.availability==="unknown"&&x.availableVerified===0));
 });
