@@ -1,6 +1,6 @@
 /* Geïsoleerde D1-ontwerpgalerij: alleen binnen .sf-ontwerpen, geen launcher-overrides. */
 .sf-ontwerpen{
-  --og-bg:var(--launcher-panel,#f7f5f0);--og-card:#fff;--og-ink:#26272a;--og-muted:#5a5d63;
+  --og-bg:#f7f5f0;--og-card:#fff;--og-ink:#26272a;--og-muted:#5a5d63;
   --og-line:#c4c6c8;--og-accent:#814223;--og-accent-ink:#fff;
   background:var(--og-bg);color:var(--og-ink);padding:clamp(12px,3vw,26px);border-radius:16px;
   min-width:0;max-width:100%;font:inherit;line-height:1.5;
