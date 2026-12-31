@@ -15,7 +15,7 @@ test('native bundle uses exact owner source and only local static resources',()=
   assert.match(a.js,/maakBron\(window\.JHNativeUI\.lees\)/);
   assert.doesNotMatch(a.js,/maakBron\(window\.JHEigenaarBron\.googleRpc/);
   assert.match(a.html,/Niet gekoppeld/);
-  assert.match(a.html,/Open demo/);assert.match(a.html,/Google aanmelden/);assert.match(a.html,/jn-filter-open/);
+  assert.match(a.html,/Open demo/);assert.match(a.html,/Google aanmelden/);assert.doesNotMatch(a.html,/jn-filter-open|jh-nav-filters/);assert.match(a.html,/jn-advanced-filters/);assert.match(a.html,/jn-mail-envelope/);
   assert.match(a.html,/<h1 id="jn-page-title"[^>]*>Vacatures/);
   assert.match(a.html,/role="tab"/);
   assert.match(a.js,/filterScreen/);

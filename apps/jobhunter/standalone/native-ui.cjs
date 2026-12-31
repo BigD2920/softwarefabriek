@@ -1,14 +1,15 @@
 'use strict';
 // Local native shell adapter. No Google WebView sign-in, no remote page, no
 // tracking data in storage. Demo is explicit and session-only.
-function nativeUI(win,doc){
+const {reviewFlow}=require('./review-flow.cjs');
+function nativeUI(win,doc,flow=reviewFlow()){
   const demo=win.location.hash==='#demo';let screen='jobs';
-  const favorites=new Set();let render=()=>{},restoreKey=null,openKey=null,tab='brief',authConfigured=false,authBusy=false;
+  const review=flow.make(demo);const favorites=new Set();let render=()=>{},restoreKey=null,openKey=null,tab='brief',authConfigured=false,authBusy=false;
   const get=id=>doc.getElementById(id);
   const api=()=>win.__TAURI__?.core?.invoke;
   const demoRecords=()=>[
     {id:'demo-a',titel:'Logistiek coördinator',bedrijf:'Fictieve Haven',gemeente:'Voorbeeldstad',status:'concept_wacht',score:5,reistijd_min:18,loon_van:3400,loon_tot:4100,kanaal:'Formulier',deadline:'FORMULIER: fictieve route · deadline 2027-01-10',brief:'Fictief concept: ik wil bijdragen aan een overzichtelijke, veilige logistieke planning.'},
-    {id:'demo-b',titel:'Procesplanner',bedrijf:'Voorbeeld Atelier',gemeente:'Demodorp',status:'concept_wacht',score:4,reistijd_min:26,loon_van:3200,loon_tot:3900,kanaal:'Mail',deadline:'2027-01-15',brief:'Fictief concept: graag bespreek ik de planning en samenwerking binnen het voorbeeldteam.'},
+    {id:'demo-b',titel:'Procesplanner',bedrijf:'Voorbeeld Atelier',gemeente:'Demodorp',status:'concept_wacht',score:4,reistijd_min:26,loon_van:3200,loon_tot:3900,kanaal:'Mail',deadline:'2027-01-15',brief:'Fictief concept: graag bespreek ik de planning en samenwerking binnen het voorbeeldteam.\n\nMet vriendelijke groet,\nDemo',demoMail:{subject:'Fictief: sollicitatie Procesplanner',recipient:'recruitment@example.invalid',attachments:['CV-DEMO.pdf (niet aanwezig, alleen metadata)']}},
     {id:'demo-c',titel:'Teamcoach distributie',bedrijf:'Proefbedrijf Noord',gemeente:'Testgemeente',status:'concept_wacht',score:4,reistijd_min:34,loon_van:3100,loon_tot:3700,kanaal:'Formulier',deadline:'2027-01-18',brief:'Dit is alleen een illustratief mailconcept.'},
     {id:'demo-d',titel:'Operations assistent',bedrijf:'Fictieve Werkplaats',gemeente:'Demodorp',status:'zelf_invullen',score:3,reistijd_min:42,loon_van:2900,kanaal:'site',deadline:null},
     {id:'demo-e',titel:'Voorraadbeheerder',bedrijf:'Demomagazijn',gemeente:'Voorbeeldstad',status:'concept_wacht',score:3,reistijd_min:22,loon_tot:3100,kanaal:'Formulier'},
@@ -24,6 +25,7 @@ function nativeUI(win,doc){
     doc.documentElement.setAttribute('data-jn-demo',demo?'true':'false');
   }
   async function lees(){
+    review.close();
     if(demo)return {ok:true,alleen_lezen:true,score_max:5,noodstop:false,items:demoRecords()};
     const invoke=api();
     if(typeof invoke!=='function'){setStatus('Niet gekoppeld · geen echte gegevens');return {ok:false,code:'CONFIG'};}
@@ -93,8 +95,8 @@ function nativeUI(win,doc){
     const k=safeIdentity(item);button._jnKey=k;button.disabled=!isUnique(item,active);
     if(button.disabled){button.textContent='Dossier niet uniek';button.title='Deze trackerprojectie is niet uniek herkenbaar';}
   }
-  function openen(item){openKey=safeIdentity(item);tab='brief';}
-  function sluiten(){restoreKey=openKey;openKey=null;}
+  function openen(item){review.close();openKey=safeIdentity(item);tab='brief';}
+  function sluiten(){review.close();restoreKey=openKey;openKey=null;}
   function naKaarten(){
     const n=doc.querySelectorAll('#k-vacatures .k-card[data-jn-favorite="true"]').length;
     get('jn-fav-empty').hidden=n!==0;
@@ -108,14 +110,82 @@ function nativeUI(win,doc){
     for(const id of ['brief','data']){
       const btn=get('jn-tab-'+id);btn.setAttribute('aria-selected',String(id===tab));btn.tabIndex=id===tab?0:-1;
     }
-    get('k-detail-brief').hidden=tab!=='brief';get('jn-detail-data').hidden=tab!=='data';
+    get('jn-mail-panel').hidden=tab!=='brief';get('k-detail-brief').hidden=tab!=='brief';get('jn-detail-data').hidden=tab!=='data';
   }
   function detail(item,max,statusTekst,focus){
     const panel=get('jn-detail-data');panel.replaceChildren();
     for(const [label,value] of win.JHVinden.samenvatting(item,max,statusTekst)){
       const dt=doc.createElement('dt'),dd=doc.createElement('dd');dt.textContent=label;dd.textContent=value;panel.append(dt,dd);
     }
-    setTab(tab);if(focus)get('k-detail-titel').focus({preventScroll:true});
+    toonMail(item);setTab(tab);if(focus)get('k-detail-titel').focus({preventScroll:true});
+  }
+  function toonMail(item,focusNext=false){
+    const key=safeIdentity(item),p=flow.preview(item,demo),current=review.open(item,key);
+    const envelope=get('jn-mail-envelope'),actions=get('jn-mail-actions');
+    envelope.replaceChildren();actions.replaceChildren();
+    function line(label,value){
+      const dt=doc.createElement('dt'),dd=doc.createElement('dd');
+      dt.textContent=label;dd.textContent=value;envelope.append(dt,dd);
+    }
+    get('jn-mail-heading').textContent=p.mail?'Mailvoorbeeld':'Beschikbaar concept';
+    line('Onderwerp',p.subject??'Niet beschikbaar in de huidige projectie');
+    line('Ontvanger',p.recipient??'Niet beschikbaar in de huidige projectie');
+    line('Bijlagen',p.attachments===null?'Onbekend':p.attachments.length?p.attachments.join(' · '):'Geen (volgens het voorbeeld)');
+    get('jn-mail-note').textContent=p.mail?'Beschikbare tekst zoals aangeleverd. Ontbrekende mailgegevens worden niet aangevuld.':'Geen bevestigde mailroute. Beschikbare concepttekst is geen complete uitgaande mail.';
+    const status=doc.createElement('p');status.setAttribute('role','status');
+    if(!demo){
+      status.textContent='Alleen lezen. Echt goedkeuren, afwijzen en verzenden zijn uitgeschakeld; de volledige mail en een afzonderlijke verzendbevestiging zijn vereist.';
+      actions.append(status);return;
+    }
+    if(!p.complete||!current||review.rejectedInfo(item,key)){
+      status.textContent='DEMO · geen compleet fictief mailpakket of afgewezen. Goedkeuren niet mogelijk.';actions.append(status);return;
+    }
+    const step={preview:['1/3 · Bekijk de volledige fictieve mail hierboven.','Gelezen · verder','read'],
+      read:['2/3 · Beoordeel exact deze fictieve mail.','Keur voorstel goed (demo)','approve'],
+      proposal:['3/3 · Extra bevestiging; er wordt niets verstuurd.','Bevestig simulatie (demo)','confirm'],
+      simulated:['DEMO · beide bevestigingen afgerond; niets verstuurd of opgeslagen.']}[current.phase];
+    status.textContent=step[0];actions.append(status);
+    if(step[1]){
+      const b=doc.createElement('button');b.type='button';b.textContent=step[1];b.id='jn-review-step';
+      b.onclick=()=>{if(tab!=='brief'||openKey!==key||!review.advance(step[2],current,item,key))return;toonMail(item,true);};
+      actions.append(b);if(focusNext)b.focus();
+    }else if(focusNext){status.tabIndex=-1;status.focus();}
+  }
+  function rejectPanel(item,active,card){
+    const panel=doc.createElement('div');panel.className='jn-reject-panel';
+    if(!demo||!isUnique(item,active))return panel;
+    const key=safeIdentity(item),expected=review.stamp(item,key);
+    function show(){
+      panel.replaceChildren();
+      const saved=review.rejectedInfo(item,key);
+      if(saved){
+        const label=doc.createElement('span');label.textContent='DEMO afgewezen · '+saved.reason+(saved.note?' · '+saved.note:'');panel.append(label);
+        const remaining=saved.until-Date.now();
+        if(remaining>0){
+          const undo=doc.createElement('button');undo.type='button';undo.textContent='Ongedaan maken';undo.onclick=e=>{e.stopPropagation();if(review.undo(item,key,Date.now())){render();}};panel.append(undo);
+          win.setTimeout(()=>{if(undo.isConnected)undo.remove();},remaining);
+        }
+        return;
+      }
+      const open=doc.createElement('button');open.type='button';open.className='jn-reject-open';open.textContent='Afwijzen';open.setAttribute('aria-label','Afwijzen (demo): '+(item.titel||'vacature'));open.setAttribute('aria-expanded','false');
+      panel.append(open);
+      open.onclick=e=>{
+        e.stopPropagation();if(open.getAttribute('aria-expanded')==='true'){show();panel.querySelector('button')?.focus();return;}
+        open.setAttribute('aria-expanded','true');
+        const choices=doc.createElement('div');choices.className='jn-reject-choices';choices.setAttribute('role','group');choices.setAttribute('aria-label','Reden afwijzing');
+        let reason=null;
+        const note=doc.createElement('textarea');note.placeholder='Optionele toelichting';note.maxLength=240;note.setAttribute('aria-label','Toelichting afwijzing');
+        const confirm=doc.createElement('button');confirm.type='button';confirm.disabled=true;confirm.textContent='Bevestig afwijzing (demo)';
+        function update(){confirm.disabled=reason===null||(reason==='Anders'&&!note.value.trim());}
+        for(const value of flow.reasons){
+          const b=doc.createElement('button');b.type='button';b.textContent=value;b.setAttribute('aria-pressed','false');
+          b.onclick=e=>{e.stopPropagation();reason=value;for(const c of choices.children)c.setAttribute('aria-pressed',String(c===b));update();};choices.append(b);
+        }
+        note.oninput=update;confirm.onclick=e=>{e.stopPropagation();if(!card.isConnected||confirm.disabled)return;if(review.reject(item,key,expected,reason,note.value,Date.now())){render();get('jn-feedback').textContent='DEMO: Afwijzing gesimuleerd. Niets opgeslagen.';}};
+        panel.append(choices,note,confirm);choices.querySelector('button')?.focus();
+      };
+    }
+    panel.onclick=e=>e.stopPropagation();show();return panel;
   }
   async function authStatus(){
     const invoke=api(),note=get('jn-auth-status'),start=get('jn-auth-start'),resume=get('jn-auth-resume'),logout=get('jn-auth-logout');
@@ -180,11 +250,7 @@ function nativeUI(win,doc){
     for(const id of ['brief','data']){
       const b=get('jn-tab-'+id);b.onclick=()=>setTab(id);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'brief':e.key==='End'?'data':id==='brief'?'data':'brief';setTab(next);get('jn-tab-'+next).focus();}};
     }
-    const filters=get('k-filter-box'),filterBtn=get('jn-filter-open');
-    const syncFilter=()=>filterBtn.setAttribute('aria-expanded',String(filters.open));
-    filterBtn.onclick=()=>{filters.open=!filters.open;syncFilter();if(filters.open)filters.querySelector('summary')?.focus();};
-    filters.addEventListener('toggle',syncFilter);
-    get('jh-nav-filters').onclick=()=>{show('jobs');filters.open=true;syncFilter();filters.querySelector('summary')?.focus();};
+    const filters=get('k-filter-box');get('jn-advanced-filters').append(filters);filters.querySelector('summary').textContent='Geavanceerde filters (optioneel)';
     get('jn-demo-toggle').onclick=()=>{
       // New local page lifecycle, not mixed data. Clear DOM while reloading
       // and use a harmless mode fragment (never credentials or record IDs).
@@ -217,12 +283,12 @@ function nativeUI(win,doc){
     show('jobs');naKaarten();void authStatus();
   }
   setStatus(demo?'DEMO · fictieve vacatures · geen sync':'Niet gekoppeld · geen echte trackerdata');
-  return {lees,install,favoriteButton,herstelFavorieten,naKaarten,filterScreen,isUnique,markOpen,openen,sluiten,detail,setRender:fn=>{render=fn;}};
+  return {lees,install,favoriteButton,herstelFavorieten,naKaarten,filterScreen,isUnique,markOpen,openen,sluiten,detail,rejectPanel,setRender:fn=>{render=fn;}};
 }
-const script='window.JHNativeUI = ('+nativeUI.toString()+')(window,document);';
+const script='window.JHNativeUI = ('+nativeUI.toString()+')(window,document,('+reviewFlow.toString()+')());';
 const navIcons={jobs:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M4 12h16"/>',favorites:'<path d="m12 3 2.8 5.9 6.5 1-4.7 4.7 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.7-4.7 6.5-1z"/>',compare:'<path d="M4 5h6v14H4zM14 5h6v14h-6zM10 12h4"/>',history:'<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M10 3h4l1 3 3 1 3 3v4l-3 3-3 1-1 3h-4l-1-3-3-1-3-3v-4l3-3 3-1z"/>',filters:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
 const ico=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+navIcons[id]+'</svg>';
 const nav='<nav class="jh-rail jn-rail" aria-label="JobHunter navigatie"><span class="jh-rail-logo" aria-hidden="true">JH</span>'+
- [['jobs','Vacatures'],['favorites','Favorieten'],['compare','Vergelijken'],['history','Geschiedenis'],['settings','Instellingen'],['filters','Filters']].map(([id,label])=>'<button type="button" class="jh-nav" id="jh-nav-'+id+'" title="'+label+'" aria-label="'+label+'">'+ico(id)+'<span>'+label+'</span>'+(id==='favorites'?'<b id="jn-fav-count" class="jn-count">0</b>':id==='compare'?'<b id="jn-compare-count" class="jn-count">0</b>':'')+'</button>').join('')+'</nav>';
+ [['jobs','Vacatures'],['favorites','Favorieten'],['compare','Vergelijken'],['history','Geschiedenis'],['settings','Instellingen']].map(([id,label])=>'<button type="button" class="jh-nav" id="jh-nav-'+id+'" title="'+label+'" aria-label="'+label+'">'+ico(id)+'<span>'+label+'</span>'+(id==='favorites'?'<b id="jn-fav-count" class="jn-count">0</b>':id==='compare'?'<b id="jn-compare-count" class="jn-count">0</b>':'')+'</button>').join('')+'</nav>';
 const mobileGear='<button id="jn-settings-gear" type="button" title="Instellingen" aria-label="Instellingen">'+ico('settings')+'</button>';
 module.exports={script,nav,mobileGear,nativeUI};
