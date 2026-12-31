@@ -12,12 +12,13 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const by=(list,id)=>list.find(x=>x.id===id);
 const latest=(r,t)=>r.assignments.findLast(a=>a.taskId===t);
 const fresh=(t,now,window)=>tijd(t)&&t<=now&&now-t<=window;
-const tuple=["workerId","taskId","projectId","scopeHash","routeId"];
-const outcomes=["overgeslagen","reeds-actief","gestart"];
+const tuple=["workerId","taskId","projectId","scopeHash","routeId","routeKind"];
+const routes=["orchestrator-local","authorized-screen"];
+const outcomes=["overgeslagen","reeds-actief","gestart","gestart-afgesloten"];
 const phases=["ready","probe","wait","done","cancelled","reconcile"];
 const fields=["schemaVersion","roundId","coordinatorId","deviceId","approvalHash","createdAt","expiresAt","lastAt","revision","registerRevision","choices","results","phase","pending"];
-function keuze(k){return exact(k,tuple)&&id(k.workerId)&&id(k.taskId)&&id(k.projectId)&&hash(k.scopeHash)&&id(k.routeId);}
-function match(k,t,w,d){return t&&w&&d&&t.id===k.taskId&&t.scopeHash===k.scopeHash&&t.projectId===k.projectId&&w.id===k.workerId&&w.deviceId===d.id&&d.routeId===k.routeId;}
+function keuze(k){return exact(k,tuple)&&id(k.workerId)&&id(k.taskId)&&id(k.projectId)&&hash(k.scopeHash)&&id(k.routeId)&&routes.includes(k.routeKind);}
+function match(k,t,w,d){return t&&w&&d&&t.id===k.taskId&&t.scopeHash===k.scopeHash&&t.projectId===k.projectId&&w.id===k.workerId&&w.deviceId===d.id&&d.routeId===k.routeId&&d.routeKind===k.routeKind;}
 function clean(x){
   if(!exact(x,fields)||x.schemaVersion!==1||!id(x.roundId)||!id(x.coordinatorId)||!id(x.deviceId)||!hash(x.approvalHash)||
     !tijd(x.createdAt)||!tijd(x.expiresAt)||x.expiresAt<=x.createdAt||x.expiresAt-x.createdAt>RONDE_GRENS.duur||
@@ -35,10 +36,19 @@ function clean(x){
   return clone(x);
 }
 function kern(register){try{return leesWerkploegRegister(JSON.stringify(register),register?.coordinatorId,register?.revision);}catch{return null;}}
+const bindingFields=["roundId","coordinatorId","deviceId","approvalHash","createdAt","expiresAt","choices"];
+const binding=q=>Object.fromEntries(bindingFields.map(k=>[k,q[k]]));
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+/** Host bewaart deze binding bij oorspronkelijke, geverifieerde toestemming buiten de mutabele ronde.
+ * Nooit uit een later rondebestand opnieuw afleiden; per-ronde CAS/highwater blijft hostplicht. */
+export function leesOorspronkelijkeRondeBinding(ronde){
+  const q=clean(ronde);return q&&q.revision===0&&q.phase==="ready"&&q.results.length===0?binding(q):null;
+}
 function bevoegd(ronde,register,context,now){
   const q=clean(ronde),r=kern(register);
-  if(!q||!r||!exact(context,["coordinatorId","expectedRevision","expectedRegisterRevision","authorized"])||context.authorized!==true||
+  if(!q||!r||!exact(context,["coordinatorId","expectedRevision","expectedRegisterRevision","authorized","approvedBinding"])||context.authorized!==true||
     context.coordinatorId!==q.coordinatorId||q.coordinatorId!==r.coordinatorId||
+    !exact(context.approvedBinding,bindingFields)||!bindingFields.every(k=>same(context.approvedBinding[k],q[k]))||
     context.expectedRevision!==q.revision||context.expectedRegisterRevision!==r.revision||r.revision<q.registerRevision||
     !tijd(now)||now<q.lastAt||now<r.lastAt)return null;
   return {q,r,c:{coordinatorId:r.coordinatorId,expectedRevision:r.revision,authorized:true}};
@@ -70,7 +80,7 @@ export function maakPorstokRonde(register,now,approval){
 }
 function hold(q,r,c,now,reden){
   const k=q.choices[q.results.length],a=latest(r,k.taskId);
-  if(!a||a.leaseId!==q.pending.leaseId||a.workerId!==k.workerId)return null;
+  if(!a||a.leaseId!==q.pending.leaseId||a.workerId!==k.workerId||a.deviceId!==q.deviceId||a.routeId!==k.routeId||a.scopeHash!==k.scopeHash)return null;
   const next=markeerReconciliatie(r,c,now,k.taskId,a.leaseId);
   return next&&result(state(q,next,now,{phase:"reconcile"}),next,"reconcile",reden);
 }
@@ -82,10 +92,12 @@ export function volgendePorstokStap(ronde,register,context,now){
   const {k,t,w,d,plan}=details(q,r,now);
   if(q.phase==="wait"){
     const a=latest(r,k.taskId);
-    if(!a||a.leaseId!==q.pending.leaseId||a.workerId!==k.workerId||a.deviceId!==q.deviceId)return null;
-    if(a.phase==="running"&&plan?.actie==="wacht"&&plan.reden==="actief")return result(finish(q,r,now,"gestart"),r,"bevestigd","heartbeat-bewezen");
-    if(a.phase==="review"||a.phase==="returned")return skip(q,r,now,"afgesloten-poging");
-    if(a.phase==="reconcile"||plan?.actie==="reconcile"||now>=q.expiresAt||now>=a.reservedAt+RONDE_GRENS.ack)return hold(q,r,c,now,"start-onzeker");
+    if(!a||a.leaseId!==q.pending.leaseId||a.workerId!==k.workerId||a.deviceId!==q.deviceId||a.routeId!==k.routeId||a.scopeHash!==k.scopeHash)return null;
+    if(a.phase==="running"&&match(k,t,w,d)&&plan?.actie==="wacht"&&plan.reden==="actief")return result(finish(q,r,now,"gestart"),r,"bevestigd","heartbeat-bewezen");
+    if(a.phase==="review"||a.phase==="returned")return a.startedAt!==null
+      ?result(finish(q,r,now,"gestart-afgesloten"),r,"bevestigd","bewezen-start-afgesloten")
+      :skip(q,r,now,"afgesloten-zonder-start");
+    if(!match(k,t,w,d)||a.phase==="reconcile"||plan?.actie==="reconcile"||now>=q.expiresAt||now>=a.reservedAt+RONDE_GRENS.ack)return hold(q,r,c,now,"start-onzeker");
     return result(q,r,"wacht","geen-startbewijs");
   }
   if(now>=q.expiresAt)return result(state(q,r,now,{phase:"cancelled",pending:null}),r,"stop","ronde-verlopen");
@@ -100,17 +112,24 @@ export function volgendePorstokStap(ronde,register,context,now){
     (latest(r,t.id)&&latest(r,t.id).phase!=="returned"))return skip(q,r,now,"taak-niet-vrij");
   if(w.activity==="running"||r.poolHolds.some(h=>h.workerId===w.id))return skip(q,r,now,"worker-onzeker-of-bezig");
   const next=state(q,r,now,{phase:"probe",pending:{probeAt:now,leaseId:null}});
-  return next&&{...result(next,r,"probe","lees-een-worker"),probe:{schemaVersion:1,roundId:q.roundId,deviceId:q.deviceId,workerId:w.id,taskId:t.id,routeId:d.routeId,observedAfter:now,expiresAt:Math.min(q.expiresAt,now+RONDE_GRENS.probe)}};
+  return next&&{...result(next,r,"probe","lees-een-worker"),probe:{schemaVersion:1,roundId:q.roundId,deviceId:q.deviceId,workerId:w.id,taskId:t.id,routeId:d.routeId,routeKind:d.routeKind,observedAfter:now,expiresAt:Math.min(q.expiresAt,now+RONDE_GRENS.probe)}};
 }
 /** Alleen verse, geverifieerde bronstatus én de bestaande per-taakgoedkeuring kunnen reserveren.
  * Geen dispatch-envelope hier: na duurzame CAS gebruikt host uitsluitend maakPorstokVerzoek uit kern.mjs.
  * Zonder bewijs/claim/toestemming/€0 wordt kandidaat overgeslagen, nooit impliciet opgestart.
  */
-export function verwerkPorstokProbe(ronde,register,context,now,approval){
+const receiptFields=["roundId","deviceId","workerId","taskId","routeId","routeKind","probeAt","observedAt","routeProof","workerHeartbeatProof","deviceHeartbeatProof","quotaProof","claimProof"];
+/** De geauthenticeerde host levert dit bewijs separaat, door de werkelijke gerichte probe; het
+ * register alleen is geen ontvangstbevestiging. Hier binden we de geverifieerde velden exact. */
+export function verwerkPorstokProbe(ronde,register,context,now,approval,receipt){
   const b=bevoegd(ronde,register,context,now);if(!b||b.q.phase!=="probe")return null;
   const {q,r,c}=b,{k,t,w,d,p,plan}=details(q,r,now),at=q.pending.probeAt;
   if(now>=q.expiresAt||now>=at+RONDE_GRENS.probe)return volgendePorstokStap(q,r,context,now);
-  if(!match(k,t,w,d)||!p||r.observedAt<=at||w.heartbeatAt<=at||d.heartbeatAt<=at||d.routeAt<=at||p.observedAt<=at||
+  if(!match(k,t,w,d)||!p||!exact(receipt,receiptFields)||receipt.roundId!==q.roundId||receipt.deviceId!==q.deviceId||
+    receipt.workerId!==k.workerId||receipt.taskId!==k.taskId||receipt.routeId!==k.routeId||receipt.routeKind!==k.routeKind||
+    receipt.probeAt!==at||receipt.observedAt!==r.observedAt||receipt.routeProof!==d.routeProof||receipt.workerHeartbeatProof!==w.heartbeatProof||
+    receipt.deviceHeartbeatProof!==d.heartbeatProof||receipt.quotaProof!==p.proof||receipt.claimProof!==t.claim.proof||
+    ![receipt.routeProof,receipt.workerHeartbeatProof,receipt.deviceHeartbeatProof,receipt.quotaProof,receipt.claimProof].every(hash)||r.observedAt<=at||w.heartbeatAt<=at||d.heartbeatAt<=at||d.routeAt<=at||p.observedAt<=at||
     t.claim.observedAt<=at||!fresh(p.observedAt,now,GRENS.quota)||p.status!=="available"||p.extraCostMaxEur!==0)
     return skip(q,r,now,"geen-vers-gratis-bewijs");
   if(plan?.actie==="wacht"&&["actief","extern-werk-gezien"].includes(plan.reden)&&plan.workerId===w.id)
@@ -129,9 +148,9 @@ export function annuleerPorstokRonde(ronde,register,context,now){
   const {q,r,c}=b;
   if(["done","cancelled","reconcile"].includes(q.phase))return result(q,r,"stop",q.phase);
   if(q.phase==="wait"){
-    const {k,plan}=details(q,r,now),a=latest(r,k.taskId);
+    const {k,t,w,d,plan}=details(q,r,now),a=latest(r,k.taskId);
     if(!a||a.leaseId!==q.pending.leaseId||a.workerId!==k.workerId||a.deviceId!==q.deviceId)return null;
-    if(!["review","returned"].includes(a.phase)&&!(a.phase==="running"&&plan?.actie==="wacht"&&plan.reden==="actief"))
+    if(!["review","returned"].includes(a.phase)&&!(a.phase==="running"&&match(k,t,w,d)&&plan?.actie==="wacht"&&plan.reden==="actief"))
       return hold(q,r,c,now,"annulering-start-onzeker");
   }
   return result(state(q,r,now,{phase:"cancelled",pending:null}),r,"stop","geannuleerd");
