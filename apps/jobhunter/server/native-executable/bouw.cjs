@@ -4,7 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const vm = require('node:vm');
 const MAPPER_BLOB = '63fe31e79ae352c568d1aaa13e7115f0fc904c09';
-const TEMPLATE_SHA256 = '0da86f290db1a8eb7bd4b8cd6f08001ae09c6e5b78467ae07cc3df97c921f851';
+const TEMPLATE_SHA256 = '75dade858f71ae494453cbbbeb60149d959c1a0f4b579703febc6d77a7214f59';
 const MANIFEST_SHA256 = 'b65419cb1584631865e79500fc8cbdac8bcad32e8b5fecd5e76045d0b3a7e7de';
 const MARKER = '/*__JH_READ_MAPPER__*/';
 const startA = '  const KEUZES = ';
