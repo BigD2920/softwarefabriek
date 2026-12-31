@@ -5,7 +5,8 @@ import { constants } from "node:fs";
 import { lstat, open, realpath } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import { createHash } from "node:crypto";
-import { leesIndex, leesReferentie, controleerReferentieBytes, LIMIET } from "./kern.mjs";
+import { leesIndex, leesReferentie, leesKandidaat, controleerReferentieBytes, LIMIET } from "./kern.mjs";
+import { KANDIDAAT_PINS } from "./kandidaat-pins.mjs";
 
 export const JOBHUNTER_CATALOGUS_PAD = "docs/design/templates/jobhunter";
 const INDEX_HASH = "f3fb1ba2cdd19e00092d1375028acfcf3d379088996b9ec1cc99f6a1a038ff46";
@@ -144,6 +145,58 @@ export async function maakJobHunterAssetregister(opties = {}) {
   }
   return Object.freeze({
     appId: "jobhunter",
+    paths: Object.freeze([...bestanden.keys()]),
+    zoek(relatief) {
+      if (typeof relatief !== "string" || !bestanden.has(relatief)) return null;
+      const { mediaType, sha256, bytes } = bestanden.get(relatief);
+      return Object.freeze({ mediaType, sha256, bytes: Buffer.from(bytes) });
+    }
+  });
+}
+
+/**
+ * Exact #656 unselected candidate corpus, separate from the selected #630 pilot.
+ * App and optional repository path are trusted server configuration, never request input.
+ * A complete per-app snapshot is accepted or nothing; no directory scan, arbitrary
+ * manifest, external references, approval, lifecycle write, or HTTP is performed.
+ */
+export async function maakKandidaatAssetregister(opties = {}) {
+  if (!opties || typeof opties !== "object" || Array.isArray(opties) ||
+      Object.keys(opties).some(naam => !["projectRoot","appId","catalogusPad"].includes(naam))) weiger("CONFIG");
+  const { projectRoot, appId } = opties;
+  if (typeof appId !== "string" || !Object.hasOwn(KANDIDAAT_PINS, appId) ||
+      typeof projectRoot !== "string" || !isAbsolute(projectRoot) || resolve(projectRoot) !== projectRoot) weiger("CONFIG");
+  const pins = KANDIDAAT_PINS[appId];
+  const catalogus = catalogusDelen(opties.catalogusPad ?? "docs/design/templates/" + appId);
+  const bestanden = new Map();
+  async function lees(relatief, sha256, type, limiet) {
+    const bytes = await leesGepind(projectRoot, [...catalogus, ...relatief.split("/")], sha256, limiet);
+    bestanden.set(relatief, { mediaType: type, sha256, bytes });
+    return bytes;
+  }
+  try {
+    const indexBytes = await lees(pins.indexName, pins.indexHash, JSON_TYPE, LIMIET.json);
+    const index = leesIndex(indexBytes.toString("utf8"), appId);
+    if (!index || index.entries.length !== pins.rows.length) weiger("METADATA");
+    for (const [candidateId, manifestSha, pngSha, width, height] of pins.rows) {
+      const item = index.entries.find(r => r.candidateId === candidateId && r.version === 1);
+      const manifestPad = candidateId + "/v1/manifest.json";
+      const pngPad = candidateId + "/v1/reference.png";
+      if (!item || item.selectionStatus !== "not-selected" || item.manifest !== manifestPad) weiger("METADATA");
+      const manifestBytes = await lees(manifestPad, manifestSha, JSON_TYPE, LIMIET.json);
+      const ref = leesKandidaat(manifestBytes.toString("utf8"), appId, item);
+      if (!ref || ref.assetPath !== pngPad || ref.assetSha256 !== pngSha ||
+          ref.mediaType !== PNG_TYPE || ref.width !== width || ref.height !== height) weiger("METADATA");
+      const png = await lees(pngPad, pngSha, PNG_TYPE, LIMIET.png);
+      if (!await controleerReferentieBytes(png, ref)) weiger("INTEGRITEIT");
+    }
+  } catch (error) {
+    if (error instanceof AssetregisterFout) throw error;
+    weiger("BESTAND");
+  }
+  return Object.freeze({
+    appId,
+    selectionStatus: "not-selected",
     paths: Object.freeze([...bestanden.keys()]),
     zoek(relatief) {
       if (typeof relatief !== "string" || !bestanden.has(relatief)) return null;
