@@ -23,7 +23,7 @@ const STATUS=Object.freeze({
 });
 const KIND={laptop:'Laptop',desktop:'Desktop',cloud:'Cloud',phone:'Telefoon'};
 const labels={control:'Control Room',folio:'Folio Studio',nordic:'Nordic Werkbank'};
-const REASONS={unknown:'Nog geen bewijs',offline:'Toestel niet verbonden',stale:'Laatste bewijs is te oud',quota:'Quotum begrenst deze AI','quota-exhausted':'Quotum opgebruikt','quota-limited':'Quotum beperkt','no-worker':'Geen geschikte uitvoerder bevestigd','no-task':'Geen taak bevestigd','lease-expired':'Werklease verstreken','no-heartbeat':'Geen actuele heartbeat','verzoek-verstuurd':'Porstokverzoek verstuurd; start nog onbevestigd','manager-geverifieerd':'Managerrol bevestigd','heartbeat-en-vrij':'Heartbeat bevestigd; vrij voor werk','capability-voorstel':'Voorstel op basis van bewezen vaardigheden','handover':'Overdracht vraagt verificatie','review':'Wacht op onafhankelijke review','blocked':'Blokkade gemeld'};
+const REASONS={unknown:'Nog geen bewijs',offline:'Toestel niet verbonden',stale:'Laatste bewijs is te oud',quota:'Quotum begrenst deze AI','quota-exhausted':'Quotum opgebruikt','quota-limited':'Quotum beperkt','no-worker':'Geen geschikte uitvoerder bevestigd','no-task':'Geen taak bevestigd','lease-expired':'Werklease verstreken','no-heartbeat':'Geen actuele heartbeat','heartbeat-ontbreekt':'Geen actuele heartbeat','heartbeat-verouderd':'Heartbeat verouderd','verzoek-in-overdracht':'Overdracht van verzoek nog onbevestigd','uitkomst-verzoek-onzeker':'Uitkomst verzoek onzeker · verifiëren','verzoek-verstuurd':'Porstokverzoek verstuurd; start nog onbevestigd','manager-geverifieerd':'Managerrol bevestigd','heartbeat-en-vrij':'Heartbeat bevestigd; vrij voor werk','capability-voorstel':'Voorstel op basis van bewezen vaardigheden','handover':'Overdracht vraagt verificatie','review':'Wacht op onafhankelijke review','blocked':'Blokkade gemeld'};
 export const statusLabel=x=>STATUS[x]??'Onbekend';
 const safeReason=x=>x===null?'Geen bronreden opgegeven':REASONS[x]??'Bronreden gemeld · details nog niet beschikbaar';
 const word=x=>x.split('-').map(t=>t.charAt(0).toUpperCase()+t.slice(1)).join(' ');
@@ -55,17 +55,34 @@ export function leesBeeld(beeld,{now=Date.now(),synthetic=false,maxAgeMs=120000}
     const dates=[...beeld.devices.flatMap(d=>[d.heartbeatAt,d.inventoryAt]),...beeld.workers.flatMap(w=>[w.heartbeatAt,...w.capabilities.map(c=>c.verifiedAt)])];
     assert(dates.every(t=>t===null||t<=beeld.asOf));
     const oud=now-beeld.asOf>maxAgeMs;
-    const confirmedBusy=w=>{const t=tasks.get(w.activeTaskId);return w.status==='busy'&&w.heartbeatAt!==null&&beeld.asOf-w.heartbeatAt<=maxAgeMs&&devices.get(w.deviceId)?.status==='online'&&t?.state==='running'&&t.workerId===w.id&&t.deviceId===w.deviceId;};
+    // A snapshot can be structurally valid but semantically contradictory. Never
+    // display live or available based solely on a source status string.
+    const recent=t=>t!==null&&t<=beeld.asOf&&beeld.asOf-t<=maxAgeMs;
+    const deviceLive=d=>!!d&&d.status==='online'&&recent(d.heartbeatAt);
+    const workerLive=w=>!!w&&recent(w.heartbeatAt)&&deviceLive(devices.get(w.deviceId));
+    const deviceStatus=d=>oud?'stale':d.status==='online'&&!recent(d.heartbeatAt)?(d.heartbeatAt===null?'unknown':'stale'):d.status;
+    const runningByWorker=new Map();
+    for(const t of tasks.values())if(t.state==='running'&&t.workerId!==null)runningByWorker.set(t.workerId,(runningByWorker.get(t.workerId)??0)+1);
+    const confirmedBusy=w=>{if(!w)return false;const t=tasks.get(w.activeTaskId);return w.status==='busy'&&workerLive(w)&&runningByWorker.get(w.id)===1&&t?.state==='running'&&t.workerId===w.id&&t.deviceId===w.deviceId;};
+    const availableManager=w=>!!w&&workerLive(w)&&w.status==='idle'&&w.quotaStatus==='available'&&!runningByWorker.has(w.id);
+    const workerStatus=w=>{
+      if(oud)return 'stale';
+      if(w.status==='busy'||w.status==='idle'){
+        if(!workerLive(w)){const d=devices.get(w.deviceId);return (w.heartbeatAt!==null&&!recent(w.heartbeatAt)||deviceStatus(d)==='stale')?'stale':'unknown';}
+        if(w.status==='busy'&&!confirmedBusy(w)||w.status==='idle'&&runningByWorker.has(w.id))return 'unknown';
+      }
+      return w.status;
+    };
     const projectie={
       asOf:beeld.asOf,revision:beeld.revision,staat:oud?'oud':synthetic?'demo':'actueel',synthetic,
-      devices:beeld.devices.map(d=>({id:d.id,kind:d.kind,status:oud?'stale':d.status,inventoryAt:d.inventoryAt,heartbeatAt:d.heartbeatAt,workerIds:[...d.workerIds]})),
-      managers:beeld.managers.map(m=>({seat:m.seat,workerId:m.workerId,status:oud&&m.workerId!==null?'unknown':m.status,fallbackWorkerId:oud?null:m.fallbackWorkerId??null,reden:safeReason(m.reden)})),
+      devices:beeld.devices.map(d=>({id:d.id,kind:d.kind,status:deviceStatus(d),inventoryAt:d.inventoryAt,heartbeatAt:d.heartbeatAt,workerIds:[...d.workerIds]})),
+      managers:beeld.managers.map(m=>({seat:m.seat,workerId:m.workerId,status:(oud&&m.workerId!==null)||(m.status==='available'&&!availableManager(workers.get(m.workerId)))?'unknown':m.status,fallbackWorkerId:oud||!availableManager(workers.get(m.fallbackWorkerId))?null:m.fallbackWorkerId??null,reden:m.status==='available'&&(oud||!availableManager(workers.get(m.workerId)))?'Beschikbaarheid niet actueel bevestigd':safeReason(m.reden)})),
       workers:beeld.workers.map(w=>{
-        const geldig=confirmedBusy(w);
-        const status=oud?'stale':w.status==='busy'&&!geldig?'unknown':w.status;
-        return {id:w.id,deviceId:w.deviceId,family:w.family,roles:[...w.roles],projectIds:[...(w.projectIds??[])],status,activeTaskId:status==='busy'?w.activeTaskId:null,heartbeatAt:w.heartbeatAt,quotaStatus:oud?'unknown':w.quotaStatus,quotaResetAt:oud?null:w.quotaResetAt,reden:status==='unknown'&&w.status==='busy'?'Actieve taak niet onafhankelijk bevestigd':safeReason(w.reden),capabilities:w.capabilities.map(c=>({skill:c.skill,evidenceCount:c.evidenceCount,score:c.score,verifiedAt:c.verifiedAt}))};
+        const status=workerStatus(w);
+        const quotaStatus=oud||w.quotaStatus==='available'&&!workerLive(w)?'unknown':w.quotaStatus;
+        return {id:w.id,deviceId:w.deviceId,family:w.family,roles:[...w.roles],projectIds:[...(w.projectIds??[])],status,activeTaskId:status==='busy'?w.activeTaskId:null,heartbeatAt:w.heartbeatAt,quotaStatus,quotaResetAt:quotaStatus==='unknown'?null:w.quotaResetAt,reden:status!==w.status&&['busy','idle'].includes(w.status)?'Actieve taak of beschikbaarheid niet onafhankelijk bevestigd':safeReason(w.reden),capabilities:w.capabilities.map(c=>({skill:c.skill,evidenceCount:c.evidenceCount,score:c.score,verifiedAt:c.verifiedAt}))};
       }),
-      tasks:beeld.tasks.map(t=>({id:t.id,projectId:t.projectId,requiredSkills:[...t.requiredSkills],state:(oud&&['reserved','sent','running'].includes(t.state))||(t.state==='running'&&(!workers.has(t.workerId)||!confirmedBusy(workers.get(t.workerId))))?'reconcile':t.state,workerId:t.workerId,deviceId:t.deviceId,checkpointSha:t.checkpointSha,reden:safeReason(t.reden)})),
+      tasks:beeld.tasks.map(t=>({id:t.id,projectId:t.projectId,requiredSkills:[...t.requiredSkills],state:(oud&&['reserved','sent','running'].includes(t.state))||(t.state==='running'&&(!confirmedBusy(workers.get(t.workerId))||workers.get(t.workerId)?.activeTaskId!==t.id||workers.get(t.workerId)?.deviceId!==t.deviceId))?'reconcile':t.state,workerId:t.workerId,deviceId:t.deviceId,checkpointSha:t.checkpointSha,reden:safeReason(t.reden)})),
       next:oud?null:{actie:beeld.next.actie,taskId:beeld.next.taskId,workerId:beeld.next.workerId,reden:safeReason(beeld.next.reden)}
     };
     return projectie;
