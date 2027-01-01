@@ -84,7 +84,7 @@ Er is ook een aparte privé-app met een eigen privérepo. Die is alleen voor Ant
 | Alles ligt stil | Vijf minuten wachten: de bewaker herstart. Daarna `node herstart.mjs alles`, of dubbelklik op "Hey Lola verder bouwen" |
 | "Wacht tot er weer een AI vrij is" | Niets. Gratis limieten komen vanzelf terug |
 | Een stap blijft hangen | Lees de reden in `verslag.md`. Maak de opdracht in `.ploeg/taken/` kleiner of duidelijker |
-| Een AI maakt haar claim niet af | `node scripts/ploeg/manager.mjs vrij <taak>` |
+| Een AI maakt haar claim niet af | Geen automatische vrijgave. Laat de huidige eigenaar na veilig stoppen zelf vrijgeven via `node scripts/ploeg/neem-taak.mjs <eigen-naam> vrij <taak>`; anders gecontroleerde reconciliatie. De legacy manager-vrij is uitgeschakeld. |
 | Lokale AI pauzeert | Kijk waarom in het schermpje: warm, batterij of geheugen. Laat de rem zijn werk doen |
 | Schermpje fout | `schermpje.fout` lezen, of terugzetten zoals in deel 2 |
 | Klep dicht | De laptop slaapt en alles stopt. Na het openen gaat het verder |
