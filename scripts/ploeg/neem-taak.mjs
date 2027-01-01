@@ -11,7 +11,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { existsSync, writeFileSync } from 'node:fs';
-import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud } from './kringloop.mjs';
+import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, zetRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud } from './kringloop.mjs';
 const REPO = 'BigD2920/softwarefabriek', LOLA = 'BigD2920/HeyLola';
 const LOLA_URL = `https://github.com/${LOLA}.git`;
 const START = 357; // Het issue met de vaste volgorde van BigD. Wijzig de volgorde daar, niet hier.
@@ -125,6 +125,72 @@ function vernieuw() {
 // Licht werk eerst voor zwakkere modellen: foutenjachten en issues over tests, teksten of uitleg.
 export const lichtEerst = (lijst, tekst) => [...lijst].sort((a, b) => isLicht(tekst(b)) - isLicht(tekst(a)));
 const isLicht = (t) => /^x-|\b(tests?|testen|tekst(en)?|uitleg|docs?|documentatie|readme|vertaal\w*|typfout\w*)\b/i.test(t);
+// WIP-limiet (#590): hoogstens 1 actief bouw/aanpas-werk per familie, en hoogstens 2 open claims totaal.
+// Samengevoegde taken tellen nooit mee als open claim.
+export function controleerWipLimiet(naam, claimsLijst) {
+  const fam = familie(naam);
+  const eigen = (claimsLijst || []).filter(c => c && c.fase !== 'samengevoegd' && familie(c.bouwer) === fam);
+  const actief = eigen.filter(c => c.fase === 'bezig' || c.fase === 'aanpassen');
+  if (actief.length > 0) {
+    const lijst = actief.map(c => `${c.taak} (${c.fase})`).join(', ');
+    return {
+      toegestaan: false,
+      reden: `WIP-limiet: familie '${fam}' heeft al actief werk op ${lijst}. Maak eerst je huidige taak af en meld klaar (of geef ze vrij met 'vrij') voor je een nieuwe bouwtaak neemt.`,
+    };
+  }
+  if (eigen.length >= 2) {
+    const lijst = eigen.map(c => `${c.taak} (${c.fase})`).join(', ');
+    return {
+      toegestaan: false,
+      reden: `WIP-limiet: familie '${fam}' heeft al ${eigen.length} open claims (${lijst}, maximum 2). Wacht tot er een is afgerond of kijk eerst een taak van een andere familie na.`,
+    };
+  }
+  return { toegestaan: true, reden: '' };
+}
+
+// Bepaalt de effectieve fase van een claim op basis van de huidige eigenaar (negeert achtergebleven refs/klaar van een eerdere bouwer).
+export function effectieveClaimStatus(taak, huidigeEigenaar, faseInfo) {
+  if (!huidigeEigenaar) return null;
+  if (faseInfo?.fase === 'samengevoegd') return null;
+  if (faseInfo?.bouwer && familie(faseInfo.bouwer) !== familie(huidigeEigenaar)) {
+    return { taak, bouwer: huidigeEigenaar, fase: 'bezig' };
+  }
+  return { taak, bouwer: huidigeEigenaar, fase: faseInfo?.fase || 'bezig' };
+}
+
+function verzamelClaims(bezet) {
+  const lijst = [];
+  for (const ref of bezet.keys()) {
+    const t = ref.slice(12);
+    const huidigeEigenaar = eigenaar(t);
+    if (!huidigeEigenaar) continue;
+    const s = fase(t);
+    const item = effectieveClaimStatus(t, huidigeEigenaar, s);
+    if (item) lijst.push(item);
+  }
+  return lijst;
+}
+
+// Atomische claim met post-claim hertelling: bij gelijktijdige race rolt de extra claim deterministisch terug.
+function claimMetWipCheck(taak, naam) {
+  if (!claim(taak, naam)) return false;
+  try {
+    const versBezet = refs(SF_URL, 'refs/claims/*');
+    const eigen = verzamelClaims(versBezet).filter(c => familie(c.bouwer) === familie(naam));
+    const actief = eigen.filter(c => c.fase === 'bezig' || c.fase === 'aanpassen').sort((a, b) => a.taak.localeCompare(b.taak));
+    const teVeelActief = actief.length > 1 && actief[0].taak !== String(taak);
+    const teVeelTotaal = eigen.length > 2;
+    if (teVeelActief || teVeelTotaal) {
+      wis(taak);
+      return false;
+    }
+    return true;
+  } catch {
+    wis(taak);
+    return false;
+  }
+}
+
 async function main() {
 vernieuw();
 const licht = process.argv.includes('--licht'), [naam, actie, taak, ...rest] = process.argv.slice(2).filter(a => a !== '--licht');
@@ -142,17 +208,24 @@ if (actie) {
   if (eigenaar(taak) !== naam) { console.log('Die taak is van een andere AI. Laat ze met rust.'); process.exit(1); }
   if (actie === 'vrij') { wis(taak); console.log(`${taak} is weer vrij.`); }
   else if (actie === 'klaar' && /^\d+$/.test(taak)) { meldKlaar(naam, taak); console.log(`${taak} wacht op een andere AI die het nakijkt. Neem nu de volgende taak.`); }
+  else if (actie === 'klaar') { zetRef(`refs/klaar/${taak}`, `${naam} lola`); console.log(`${taak} wordt nagekeken door de ploeg op de laptop. Neem nu de volgende taak.`); }
   else if (actie === 'geblokkeerd') { meldGeblokkeerd(naam, taak, rest.join(' ')); console.log(`${taak} is losgelaten, een andere AI krijgt ze nu. Zet je reden ook als reactie op het issue. Neem nu de volgende taak.`); }
-  else console.log(`${taak} wordt nagekeken door de ploeg op de laptop. Neem nu de volgende taak.`);
   process.exit(0);
 }
 try { const weg = ruimOud(); if (weg.length) console.log(`Vrijgemaakt, 12 uur stil: ${weg.join(', ')}`); } catch { /* opruimen mag nooit een taak tegenhouden */ }
 const bezet = refs(SF_URL, 'refs/claims/*'), over = overslaan(naam);
 const eerst = voorrang(naam, bezet, !licht);
 if (eerst) { console.log(eerst); process.exit(0); }
+const wip = controleerWipLimiet(naam, verzamelClaims(bezet));
+if (!wip.toegestaan) {
+  // Bij WIP-limiet geen nieuwe bouwtaak uitdelen, maar een nakijk-opdracht (ook voor --licht) mag nog wel.
+  const nakijkFallback = licht ? voorrang(naam, bezet, true) : '';
+  console.log(nakijkFallback || wip.reden);
+  process.exit(0);
+}
 const isVrij = t => !bezet.has(`refs/claims/${t}`) && !over.has(String(t));
 const lola = (await lolaTaken()).filter(x => isVrij(x.t));
-for (const { t, wat } of licht ? lichtEerst(lola, x => x.t) : lola) if (claim(t, naam)) {
+for (const { t, wat } of licht ? lichtEerst(lola, x => x.t) : lola) if (claimMetWipCheck(t, naam)) {
   try { zetLolaKlaar(naam, t); } catch (e) { wis(t); throw e; }
   console.log(`TAAK ${t} (Hey Lola): ${wat}
 Je werkmap staat klaar: hey-lola-werk, op tak ai/${naam}/${t}, al gepusht als claim.
@@ -164,7 +237,7 @@ const prs = await alles(`repos/${REPO}/pulls?state=open`);
 const titels = licht ? new Map((await alles(`repos/${REPO}/issues?state=open`)).map(i => [i.number, i.title])) : null;
 for (const n of licht ? lichtEerst(bouw, x => titels.get(x) ?? '') : bouw) if (isVrij(n)) {
   const i = await vrijIssue(n, prs);
-  if (i && claim(n, naam)) {
+  if (i && claimMetWipCheck(n, naam)) {
     console.log(`TAAK ${n}: ${i.title}\n${i.html_url}\nTak: ai/${naam}/${n} vanaf origin/main. Lees het issue en de reacties. Push je tak en meld klaar. Een pull request is niet nodig.`);
     process.exit(0);
   }
