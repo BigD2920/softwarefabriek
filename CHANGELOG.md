@@ -1,3 +1,6 @@
+## Unreleased — JobHunter: betrouwbare leesstatus
+- De native werkbank gebruikt uitsluitend de bevestigde, actuele leesuitkomst voor de verbindingsbadge; een time-out en later binnenkomend antwoord kunnen de badge niet heractiveren. Onderscheid aanmelding, configuratie, geweigerde toegang, bezet en time-out; geen echte trackerdata of release in deze wijziging.
+
 ## Unreleased — Apparatuur: eenmalige lokale RAM-meting (#676)
 - De native tab biedt één expliciete RAM-meting op het eigen toestel, zonder sensoren, polling of netwerk; bij ontbreken van OS-bewijs blijft de waarde onbekend.
 

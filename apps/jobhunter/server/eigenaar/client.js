@@ -81,9 +81,14 @@
       return kopie(stand);
     }
     function fout(code) {
-      const uitleg = code === 'GEEN_TOEGANG' ? 'Open JobHunter met het Google-account van de eigenaar.' :
-        code === 'CONFIG' ? 'De trackerconfiguratie is niet compleet.' :
-        'De echte tracker kon niet worden geladen. Geen voorbeeldgegevens getoond.';
+      const uitleg = ({
+        GEEN_TOEGANG: 'Open JobHunter met het Google-account van de eigenaar.',
+        CONFIG: 'De trackerconfiguratie is niet compleet.',
+        AUTH_REQUIRED: 'Meld je aan met Google in Instellingen.',
+        BUSY: 'De Google-koppeling is nog bezig. Probeer straks opnieuw.',
+        TIMEOUT: 'De tracker antwoordde niet op tijd. Ververs om opnieuw te proberen.',
+        LEZEN: 'De echte tracker kon niet worden geladen. Geen voorbeeldgegevens getoond.',
+      })[code] || 'De echte tracker kon niet worden geladen.';
       return meld({ ok: false, toestand: 'fout', code, uitleg, items: [], noodstop: false, gelezen_op: null });
     }
     function lees() {
@@ -91,20 +96,21 @@
       meld({ toestand: 'bezig', code: null, uitleg: '' });
       lopend = (async () => {
         let timer = null;
+        const timeout = Symbol('read-timeout');
         try {
           const r = await Promise.race([
             Promise.resolve().then(rpc),
-            new Promise((_, reject) => { timer = zetTimer(() => reject(new Error('timeout')), 15000); }),
+            new Promise((_, reject) => { timer = zetTimer(() => reject(timeout), 15000); }),
           ]);
-          if (!r || r.ok !== true || !Array.isArray(r.items)) return fout(r && ['GEEN_TOEGANG', 'CONFIG'].includes(r.code) ? r.code : 'LEZEN');
+          if (!r || r.ok !== true || !Array.isArray(r.items)) return fout(r && ['GEEN_TOEGANG', 'CONFIG', 'AUTH_REQUIRED', 'BUSY', 'TIMEOUT'].includes(r.code) ? r.code : 'LEZEN');
           return meld({
             ok: true, toestand: 'gelijk', code: null, uitleg: '',
             items: kopie(r.items), noodstop: r.noodstop === true,
             score_max: [5,10,100].includes(r.score_max) ? r.score_max : 5,
             gelezen_op: typeof r.gelezen_op === 'string' ? r.gelezen_op : null,
           });
-        } catch (_) {
-          return fout('LEZEN');
+        } catch (err) {
+          return fout(err === timeout ? 'TIMEOUT' : 'LEZEN');
         } finally {
           if (timer != null) wisTimer(timer);
           lopend = null;
