@@ -1,3 +1,6 @@
+## Unreleased - Apparatuur: compacte read-only weergave bovenop het #676-contract
+- Nieuw `launcher/apparatuur/weergave.mjs`: zet een goedgekeurde projectie uit `launcher/apparatuur/kern.mjs` om in korte rijen en meters met de standen online, verouderd, onbekend, geweigerd of alleen demo. Niets meten, openen of starten: `bediening` is altijd `false` en zonder bron blijft alles onbekend. Tests met synthetische projecties in `launcher/tests/apparatuur-weergave.test.mjs`.
+
 ## Unreleased - Porstok toont altijd twee managerstoelen (#616)
 - `scripts/ploeg/porren.cjs` heeft nu `managerStoelen()`: er staan altijd twee gelijkwaardige stoelen in de lijst, ook als elke AI op zijn limiet zit, met de echte stand en reden erbij. Zonder betrouwbaar bewijs (of te oud bewijs) staat er expliciet `vacature` / `onbekend`. Geen enkele naam is hard gecodeerd.
 
