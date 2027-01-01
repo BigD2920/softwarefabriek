@@ -1,3 +1,6 @@
+## Unreleased - Sessieroutine ronde 4: drie peer-reviews in de ledger (2027-01-01)
+- Onafhankelijke reviews van PR #670 (kwaliteitscheck #595), #687 (JobHunter AI Studio-link) en #605 (knop opent Orchestrator zelf) vastgelegd; sitrep-pagina opnieuw gerenderd.
+
 ## Unreleased - Testdekking-check dekt nu ook launcher/ en apps/ (T8)
 - `scripts/testdekking.mjs` scant nu `scripts/`, `launcher/` en `apps/` en telt ook de `scripts.test` van elke `package.json` (met de map ervoor) als dekking. Een bewust ongedekte browser-test staat met reden in `NIET_IN_CI`.
 
