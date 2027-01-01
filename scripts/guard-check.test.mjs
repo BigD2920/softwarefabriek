@@ -289,7 +289,7 @@ test("gedeelde gebieden blokkeren andere open PR's niet; rules blijft exclusief"
   assert.match(clash.out, /gebied 'rules' is al geclaimd door open PR #123/);
 });
 
-test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt; andere familie, docs-PR, child-PR, gereviewde PR en vaste managers mogen wel", t => {
+test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt; andere familie, docs-PR, child-PR, gereviewde PR mogen wel; geen naamuitzondering", t => {
   const repo = maakRepo({ "app/src/nieuw.js": "// code\n" });
   t.after(() => rmSync(repo.dir, { recursive: true, force: true }));
 
@@ -298,7 +298,7 @@ test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt;
     draft: false,
     title: "feat: eerste taak",
     base: { ref: "main" },
-    head: { ref: "ai/kilo-online/eerste", sha: "111122223333", repo: { full_name: "BigD2920/the-council" } },
+    head: { ref: "ai/kilo-online/eerste", sha: "1111222233334444555566667777888899990000", repo: { full_name: "BigD2920/the-council" } },
   }];
   const codeFiles = { "501": [{ filename: "app/src/eerste.js" }] };
 
@@ -312,16 +312,38 @@ test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt;
     headRef: "ai/kilo/tweede",
     openPrs: openKilo,
     prFiles: codeFiles,
-    prComments: { "501": [{ user: { login: "BigD2920" }, body: "GOED — getest\nNakijker: buffy" }] },
+    prComments: { "501": [{ user: { login: "BigD2920" }, body: `NAGEKEKEN: GOED — getest\nNakijker: buffy\nGeteste head: ${openKilo[0].head.sha}` }] },
   });
   assert.equal(gereviewed.status, 0, gereviewed.out);
+
+  // Andere PR: reviewtekst zonder exacte SHA of met oude SHA mag de WIP-blokkade niet opheffen.
+  const kandidaat = { headRef: "ai/kilo/tweede", openPrs: openKilo, prFiles: codeFiles };
+  const kandidaatComment = { user: { login: "BigD2920" }, body: "NAGEKEKEN: GOED\nNakijker: buffy" };
+  assert.equal(draai(repo, { ...kandidaat, prComments: { "501": [kandidaatComment] } }).status, 1);
+  assert.equal(draai(repo, { ...kandidaat, prComments: { "501": [{ ...kandidaatComment, body: `${kandidaatComment.body}\nGeteste head: ${repo.base}` }] } }).status, 1);
+  const kandidaatReview = { user: { login: "BigD2920" }, state: "APPROVED", body: "GOED\nNakijker: buffy", commit_id: openKilo[0].head.sha };
+  assert.equal(draai(repo, { ...kandidaat, prReviews: { "501": [kandidaatReview] } }).status, 0);
+  assert.equal(draai(repo, { ...kandidaat, prReviews: { "501": [{ ...kandidaatReview, commit_id: repo.base }] } }).status, 1);
+  assert.equal(draai(repo, { ...kandidaat, prReviews: { "501": [{ ...kandidaatReview, commit_id: "" }] } }).status, 1);
+
+  // 1b+. De huidige exact nagekeken PR blijft vrij; een ongereviewde andere PR blokkeert die niet.
+  const huidig = { headRef: "ai/kilo/oud", openPrs: openKilo, prFiles: codeFiles };
+  const review = { user: { login: "BigD2920" }, state: "APPROVED", commit_id: repo.head, body: "GOED\nNakijker: buffy" };
+  assert.equal(draai(repo, { ...huidig, prReviews: { "999": [review] } }).status, 0);
+  assert.equal(draai(repo, { ...huidig, prReviews: { "999": [{ ...review, commit_id: repo.base }] } }).status, 1);
+  assert.equal(draai(repo, { ...huidig, prReviews: { "999": [{ ...review, commit_id: "" }] } }).status, 1);
+  assert.equal(draai(repo, { ...huidig, prReviews: { "999": [{ ...review, body: "GOED\nNakijker: kilo-pc" }] } }).status, 1);
+  const reviewComment = { user: { login: "BigD2920" }, body: `NAGEKEKEN: GOED\nNakijker: buffy\nGeteste head: ${repo.head}` };
+  assert.equal(draai(repo, { ...huidig, prComments: { "999": [reviewComment] } }).status, 0);
+  assert.equal(draai(repo, { ...huidig, prComments: { "999": [{ ...reviewComment, body: "GOED\nNakijker: buffy" }] } }).status, 1);
+  assert.equal(draai(repo, { ...huidig, prComments: { "999": [{ ...reviewComment, body: `GOED\nNakijker: buffy\nGeteste head: ${repo.base}` }] } }).status, 1);
 
   // 1c. Zelf-review door dezelfde familie heft de blokkade NIET op
   const zelfReview = draai(repo, {
     headRef: "ai/kilo/tweede",
     openPrs: openKilo,
     prFiles: codeFiles,
-    prComments: { "501": [{ user: { login: "BigD2920" }, body: "GOED — getest\nNakijker: kilo-pc" }] },
+    prComments: { "501": [{ user: { login: "BigD2920" }, body: `NAGEKEKEN: GOED — getest\nNakijker: kilo-pc\nGeteste head: ${openKilo[0].head.sha}` }] },
   });
   assert.equal(zelfReview.status, 1, zelfReview.out);
 
@@ -347,15 +369,19 @@ test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt;
   const ander = draai(repo, { headRef: "ai/deepseek/taak", openPrs: openKilo, prFiles: codeFiles });
   assert.equal(ander.status, 0, ander.out);
 
-  // 3. Vaste managers (antigravity, claude) zijn uitgezonderd
-  const openManager = [{
-    number: 502,
-    draft: false,
-    title: "feat: manager taak",
-    base: { ref: "main" },
-    head: { ref: "ai/antigravity/een", repo: { full_name: "BigD2920/the-council" } },
-  }];
-  assert.equal(draai(repo, { headRef: "ai/antigravity/twee", openPrs: openManager }).status, 0);
+  // 3. Ook voorkeursmanagers en interims zijn gebonden aan dezelfde WIP-limiet.
+  for (const naam of ["claude", "antigravity", "perplexity", "lola", "buffy"]) {
+    const openManager = [{
+      number: 502,
+      draft: false,
+      title: "feat: manager taak",
+      base: { ref: "main" },
+      head: { ref: `ai/${naam}/een`, repo: { full_name: "BigD2920/the-council" } },
+    }];
+    const manager = draai(repo, { headRef: `ai/${naam}/twee`, openPrs: openManager, prFiles: { "502": [{ filename: "app/src/een.js" }] } });
+    assert.equal(manager.status, 1, manager.out);
+    assert.match(manager.out, /WIP-limiet/);
+  }
 
   // 4. Pure docs-PR is uitgezonderd
   const docsRepo = maakRepo({ "docs/uitleg.md": "# Uitleg\n" });
