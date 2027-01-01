@@ -1,6 +1,6 @@
 # Latest handoff — continuity protocol work — 2026-12-15
 
-## Continuation checkpoint — 2026-01-01 (Particle)
+## Continuation checkpoint — 2027-01-01 (Particle)
 
 - Issue #615 (prioriteit-1): `scripts/ploeg/porren.cjs`. `zetRegels()` zet bij elke Porstok-ronde de nieuwste `scripts/ploeg/REGELS.md` in de werkruimtemap van het project (`projects.path` van `softwarefabriek`), want daar leest `resume-agent` hem. `stuurBericht()` herstart de AI nu ook bij `CHAT_CONTROLLER_NOT_READY`, niet alleen bij `AGENT_EXITED`, en probeert het bericht daarna opnieuw.
 - Branch `ai/particle/615-porstok-hervat`. Lokaal: `node --check scripts/ploeg/porren.cjs` OK en `node --test scripts/porren.test.mjs` 9/9 groen. Echte Orchestrator/herstart op de laptop: NIET GETEST in deze sessie.

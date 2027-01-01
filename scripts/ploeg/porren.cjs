@@ -76,15 +76,22 @@ function werkPrompt(s, licht) {
   if (s.p !== "softwarefabriek") return "ga verder";
   return `Jij bent ${naam} en werkt als bouwer mee aan De Softwarefabriek: ${SF}. Je bent nu geen manager. Haal de laatste versie op met git fetch origin main en lees scripts/ploeg/REGELS.md. Dit is een nieuwe beurt, je teller van 3 taken begint opnieuw. Werk eerst je open taak af. Neem anders een taak met node scripts/ploeg/neem-taak.mjs ${naam}${licht ? " --licht" : ""}: dat script kiest zelf de juiste, Hey Lola (${HL}) gaat voor, en geeft ook werk van een andere AI om na te kijken of een idee om uit te werken. Werk op je eigen tak, test, push en meld klaar. Geef een taak niet te snel op: is ze echt geblokkeerd, schrijf dan precies op waarom en wat je probeerde voor je ze loslaat.`;
 }
+const REGELS_URL = "https://raw.githubusercontent.com/BigD2920/softwarefabriek/main/scripts/ploeg/REGELS.md";
 // De Orchestrator leest bij resume-agent scripts/ploeg/REGELS.md in de werkruimtemap van het project. Staat hij daar niet
-// of is hij oud, dan zet elke ronde de versie naast dit script neer.
-function zetRegels(werkmap, bron = path.join(__dirname, "REGELS.md")) {
+// of is hij oud, dan zet elke ronde de nieuwste versie erin: van naast dit script (zo draait de repo-kopie), anders van main.
+async function haalRegels() {
+  try { const r = await fetch(REGELS_URL, { signal: AbortSignal.timeout(10000) }); return r.ok ? await r.text() : ""; } catch { return ""; }
+}
+async function zetRegels(werkmap, bron = path.join(__dirname, "REGELS.md"), haal = haalRegels) {
   if (!werkmap) return "";
   const doel = path.join(werkmap, "scripts", "ploeg", "REGELS.md");
   try {
-    if (path.resolve(doel) === path.resolve(bron) || !fs.existsSync(bron)) return "";
+    const eigen = fs.existsSync(doel) ? fs.readFileSync(doel, "utf8") : "";
+    let tekst = fs.existsSync(bron) ? fs.readFileSync(bron, "utf8") : "";
+    if (!tekst) tekst = (await haal()) || "";
+    if (!tekst || tekst === eigen) return "";
     fs.mkdirSync(path.dirname(doel), { recursive: true });
-    fs.copyFileSync(bron, doel);
+    fs.writeFileSync(doel, tekst);
     return doel;
   } catch { return ""; }
 }
@@ -95,8 +102,10 @@ function stuurBericht(send, herstart, slaap, pogingen = 4) {
   for (let i = 0; i < pogingen; i++) {
     r = send(); uit = (r.stderr || "") + (r.stdout || "");
     if (r.status === 0 || !/NOT_READY|AGENT_EXITED/.test(uit)) return r;
-    if (/AGENT_EXITED|CHAT_CONTROLLER_NOT_READY/.test(uit)) herstart();
-    if (i < pogingen - 1) slaap(10000);
+    if (i < pogingen - 1) {
+      if (/AGENT_EXITED|CHAT_CONTROLLER_NOT_READY/.test(uit)) herstart();
+      slaap(10000);
+    }
   }
   return r;
 }
@@ -108,12 +117,14 @@ async function main() {
   if (!ao) throw new Error("Orchestrator staat niet op deze pc.");
   const heeft = (v) => process.argv.includes(v), proef = heeft("--proef"), stil = heeft("--zonder-ploeg"), PLOEG = ["kilocode", "opencode"];
   const d = new DatabaseSync(thuis + "\\.ao\\data\\ao.db", { readOnly: true }), start = Date.now(), bewaard = path.join(map, "managers.json");
-  // De Orchestrator leest bij resume-agent scripts/ploeg/REGELS.md in de werkruimtemap van het project: zet daar elke ronde de nieuwste versie neer.
-  try { const w = d.prepare("select path from projects where id='softwarefabriek'").get()?.path; if (w) zetRegels(w); } catch { /* geen projectmap te zien */ }
   // Twee keer klikken mag geen twee rondes tegelijk starten: dat kan een kleine pc niet aan.
   const slot = path.join(map, "porren.slot");
   try { const pid = +fs.readFileSync(slot, "utf8"); if (pid !== process.pid && Date.now() - fs.statSync(slot).mtimeMs < 18e5) { process.kill(pid, 0); console.log("Er loopt al een ronde. Wacht tot die klaar is."); return; } } catch {}
   fs.writeFileSync(slot, String(process.pid)); process.on("exit", () => { try { fs.unlinkSync(slot); } catch {} });
+  // De Orchestrator leest bij resume-agent scripts/ploeg/REGELS.md in de werkruimtemap van het project: zet daar elke ronde de nieuwste versie neer (niet in --proef).
+  if (!proef) {
+    try { const w = d.prepare("select path from projects where id='softwarefabriek'").get()?.path; if (w) await zetRegels(w); } catch { /* geen projectmap te zien */ }
+  }
   const groepen = { "MANAGERS": [], "WERKT": [], "ACHTER DE HAND": [], "WERKT NIET": [], "OVERGESLAGEN": [] }, zet = (g, naam, t) => groepen[g].push(`${naam}: ${t}`), titel = (s) => `${(s.n || s.id).slice(0, 45)} (${s.h})`;
   // Staat de bouwploeg van Hey Lola op deze pc? Zet dan aan wat uit staat: ploeg, schermpje, wakker houden en de lokale AI. Dat werkt zonder Claude en Antigravity.
   const aan = path.join(thuis, "council-bouw", "fabriek", "lola", "aanzetten.mjs");
