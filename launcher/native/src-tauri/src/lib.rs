@@ -107,7 +107,7 @@ async fn install_native_update(app: tauri::AppHandle, expected_version: String) 
         std::thread::sleep(std::time::Duration::from_millis(500));
         herstart.request_restart();
     });
-    Ok(serde_json::json!({ "installed": true, "restarted": true }))
+    Ok(serde_json::json!({ "installed": true, "restarted": false, "restartRequested": true }))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

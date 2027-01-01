@@ -10,8 +10,6 @@
     "allow-open-external",
     "allow-discover-known-apps",
     "allow-open-known-app",
-    "updater:default",
-    "process:allow-restart",
     "allow-read-local-ram-usage"
   ]
 }

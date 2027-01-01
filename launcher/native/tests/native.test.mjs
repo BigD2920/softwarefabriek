@@ -171,7 +171,7 @@ test("native config and ACL are isolated, no remote capability, no sync endpoint
   assert.equal(config.app.security.csp.includes("https://ipc.localhost"),true);
   assert.equal(config.app.windows[0].url,"launcher/index.html");
   assert.equal(config.app.windows[0].create,false);
-  assert.deepEqual(acl.permissions,["allow-open-external","allow-discover-known-apps","allow-open-known-app","updater:default","process:allow-restart","allow-read-local-ram-usage"]);
+  assert.deepEqual(acl.permissions,["allow-open-external","allow-discover-known-apps","allow-open-known-app","allow-read-local-ram-usage"]);
   assert.deepEqual(acl.windows,["main"]);
   assert.equal(acl.remote,undefined);
   assert.equal(acl.local,true);
