@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-pub const SITREP_URL: &str = "https://raw.githubusercontent.com/BigD2920/the-council/main/docs/sitrep/sitrep.json";
+pub const SITREP_URL: &str = "https://raw.githubusercontent.com/BigD2920/softwarefabriek/main/docs/sitrep/sitrep.json";
 const MAX_BYTES: usize = 3 * 1024 * 1024;
 
 /// Controleert dat de tekst geldige sitrep-JSON is en niet te groot.
@@ -57,6 +57,6 @@ mod tests {
 
     #[test]
     fn url_is_the_public_main_branch_file() {
-        assert!(SITREP_URL.starts_with("https://raw.githubusercontent.com/BigD2920/the-council/main/"));
+        assert!(SITREP_URL.starts_with("https://raw.githubusercontent.com/BigD2920/softwarefabriek/main/"));
     }
 }

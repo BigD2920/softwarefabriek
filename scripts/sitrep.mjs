@@ -63,7 +63,7 @@ export function embeddedSitrep(html) {
   try { return JSON.parse(match[2]); } catch { return null; }
 }
 export const PROPOSALS_PATH = join(ROOT, "docs", "ai-proposals", "proposals.json");
-export const REPO = "BigD2920/the-council";
+export const REPO = "BigD2920/softwarefabriek";
 export const REPO_URL = `https://github.com/${REPO}`;
 const PROPOSAL_STATUSES = ["open", "aangenomen", "aan eigenaar", "uitgevoerd", "afgewezen"];
 

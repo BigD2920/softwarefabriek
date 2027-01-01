@@ -4,7 +4,7 @@
 // Issue #220. Zelfde stijl als docs/sitrep/index.html.
 
 export const SITREP_CACHE_KEY = "council.sitrep.cache.v1";
-export const SITREP_PAGE_URL = "https://raw.githack.com/BigD2920/the-council/main/docs/sitrep/index.html";
+export const SITREP_PAGE_URL = "https://raw.githack.com/BigD2920/softwarefabriek/main/docs/sitrep/index.html";
 
 export function createSitrepRuntime() {
   return { data: null, fetchedAt: null, state: "idle", error: "", fromCache: false };
