@@ -27,9 +27,28 @@ export function workflowBronnen(map = join(ROOT, ".github", "workflows")) {
     .map((f) => readFileSync(join(map, f), "utf8"));
 }
 
+// Alleen de paden in een echte `node --test ...`-regel tellen: een vermelding in een paths-filter, commentaar
+// of gegenereerde tekst bewijst niet dat de test draait. Een glob zoals launcher/tests/*.test.mjs telt ook.
+export function genoemdeTests(bronnen) {
+  const paden = new Set();
+  for (const bron of bronnen) {
+    for (const regel of String(bron).split(/\r?\n/)) {
+      const schoon = regel.trim();
+      if (schoon.startsWith("#") || !/node\s+--test\b/.test(schoon)) continue;
+      for (const token of regel.trim().split(/\s+/)) {
+        if (!token.includes(".test.") || token.startsWith("-")) continue;
+        paden.add(token.replace(/^["']|["']$/g, ""));
+      }
+    }
+  }
+  return [...paden];
+}
+
 export function ontbrekendeTests(bestanden, bronnen, uitzonderingen = NIET_IN_CI) {
-  const tekst = bronnen.join("\n");
-  return bestanden.filter((b) => !tekst.includes(b) && !uitzonderingen.includes(b));
+  const genoemd = genoemdeTests(bronnen);
+  const exact = new Set(genoemd.filter((p) => !p.includes("*")));
+  const globs = genoemd.filter((p) => p.includes("*")).map((p) => new RegExp("^" + p.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$"));
+  return bestanden.filter((b) => !exact.has(b) && !globs.some((r) => r.test(b)) && !uitzonderingen.includes(b));
 }
 
 function main() {
