@@ -30,7 +30,7 @@ Waarom geen Pipecat in versie 1: Pipecat is krachtig, maar vraagt meer installat
 
 ## 2. Het codewoord "Hey Lola"
 
-**Wat Diego wil:** "Hey Lola" zeggen → het programma start op → scherm open → meteen stemgesprek. Geen toets.
+**Wat de eigenaar wil:** "Hey Lola" zeggen → het programma start op → scherm open → meteen stemgesprek. Geen toets.
 
 **Stand van zaken:** er bestaat geen kant-en-klaar gratis waakwoord voor "Hey Lola". **Onbekend of het op deze pc betrouwbaar lukt.** Daarom testen we in deze orde (T4.1):
 
@@ -48,7 +48,7 @@ Waarom geen Pipecat in versie 1: Pipecat is krachtig, maar vraagt meer installat
 
 ### Noodoplossing: sneltoets of knop
 - Wereldwijde sneltoets (bv. Ctrl+Alt+L) of een knop op het bureaublad die hetzelfde doet: scherm open + gesprek start.
-- Dit is geen mislukking. Zeg het duidelijk aan Diego en laat het werken. Het waakwoord kan later altijd nog.
+- Dit is geen mislukking. Zeg het duidelijk aan de eigenaar en laat het werken. Het waakwoord kan later altijd nog.
 
 **Regels voor het waakproces:**
 - Alleen het waakproces luistert. De gespreksmicrofoon staat uit tot de treffer.
@@ -89,7 +89,7 @@ Waarom geen Pipecat in versie 1: Pipecat is krachtig, maar vraagt meer installat
 |---|---|---|
 | "Hey Lola" lukt niet betrouwbaar | middel | noodoplossing sneltoets; later opnieuw proberen |
 | Lokaal STT traag op deze pc | middel | meten; dan `base`-model of Groq-terugval |
-| `agy` of `claude` CLI werkt niet headless | middel | invaller doet het werk; meld het aan Diego |
+| `agy` of `claude` CLI werkt niet headless | middel | invaller doet het werk; meld het aan de eigenaar |
 | Gratis limieten kloppen niet meer | hoog | limieten in `providers.yaml`; bij 429 direct cooldown; controleer maandelijks |
 | 8 GB RAM te krap met STT + TTS tegelijk | laag/middel | STT-model en TTS-stem niet tegelijk laden als het te veel is; meet |
 | Verwarring met The Council | laag | nieuwe app, eigen map, geen gedeelde bestanden |

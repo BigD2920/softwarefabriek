@@ -31,7 +31,7 @@ providers:
     modellen: ["qwen3:8b"]
     limieten: { rpm: null, rpd: null }
     geschikt_voor: ["privé", "laatste redmiddel"]
-    let_op: "Alleen aanzetten als Diego het vraagt. Maximaal één model tegelijk (8 GB RAM)."
+    let_op: "Alleen aanzetten als de eigenaar het vraagt. Maximaal één model tegelijk (8 GB RAM)."
 
 # Volgorde van proberen. De ledger slaat over wat in cooldown of op is.
 ladder: ["groq", "gemini", "openrouter"]

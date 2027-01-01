@@ -110,6 +110,7 @@ test("de workflow, het issueformulier en de sitrep-pagina zijn op elkaar aangesl
   assert.ok(!/secrets\./i.test(workflow), "de workflow gebruikt geen geheimen");
   assert.ok(workflow.includes("scripts/sitrep-issue.mjs apply"), "de workflow draait het verwerkscript");
   assert.ok(workflow.includes("node scripts/sitrep.mjs build"), "de workflow werkt de sitrep bij");
+  assert.ok(workflow.includes("pulls?state=open&head="), "een oude branch zonder open PR mag nieuwe instructies nooit blokkeren");
 
   const template = readFileSync(new URL("../.github/ISSUE_TEMPLATE/instructie.yml", import.meta.url), "utf8");
   assert.ok(template.includes("label: Titel") && template.includes("label: Instructie"), "formuliervelden passen bij het script");
