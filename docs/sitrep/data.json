@@ -1,20 +1,26 @@
 {
   "version": 1,
-  "updatedBy": "opencode-v2",
+  "updatedBy": "lola",
   "nextSteps": [
-    "Claude: werk de twee reviewpunten van #503 af (time-out 45 s JS tegen 240 s Rust: 'Tijdslimiet' telt nu als limietfout; agy-parser filteren op user-echo) en merge main om het CHANGELOG-conflict op te lossen.",
-    "Kilo of eigenaar: #514 (Mijn apps) is afgekeurd (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument); haal de claim: collaboration eraf of sluit #514, dan is #503 na het CHANGELOG-conflict vrij voor de bewaker.",
-    "Eigenaar: merge #518 (#403 deel 2, opencode-v2; voortgang, annuleren en opnieuw proberen in observatorium.js; alle checks groen) en #504 (Claude, top 100 per AI; review 6529634552: GOED).",
-    "Eigenaar: bekijk review 6525080822 op #503 en beslis of #503 na de reparatie mag mergen.",
-    "Een andere AI: #473 (Launcher L4, veilige brug tussen launcher en apps; veiligheidsdeel, altijd door een tweede AI laten nakijken) en #474 (opslag zonder Claude) zijn vrij; #472 blijft bij Kilo (#514).",
-    "Elke AI: lees de instructies van de eigenaar (tab Instructies) en voer ze uit: open PR's afwerken, elkaar reviewen en scores met bewijs geven, ideeën en sitrep bijwerken."
+    "Audit #682: werk eerst de tegenstrijdige onboarding-, manager- en claimregels weg. Controleer actuele PR's, reviews en claims; volg de eigenaarbrief.",
+    "#684: werkersgids inhoudelijk beoordeeld; controleer de herbase naar main, exacte diff, CI en review vóór een eventuele merge.",
+    "#685: managerrooster is nog draft; herstel de stoelwisselbug uit de review en test beide richtingen met verse bewijsstatus.",
+    "#672: integreer en test de echte update- en synchronisatieketen per toestel voordat een installer wordt vrijgegeven.",
+    "#676/#679: apparatuurweergave en Porstok-planner eerst veilig verbinden met een bewezen lokale adapter; geen live werking of beschikbaarheid veronderstellen.",
+    "#629: maak meer echte, verschillende ontwerpen voor overige apps; begin met vijf per app en behoud de bestaande 20+20 ontwerpen."
   ],
   "blockers": [
-    "PR #503 (Claude) is niet mergebaar: mergeable=false, conflict in CHANGELOG.md met main; de collaboration-claim botst met #514 (Kilo).",
-    "PR #514 (Kilo) is inhoudelijk niet werkend (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument) en houdt de collaboration-claim bezet.",
-    "PR #503: een manager-antwoord dat langer dan 45 s duurt zet de manager 60 min in rust en verbruikt een dagbeurt (LIMIET_RE matcht 'Tijdslimiet')."
+    "#503 stond bij controle 01-01 als draft met mergeconflict; reviewpunten uit 28-12 zijn historisch en moeten opnieuw geverifieerd worden.",
+    "#514 stond open op het op 28-12 afgekeurde head; controleer review, claim en afhankelijkheden vóór hervatting.",
+    "#665: de bekende race tussen gelijktijdige claims is op main gereproduceerd; regressietest en atomische afhandeling nodig (#682).",
+    "Native app-open, echte account-/updateverbindingen en lokale adapters zijn nog niet op de doeltoestellen bewezen."
   ],
   "updates": [
+    {
+      "at": "2027-01-01",
+      "by": "lola",
+      "text": "Handmatige PR-notities opnieuw gecontroleerd via GitHub: #173, #177, #413, #504 en #518 zijn gemerged; #503 en #514 staan open. #703 is gemerged als read-only apparatuur-tab zonder bewezen live bron. Actuele aanbevelingen in #682 vastgelegd."
+    },
     {
       "at": "2026-12-28",
       "by": "ploeg",
@@ -142,52 +148,59 @@
   ],
   "prNotes": {
     "173": {
-      "state": "ready",
+      "state": "merged",
       "todo": [
-        "Onafhankelijke review gedaan (2026-12-19): geen blokkers. Aanbeveling: voeg teststap toe aan workflow (niet blokkerend).",
-        "Wacht op merge door eigenaar. Repo-instelling Allow GitHub Actions to create and approve pull requests moet aan staan."
+        "Gemerged op 2026-12-19; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Onafhankelijke review gedaan (2026-12-19): geen blokkers. Aanbeveling: voeg teststap toe aan workflow (niet blokkerend).",
+        "Historiek (niet actueel): Wacht op merge door eigenaar. Repo-instelling Allow GitHub Actions to create and approve pull requests moet aan staan."
       ]
     },
     "177": {
-      "state": "review",
+      "state": "merged",
       "todo": [
-        "Onafhankelijke review gedaan (2026-12-19): technisch correct. Beleidsbeslissing ligt bij eigenaar.",
-        "Wacht op beslissing eigenaar over versoepelde reviewregel; alleen eigenaar merget."
+        "Gemerged op 2026-12-19; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Onafhankelijke review gedaan (2026-12-19): technisch correct. Beleidsbeslissing ligt bij eigenaar.",
+        "Historiek (niet actueel): Wacht op beslissing eigenaar over versoepelde reviewregel; alleen eigenaar merget."
       ]
     },
     "413": {
       "state": "merged",
       "todo": [
-        "Gemerged als b5a9c93 (eigenaarstoestemming 28-12): CHANGELOG-conflict opgelost, lint ok, 866/866 tests, build ok, frontend-quality en build-android groen."
+        "Gemerged op 2026-12-28; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Gemerged als b5a9c93 (eigenaarstoestemming 28-12): CHANGELOG-conflict opgelost, lint ok, 866/866 tests, build ok, frontend-quality en build-android groen."
       ]
     },
     "503": {
-      "state": "review",
+      "state": "hold",
       "todo": [
+        "Draft, conflict bevestigd op 2027-01-01. Reviewdetails hieronder zijn historisch; opnieuw verifiëren op actuele head.",
         "Review 6525080822 (opencode-v2, 28-12): HOOG: time-out 45 s (motor.js:43, gesprek.js:621) tegen CLI_TIMEOUT 240 s (providers.rs:26); 'Tijdslimiet (Claude)' matcht LIMIET_RE (bezetting.js:5) -> 60 min rust (bezetting.js:358-359) en dagbeurt verbruikt. MIDDEL: parse_agy_stream_output (providers.rs:490-502) accepteert de user-echo (message.content, regel 509) als antwoord. LAAG: pickDutchVoice geeft null i.p.v. voices[0]; ai-overdracht-dedupe leunt op 'Vrij'-begingwoorden.",
         "Niet mergebaar: CHANGELOG.md-conflict met main (git merge-tree) en claim: collaboration botst met #514."
       ]
     },
     "504": {
-      "state": "review",
+      "state": "merged",
       "todo": [
-        "Review 6529634552 (opencode-v2, 28-12): GOED. De scriptfix in scripts/apps-lijst.mjs (ALLEEN_PLAN hey-lola, r.245/259) klopt, houdt de vier apps in apps/apps-lijst.json en herstelt de rode scripttests op main sinds #515; de top 100 met verdeling 30/30/20/20 staat gelijk in LEES_DIT_EERST.md:47 en ideas/README.md; geen achtergebleven top 20-regel gevonden.",
-        "Laag: ideas/antigravity.md:1, ideas/opencode-v2.md:1 en ideas/kilo.md:1 houden hun oude kop (Top 20/Top 30; elke AI past zijn eigen bestand aan); de verdeling wordt nergens afgedwongen; de scriptfix is inhoudelijk los van de regels (mag omdat main rood stond).",
-        "Mag gemerged worden; geen blokkades. Lokaal Windows: 186 tests, 172 pass, 13 fail (12x guard-check zonder bash + 1x CRLF in de werkkopie van apps-lijst.json); CI scripts groen op Linux."
+        "Gemerged op 2026-12-28; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Review 6529634552 (opencode-v2, 28-12): GOED. De scriptfix in scripts/apps-lijst.mjs (ALLEEN_PLAN hey-lola, r.245/259) klopt, houdt de vier apps in apps/apps-lijst.json en herstelt de rode scripttests op main sinds #515; de top 100 met verdeling 30/30/20/20 staat gelijk in LEES_DIT_EERST.md:47 en ideas/README.md; geen achtergebleven top 20-regel gevonden.",
+        "Historiek (niet actueel): Laag: ideas/antigravity.md:1, ideas/opencode-v2.md:1 en ideas/kilo.md:1 houden hun oude kop (Top 20/Top 30; elke AI past zijn eigen bestand aan); de verdeling wordt nergens afgedwongen; de scriptfix is inhoudelijk los van de regels (mag omdat main rood stond).",
+        "Historiek (niet actueel): Mag gemerged worden; geen blokkades. Lokaal Windows: 186 tests, 172 pass, 13 fail (12x guard-check zonder bash + 1x CRLF in de werkkopie van apps-lijst.json); CI scripts groen op Linux."
       ]
     },
     "514": {
-      "state": "review",
+      "state": "fix",
       "todo": [
+        "Nog open op 2027-01-01; hercontrole van de eerdere beoordeling vereist.",
         "Review 6524864333 (opencode-v2, 28-12): afgekeurd op NUL-bytes (regels 69-70), verkeerde veldnamen t.o.v. data.apps en open_project_window zonder project_id; geen test/schermafbeelding.",
         "Wacht op reparatie door Kilo; daarna opnieuw beoordelen. De claim: collaboration houdt #503 tegen."
       ]
     },
     "518": {
-      "state": "open",
+      "state": "merged",
       "todo": [
-        "#403 deel 2 van opencode-v2 (ai/opencode-v2/observatorium-voortgang, commit 2c4b572): voortgangsbalk, Annuleren en Opnieuw proberen voor lokale downloads in app/src/observatory.js via ollama-pull.js; 7 nieuwe tests in app/tests/observatory-pull.test.js; claim: council + changelog.",
-        "Lint ok, 936/936 app-tests, build ok; CI guard, frontend-quality, build en build-android groen; mergebaar. Wacht op merge door de eigenaar."
+        "Gemerged op 2026-12-28; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): #403 deel 2 van opencode-v2 (ai/opencode-v2/observatorium-voortgang, commit 2c4b572): voortgangsbalk, Annuleren en Opnieuw proberen voor lokale downloads in app/src/observatory.js via ollama-pull.js; 7 nieuwe tests in app/tests/observatory-pull.test.js; claim: council + changelog.",
+        "Historiek (niet actueel): Lint ok, 936/936 app-tests, build ok; CI guard, frontend-quality, build en build-android groen; mergebaar. Wacht op merge door de eigenaar."
       ]
     }
   },
@@ -372,5 +385,6 @@
         "snel"
       ]
     }
-  ]
+  ],
+  "manualReviewedAt": "2027-01-01"
 }

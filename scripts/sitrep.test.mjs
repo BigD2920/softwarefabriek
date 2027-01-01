@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildSitrep, normalizeData, embedSitrep, embeddedSitrep, renderSitrep, OUTPUT_PATH, HTML_PATH, SCORING_PATH, scoringScript, embeddedScoring } from "./sitrep.mjs";
+import { buildSitrep, normalizeData, manualReviewDate, embedSitrep, embeddedSitrep, renderSitrep, OUTPUT_PATH, HTML_PATH, SCORING_PATH, scoringScript, embeddedScoring } from "./sitrep.mjs";
 
 const peer = (reviewed, reviewer, bijdrage = 80, date = "2026-12-19") => ({
   kind: "peer-review", id: `pr-${reviewed}-${reviewer}`, date, reviewer, reviewed,
@@ -125,4 +125,19 @@ test("een Windows-checkout met CRLF geeft geen valse melding dat de scoring vero
   const pagina = `<script id="embedded-scoring">${scoringScript(lf)}</script>`.replace(/\n/g, "\r\n");
   assert.equal(embeddedScoring(pagina), scoringScript(lf), "CRLF in index.html telt niet als verouderde kopie");
   assert.equal(embeddedScoring(pagina), scoringScript(crlf), "ook met CRLF in scripts/scoring.mjs klopt de check");
+});
+
+test("handmatige broncontrole blijft gedateerd na een nieuwe render", () => {
+  const data = {manualReviewedAt:"2026-12-28", prNotes: {"504": {state:"merged", todo:["Historiek"]}}};
+  const s = buildSitrep({data, date:"2027-01-01"});
+  assert.equal(s.generatedAt, "2027-01-01");
+  assert.equal(s.manualReviewedAt, "2026-12-28");
+  assert.equal(s.prNotes["504"].state, "merged");
+  assert.equal(manualReviewDate("2026-02-31"), null);
+  assert.equal(manualReviewDate("2026-12-28T00:00:00Z"), null);
+  assert.equal(normalizeData({}).manualReviewedAt, null);
+  const html = readFileSync(HTML_PATH, "utf8");
+  assert.ok(html.includes("Handmatige momentopname"));
+  assert.ok(html.includes("Verouderd of onbekend; controleer actuele GitHub-status."));
+  assert.ok(html.includes("geregistreerde historische bijdragen"));
 });
