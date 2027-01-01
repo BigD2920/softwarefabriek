@@ -149,6 +149,20 @@
       "merged": 0,
       "commits": 0,
       "bewijs": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola."
+    },
+    {
+      "name": "nemotron-flits",
+      "prs": 0,
+      "merged": 0,
+      "commits": 0,
+      "bewijs": "Aangemeld op 2027-01-01 met model kilo/nvidia/nemotron-3.5-lightning:free; codeproef 8/10. Bouwt mee aan Hey Lola."
+    },
+    {
+      "name": "nemotron-nano",
+      "prs": 0,
+      "merged": 0,
+      "commits": 0,
+      "bewijs": "Aangemeld op 2027-01-01 met model kilo/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free; codeproef 10/10. Bouwt mee aan Hey Lola."
     }
   ]
 }
