@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, zetRegels, stuurBericht } = createRequire(import.meta.url)('./ploeg/porren.cjs');
+const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, zetRegels, stuurBericht, VERSIE, leesVersie, versieRegel } = createRequire(import.meta.url)('./ploeg/porren.cjs');
 const nu = Date.parse('2026-12-29T02:00:00Z'), u = '2026-12-29 01:51:40.4401419 +0000 UTC';
 
 test('Claude telt alleen mee met een vers weekverbruik onder 75% en zonder limiet', () => {
@@ -101,4 +101,13 @@ test('een bericht opnieuw sturen: na CHAT_CONTROLLER_NOT_READY of AGENT_EXITED e
   assert.equal(proef([fout('NOT_READY'), klaar]).herstart, 0, 'alleen wachten als de AI nog opstart');
   assert.equal(proef([fout('onbekende fout')]).geslapen.length, 0, 'andere fout meteen teruggeven');
   assert.deepEqual(proef([fout('AGENT_EXITED'), fout('AGENT_EXITED'), fout('AGENT_EXITED'), fout('AGENT_EXITED'), klaar]), { r: fout('AGENT_EXITED'), herstart: 3, geslapen: [10000, 10000, 10000], pogingen: 4 }, 'hoogstens vier pogingen, geen herstart meer na de laatste');
+});
+
+test('de knop meldt zijn versie en waarschuwt als main nieuwer is', () => {
+  assert.equal(leesVersie(readFileSync(join(import.meta.dirname, 'ploeg', 'porren.cjs'), 'utf8')), VERSIE, 'de versie in de kop is leesbaar');
+  assert.equal(leesVersie('geen versie hier'), '');
+  assert.match(versieRegel(VERSIE, VERSIE), /gelijk aan main/);
+  assert.match(versieRegel('2026-12-31a', VERSIE), new RegExp('main heeft ' + VERSIE + '.*werk de lokale kopie bij'));
+  assert.match(versieRegel(VERSIE, ''), /onbekend/);
+  assert.match(versieRegel(VERSIE, null), /niet gecontroleerd/);
 });

@@ -1,6 +1,9 @@
 ## Unreleased - Testdekking-check voor de scripts
 - Nieuw `scripts/testdekking.mjs`: faalt als een testbestand in `scripts/` in geen enkele workflow staat, zodat een nieuwe test niet stil buiten CI blijft. `scripts-tests.yml` draait de check en de bijbehorende test `scripts/testdekking.test.mjs`.
 
+## Unreleased - Porstok meldt zijn versie en waarschuwt bij een achterlopende kopie
+- `scripts/ploeg/porren.cjs` heeft een `VERSIE` in de kop en zet bovenaan `porren.log` of de lokale kopie gelijk is aan `main` of achterloopt (`versieRegel`, `leesVersie`); alleen een melding, er wordt niets automatisch overschreven.
+
 ## Unreleased - Sitrep-check werkt ook op Windows (CRLF)
 - `scripts/sitrep.mjs` vergelijkt de ingebouwde scoring en `scripts/scoring.mjs` nu zonder verschil in regeleinden; een Windows-checkout gaf anders ten onrechte "verouderde kopie van scripts/scoring.mjs".
 
