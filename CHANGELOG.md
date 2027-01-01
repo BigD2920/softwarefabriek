@@ -1,3 +1,6 @@
+## Unreleased - Gelijk statusscherm voor laptop en pc (#617)
+- Nieuw `launcher/werkploeg-ui/statuskaart.mjs`: `maakStatuskaart(beeld)` zet een werkploegbeeld om in één regel per AI met de toestelnaam ernaast (`laptop`, `pc`, `telefoon`, `cloud`) en het bewijs (vers, verouderd of onbekend). Alleen lezen; zonder bron of met een ongeldig beeld blijft de lijst leeg. Tests met de fictieve fixture in `launcher/tests/werkploeg-statuskaart.test.mjs`.
+
 ## Unreleased - Apparatuur-tab in de native schil (#676)
 - De native Softwarefabriek heeft nu een eigen **Apparatuur**-tab (alleen lezen): zonder gekoppelde bron toont hij de zes onderdelen en zes meters eerlijk als "onbekend", met de melding dat er niets gemeten of gestart wordt. `launcher/native/scripts/pack.mjs` bundelt daarvoor `launcher/apparatuur/weergave.mjs`; de pakkettest neemt het bestand mee.
 
