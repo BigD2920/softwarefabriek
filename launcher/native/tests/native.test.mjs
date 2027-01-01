@@ -171,11 +171,15 @@ test("native config and ACL are isolated, no remote capability, no sync endpoint
   assert.equal(config.app.security.csp.includes("https://ipc.localhost"),true);
   assert.equal(config.app.windows[0].url,"launcher/index.html");
   assert.equal(config.app.windows[0].create,false);
-  assert.deepEqual(acl.permissions,["allow-open-external","allow-discover-known-apps","allow-open-known-app","allow-read-local-ram-usage"]);
+  assert.deepEqual(acl.permissions,["allow-open-external","allow-discover-known-apps","allow-open-known-app","updater:default","process:allow-restart","allow-read-local-ram-usage"]);
   assert.deepEqual(acl.windows,["main"]);
   assert.equal(acl.remote,undefined);
   assert.equal(acl.local,true);
-  assert.equal(config.plugins,undefined);
+  assert.equal(config.bundle.createUpdaterArtifacts,true);
+  assert.deepEqual(Object.keys(config.plugins),["updater"]);
+  assert.equal(config.plugins.updater.pubkey,"dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ5NTk4MjIxMUVDMENDNUUKUldSZXpNQWVJWUpaMmZZQzgxSlJjK1VDc0hPcGh3MXJiNk1YNkpDVjZlaVNQYmJoT0hqQzhTSFoK");
+  assert.deepEqual(config.plugins.updater.endpoints,["https://github.com/BigD2920/softwarefabriek/releases/latest/download/latest.json"]);
+  assert.equal(JSON.stringify(config).includes("TAURI_SIGNING_PRIVATE_KEY"),false);
   assert.equal(planProfielSync(null).actie,"geblokkeerd");
 });
 
