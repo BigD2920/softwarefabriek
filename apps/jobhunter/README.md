@@ -31,3 +31,9 @@ NODE_PATH=$(npm root -g) node tests/test.js   # hele app in Chromium met nageboo
 ## Nog niet gepubliceerd
 - Zoekprofiel uit de code naar `jh/profiel`, met invulscherm.
 - `sheets.js` en `sw.js` eindigden op twee verdwaalde regels (`EOF`, `echo done`); een nieuwe build startte daardoor niet. Hersteld.
+
+## Extern prototype / ontwerpreferentie (Google AI Studio)
+- **Publieke preview-URL:** <https://de-softwarefabriek-jobhunter.ai.studio> (toegevoegd op verzoek van de eigenaar, 1-1-2027).
+- **Status:** extern Google AI Studio-prototype achter Google-login; **geen** officiële release en **nog niet** geaudit of geïntegreerd in deze repo.
+- **Zichtbaar op het publieke startscherm:** donker thema (*Werkkamer · JobHunter*), vaste regel dat e-mails nooit automatisch worden verstuurd (alleen Gmail-concepten na bevestiging), en genoemde onderdelen voor Firestore-opslag, Gmail-alerts/concepten (VDAB, Indeed, LinkedIn, Jobat, Accent), Google Sheets-tracker en AI-matching + gesprekscoach.
+- **Vóór eventuele integratie:** eerst broncode-export (ZIP) volledig nakijken op privacy, €0-limieten, OAuth-scopes en bestaande database-/opslagregels hierboven.
