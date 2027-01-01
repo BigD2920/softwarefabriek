@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildSitrep, normalizeData, embedSitrep, embeddedSitrep, renderSitrep, OUTPUT_PATH, HTML_PATH } from "./sitrep.mjs";
+import { buildSitrep, normalizeData, embedSitrep, embeddedSitrep, renderSitrep, OUTPUT_PATH, HTML_PATH, SCORING_PATH, scoringScript, embeddedScoring } from "./sitrep.mjs";
 
 const peer = (reviewed, reviewer, bijdrage = 80, date = "2026-12-19") => ({
   kind: "peer-review", id: `pr-${reviewed}-${reviewer}`, date, reviewer, reviewed,
@@ -116,4 +116,13 @@ test("de gecommitte sitrep.json en de ingebouwde kopie in index.html zijn up to 
   const strip = value => ({ ...value, generatedAt: undefined });
   assert.deepEqual(strip(existing), strip(fresh), "draai node scripts/sitrep.mjs build na een wijziging in data.json of de ledger");
   assert.deepEqual(embeddedSitrep(readFileSync(HTML_PATH, "utf8")), existing);
+});
+
+test("een Windows-checkout met CRLF geeft geen valse melding dat de scoring verouderd is", () => {
+  const lf = readFileSync(SCORING_PATH, "utf8").replace(/\r\n/g, "\n");
+  const crlf = lf.replace(/\n/g, "\r\n");
+  assert.equal(scoringScript(crlf), scoringScript(lf), "CRLF en LF geven dezelfde ingebouwde scoring");
+  const pagina = `<script id="embedded-scoring">${scoringScript(lf)}</script>`.replace(/\n/g, "\r\n");
+  assert.equal(embeddedScoring(pagina), scoringScript(lf), "CRLF in index.html telt niet als verouderde kopie");
+  assert.equal(embeddedScoring(pagina), scoringScript(crlf), "ook met CRLF in scripts/scoring.mjs klopt de check");
 });
