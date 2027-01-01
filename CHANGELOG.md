@@ -1,3 +1,7 @@
+## Unreleased - Porstok hervat een AI ook bij CHAT_CONTROLLER_NOT_READY (#615)
+- `scripts/ploeg/porren.cjs` zet bij elke ronde de nieuwste `scripts/ploeg/REGELS.md` in de werkruimtemap van het project, waar de Orchestrator hem bij `resume-agent` leest. Staat er geen `REGELS.md` naast het script (de lokale kopie `~/ao/porren.js`), dan haalt hij de versie van `main` op; in `--proef` wordt niets geschreven.
+- Een bericht opnieuw sturen herstart de AI nu ook als de fout `CHAT_CONTROLLER_NOT_READY` of `AGENT_EXITED` is. Getest zonder echte Orchestrator: `node --test scripts/porren.test.mjs`.
+
 ## Unreleased - Revisie 31-12-2026: sitrep-instructies, tests en privacy
 - De workflow Sitrep-instructies mislukte bij elk issue door een oud restant van haar eigen branch. Ze begint nu opnieuw vanaf main als er geen open PR van is.
 - Bestaande tests van JobHunter, StudyBuddy, SneakPeak, de ploegscripts en de Studio-kit draaien nu ook in Scripttests.

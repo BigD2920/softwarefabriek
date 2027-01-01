@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt } = createRequire(import.meta.url)('./ploeg/porren.cjs');
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, zetRegels, stuurBericht } = createRequire(import.meta.url)('./ploeg/porren.cjs');
 const nu = Date.parse('2026-12-29T02:00:00Z'), u = '2026-12-29 01:51:40.4401419 +0000 UTC';
 
 test('Claude telt alleen mee met een vers weekverbruik onder 75% en zonder limiet', () => {
@@ -57,4 +60,45 @@ test('limiet tot wanneer', () => {
   assert.equal(limietTot('monthly usage limit', nu), nu + 864e5);
   assert.equal(limietTot('Free usage limit reached', nu), nu + 36e5);
   assert.equal(limietTot('gewoon tekst', nu), 0);
+});
+test('de verse REGELS.md komt in de werkruimtemap van het project', async () => {
+  const basis = mkdtempSync(join(tmpdir(), 'porren-regels-'));
+  try {
+    const bron = join(basis, 'REGELS.md'), werkmap = join(basis, 'werkmap');
+    writeFileSync(bron, 'eerste regels');
+    assert.equal(await zetRegels(werkmap, bron), join(werkmap, 'scripts', 'ploeg', 'REGELS.md'));
+    assert.equal(readFileSync(join(werkmap, 'scripts', 'ploeg', 'REGELS.md'), 'utf8'), 'eerste regels');
+    assert.equal(await zetRegels(werkmap, bron), '', 'gelijk bestand niet opnieuw schrijven');
+    writeFileSync(bron, 'nieuwere regels');
+    await zetRegels(werkmap, bron);
+    assert.equal(readFileSync(join(werkmap, 'scripts', 'ploeg', 'REGELS.md'), 'utf8'), 'nieuwere regels', 'elke ronde de nieuwste versie');
+    assert.equal(await zetRegels('', bron), '', 'zonder werkmap niets doen');
+  } finally { rmSync(basis, { recursive: true, force: true }); }
+});
+test('zonder REGELS.md naast het script haalt zetRegels de versie van main op', async () => {
+  const basis = mkdtempSync(join(tmpdir(), 'porren-regels-main-'));
+  try {
+    const werkmap = join(basis, 'werkmap'), ontbreekt = join(basis, 'bestaat-niet.md');
+    const haal = async () => 'regels van main';
+    assert.equal(await zetRegels(werkmap, ontbreekt, haal), join(werkmap, 'scripts', 'ploeg', 'REGELS.md'));
+    assert.equal(readFileSync(join(werkmap, 'scripts', 'ploeg', 'REGELS.md'), 'utf8'), 'regels van main');
+    assert.equal(await zetRegels(werkmap, ontbreekt, haal), '', 'al gelijk, niets te doen');
+    const leeg = join(basis, 'werkmap2');
+    assert.equal(await zetRegels(leeg, ontbreekt, async () => ''), '', 'niets op te halen, niets schrijven');
+    assert.equal(existsSync(join(leeg, 'scripts', 'ploeg', 'REGELS.md')), false);
+  } finally { rmSync(basis, { recursive: true, force: true }); }
+});
+test('een bericht opnieuw sturen: na CHAT_CONTROLLER_NOT_READY of AGENT_EXITED eerst herstarten', () => {
+  const proef = (uitvoer) => {
+    let i = 0, herstart = 0;
+    const geslapen = [];
+    const r = stuurBericht(() => uitvoer[i++] ?? { status: 0, stderr: '', stdout: '' }, () => { herstart++; }, (ms) => geslapen.push(ms));
+    return { r, herstart, geslapen, pogingen: i };
+  };
+  const klaar = { status: 0, stderr: '', stdout: '' }, fout = (tekst) => ({ status: 1, stderr: tekst, stdout: '' });
+  assert.deepEqual(proef([fout('error: CHAT_CONTROLLER_NOT_READY'), klaar]), { r: klaar, herstart: 1, geslapen: [10000], pogingen: 2 });
+  assert.deepEqual(proef([fout('AGENT_EXITED'), fout('AGENT_EXITED'), klaar]), { r: klaar, herstart: 2, geslapen: [10000, 10000], pogingen: 3 });
+  assert.equal(proef([fout('NOT_READY'), klaar]).herstart, 0, 'alleen wachten als de AI nog opstart');
+  assert.equal(proef([fout('onbekende fout')]).geslapen.length, 0, 'andere fout meteen teruggeven');
+  assert.deepEqual(proef([fout('AGENT_EXITED'), fout('AGENT_EXITED'), fout('AGENT_EXITED'), fout('AGENT_EXITED'), klaar]), { r: fout('AGENT_EXITED'), herstart: 3, geslapen: [10000, 10000, 10000], pogingen: 4 }, 'hoogstens vier pogingen, geen herstart meer na de laatste');
 });

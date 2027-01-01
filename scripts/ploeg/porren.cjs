@@ -76,7 +76,40 @@ function werkPrompt(s, licht) {
   if (s.p !== "softwarefabriek") return "ga verder";
   return `Jij bent ${naam} en werkt als bouwer mee aan De Softwarefabriek: ${SF}. Je bent nu geen manager. Haal de laatste versie op met git fetch origin main en lees scripts/ploeg/REGELS.md. Dit is een nieuwe beurt, je teller van 3 taken begint opnieuw. Werk eerst je open taak af. Neem anders een taak met node scripts/ploeg/neem-taak.mjs ${naam}${licht ? " --licht" : ""}: dat script kiest zelf de juiste, Hey Lola (${HL}) gaat voor, en geeft ook werk van een andere AI om na te kijken of een idee om uit te werken. Werk op je eigen tak, test, push en meld klaar. Geef een taak niet te snel op: is ze echt geblokkeerd, schrijf dan precies op waarom en wat je probeerde voor je ze loslaat.`;
 }
-module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts };
+const REGELS_URL = "https://raw.githubusercontent.com/BigD2920/softwarefabriek/main/scripts/ploeg/REGELS.md";
+// De Orchestrator leest bij resume-agent scripts/ploeg/REGELS.md in de werkruimtemap van het project. Staat hij daar niet
+// of is hij oud, dan zet elke ronde de nieuwste versie erin: van naast dit script (zo draait de repo-kopie), anders van main.
+async function haalRegels() {
+  try { const r = await fetch(REGELS_URL, { signal: AbortSignal.timeout(10000) }); return r.ok ? await r.text() : ""; } catch { return ""; }
+}
+async function zetRegels(werkmap, bron = path.join(__dirname, "REGELS.md"), haal = haalRegels) {
+  if (!werkmap) return "";
+  const doel = path.join(werkmap, "scripts", "ploeg", "REGELS.md");
+  try {
+    const eigen = fs.existsSync(doel) ? fs.readFileSync(doel, "utf8") : "";
+    let tekst = fs.existsSync(bron) ? fs.readFileSync(bron, "utf8") : "";
+    if (!tekst) tekst = (await haal()) || "";
+    if (!tekst || tekst === eigen) return "";
+    fs.mkdirSync(path.dirname(doel), { recursive: true });
+    fs.writeFileSync(doel, tekst);
+    return doel;
+  } catch { return ""; }
+}
+// Stuurt een bericht en probeert het opnieuw zolang de AI nog niet klaar is. Zegt de fout dat de AI afgesloten is of
+// dat de chatcontroller nog niet klaar is, dan eerst herstarten.
+function stuurBericht(send, herstart, slaap, pogingen = 4) {
+  let r, uit = "";
+  for (let i = 0; i < pogingen; i++) {
+    r = send(); uit = (r.stderr || "") + (r.stdout || "");
+    if (r.status === 0 || !/NOT_READY|AGENT_EXITED/.test(uit)) return r;
+    if (i < pogingen - 1) {
+      if (/AGENT_EXITED|CHAT_CONTROLLER_NOT_READY/.test(uit)) herstart();
+      slaap(10000);
+    }
+  }
+  return r;
+}
+module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts, zetRegels, stuurBericht };
 
 async function main() {
   const { DatabaseSync } = require("node:sqlite"), thuis = os.homedir(), map = path.join(thuis, "ao");
@@ -88,6 +121,10 @@ async function main() {
   const slot = path.join(map, "porren.slot");
   try { const pid = +fs.readFileSync(slot, "utf8"); if (pid !== process.pid && Date.now() - fs.statSync(slot).mtimeMs < 18e5) { process.kill(pid, 0); console.log("Er loopt al een ronde. Wacht tot die klaar is."); return; } } catch {}
   fs.writeFileSync(slot, String(process.pid)); process.on("exit", () => { try { fs.unlinkSync(slot); } catch {} });
+  // De Orchestrator leest bij resume-agent scripts/ploeg/REGELS.md in de werkruimtemap van het project: zet daar elke ronde de nieuwste versie neer (niet in --proef).
+  if (!proef) {
+    try { const w = d.prepare("select path from projects where id='softwarefabriek'").get()?.path; if (w) await zetRegels(w); } catch { /* geen projectmap te zien */ }
+  }
   const groepen = { "MANAGERS": [], "WERKT": [], "ACHTER DE HAND": [], "WERKT NIET": [], "OVERGESLAGEN": [] }, zet = (g, naam, t) => groepen[g].push(`${naam}: ${t}`), titel = (s) => `${(s.n || s.id).slice(0, 45)} (${s.h})`;
   // Staat de bouwploeg van Hey Lola op deze pc? Zet dan aan wat uit staat: ploeg, schermpje, wakker houden en de lokale AI. Dat werkt zonder Claude en Antigravity.
   const aan = path.join(thuis, "council-bouw", "fabriek", "lola", "aanzetten.mjs");
@@ -158,12 +195,12 @@ async function main() {
     for (let i = 0; i < 12 && krap(); i++) slaap(5000);
     if (krap()) return "niet aangesproken, te weinig vrij geheugen: sluit iets en klik opnieuw";
     console.log(`${titel(s)} aanspreken...`);
-    if (s.a === "exited") { spawnSync(ao, ["session", "resume-agent", s.id], { windowsHide: true, timeout: 45000 }); slaap(6000); }
+    const herstart = () => spawnSync(ao, ["session", "resume-agent", s.id], { windowsHide: true, timeout: 45000 });
+    if (s.a === "exited") { herstart(); slaap(6000); }
     s.sinds = Date.now() - 1000;
-    let r; for (let i = 0; i < 4; i++) { // een herstarte AI is soms pas na een halve minuut klaar
-      r = spawnSync(ao, ["send", "--session", s.id, "--message", tekst], { encoding: "utf8", windowsHide: true, timeout: 45000 });
-      if (r.status === 0 || !/NOT_READY|AGENT_EXITED/.test(r.stderr + r.stdout)) break; slaap(10000);
-    }
+    const r = stuurBericht(
+      () => spawnSync(ao, ["send", "--session", s.id, "--message", tekst], { encoding: "utf8", windowsHide: true, timeout: 45000 }),
+      herstart, slaap);
     return r.status === 0 ? "" : `bericht niet aangekomen, ${(r.stderr || "geen antwoord").trim().slice(0, 140)}`;
   }
   async function volg(lijst) { // wacht tot elke AI duidelijk werkt of niet
