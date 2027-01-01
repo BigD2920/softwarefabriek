@@ -21,7 +21,7 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
   for (const pad of ["launcher/index.html","launcher/kern.mjs","launcher/scherm.mjs","apps/overzicht.json",
     "launcher/native/web/native-entry.mjs","launcher/native/web/native-bridge.mjs","launcher/native/web/sync-contract.mjs",
     "launcher/native/web/werkploeg-entry.mjs","launcher/native/web/werkploeg-entry.css","launcher/native/web/native-shell.mjs","launcher/native/web/native-shell.css",
-    "launcher/werkploeg-ui/dashboard.mjs","launcher/werkploeg-ui/dashboard.css"]) {
+    "launcher/werkploeg-ui/dashboard.mjs","launcher/werkploeg-ui/dashboard.css","launcher/apparatuur/weergave.mjs"]) {
     await mkdir(dirname(join(map,pad)),{recursive:true}); await writeFile(join(map,pad),await bron(pad));
   }
   await writeFile(join(map,"launcher/private-placeholder.txt"),"synthetic unwanted");

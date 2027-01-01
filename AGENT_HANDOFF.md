@@ -1,5 +1,10 @@
 # Latest handoff — continuity protocol work — 2026-12-15
 
+## Continuation checkpoint — 2027-01-01 (Particle, Apparatuur-tab)
+
+- De native schil heeft nu een **Apparatuur**-tab (alleen lezen) op `launcher/apparatuur/weergave.mjs` (#701): zonder bron zes onderdelen en zes meters als `onbekend`, met de melding dat er niets gemeten of gestart wordt. `pack.mjs` bundelt de module mee; de pakkettest neemt het bestand op.
+- Branch `ai/particle/apparatuur-tab`. Lokaal: `launcher/tests/apparatuur-tab.test.mjs` 3/3, alle launcher-tests 221/221, `launcher/native/tests/native.test.mjs` 9/9, `testdekking.mjs` in orde. Geen echte hardware of hostadapter getest.
+
 ## Continuation checkpoint — 2027-01-01 (Particle, sessieroutine ronde 4)
 
 - Drie onafhankelijke reviews gepost en in de ledger vastgelegd: PR #670 (kwaliteitscheck #595, head `78b8b69`, 4/4 tests, GOED met notitie dat de check zichzelf meldt), PR #687 (docs AI Studio-link, head `ff37024`, GOED) en PR #605 (knop opent Orchestrator zelf, head `a4cfa17`, trial-merge conflictvrij + 11/11 tests, GOED met notitie over de ontbrekende test).
