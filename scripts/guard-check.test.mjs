@@ -54,7 +54,7 @@ if [ "\${FAKE_GH_FAIL:-0}" = "1" ]; then
 fi
 endpoint="\${2:-}"
 case "$endpoint" in
-  */pulls?*)
+  */pulls\\?*)
     cat "\${FAKE_GH_OPEN_PRS:-/dev/null}" 2>/dev/null || echo '[]'
     ;;
   */pulls/*/files*)

@@ -179,30 +179,41 @@ if [ "${PR_DRAFT:-false}" != "true" ] && [ "$is_docs_only" = 0 ] && printf '%s\n
         # 2. PR met aantoonbare onafhankelijke review (andere AI-familie) blokkeert niet langer
         cand_reviews=$(gh api "repos/$REPO/pulls/$cand_nr/reviews?per_page=100" 2>/dev/null || echo '[]')
         cand_comments=$(gh api "repos/$REPO/issues/$cand_nr/comments?per_page=100" 2>/dev/null || echo '[]')
-        heeft_review=$(jq -rn \
-          --argjson reviews "${cand_reviews:-[]}" \
-          --argjson comments "${cand_comments:-[]}" \
-          --arg fam "$ai_fam" \
-          --arg sha "${cand_sha:-}" '
-          def norm: ascii_downcase | sub("-?(laptop|huispc|pc|online)$"; "") | sub("-(thuis|v[0-9]+|cli|web|pro|fast|mini|lite|local|lokaal)$"; "");
-          def login_str: (.user.login // (if (.author | type) == "object" then .author.login else .author end) // "") | tostring | ascii_downcase;
-          def is_bot: login_str | (. == "" or endswith("[bot]") or contains("coderabbit") or contains("github-actions"));
-          def reviewer_name:
-            (.body // "") as $b
-            | (try ($b | capture("^\\s*(?:\\*\\*)?Nakijker(?:\\*\\*)?\\s*:\\s*`?(?<n>[a-z][a-z0-9-]{1,29})`?"; "im").n) catch null)
-              // (try ($b | capture("ondertekend\\s+met\\s+[\u0027\"`](?<n>[a-z][a-z0-9-]{1,29})[\u0027\"`]"; "i").n) catch null)
-              // (try ($b | capture("(?:review|oordeel)\\s+door\\s+`?(?<n>[a-z][a-z0-9-]{1,29})`?"; "i").n) catch null);
-          def review_ok:
-            (is_bot | not)
-            and ((.state // "" | ascii_upcase) as $st | $st == "APPROVED" or $st == "CHANGES_REQUESTED")
-            and ($sha == "" or (.commit_id // .commitId // "") == "" or (.commit_id // .commitId // "") == $sha)
-            and ((reviewer_name) as $rn | $rn != null and ($rn | norm) != $fam);
-          def comment_ok:
-            (is_bot | not)
-            and ((.body // "") | test("^\\s*(?:\\*\\*)?(GOED|AANPASSEN)\\b"; "im"))
-            and ((reviewer_name) as $rn | $rn != null and ($rn | norm) != $fam);
-          (if ($reviews | type) == "array" then ($reviews | any(review_ok)) else false end)
-          or (if ($comments | type) == "array" then ($comments | any(comment_ok)) else false end)
+        heeft_review=$(REVIEWS_JSON="${cand_reviews:-[]}" COMMENTS_JSON="${cand_comments:-[]}" AI_FAM="$ai_fam" CAND_SHA="${cand_sha:-}" node -e '
+          const norm = (s) => String(s || "").toLowerCase().replace(/-?(laptop|huispc|pc|online)$/, "").replace(/-(thuis|v[0-9]+|cli|web|pro|fast|mini|lite|local|lokaal)$/, "");
+          const isBot = (x) => {
+            const l = String(x?.user?.login || (typeof x?.author === "object" ? x?.author?.login : x?.author) || "").toLowerCase();
+            return !l || l.endsWith("[bot]") || l.includes("coderabbit") || l.includes("github-actions");
+          };
+          const nakijker = (b) => {
+            const s = String(b || "");
+            return (
+              s.match(/^\s*(?:\*\*)?Nakijker(?:\*\*)?\s*:\s*`?([a-z][a-z0-9-]{1,29})`?/im)?.[1]
+              || s.match(/ondertekend\s+met\s+[\x27"`]([a-z][a-z0-9-]{1,29})[\x27"`]/i)?.[1]
+              || s.match(/(?:review|oordeel)\s+door\s+`?([a-z][a-z0-9-]{1,29})`?/i)?.[1]
+              || ""
+            );
+          };
+          const fam = process.env.AI_FAM || "";
+          const sha = (process.env.CAND_SHA || "").toLowerCase();
+          const reviews = (() => { try { const a = JSON.parse(process.env.REVIEWS_JSON || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } })();
+          const comments = (() => { try { const a = JSON.parse(process.env.COMMENTS_JSON || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } })();
+          const revOk = reviews.some((r) => {
+            if (!r || isBot(r)) return false;
+            const st = String(r.state || "").toUpperCase();
+            if (st !== "APPROVED" && st !== "CHANGES_REQUESTED") return false;
+            const cid = String(r.commit_id || r.commitId || "").toLowerCase();
+            if (sha && cid && cid !== sha) return false;
+            const rn = nakijker(r.body);
+            return Boolean(rn) && norm(rn) !== fam;
+          });
+          const comOk = comments.some((c) => {
+            if (!c || isBot(c)) return false;
+            if (!/^\s*(?:\*\*)?(GOED|AANPASSEN)\b/im.test(String(c.body || ""))) return false;
+            const rn = nakijker(c.body);
+            return Boolean(rn) && norm(rn) !== fam;
+          });
+          process.stdout.write(revOk || comOk ? "true" : "false");
         ' 2>/dev/null || echo 'false')
         [ "$heeft_review" = "true" ] && continue
         wip_blockers="${wip_blockers}${wip_blockers:+ }#${cand_nr}"
