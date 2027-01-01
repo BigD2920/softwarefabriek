@@ -4,6 +4,7 @@
 // de CLI gebruikt execFileSync("gh", [...]) zonder shell-interpolatie.
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { verifyReleaseAcceptance, verifyOwnerProtectedEnvironment, readSignedAcceptance, evidenceVersions } from "./release-acceptance.mjs";
 
 export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 export const REQUIRED_RELEASE_CHECKS = ["build", "publish"];
@@ -242,12 +243,45 @@ function main() {
     process.exit(1);
   }
 
+  // No fallback to a green build: owner-reviewed physical update evidence is required.
+  function acceptance(release) {
+    // The secret alone is insufficient if the GitHub environment is unprotected.
+    const environment = ghJson(`repos/${repo}/environments/owner-release-acceptance`);
+    const policies = ghJson(`repos/${repo}/environments/owner-release-acceptance/deployment-branch-policies?per_page=100`);
+    if (!verifyOwnerProtectedEnvironment(environment, policies, repo)) {
+      console.error("Promotie geweigerd: eigenaar-reviewomgeving ontbreekt of is niet beschermd.");
+      process.exit(1);
+    }
+    const raw = process.env.RELEASE_ACCEPTANCE_EVIDENCE;
+    const ownerKey = process.env.RELEASE_ACCEPTANCE_PUBLIC_KEY;
+    const tags = evidenceVersions(readSignedAcceptance(raw, ownerKey));
+    if (!tags || tags[2] !== release.tag_name) {
+      console.error("Promotie geweigerd: ondertekend A–B–C bewijs ontbreekt.");
+      process.exit(1);
+    }
+    const observations = tags.map(tag => {
+      const encoded = encodeURIComponent(tag);
+      return {
+        release: ghJson(`repos/${repo}/releases/tags/${encoded}`),
+        resolvedCommit: ghJson(`repos/${repo}/commits/${encoded}`).sha,
+      };
+    });
+    const result = verifyReleaseAcceptance(raw, ownerKey, release, observations, nowMs);
+    if (!result.ok || release.draft || !release.prerelease) {
+      console.error("Promotie geweigerd: " + (result.reason || "release is geen testversie meer"));
+      process.exit(1);
+    }
+  }
+  acceptance(candidate);
   const notes = buildPromotedNotes(candidate.body, nowIso);
   console.log(`Kandidaat goedgekeurd: ${candidate.tag_name} (${sha})`);
   if (!apply) {
     console.log("Dry-run: geef --apply mee om daadwerkelijk te promoveren.");
     return;
   }
+
+  // Re-read the exact release and tag after the dry-run branch, immediately before editing.
+  acceptance(ghJson(`repos/${repo}/releases/${candidate.id}`));
 
   execFileSync(
     "gh",
