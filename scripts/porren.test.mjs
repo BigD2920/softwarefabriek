@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, zetRegels, stuurBericht, VERSIE, leesVersie, versieRegel } = createRequire(import.meta.url)('./ploeg/porren.cjs');
+const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, zetRegels, stuurBericht, managerStoelen, VERSIE, leesVersie, versieRegel } = createRequire(import.meta.url)('./ploeg/porren.cjs');
 const nu = Date.parse('2026-12-29T02:00:00Z'), u = '2026-12-29 01:51:40.4401419 +0000 UTC';
 
 test('Claude telt alleen mee met een vers weekverbruik onder 75% en zonder limiet', () => {
@@ -110,4 +110,33 @@ test('de knop meldt zijn versie en waarschuwt als main nieuwer is', () => {
   assert.match(versieRegel('2026-12-31a', VERSIE), new RegExp('main heeft ' + VERSIE + '.*werk de lokale kopie bij'));
   assert.match(versieRegel(VERSIE, ''), /onbekend/);
   assert.match(versieRegel(VERSIE, null), /niet gecontroleerd/);
+});
+
+test('altijd twee managerstoelen, ook bij volle limieten: namen met hun echte stand', () => {
+  const A = [
+    { h: 'claude-code', s: { id: 's7', h: 'claude-code', n: 'Claude' }, stand: 'limiet', waarom: 'limiet op tot 03:00' },
+    { h: 'agy', s: { id: 's2', h: 'agy', n: 'Antigravity' }, stand: 'limiet', waarom: 'limiet op tot 04:00' },
+    { h: 'opencode', s: { id: 's5', h: 'opencode', n: 'OpenCode' }, stand: 'fout', waarom: 'gaf een fout: quota' },
+  ];
+  const st = managerStoelen(A, [], nu);
+  assert.equal(st.length, 2);
+  assert.deepEqual(st.map((x) => [x.stoel, x.naam, x.stand]), [[1, 'Claude (claude-code)', 'limiet'], [2, 'Antigravity (agy)', 'limiet']]);
+  assert.match(st[0].bewijs, /limiet op tot 03:00/);
+  assert.match(st[1].bewijs, /limiet op tot 04:00/);
+  assert.equal(st[0].aanbieder === st[1].aanbieder, false, 'nooit twee keer dezelfde aanbieder in de stoelen');
+});
+test('bezette stoelen houden hun rol, lege stoel zonder bewijs is een vacature', () => {
+  const A = [{ h: 'kilocode', s: { id: 's4', h: 'kilocode', n: 'kilo' }, stand: 'vrij', waarom: '' }];
+  const bezet = managerStoelen(A, [{ ...A[0], waarom: 'is echt begonnen (2 stappen gezien)' }, { h: 'opencode', s: { id: 's5', h: 'opencode', n: 'oc' }, waarom: 'verdeelt' }], nu);
+  assert.deepEqual(bezet.map((x) => [x.naam, x.stand, x.rol]), [['kilo (kilocode)', 'bezet', 'verdeelt het werk'], ['oc (opencode)', 'bezet', 'kijkt na en neemt over']]);
+  const leeg = managerStoelen([], [], nu);
+  assert.deepEqual(leeg.map((x) => [x.naam, x.stand]), [['vacature', 'onbekend'], ['vacature', 'onbekend']]);
+  assert.equal(leeg[0].rol, 'verdeelt het werk'); assert.equal(leeg[1].rol, 'kijkt na en neemt over');
+});
+test('verouderd bewijs telt niet als stand: dan onbekend', () => {
+  const A = [{ h: 'agy', s: { id: 's2', h: 'agy', n: 'Antigravity' }, stand: 'vrij', waarom: 'vrij', t: nu - 2 * 36e5 }];
+  const st = managerStoelen(A, [], nu);
+  assert.equal(st[0].stand, 'onbekend');
+  assert.match(st[0].bewijs, /te oud/);
+  assert.equal(managerStoelen([{ ...A[0], t: nu - 60000 }], [], nu)[0].stand, 'vrij');
 });
