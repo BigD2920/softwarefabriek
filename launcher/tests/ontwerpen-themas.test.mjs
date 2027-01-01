@@ -1,0 +1,127 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  OVERDRACHT_SCHEMA,
+  STANDAARD_VOORKEUR,
+  THEMAS,
+  THEMA_BESLISSINGEN,
+  themaOpId,
+  normaliseerThemaVoorkeur,
+  cssVariabelenVoor,
+  bouwOntwerpOverdracht,
+  formateerOverdrachtMarkdown
+} from "../ontwerpen/themas.mjs";
+
+test("bevat exact de 5 canonieke thema's met repo-kleuren en 22px radius voor Nordic Lola", () => {
+  assert.deepEqual(THEMAS.map(t => t.id), ["folio", "signal", "nordic", "lounge", "lola"]);
+  assert.deepEqual(THEMAS.map(t => t.code), ["A", "B", "C", "D", "E"]);
+
+  const nordic = themaOpId("nordic");
+  assert.equal(nordic.radiusPx, 22);
+  assert.equal(nordic.tokens.radiusCard, "22px");
+  assert.equal(nordic.supportsMascot, true);
+
+  const folio = themaOpId("folio");
+  assert.equal(folio.radiusPx, 15);
+  assert.equal(folio.supportsMascot, false);
+
+  const signal = themaOpId("signal");
+  assert.equal(signal.radiusPx, 7);
+  assert.equal(signal.supportsMascot, false);
+
+  const lounge = themaOpId("lounge");
+  assert.equal(lounge.radiusPx, 13);
+  assert.equal(lounge.supportsMascot, true);
+
+  const lola = themaOpId("lola");
+  assert.equal(lola.tokens.bgCanvas, "#0b1220");
+  assert.equal(lola.tokens.accent, "#2dd4bf");
+  assert.equal(lola.tokens.accentSecondary, "#8b7cf6");
+  assert.equal(lola.supportsMascot, true);
+
+  // Kruiscontrole met apps/jobhunter/ontwerpen/index.html voor A-D
+  const html = readFileSync(new URL("../../apps/jobhunter/ontwerpen/index.html", import.meta.url), "utf8");
+  for (const id of ["folio", "signal", "nordic", "lounge"]) {
+    const t = themaOpId(id);
+    assert.ok(html.includes(t.tokens.bgCanvas), `${id} bgCanvas ${t.tokens.bgCanvas} moet in ontwerpen/index.html staan`);
+    assert.ok(html.includes(t.tokens.accent), `${id} accent ${t.tokens.accent} moet in ontwerpen/index.html staan`);
+  }
+});
+
+test("themaOpId en normaliseerThemaVoorkeur vallen fail-closed terug", () => {
+  assert.equal(themaOpId("onbekend").id, "folio");
+  assert.deepEqual(normaliseerThemaVoorkeur(null), STANDAARD_VOORKEUR);
+  assert.deepEqual(normaliseerThemaVoorkeur({ themeId: "nep", fontScale: "xl", showMascot: "ja" }), STANDAARD_VOORKEUR);
+  assert.deepEqual(
+    normaliseerThemaVoorkeur({ themeId: "nordic", fontScale: "lg", showMascot: false }),
+    { themeId: "nordic", fontScale: "lg", showMascot: false }
+  );
+});
+
+test("cssVariabelenVoor levert volledige CSS-tokens en lettergrootte", () => {
+  const vars = cssVariabelenVoor({ themeId: "nordic", fontScale: "lg", showMascot: true });
+  assert.equal(vars["--bg-canvas"], "#eef0e5");
+  assert.equal(vars["--accent"], "#2f5c46");
+  assert.equal(vars["--radius-card"], "22px");
+  assert.equal(vars["--font-size-root"], "17px");
+});
+
+test("bouwOntwerpOverdracht stript alle persoonlijke/vacaturevelden en houdt vrije tekst standaard buiten de export", () => {
+  const pakket = bouwOntwerpOverdracht({
+    appId: "jobhunter",
+    datum: "2027-01-01",
+    voorkeur: { themeId: "nordic", fontScale: "md", showMascot: true },
+    beoordelingen: [
+      {
+        themeId: "nordic",
+        favoriet: true,
+        scoreHelderheid: 5,
+        scoreStijl: 4,
+        scoreGemak: 5,
+        beslissing: "goedkeuren_voor_bouw",
+        opmerking: "PRIVE-NAAM-MAG-NOOIT-MEE",
+        vacatures: [{ titel: "Geheim" }],
+        cvTekst: "Geheim CV",
+        email: "prive@voorbeeld.test",
+        apiKey: "AIza-nep"
+      },
+      {
+        themeId: "onbekend",
+        favoriet: true,
+        scoreHelderheid: 99,
+        beslissing: "hack"
+      }
+    ]
+  });
+
+  assert.equal(pakket.schemaVersion, OVERDRACHT_SCHEMA);
+  assert.equal(pakket.appId, "jobhunter");
+  assert.equal(pakket.gegenereerdOp, "2027-01-01");
+  assert.equal(pakket.gekozenThema, "nordic");
+  assert.equal(pakket.themas.length, 5);
+  assert.ok(THEMA_BESLISSINGEN.includes("goedkeuren_voor_bouw"));
+
+  const nordicEntry = pakket.themas.find(t => t.id === "nordic");
+  assert.equal(nordicEntry.beoordeling.favoriet, true);
+  assert.deepEqual(nordicEntry.beoordeling.scores, { helderheid: 5, stijl: 4, gemak: 5 });
+  assert.equal(nordicEntry.beoordeling.beslissing, "goedkeuren_voor_bouw");
+
+  const json = JSON.stringify(pakket);
+  assert.equal(json.includes("PRIVE-NAAM-MAG-NOOIT-MEE"), false);
+  assert.equal(json.includes("Geheim"), false);
+  assert.equal(json.includes("prive@voorbeeld.test"), false);
+  assert.equal(json.includes("AIza-nep"), false);
+
+  const md = formateerOverdrachtMarkdown(pakket);
+  assert.ok(md.includes("# De Softwarefabriek — Ontwerpoverdracht (jobhunter)"));
+  assert.ok(md.includes("C — Nordic Lola"));
+  assert.ok(md.includes("22px"));
+  assert.ok(md.includes("geen persoonsgegevens"));
+  assert.equal(md.includes("PRIVE-NAAM-MAG-NOOIT-MEE"), false);
+});
+
+test("bouwOntwerpOverdracht weigert ongeldige appId of ongeldige datum", () => {
+  assert.equal(bouwOntwerpOverdracht({ appId: "../hack", datum: "2027-01-01" }), null);
+  assert.equal(bouwOntwerpOverdracht({ appId: "jobhunter", datum: "vandaag" }), null);
+});
