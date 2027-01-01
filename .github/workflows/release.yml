@@ -111,7 +111,7 @@ jobs:
             exit 1
           fi
           node scripts/sign-update-manifest.mjs ../release-files/SHA256SUMS.txt
-      - name: Retain signed internal test artifacts (not a GitHub Release)
+      - name: Retain signed CI test artifacts (not a GitHub Release)
         uses: actions/upload-artifact@v4
         with:
           name: the-council-signed-preview
@@ -140,4 +140,5 @@ jobs:
           REPO: ${{ github.repository }}
           TARGET_TAG: ${{ inputs.tag }}
           RELEASE_ACCEPTANCE_EVIDENCE: ${{ secrets.RELEASE_ACCEPTANCE_EVIDENCE }}
+          RELEASE_ACCEPTANCE_PUBLIC_KEY: ${{ secrets.RELEASE_ACCEPTANCE_PUBLIC_KEY }}
         run: node app/scripts/promote-stable-release.mjs --apply
