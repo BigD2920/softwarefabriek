@@ -2,13 +2,13 @@
 //   node scripts/ploeg/manager.mjs stand                        wat is klaar, bezig, vrij
 //   node scripts/ploeg/manager.mjs opdracht <ai> "<tekst>"       die AI krijgt dit bij haar volgende "ga verder"
 //   node scripts/ploeg/manager.mjs samenvoegen <taak>            alleen na GOED van een andere AI en groene tests
-//   node scripts/ploeg/manager.mjs vrij <taak>                   claim van een vastgelopen AI losmaken
+//   node scripts/ploeg/manager.mjs vrij <taak>                   geblokkeerd: geen geverifieerd stopbewijs
 //   node scripts/ploeg/manager.mjs por                           stilliggende AI's op een pc aanspreken
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { URL_SF, NAAM, TAAK, refs, zetRef, wisRef, leesRef, eigenaar, fase, samenvoegen } from './kringloop.mjs';
+import { NAAM, TAAK, refs, zetRef, leesRef, eigenaar, fase, samenvoegen } from './kringloop.mjs';
 import { lolaStand } from './neem-taak.mjs';
 
 async function stand() {
@@ -21,7 +21,7 @@ async function stand() {
   const zin = { samengevoegd: 'klaar, staat in de werkversie', bezig: 'wordt gebouwd', nakijken: 'WACHT OP NAKIJKEN door een andere AI', aanpassen: 'terug naar de bouwer', goed: 'goedgekeurd, MAG SAMENGEVOEGD WORDEN' };
   for (const t of taken) console.log(`  #${t} (${eigenaar(t)}): ${zin[fase(t).fase]}`);
   const blok = [...refs('refs/geblokkeerd/*').keys()].map(r => `  #${r.split('/')[2]} losgelaten door ${r.split('/')[3]}: ${leesRef(r).slice(0, 160)}`);
-  if (blok.length) console.log(`\nLOSGELATEN (na twee AI's krijgt niemand ze nog, tot jij de reden oplost en ze met "vrij" teruggeeft)\n${blok.join('\n')}`);
+  if (blok.length) console.log(`\nLOSGELATEN (na twee AI's krijgt niemand ze nog, beheerder onderzoekt de blokkades; oude vrij-opdracht is uitgeschakeld)\n${blok.join('\n')}`);
   const wacht = [...refs('refs/opdrachten/*').keys()].map(r => `  ${r.split('/')[2]}: ${leesRef(r).split('\n')[0].slice(0, 100)}`);
   if (wacht.length) console.log(`\nOPDRACHTEN DIE NOG NIET OPGEPIKT ZIJN\n${wacht.join('\n')}`);
 }
@@ -40,7 +40,11 @@ try {
     console.log(`Klaargezet voor ${wie}. Die AI krijgt het bij haar volgende "ga verder". Haast? Draai daarna: por`);
   } else if (actie === 'samenvoegen' && TAAK.test(wie || '')) console.log(samenvoegen(wie));
   else if (actie === 'vrij' && TAAK.test(wie || '')) {
-    for (const r of [`refs/claims/${wie}`, `refs/klaar/${wie}`, ...refs(`refs/geblokkeerd/${wie}/*`).keys()]) if (refs(r, URL_SF).size) wisRef(r);
-    console.log(`${wie} is weer vrij. De tak van de vorige AI blijft bestaan.`);
+    // De legacy managerroute kent geen betrouwbaar sessiegebonden stopbewijs.
+    // Een naam, leeftijd of losse bevestiging is geen bewijs; ook een SHA
+    // alleen volstaat niet. Verander of verwijder geen claim-, klaar- of
+    // blokkaderef totdat de huidige eigenaar veilig heeft afgesloten en een
+    // geverifieerde reconciliatieroute beschikbaar is.
+    throw new Error('Manager-vrij is uitgeschakeld: geen geverifieerd stopbewijs voor de actuele claim. Geen refs gewijzigd. Laat de huidige eigenaar na veilig stoppen zelf vrijgeven via neem-taak.mjs <eigen-naam> vrij <taak>, of draag de blokkade over voor gecontroleerde reconciliatie.');
   } else { console.error('Gebruik: stand | opdracht <ai> "<tekst>" | samenvoegen <taak> | vrij <taak> | por'); process.exitCode = 2; }
 } catch (e) { console.error(e.message); process.exitCode = 1; }
