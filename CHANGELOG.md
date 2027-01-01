@@ -1,7 +1,13 @@
 ## Unreleased - Rem op vol geheugen (#586)
 - Nieuw `scripts/ploeg/geheugen.cjs`: leest vrij RAM (`FreePhysicalMemory`) en vrij uitdeelbaar geheugen (`FreeVirtualMemory`) van `Win32_OperatingSystem`, met twee grenzen per soort (stoppen en hoger hervatten, bewaard tussen losse runs via `geheugen-stand.json`) instelbaar in `ao/porren.json` en veilig dicht bij een leesfout. Scheidt de read-only geheugenrem van `maakPlaats()` (`toegestaan: false` als standaard, met hercheck-wachtlus per gestopte sessie) en voegt fail-closed `magLokaalSlapen()` toe.
-- `scripts/ploeg/porren.cjs`: laadt `geheugen.cjs` fail-closed zonder opstartcrash (`laadGeheugenModule`), faalt dicht bij onleesbare activiteit/tijdstempel (`isBezig`/`laatste`), draait `maakPlaats()` alleen nog met expliciete opt-in `"omBeurt": true` en Hey Lola-start (`aanzetten.mjs`) alleen nog met expliciete `--met-ploeg` ná een geslaagde geheugencheck (geen ongevraagde autostart of processtop).
-- Nieuwe tests in `scripts/geheugen.test.mjs` en `scripts/porren.test.mjs` (dubbele grenzen, hysteresis tussen runs, hercheck zonder onnodig stoppen, onleesbaar geheugen/activiteit, missende `geheugen.cjs`, BOM, opt-in default uit, stale/onbekende status fail-closed, geen Hey Lola-autostart, bezige AI blijft ongemoeid). (antigravity-laptop)
+- `scripts/ploeg/porren.cjs` (`VERSIE = "2027-01-01b"`): laadt `geheugen.cjs` fail-closed zonder opstartcrash (`laadGeheugenModule`), faalt dicht bij onleesbare activiteit/tijdstempel (`isBezig`/`laatste`), draait `maakPlaats()` alleen nog met expliciete opt-in `"omBeurt": true` en Hey Lola-start (`aanzetten.mjs`) alleen nog met expliciete `--met-ploeg` ná een geslaagde geheugencheck (geen ongevraagde autostart of processtop).
+- Nieuwe tests in `scripts/geheugen.test.mjs` (opgenomen in `.github/workflows/scripts-tests.yml`) en `scripts/porren.test.mjs` (dubbele grenzen, hysteresis tussen runs, hercheck zonder onnodig stoppen, onleesbaar geheugen/activiteit, missende `geheugen.cjs`, BOM, opt-in default uit, stale/onbekende status fail-closed, geen Hey Lola-autostart, bezige AI blijft ongemoeid). (antigravity-laptop)
+
+## Unreleased - Testdekking-check voor de scripts
+- Nieuw `scripts/testdekking.mjs`: faalt als een testbestand in `scripts/` in geen enkele workflow staat, zodat een nieuwe test niet stil buiten CI blijft. `scripts-tests.yml` draait de check en de bijbehorende test `scripts/testdekking.test.mjs`.
+
+## Unreleased - Porstok meldt zijn versie en waarschuwt bij een achterlopende kopie
+- `scripts/ploeg/porren.cjs` heeft een `VERSIE` in de kop en zet bovenaan `porren.log` of de lokale kopie gelijk is aan `main` of achterloopt (`versieRegel`, `leesVersie`); alleen een melding, er wordt niets automatisch overschreven.
 
 ## Unreleased - Sitrep-check werkt ook op Windows (CRLF)
 - `scripts/sitrep.mjs` vergelijkt de ingebouwde scoring en `scripts/scoring.mjs` nu zonder verschil in regeleinden; een Windows-checkout gaf anders ten onrechte "verouderde kopie van scripts/scoring.mjs".

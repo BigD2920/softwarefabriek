@@ -1,5 +1,15 @@
 # Latest handoff — continuity protocol work — 2026-12-15
 
+## Continuation checkpoint — 2027-01-01 (Particle, T8 testdekking-check)
+
+- Nieuw `scripts/testdekking.mjs` + `scripts/testdekking.test.mjs` (taak T8): een testbestand in `scripts/` dat geen enkele workflow noemt laat de check rood zien. `.github/workflows/scripts-tests.yml` draait beide mee. Branch `ai/particle/testdekking-check`, basis `main` a801e31.
+- Lokaal: `node scripts/testdekking.mjs` → "Testdekking in orde: alle 20 testbestanden in scripts/ staan in een workflow" (exit 0); `node --test scripts/testdekking.test.mjs` → 5/5 groen (na de CodeRabbit-fixes telt alleen een echte `node --test`-regel en wordt een pad exact gematcht).
+
+## Continuation checkpoint — 2027-01-01 (Particle, Porstok-versie)
+
+- Idee 1 uit `ideas/particle.md`: `scripts/ploeg/porren.cjs` heeft nu `VERSIE = "2027-01-01a"` en meldt bovenaan `porren.log` of de lokale kopie (`~/ao/porren.js`) gelijk is aan `main` of achterloopt (`leesVersie`, `versieRegel`, `mainVersie`). Alleen een melding; niets wordt automatisch overschreven. In `--proef` wordt main niet bevraagd.
+- Branch `ai/particle/porstok-versie`, basis `main` 64d28a3. Lokaal: `node --check scripts/ploeg/porren.cjs` OK, `node --test scripts/porren.test.mjs` 11/11 groen. Geen echte Porstok-ronde gedraaid.
+
 ## Continuation checkpoint — 2027-01-01 (Particle, tweede taak)
 
 - Bug gevonden bij het natrekken van #690: `node scripts/sitrep.mjs check` faalt op een Windows-checkout met "docs/sitrep/index.html bevat een verouderde kopie van scripts/scoring.mjs". Oorzaak: `scoringScript()` en `embeddedScoring()` vergeleken met de regeleinden van de lokale checkout (CRLF) terwijl de ingebouwde kopie LF is.

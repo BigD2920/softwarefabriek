@@ -34,6 +34,8 @@ function laadGeheugenModule({ dir = __dirname, laad = require } = {}) {
 }
 const { maakBewaker, magLokaalSlapen, maakPlaats: maakGeheugenPlaats } = laadGeheugenModule();
 const SF = "https://github.com/BigD2920/softwarefabriek", HL = "https://github.com/BigD2920/HeyLola", WACHT = 120000, BEURT = "komt bij een volgende klik aan de beurt, er werken er genoeg voor deze pc";
+// Versie van deze knop: bij elke wijziging ophogen. De ronde vergelijkt hem met main en waarschuwt als de lokale kopie achterloopt.
+const VERSIE = "2027-01-01b", VERSIE_URL = "https://raw.githubusercontent.com/BigD2920/softwarefabriek/main/scripts/ploeg/porren.cjs";
 const LIMIET = /limit|quota|Sign up for free|come back later|upgrade your plan|add credits/i, AANMELD = /not (logged|signed) in|please (log|sign) ?in|unauthorized|authentication|invalid (api )?key/i;
 const klok = (ms) => new Date(ms).toLocaleString("nl-BE", { ...(ms - Date.now() > 72e6 && { day: "numeric", month: "long", year: "numeric" }), hour: "2-digit", minute: "2-digit" });
 const ts = (s) => Date.parse(String(s).replace(/^(\S+) (\d\d:\d\d:\d\d)(\.\d{1,3})?\d* \+0000 UTC$/, "$1T$2$3Z"));
@@ -146,7 +148,19 @@ function stuurBericht(send, herstart, slaap, pogingen = 4) {
   }
   return r;
 }
-module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts, magRuimen, magPloegStarten, laadGeheugenModule, zetRegels, stuurBericht };
+// Welke versie draait de knop, en is die gelijk aan die op main? Alleen melden; nooit automatisch overschrijven.
+function leesVersie(tekst) {
+  return /const VERSIE = "([^"]+)"/.exec(String(tekst ?? ""))?.[1] ?? "";
+}
+function versieRegel(lokaal, main) {
+  if (main === null || main === undefined) return `Porstok ${lokaal} (versie op main niet gecontroleerd)`;
+  if (!main) return `Porstok ${lokaal} (versie op main onbekend)`;
+  return main === lokaal ? `Porstok ${lokaal} (gelijk aan main)` : `Porstok ${lokaal}, maar main heeft ${main}: werk de lokale kopie bij (${SF})`;
+}
+async function mainVersie() {
+  try { const r = await fetch(VERSIE_URL, { signal: AbortSignal.timeout(5000) }); return r.ok ? leesVersie(await r.text()) : ""; } catch { return ""; }
+}
+module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts, magRuimen, magPloegStarten, laadGeheugenModule, zetRegels, stuurBericht, VERSIE, leesVersie, versieRegel };
 
 async function main() {
   const { DatabaseSync } = require("node:sqlite"), thuis = os.homedir(), map = path.join(thuis, "ao");
@@ -375,7 +389,8 @@ async function main() {
       if (k) git("push", "-q", SF + ".git", `+${k}:refs/aanbieders/${pc}`);
     } catch { /* volgende keer */ }
   }
-  const uit = Object.entries(groepen).filter(([g, r]) => r.length || !["MANAGERS", "ACHTER DE HAND"].includes(g)).map(([g, r]) => `${g} (${r.length})\n${r.map((x) => "  - " + x).join("\n")}\n`).join("\n") + `
+  const kop = versieRegel(VERSIE, proef ? null : await mainVersie());
+  const uit = kop + "\n" + Object.entries(groepen).filter(([g, r]) => r.length || !["MANAGERS", "ACHTER DE HAND"].includes(g)).map(([g, r]) => `${g} (${r.length})\n${r.map((x) => "  - " + x).join("\n")}\n`).join("\n") + `
 ZELF OPENEN (daar kan deze knop geen bericht naartoe sturen)
   Freebuff: open het programma en plak deze zin:
     ${werkPrompt({ p: "softwarefabriek", h: "freebuff" })}
