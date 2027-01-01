@@ -141,3 +141,30 @@ test("handmatige broncontrole blijft gedateerd na een nieuwe render", () => {
   assert.ok(html.includes("Verouderd of onbekend; controleer actuele GitHub-status."));
   assert.ok(html.includes("geregistreerde historische bijdragen"));
 });
+
+test("webbronversheid: offline oude canonieke bron telt geen huidige activiteit", () => {
+  const html = readFileSync(HTML_PATH, "utf8");
+  const source = html.split("// ---------- Bronversheid (pure helpers; ook offline getest) ----------")[1].split("// ---------- Einde bronversheid ----------")[0];
+  const helper = new Function(source + "\nreturn {manualSource, contributionSource, historicalContribution, sourceInstant};")();
+  const canonical = JSON.parse(readFileSync(OUTPUT_PATH, "utf8"));
+  const old = helper.contributionSource(canonical.fair.rows, canonical.fair.factsAt, Date.parse("2027-01-02T00:00:00Z"));
+  assert.equal(old.status,"stale"); assert.equal(old.recorded,null);
+  assert.equal(helper.historicalContribution(canonical.fair.rows.find(r=>r.lastActivity),old).label,"historische bijdrage");
+  assert.doesNotMatch(html,/<small>[^<]*Actieve AI's/);
+  assert.ok(html.includes('source.recorded ?? "–"'));
+  assert.ok(html.includes("Onbekend: bronmeting verouderd"));
+  assert.ok(html.includes("Historische PR-notities (geen actuele GitHub-status)"));
+  const fact="2026-12-31T12:00:00Z";
+  const recent = [{status:"actief",lastActivity:"2026-12-31T12:00:01Z"},{status:"actief",lastActivity:"garbage"},{status:"stil",lastActivity:"2026-12-31T11:00:00Z"}];
+  assert.equal(helper.contributionSource(recent,fact,Date.parse(fact)).recorded,1);
+  assert.equal(helper.contributionSource(recent,fact,Date.parse(fact)+48*3600000).recorded,null);
+  assert.equal(helper.contributionSource(recent,"2026-02-31T00:00:00Z",Date.parse(fact)).status,"unknown");
+  assert.equal(helper.contributionSource(recent,fact,Date.parse(fact)-1).status,"unknown");
+  const now=Date.parse("2027-01-01T00:00:00Z");
+  for (const date of [null,"garbage","2026-02-31","2026-12-31T00:00:00Z","2027-01-02"]) {
+    assert.equal(helper.manualSource(date,"2027-01-02",now).status,"unknown");
+    assert.equal(helper.manualSource(date,"2027-01-02",now).date,null);
+  }
+  assert.equal(helper.manualSource("2026-12-30","2027-01-01",now).status,"stale");
+  assert.equal(helper.manualSource("2026-12-30","2027-01-01",now-1).status,"recent");
+});

@@ -12,14 +12,14 @@
   "blockers": [
     "#503 stond bij controle 01-01 als draft met mergeconflict; reviewpunten uit 28-12 zijn historisch en moeten opnieuw geverifieerd worden.",
     "#514 stond open op het op 28-12 afgekeurde head; controleer review, claim en afhankelijkheden vóór hervatting.",
-    "Claimrace uit #665 is gereproduceerd; correctie moet onafhankelijk worden nagekeken en aantoonbaar op main staan voordat het probleem als opgelost geldt (#682).",
+    "Claimrace uit #665 is gereproduceerd; correctie #706 is gemerged. Bewijs voor volledige host-/dispatchintegratie en actuele claims blijft vereist (#682).",
     "Native app-open, echte account-/updateverbindingen en lokale adapters zijn nog niet op de doeltoestellen bewezen."
   ],
   "updates": [
     {
       "at": "2027-01-01",
       "by": "lola",
-      "text": "Gedateerde GitHub-controle: #684 (werkersgids) en #707 (canonieke regels) zijn gemerged. #685 (bf150ac) en #706 (1f87ac6) zijn inhoudelijk onafhankelijk goedgekeurd maar nog niet gemerged; #685 draft, #706 open. Controleer verse status vóór acties."
+      "text": "Gedateerde GitHub-controle: #684 (werkersgids), #707 (canonieke regels), #706 (claimracecorrectie) en #685 (managerrooster) zijn gemerged. Alleen bouwstenen en broncode; echte hostintegratie blijft te valideren. Controleer verse status vóór acties."
     },
     {
       "at": "2027-01-01",

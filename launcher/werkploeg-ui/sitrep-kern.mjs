@@ -86,7 +86,7 @@ function freshness(generated,factsAt,manualReviewedAt,now){
  const days=(Date.parse(today)-Date.parse(generated))/86400000;
  const h=(t-Date.parse(factsAt))/3600000;
  const manualHours=manualReviewedAt===null?NaN:(t-Date.parse(manualReviewedAt+"T00:00:00Z"))/3600000;
- return frozen({snapshot:days<0?"unknown":days>2?"stale":"recent",facts:h<0?"unknown":h>48?"stale":"recent",manual:!Number.isFinite(manualHours)||manualHours<0?"unknown":manualHours>=48?"stale":"recent",factsAgeHours:h>=0?Math.floor(h):null});
+ return frozen({snapshot:days<0?"unknown":days>2?"stale":"recent",facts:h<0?"unknown":h>=48?"stale":"recent",manual:!Number.isFinite(manualHours)||manualHours<0?"unknown":manualHours>=48?"stale":"recent",factsAgeHours:h>=0?Math.floor(h):null});
 }
 /** Strict projection. Unrelated canonical fields (including recommendations,
  * external URLs and owner instructions) are not returned. No live activity.

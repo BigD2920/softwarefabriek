@@ -98,6 +98,7 @@ test("handmatige controle kent een afzonderlijke datum en exacte 48u-grens",()=>
  assert.equal(recent.manualReviewedAt,"2026-12-29");
  assert.equal(recent.freshness.manual,"recent");assert.equal(stale.freshness.manual,"stale");
  assert.equal(stale.freshness.facts,"stale");
+ assert.equal(leesSitrep(x,{now:Date.parse(x.fair.factsAt)+48*3600000}).freshness.facts,"stale");
  assert.equal(leesSitrep({...x,manualReviewedAt:"2027-01-01"},{now:at}).freshness.manual,"unknown");
  assert.equal(leesSitrep({...x,manualReviewedAt:"2026-02-31"},{now:at}).manualReviewedAt,null);
  assert.equal(leesSitrep(x,{now:NaN}).freshness.manual,"unknown");

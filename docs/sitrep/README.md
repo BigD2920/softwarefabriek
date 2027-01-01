@@ -55,7 +55,7 @@ Elke AI die de repo-link krijgt of aan deze repo werkt, doet bij elke sessie dit
 
 `prNotes.state` is een van `fix`, `review`, `blocked`, `ready`, `hold`, `merged`, `closed`. De pagina toont de notitie naast de live PR-status van GitHub.
 
-**Bronversheid:** `manualReviewedAt` is de datum (UTC) waarop de handmatige PR-notities, volgende stappen en blokkades tegen actuele GitHub-feiten zijn gecontroleerd. Verander die niet alleen bij een nieuwe render of nieuwe instructie. Controleer gesloten/gemergede PR’s en laat ze uitsluitend als gedateerde historie staan. Na twee dagen of bij ontbrekende/toekomstige datum toont de site een waarschuwing. `generatedAt` is slechts de renderdatum; `fair.factsAt` betreft de aparte GitHub-feitenmomentopname. `sitrep.mjs check` verifieert de inhoudspariteit, niet de actuele waarheid.
+**Bronversheid:** `manualReviewedAt` is de datum (UTC) waarop de handmatige PR-notities, volgende stappen en blokkades tegen actuele GitHub-feiten zijn gecontroleerd. Verander die niet alleen bij een nieuwe render of nieuwe instructie. Controleer gesloten/gemergede PR’s en laat ze uitsluitend als gedateerde historie staan. Na twee dagen of bij ontbrekende/toekomstige datum toont de site een waarschuwing. `generatedAt` is slechts de renderdatum; `fair.factsAt` betreft de aparte GitHub-feitenmomentopname. De overzichtskaart telt alleen geregistreerde bijdragen in de twee dagen vóór een recente feitenmomentopname. Bij een bron van minstens 48 uur oud, ontbrekende/ongeldige of toekomstige bronstatus is de telling onbekend. Ranglijstlabels blijven historische bijdragen; geen bewijs van live werking of beschikbaarheid. `sitrep.mjs check` verifieert de inhoudspariteit, niet de actuele waarheid.
 
 ## Instructies en ideeën van de eigenaar
 
