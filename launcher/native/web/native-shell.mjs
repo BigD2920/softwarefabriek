@@ -2,6 +2,7 @@ import { SLEUTEL, leesStand, legeStand } from "./kern.mjs";
 import { veiligNativeAdres } from "./native-bridge.mjs";
 import { installeerWerkploeg } from "./werkploeg-entry.mjs";
 import { monteerOntwerpbibliotheek, mountIdeeen, monteerSitrep, laadCorpus, maakBeeldResolver, controleerReferentieBytes, nativeGalleryFiles } from "./native-tabs.mjs";
+import { maakApparatuurBeeld } from "./apparatuur/weergave.mjs";
 
 const TAKEN="https://github.com/BigD2920/softwarefabriek/issues/357";
 const STUDIO="https://github.com/BigD2920/softwarefabriek/issues/469";
@@ -21,6 +22,7 @@ const APPS={
 const NAV=[
   ["apps","Studio","M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"],
   ["werkploeg","Werkploeg / Porstok","M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M5 20v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3"],
+  ["apparatuur","Apparatuur","M4 5h16v11H4z M8 21h8 M12 16v5"],
   ["ideeen","Ideeën","M9 18h6 M10 21h4 M8 14a6 6 0 1 1 8 0l-1 2H9z"],
   ["stijl","Stijlbibliotheek","M4 4h16v16H4z M4 15l5-5 4 4 3-3 4 4 M15 8h1"],
   ["instellingen","Instellingen","M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 3v2 M12 19v2 M3 12h2 M19 12h2 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2"]
@@ -221,6 +223,17 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
         try{sitrep=monteerSitrep(sitrepHost,{snapshot,inventory});for(const card of sitrepHost.querySelectorAll(".sr-manager")){const icon=el("span","sf-manager-suit");icon.append(svg("M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M4 21v-6a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v6z M9 10l3 4 3-4 M12 14l-2 5 2 2 2-2z"));card.prepend(icon);}}
         catch{sitrepHost.append(el("p","sf-empty","Sitrep-bron kon niet veilig worden weergegeven."));}
       }
+    }
+    if(id==="apparatuur"){
+      const v=views.get(id);v.replaceChildren();
+      const beeld=maakApparatuurBeeld(null);
+      v.append(pageHead("TOESTEL","Apparatuur","Alleen lezen: scherm, toetsenbord en muis, audio, microfoon, camera, verbinding en temperaturen."),el("p","Geen gekoppelde bron; status onbekend. Niets wordt gemeten of gestart.","sf-source-note"));
+      const lijst=el("ul","sf-apparatuur-lijst");
+      for(const r of beeld.rijen)lijst.append(el("li","",`${r.naam}: ${r.label} — ${r.detail}`));
+      v.append(lijst);
+      const meters=el("ul","sf-apparatuur-meters");
+      for(const m of beeld.meters)meters.append(el("li","",`${m.naam}: ${m.waarde===null?m.label:`${m.waarde}${m.eenheid}`}`));
+      v.append(meters);
     }
     if(id==="stijl"){
       if(typeof monteerOntwerpbibliotheek!=="function"){legeView(id,"CREATIEF","Stijlbibliotheek","Referenties, nieuwe ontwerpen en je voorkeuren.",STIJL,"Open bronbibliotheek","De gevalideerde ontwerpbron wordt pas gemonteerd nadat het volledige pakket klaar is.");}
