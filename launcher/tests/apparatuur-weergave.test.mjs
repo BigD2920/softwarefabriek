@@ -27,7 +27,7 @@ const rij = (beeld, kind) => beeld.rijen.find((r) => r.kind === kind);
 const meter = (beeld, kind) => beeld.meters.find((m) => m.kind === kind);
 
 test("Apparatuur-weergave: verse projectie toont online en geweigerd, nooit bediening", () => {
-  const beeld = maakApparatuurBeeld(lees(), { nu: NOW });
+  const beeld = maakApparatuurBeeld(lees());
   assert.equal(beeld.staat, "online");
   assert.equal(beeld.bediening, false);
   assert.equal(beeld.toestel, "dit toestel");
@@ -45,7 +45,7 @@ test("Apparatuur-weergave: verse projectie toont online en geweigerd, nooit bedi
 });
 
 test("Apparatuur-weergave: verouderd bewijs wordt nooit online genoemd", () => {
-  const beeld = maakApparatuurBeeld(lees(fixture(), ctx({ now: NOW + 180000, proofAt: NOW - 100 })), { nu: NOW + 180000 });
+  const beeld = maakApparatuurBeeld(lees(fixture(), ctx({ now: NOW + 180000, proofAt: NOW - 100 })));
   assert.equal(beeld.staat, "verouderd");
   for (const r of beeld.rijen) assert.equal(r.stand, "verouderd");
   assert.equal(beeld.live, false);
@@ -64,11 +64,22 @@ test("Apparatuur-weergave: zonder bron blijft alles onbekend en is er geen bedie
 });
 
 test("Apparatuur-weergave: voorbeeldwaarden zijn duidelijk demo, geen live meting", () => {
-  const beeld = maakApparatuurBeeld(lees(fixture(), ctx({ source: "synthetic" })), { nu: NOW });
+  const beeld = maakApparatuurBeeld(lees(fixture(), ctx({ source: "synthetic" })));
   assert.equal(beeld.staat, "demo");
   assert.equal(beeld.live, false);
   assert.ok(beeld.rijen.every((r) => r.stand === "demo"));
   assert.match(beeld.toelichting, /voorbeeld/i);
+});
+
+test("Apparatuur-weergave: alleen geïnstalleerd of alleen mogelijk is nooit online", () => {
+  const beeld = maakApparatuurBeeld(lees());
+  const audio = rij(beeld, "audio");
+  assert.equal(audio.stand, "onbekend", "inventory-bewijs mag nooit online zijn");
+  assert.match(audio.detail, /alleen geïnstalleerd/);
+  const mogelijk = maakApparatuurBeeld(lees(fixture(), ctx()));
+  assert.ok(mogelijk.rijen.every((r) => r.stand !== "online" || ["display", "input", "connection"].includes(r.kind)));
+  assert.equal(standLabel("toString"), "onbekend");
+  assert.equal(standLabel("__proto__"), "onbekend");
 });
 
 test("Apparatuur-weergave: leesbare tekst en labels", () => {

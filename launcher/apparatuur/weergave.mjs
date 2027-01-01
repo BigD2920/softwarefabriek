@@ -12,18 +12,26 @@ const METRIEK_NAAM = Object.freeze({
 const STAND_LABEL = Object.freeze({ online: "online", verouderd: "verouderd", onbekend: "onbekend", geweigerd: "geweigerd", demo: "alleen demo" });
 
 export function standLabel(stand) {
-  return STAND_LABEL[stand] ?? STAND_LABEL.onbekend;
+  return Object.hasOwn(STAND_LABEL, stand) ? STAND_LABEL[stand] : STAND_LABEL.onbekend;
 }
 
+// Only effective evidence can be online. Inventory, capability and a known
+// permission without effective evidence never claim the resource works.
 function resourceStand(r) {
   if (r?.versheid === "demo") return "demo";
   if (r?.versheid === "stale") return "verouderd";
   if (r?.versheid !== "fresh" || !r?.bewijs || r.bewijs === "none") return "onbekend";
-  return r.permission === "denied" ? "geweigerd" : "online";
+  if (r.permission === "denied" || r.activity === "blocked") return "geweigerd";
+  return r.bewijs === "effective" ? "online" : "onbekend";
 }
 
 function resourceDetail(r, stand) {
-  if (stand === "onbekend") return "geen bewezen status";
+  if (stand === "onbekend") {
+    if (r?.versheid !== "fresh" || !r?.bewijs || r.bewijs === "none") return "geen bewezen status";
+    if (r.bewijs === "inventory") return "alleen geïnstalleerd, werking niet bevestigd";
+    if (r.bewijs === "capability") return "alleen mogelijk, werking niet bevestigd";
+    return "toegang bekend, werking niet bevestigd";
+  }
   if (stand === "verouderd") return "bewijs is te oud";
   if (stand === "demo") return "voorbeeldwaarden, niet van dit toestel";
   if (stand === "geweigerd") return "toegang geweigerd";
@@ -50,7 +58,7 @@ function legeRij(kind) {
 }
 
 /** Compact projection for the Apparatuur tab. Only read-only fields are exposed. */
-export function maakApparatuurBeeld(projectie, { nu = Date.now() } = {}) {
+export function maakApparatuurBeeld(projectie) {
   const p = projectie && typeof projectie === "object" ? projectie : null;
   const staat = p?.staat === "observed" ? "online" : p?.staat === "stale" ? "verouderd" : p?.staat === "demo" ? "demo" : "onbekend";
   const resources = Array.isArray(p?.resources) ? p.resources : [], metrics = Array.isArray(p?.metrics) ? p.metrics : [];
