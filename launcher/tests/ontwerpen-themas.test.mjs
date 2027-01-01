@@ -138,3 +138,64 @@ test("bouwOntwerpOverdracht weigert ongeldige appId of ongeldige datum", () => {
   assert.equal(bouwOntwerpOverdracht({ appId: "../hack", datum: "2027-01-01" }), null);
   assert.equal(bouwOntwerpOverdracht({ appId: "jobhunter", datum: "vandaag" }), null);
 });
+
+test("alleen expliciete openbare app-ID's en geen privé- of onbekende slug", () => {
+  for (const appId of ["voorbeeld-persoonlijk-project", "teampulse", "tradebot", "JobHunter", "jobhunter\n", "__proto__"]) {
+    assert.equal(bouwOntwerpOverdracht({appId, datum:"2027-01-01"}), null);
+  }
+  for (const appId of ["jobhunter","launcher","softwarefabriek","hey-lola","the-council","studybuddy","sneakpeak","webshop-projectplanner"]) {
+    assert.equal(bouwOntwerpOverdracht({appId,datum:"2027-01-01"}).appId,appId);
+  }
+  assert.equal(bouwOntwerpOverdracht(null),null);
+  assert.equal(bouwOntwerpOverdracht({appId:"jobhunter",datum:"2027-02-31"}),null);
+  assert.equal(bouwOntwerpOverdracht({appId:"jobhunter",datum:"2027-01-01",beoordelingen:Array(51)}),null);
+});
+
+test("Markdown weigert gemanipuleerde externe pakketten zonder vrije tekst of exceptions", () => {
+  const origineel = bouwOntwerpOverdracht({appId:"jobhunter",datum:"2027-01-01"});
+  const md = formateerOverdrachtMarkdown(JSON.parse(JSON.stringify(origineel)));
+  assert.equal(md,formateerOverdrachtMarkdown(origineel));
+  assert.ok(md.includes("A — Folio Focus"));
+  const mutaties = [
+    p=>{p.privacyGarantie="FICTIEVE-PRIVE-TEKST";p.themas[0].label="FICTIEVE-NAAM"},
+    p=>{p.themas[0].tokens.bgCanvas="FICTIEVE-NAAM|[x](https://example.test/)"},
+    p=>{p.appId="voorbeeld-persoonlijk-project"},
+    p=>{p.gekozenThema="FICTIEVE-NAAM"},
+    p=>{p.gegenereerdOp="2027-01-01\nFICTIEVE-NAAM"},
+    p=>{p.lettergrootte="FICTIEVE-NAAM"},
+    p=>{p.keeshondMascotteAan=true},
+    p=>{p.themas[0].sourceRef="FICTIEVE-PRIVE-TEKST"},
+    p=>{p.themas[0].beoordeling.scores.gemak=6},
+    p=>{p.themas[0].beoordeling.beslissing="FICTIEVE-PRIVE-TEKST"},
+    p=>{p.themas[0].beoordeling.favoriet="ja"},
+    p=>{delete p.themas[0].beoordeling},
+    p=>{p.themas[0].beoordeling.opmerking="FICTIEVE-NAAM"},
+    p=>{p.markdown="FICTIEVE-NAAM"},
+    p=>{p.themas.pop()},
+    p=>{p.themas[0]=p.themas[1]},
+    p=>{p.themas[0].radiusPx=999},
+    p=>{p.themas[0].isDark="false"},
+    p=>{p.themas[0].tokens={}}
+  ];
+  for (const mutate of mutaties) {
+    const p=structuredClone(origineel); mutate(p);
+    assert.doesNotThrow(()=>formateerOverdrachtMarkdown(p));
+    assert.equal(formateerOverdrachtMarkdown(p),"");
+  }
+  for (const p of [null,undefined,[],{},17,{schemaVersion:OVERDRACHT_SCHEMA,themas:[null]}]) {
+    assert.equal(formateerOverdrachtMarkdown(p),"");
+  }
+  const accessor=structuredClone(origineel);
+  let called=0;
+  Object.defineProperty(accessor.themas[0],"label",{get(){called++;throw Error("FICTIEVE-NAAM")}});
+  assert.equal(formateerOverdrachtMarkdown(accessor),"");assert.equal(called,0);
+});
+
+test("ruwe scores zijn begrensd, optionele onbekende tekst wordt niet gelezen", () => {
+  const item={themeId:"signal",scoreHelderheid:Infinity,scoreStijl:-1,scoreGemak:4.5,beslissing:"FICTIEVE-NAAM"};
+  Object.defineProperty(item,"opmerking",{get(){throw Error("FICTIEVE-NAAM")}});
+  const p=bouwOntwerpOverdracht({appId:"jobhunter",datum:"2027-01-01",beoordelingen:[item]});
+  assert.deepEqual(p.themas[1].beoordeling.scores,{helderheid:0,stijl:0,gemak:0});
+  assert.equal(p.themas[1].beoordeling.beslissing,"nieuw");
+  assert.ok(!JSON.stringify(p).includes("FICTIEVE-NAAM"));
+});

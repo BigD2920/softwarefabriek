@@ -206,7 +206,18 @@ export const STANDAARD_VOORKEUR = Object.freeze({
   showMascot: true
 });
 
-const geldigAppId = v => typeof v === "string" && v.length >= 1 && v.length <= 64 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v);
+// Expliciete openbare app-ID's uit apps/overzicht.json. Geen willekeurige slug of privé-app.
+// 'softwarefabriek' is de publieke ontwerpalias voor launcher; TeamPulse en plan-only apps zijn uitgesloten.
+const OPENBARE_APP_IDS = Object.freeze(["hey-lola", "the-council", "launcher", "softwarefabriek", "jobhunter", "studybuddy", "sneakpeak", "webshop-projectplanner"]);
+const geldigAppId = v => typeof v === "string" && OPENBARE_APP_IDS.includes(v);
+const MAX_BEOORDELINGEN = 50;
+const PRIVACY_GARANTIE = "Bevat uitsluitend thematokens en gestructureerde scores — geen persoonsgegevens, vrije tekst of vacatures.";
+const record = v => v !== null && typeof v === "object" && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
+const eigenWaarde = (v, k) => {
+  if (v === null || typeof v !== "object") return undefined;
+  const d = Object.getOwnPropertyDescriptor(v, k);
+  return d && Object.hasOwn(d, "value") ? d.value : undefined;
+};
 const geldigeDatum = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) &&
   Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
 const geldigeScore = n => Number.isInteger(n) && n >= 0 && n <= 5 ? n : 0;
@@ -258,53 +269,117 @@ export function cssVariabelenVoor(ruwVoorkeur) {
  * Stript alle vrije tekst, vacatures, profiel- of accountvelden en behoudt uitsluitend
  * canonieke thematokens en gestructureerde beoordelingsvelden.
  */
-export function bouwOntwerpOverdracht({ appId, datum, voorkeur, beoordelingen = [] } = {}) {
-  if (!geldigAppId(appId) || !geldigeDatum(datum)) return null;
-  const schoonVoorkeur = normaliseerThemaVoorkeur(voorkeur);
-  const perThema = new Map();
-  if (Array.isArray(beoordelingen)) {
-    for (const item of beoordelingen) {
-      if (!item || typeof item !== "object" || !THEMAS.some(t => t.id === item.themeId)) continue;
-      perThema.set(item.themeId, {
-        favoriet: item.favoriet === true,
+export function bouwOntwerpOverdracht(invoer = {}) {
+  try {
+    if (!record(invoer)) return null;
+    const appId = eigenWaarde(invoer, "appId"), datum = eigenWaarde(invoer, "datum");
+    if (!geldigAppId(appId) || !geldigeDatum(datum)) return null;
+    const voorkeur = eigenWaarde(invoer, "voorkeur");
+    const schoonVoorkeur = normaliseerThemaVoorkeur({
+      themeId: eigenWaarde(voorkeur, "themeId"),
+      fontScale: eigenWaarde(voorkeur, "fontScale"),
+      showMascot: eigenWaarde(voorkeur, "showMascot")
+    });
+    const beoordelingen = eigenWaarde(invoer, "beoordelingen") ?? [];
+    if (!Array.isArray(beoordelingen) || beoordelingen.length > MAX_BEOORDELINGEN) return null;
+    const perThema = new Map();
+    for (let i = 0; i < beoordelingen.length; i++) {
+      const item = eigenWaarde(beoordelingen, String(i));
+      if (!record(item)) continue;
+      const themeId = eigenWaarde(item, "themeId");
+      if (!THEMAS.some(t => t.id === themeId)) continue;
+      const beslissing = eigenWaarde(item, "beslissing");
+      perThema.set(themeId, {
+        favoriet: eigenWaarde(item, "favoriet") === true,
         scores: {
-          helderheid: geldigeScore(item.scoreHelderheid),
-          stijl: geldigeScore(item.scoreStijl),
-          gemak: geldigeScore(item.scoreGemak)
+          helderheid: geldigeScore(eigenWaarde(item, "scoreHelderheid")),
+          stijl: geldigeScore(eigenWaarde(item, "scoreStijl")),
+          gemak: geldigeScore(eigenWaarde(item, "scoreGemak"))
         },
-        beslissing: THEMA_BESLISSINGEN.includes(item.beslissing) ? item.beslissing : "nieuw"
+        // Een beoordelingslabel is uitsluitend een ontwerpvoorstel, geen productievrijgave.
+        beslissing: THEMA_BESLISSINGEN.includes(beslissing) ? beslissing : "nieuw"
       });
     }
+    return {
+      schemaVersion: OVERDRACHT_SCHEMA,
+      appId,
+      gegenereerdOp: datum,
+      gekozenThema: schoonVoorkeur.themeId,
+      lettergrootte: schoonVoorkeur.fontScale,
+      keeshondMascotteAan: schoonVoorkeur.showMascot && themaOpId(schoonVoorkeur.themeId).supportsMascot,
+      privacyGarantie: PRIVACY_GARANTIE,
+      themas: THEMAS.map(t => ({
+        id: t.id,
+        code: t.code,
+        label: t.label,
+        isDark: t.isDark,
+        supportsMascot: t.supportsMascot,
+        radiusPx: t.radiusPx,
+        sourceRef: t.sourceRef,
+        tokens: { ...t.tokens },
+        beoordeling: perThema.get(t.id) ?? {
+          favoriet: false,
+          scores: { helderheid: 0, stijl: 0, gemak: 0 },
+          beslissing: "nieuw"
+        }
+      }))
+    };
+  } catch {
+    return null;
   }
-
-  return {
-    schemaVersion: OVERDRACHT_SCHEMA,
-    appId,
-    gegenereerdOp: datum,
-    gekozenThema: schoonVoorkeur.themeId,
-    lettergrootte: schoonVoorkeur.fontScale,
-    keeshondMascotteAan: schoonVoorkeur.showMascot && themaOpId(schoonVoorkeur.themeId).supportsMascot,
-    privacyGarantie: "Bevat uitsluitend thematokens en gestructureerde scores — geen persoonsgegevens, vrije tekst of vacatures.",
-    themas: THEMAS.map(t => ({
-      id: t.id,
-      code: t.code,
-      label: t.label,
-      isDark: t.isDark,
-      supportsMascot: t.supportsMascot,
-      radiusPx: t.radiusPx,
-      sourceRef: t.sourceRef,
-      tokens: { ...t.tokens },
-      beoordeling: perThema.get(t.id) ?? {
-        favoriet: false,
-        scores: { helderheid: 0, stijl: 0, gemak: 0 },
-        beslissing: "nieuw"
-      }
-    }))
-  };
 }
 
-export function formateerOverdrachtMarkdown(pakket) {
-  if (!pakket || pakket.schemaVersion !== OVERDRACHT_SCHEMA || !Array.isArray(pakket.themas)) return "";
+// Vergelijk een extern pakket met een opnieuw opgebouwd canoniek exemplaar.
+// Alleen exacte eigen datavelden tellen (geen getters, symbols, prototypes of extra vrije velden).
+function exactCanoniek(ruw, canon) {
+  if (canon === null || typeof canon !== "object") return Object.is(ruw, canon);
+  if (Array.isArray(canon)) {
+    if (!Array.isArray(ruw) || Object.getPrototypeOf(ruw) !== Array.prototype || ruw.length !== canon.length) return false;
+  } else if (!record(ruw)) return false;
+  const verwacht = Reflect.ownKeys(canon), werkelijk = Reflect.ownKeys(ruw);
+  if (verwacht.length !== werkelijk.length || werkelijk.some(k => !verwacht.includes(k))) return false;
+  return verwacht.every(k => {
+    const d = Object.getOwnPropertyDescriptor(ruw, k);
+    return d && Object.hasOwn(d, "value") && exactCanoniek(d.value, canon[k]);
+  });
+}
+
+// De renderer leest niet rechtstreeks uit onbetrouwbare labels/tokens/metadata.
+function schoonPakket(pakket) {
+  if (!record(pakket) || eigenWaarde(pakket, "schemaVersion") !== OVERDRACHT_SCHEMA) return null;
+  const themas = eigenWaarde(pakket, "themas");
+  if (!Array.isArray(themas) || themas.length !== THEMAS.length) return null;
+  const beoordelingen = [];
+  for (let i = 0; i < THEMAS.length; i++) {
+    const thema = eigenWaarde(themas, String(i));
+    const beoordeling = eigenWaarde(thema, "beoordeling"), scores = eigenWaarde(beoordeling, "scores");
+    if (!record(thema) || !record(beoordeling) || !record(scores)) return null;
+    beoordelingen.push({
+      themeId: eigenWaarde(thema, "id"),
+      favoriet: eigenWaarde(beoordeling, "favoriet"),
+      scoreHelderheid: eigenWaarde(scores, "helderheid"),
+      scoreStijl: eigenWaarde(scores, "stijl"),
+      scoreGemak: eigenWaarde(scores, "gemak"),
+      beslissing: eigenWaarde(beoordeling, "beslissing")
+    });
+  }
+  const schoon = bouwOntwerpOverdracht({
+    appId: eigenWaarde(pakket, "appId"),
+    datum: eigenWaarde(pakket, "gegenereerdOp"),
+    voorkeur: {
+      themeId: eigenWaarde(pakket, "gekozenThema"),
+      fontScale: eigenWaarde(pakket, "lettergrootte"),
+      showMascot: eigenWaarde(pakket, "keeshondMascotteAan")
+    },
+    beoordelingen
+  });
+  return schoon && exactCanoniek(pakket, schoon) ? schoon : null;
+}
+
+export function formateerOverdrachtMarkdown(ruwPakket) {
+  let pakket;
+  try { pakket = schoonPakket(ruwPakket); } catch { return ""; }
+  if (!pakket) return "";
   const regels = [
     `# De Softwarefabriek — Ontwerpoverdracht (${pakket.appId})`,
     "",
