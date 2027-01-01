@@ -59,7 +59,7 @@ test("bound policy bytes/revisions, unique seat assignment and proof, forged pol
 });
 test("an eligible nominal manager returns from the opposite seat without disappearing",()=>{
   const f=fixture();f.managerSeats[1].workerId="nominal-a";unavailable(f,"nominal-b");
-  const v=plan(build(f));assert.deepEqual(v.seats.map(s=>s.proposedWorkerId),["nominal-a","interim-b"]);
+  const v=plan(build(f));assert.deepEqual(v.seats.map(s=>s.proposedWorkerId),["nominal-a","interim-a"]);
   assert.deepEqual(v.seats.map(s=>s.assignedWorkerId),["interim-a","nominal-a"]);assert.equal(v.effect,"none");
   assert.equal(v.seats[0].reason,"preferred-eligible");assert.equal(v.seats[1].reason,"interim-candidate");
 });
@@ -72,4 +72,25 @@ test("an unavailable crossed nominal incumbent is not moved, and no pool is rese
   const f=fixture();f.managerSeats[0].workerId="nominal-b";f.managerSeats[1].workerId="nominal-a";
   unavailable(f,"nominal-a");worker(f,"interim-a").poolId="pool-nominal-b";
   const v=plan(build(f));assert.deepEqual(v.seats.map(s=>s.proposedWorkerId),["interim-b","nominal-b"]);
+});
+test("displaced independently reviewed incumbent fills otherwise vacant opposite seat",()=>{
+  const f=fixture();f.managerSeats[1].workerId="nominal-a";for(const x of ["nominal-b","interim-b","interim-c"])unavailable(f,x);
+  const v=plan(build(f));assert.deepEqual(v.seats.map(s=>s.proposedWorkerId),["nominal-a","interim-a"]);
+  assert.deepEqual(v.seats.map(s=>s.assignedWorkerId),["interim-a","nominal-a"]);assert.equal(v.effect,"none");
+  assert.equal(v.seats[1].reason,"interim-candidate");
+});
+test("unreviewed displaced incumbent cannot change seat; preserve two eligible actual assignments",()=>{
+  const f=fixture();f.managerSeats[1].workerId="nominal-a";for(const x of ["nominal-b","interim-b","interim-c"])unavailable(f,x);
+  const p=policy();p.scores[0].independentReviews=1;
+  const v=plan(build(f),p);assert.deepEqual(v.seats.map(s=>s.proposedWorkerId),["interim-a","nominal-a"]);
+  assert(v.seats.every(s=>s.reason==="assigned-eligible"));
+  assert.equal(v.effect,"none");
+  unavailable(f,"interim-a");assert.deepEqual(plan(build(f),p).seats.map(s=>s.proposedWorkerId),["nominal-a",null]);
+});
+test("preferred pool conflict must not reduce count of two verified incumbents",()=>{
+  const f=fixture();unavailable(f,"nominal-b");unavailable(f,"interim-c");
+  worker(f,"nominal-a").poolId="pool-interim-b";
+  // With the preference's pool consumed, the displaced incumbent cannot fill the other seat without peer-review evidence.
+  const p=policy();p.scores[0].independentReviews=0;
+  const v=plan(build(f),p);assert.deepEqual(v.seats.map(s=>s.proposedWorkerId),["interim-a","interim-b"]);
 });

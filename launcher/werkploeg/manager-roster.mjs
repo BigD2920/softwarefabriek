@@ -40,7 +40,7 @@ export function planManagerRoster(register,policyRaw,context,now){
   for(let i=0;i<2;i++)choose(i,by(preferred[i]),"preferred-eligible");
   for(let i=0;i<2;i++)if(!selected[i])choose(i,by(assigned[i]),"assigned-eligible");
   for(let i=0;i<2;i++)if(!selected[i]){
-    const candidates=p.scores.filter(s=>s.independentReviews>=2&&fresh(s.observedAt,now,GRENS.skill)&&!preferred.includes(s.workerId)&&!assigned.includes(s.workerId)&&canUse(by(s.workerId)));
+    const candidates=p.scores.filter(s=>s.independentReviews>=2&&fresh(s.observedAt,now,GRENS.skill)&&!preferred.includes(s.workerId)&&canUse(by(s.workerId)));
     if(!candidates.length)continue;
     const different=candidates.filter(s=>!families.has(by(s.workerId).family));
     const pool=different.length?different:candidates;
@@ -48,6 +48,15 @@ export function planManagerRoster(register,policyRaw,context,now){
     const best=pool[0].score, close=pool.filter(x=>best-x.score<3);
     const chosen=close.find(x=>x.completedWorkAndIdeas)??pool[0];
     choose(i,by(chosen.workerId),"interim-candidate");
+  }
+  // Preferences must not turn two verified occupied seats into one. A displaced
+  // incumbent may move as a ranked peer only with independent review evidence;
+  // otherwise preserve both *current* eligible assignments (no transfer).
+  if(selected.some(x=>x===null)){
+    const incumbents=assigned.map(by);
+    if(incumbents.every(w=>w?.eligible)&&incumbents[0].workerId!==incumbents[1].workerId&&incumbents[0].poolId!==incumbents[1].poolId){
+      for(let i=0;i<2;i++)selected[i]={workerId:incumbents[i].workerId,reason:"assigned-eligible"};
+    }
   }
   const observation=w=>({status:w?.status??"unknown",workerObservedAt:w?.workerObservedAt??null,quotaStatus:w?.quotaStatus??"unknown",quotaObservedAt:w?.quotaObservedAt??null,quotaResetAt:w?.quotaResetAt??null});
   return {schemaVersion:1,kind:"manager-roster-proposal",asOf:now,
