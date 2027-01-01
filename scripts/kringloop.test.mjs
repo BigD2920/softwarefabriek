@@ -34,7 +34,7 @@ test('van klaar tot werkversie, alleen na een oordeel van een andere AI', () => 
   assert.equal(k.fase('1').fase, 'samengevoegd');
 });
 test('rode tests, bewaakte bestanden en sleutels komen er niet in', () => {
-  const probeer = (n, pad, tekst) => { tak('kiro', n, pad, tekst); k.meldKlaar('kiro', n); return () => k.geefOordeel('kilo', n, 'GOED', bewijs); };
+  const probeer = (n, pad, tekst) => { tak('kiro', n, pad, tekst); k.zetRef(`refs/claims/${n}`, `kiro neemt ${n}`); k.meldKlaar('kiro', n); return () => k.geefOordeel('kilo', n, 'GOED', bewijs); };
   assert.throws(probeer('2', 'x.mjs', 'export const x = 9;\n'), /falen de tests/);
   assert.throws(probeer('3', 'scripts/ploeg/z.mjs', '1;\n'), /bewaakte/);
   assert.throws(probeer('4', 'z.mjs', `const s = "ghp_${'a1B2'.repeat(9)}";\n`), /sleutel/);
@@ -105,4 +105,37 @@ test('gelijktijdige kandidaten uit twee werkmappen worden nooit allebei toegelat
     assert.equal(k.refs(`refs/claims/${t}`).get(`refs/claims/${t}`),result[i] || undefined);
     if (result[i]) k.wisClaim(t,result[i]);
   }
+});
+
+test('oude klaarref van dezelfde familie of dezelfde naam maakt nieuwe claim nooit inactief', async () => {
+  const { claimMetWipCheck } = await import('./ploeg/neem-taak.mjs');
+  tak('generatie', '810', 'nieuw.mjs', 'export const nieuw = 1;');
+  const eerste = claimMetWipCheck('810','generatie');
+  k.meldKlaar('generatie','810');
+  assert.equal(k.fase('810').fase,'nakijken');
+  k.wisClaim('810',eerste);
+  // Zelfde naam na release: oude klaarref is niet gebonden aan de nieuwe SHA.
+  const tweede = claimMetWipCheck('810','generatie');
+  assert.match(tweede,/^[a-f0-9]{40}$/);
+  assert.notEqual(tweede, eerste);
+  assert.equal(k.fase('810').fase,'bezig');
+  assert.throws(()=>k.leesKlaar('810'),/opnieuw klaar melden/);
+  assert.equal(claimMetWipCheck('811','generatie-laptop'),false);
+  // Ook een legacy klaarref met dezelfde naam en inhoud mag geen WIP-doorbraak geven.
+  const werkSha = k.refs('refs/heads/ai/generatie/810').get('refs/heads/ai/generatie/810');
+  k.zetRef('refs/klaar/810', `generatie ${werkSha}`);
+  assert.equal(k.fase('810').fase,'bezig');
+  assert.equal(claimMetWipCheck('811','generatie-laptop'),false);
+  k.wisClaim('810',tweede);
+  const derde = claimMetWipCheck('810','generatie-laptop');
+  assert.match(derde,/^[a-f0-9]{40}$/);
+  assert.equal(k.fase('810').fase,'bezig');
+  assert.equal(claimMetWipCheck('811','generatie'),false);
+  k.wisClaim('810',derde);
+  // Normale actuele klaarmelding blijft de tweede taak toestaan.
+  const vierde = claimMetWipCheck('810','generatie');
+  k.meldKlaar('generatie','810');
+  const volgende = claimMetWipCheck('811','generatie');
+  assert.match(volgende,/^[a-f0-9]{40}$/);
+  k.wisClaim('811',volgende); k.wisClaim('810',vierde);
 });

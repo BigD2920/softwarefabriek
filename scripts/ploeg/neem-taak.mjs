@@ -96,7 +96,8 @@ function voorrang(naam, claims, nakijken = true) {
   const klaar = [...refs(SF_URL, 'refs/klaar/*').keys()].map(r => r.slice(11)).filter(t => claims.has(`refs/claims/${t}`));
   let nakijk = '';
   for (const t of klaar) {
-    const s = fase(t);
+    if (!/^\d+$/.test(t)) continue; // Hey Lola heeft een eigen nakijkroute.
+    const s = fase(t, claims.get(`refs/claims/${t}`));
     if (s.fase === 'aanpassen' && s.bouwer === naam) return `VERBETER ${t}: een andere AI vroeg aanpassingen op je tak ai/${naam}/${t}.\n${s.lijst.filter(x => !x.goed).map(x => `${x.wie}: ${x.tekst}`).join('\n')}\nWerk elk punt af, push, en meld opnieuw klaar.`;
     if (!nakijk && s.fase === 'nakijken' && familie(s.bouwer) !== familie(naam)) nakijk = t;
   }
@@ -153,7 +154,7 @@ export function controleerWipLimiet(naam, claimsLijst) {
 export function effectieveClaimStatus(taak, huidigeEigenaar, faseInfo) {
   if (!huidigeEigenaar) return null;
   if (faseInfo?.fase === 'samengevoegd') return null;
-  if (faseInfo?.bouwer && familie(faseInfo.bouwer) !== familie(huidigeEigenaar)) {
+  if (faseInfo?.bouwer && faseInfo.bouwer !== huidigeEigenaar) {
     return { taak, bouwer: huidigeEigenaar, fase: 'bezig' };
   }
   return { taak, bouwer: huidigeEigenaar, fase: faseInfo?.fase || 'bezig' };
@@ -165,7 +166,7 @@ function verzamelClaims(bezet) {
     const t = ref.slice(12);
     const huidigeEigenaar = claimEigenaar(t, sha);
     if (!huidigeEigenaar) continue;
-    const s = fase(t);
+    const s = fase(t, sha);
     const item = effectieveClaimStatus(t, huidigeEigenaar, s);
     if (item) lijst.push(item);
   }
@@ -209,7 +210,7 @@ if (actie) {
   if (eigenaar(taak) !== naam) { console.log('Die taak is van een andere AI. Laat ze met rust.'); process.exit(1); }
   if (actie === 'vrij') { wisClaim(taak, bewijsClaim(naam, taak)); console.log(`${taak} is weer vrij.`); }
   else if (actie === 'klaar' && /^\d+$/.test(taak)) { meldKlaar(naam, taak); console.log(`${taak} wacht op een andere AI die het nakijkt. Neem nu de volgende taak.`); }
-  else if (actie === 'klaar') { zetRef(`refs/klaar/${taak}`, `${naam} lola`); console.log(`${taak} wordt nagekeken door de ploeg op de laptop. Neem nu de volgende taak.`); }
+  else if (actie === 'klaar') { meldKlaar(naam, taak); console.log(`${taak} wordt nagekeken door de ploeg op de laptop. Neem nu de volgende taak.`); }
   else if (actie === 'geblokkeerd') { meldGeblokkeerd(naam, taak, rest.join(' ')); console.log(`${taak} is losgelaten, een andere AI krijgt ze nu. Zet je reden ook als reactie op het issue. Neem nu de volgende taak.`); }
   process.exit(0);
 }
