@@ -227,13 +227,27 @@ export function installeerNativeShell(win,doc,{bridge,fetcher=win.fetch?.bind(wi
     if(id==="apparatuur"){
       const v=views.get(id);v.replaceChildren();
       const beeld=maakApparatuurBeeld(null);
-      v.append(pageHead("TOESTEL","Apparatuur","Alleen lezen: scherm, toetsenbord en muis, audio, microfoon, camera, verbinding en temperaturen."),el("p","Geen gekoppelde bron; status onbekend. Niets wordt gemeten of gestart.","sf-source-note"));
+      v.append(pageHead("TOESTEL","Apparatuur","Alleen lezen: scherm, toetsenbord en muis, audio, microfoon, camera, verbinding en temperaturen."),el("p","Geen gekoppelde bron; overige status onbekend. Alleen op verzoek wordt lokaal RAM gemeten.","sf-source-note"));
       const lijst=el("ul","sf-apparatuur-lijst");
       for(const r of beeld.rijen)lijst.append(el("li","",`${r.naam}: ${r.label} — ${r.detail}`));
       v.append(lijst);
       const meters=el("ul","sf-apparatuur-meters");
       for(const m of beeld.meters)meters.append(el("li","",`${m.naam}: ${m.waarde===null?m.label:`${m.waarde}${m.eenheid}`}`));
       v.append(meters);
+      const ramResult=el("p","sf-source-note","RAM-meting: nog niet aangevraagd.");
+      ramResult.setAttribute("role","status");
+      const ramButton=btn("Meet lokaal RAM eenmalig",async()=>{
+        ramButton.disabled=true;ramResult.textContent="RAM wordt gemeten…";
+        let value=null;
+        try{value=await bridge?.readLocalRamUsage?.();}catch{}
+        if(closed||t!==token)return;
+        ramResult.textContent=Number.isInteger(value)&&value>=0&&value<=100
+          ? `RAM op dit toestel, eenmalige meting: ${value}% gebruikt (momentopname, geen live status).`
+          : "RAM-meting niet beschikbaar; status onbekend.";
+        ramButton.disabled=false;
+      });
+      if(bridge?.mode!=="native"||typeof bridge?.readLocalRamUsage!=="function")ramButton.disabled=true;
+      v.append(ramButton,ramResult);
     }
     if(id==="stijl"){
       if(typeof monteerOntwerpbibliotheek!=="function"){legeView(id,"CREATIEF","Stijlbibliotheek","Referenties, nieuwe ontwerpen en je voorkeuren.",STIJL,"Open bronbibliotheek","De gevalideerde ontwerpbron wordt pas gemonteerd nadat het volledige pakket klaar is.");}

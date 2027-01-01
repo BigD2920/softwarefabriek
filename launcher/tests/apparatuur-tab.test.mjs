@@ -11,7 +11,20 @@ test("Apparatuur-tab: de native schil heeft een eigen tab die alleen leest", asy
   assert.match(shell, /\["apparatuur","Apparatuur"/);
   assert.match(shell, /import \{ maakApparatuurBeeld \} from "\.\/apparatuur\/weergave\.mjs"/);
   assert.match(shell, /if\(id==="apparatuur"\)/);
-  assert.match(shell, /Geen gekoppelde bron; status onbekend\. Niets wordt gemeten of gestart\./);
+  assert.match(shell, /Geen gekoppelde bron; overige status onbekend\. Alleen op verzoek wordt lokaal RAM gemeten\./);
+  // Keep the native tab read-only: only this explicit button callback may
+  // request the one-shot RAM value; all other device sources stay unknown.
+  const start = shell.indexOf('if(id==="apparatuur"){');
+  const end = shell.indexOf('if(id==="stijl"){', start);
+  assert.ok(start >= 0 && end > start);
+  const tab = shell.slice(start, end);
+  assert.ok(tab.length > 0);
+  assert.match(tab, /const beeld=maakApparatuurBeeld\(null\)/);
+  assert.match(tab, /const ramButton=btn\("Meet lokaal RAM eenmalig",async\(\)=>\{[\s\S]*?await bridge\?\.readLocalRamUsage\?\.\(\)[\s\S]*?\}\);/);
+  assert.equal((tab.match(/bridge\?\.readLocalRamUsage\?\.\(\)/g) || []).length, 1);
+  assert.doesNotMatch(tab, /set(?:Timeout|Interval)\s*\(|get(?:User|Display)Media\s*\(|\b(?:invoke|fetch|open|start)\s*\(/);
+  // Actual IPC/DOM behavior (including no automatic read, stale callbacks and
+  // absence of native bridge) is covered in launcher/native/tests/native.test.mjs.
   assert.doesNotMatch(shell, /apparatuur[\s\S]{0,200}(open|start|meet)\s*\(/i, "de tab start of opent niets");
 });
 
