@@ -206,3 +206,54 @@ test('magLokaalSlapen weigert bij stale, onbekende, drukke of onbevoegde status 
   assert.equal(magLokaalSlapen({ tijd: nu - 10_000, pauze: false, vraagLoopt: false, taak: '586' }, nu, true), false, 'actieve taak');
   assert.equal(magLokaalSlapen(null, nu, true), false, 'lege status');
 });
+
+test('maakBewaker bewaart krap-toestand tussen aparte runs via staatPad (hysteresis blijft gelden)', () => {
+  const map = mkdtempSync(join(tmpdir(), 'geheugen-staat-'));
+  const staatPad = join(map, 'geheugen-stand.json');
+  const inst = { geheugen: { ramStopMB: 900, ramHervatMB: 1400, vrijStopMB: 1500, vrijHervatMB: 2500 } };
+  try {
+    // Run 1: krap (RAM 800 < 900) -> slaat krap=true op
+    const run1 = maakBewaker({ lees: () => ({ ok: true, ramMB: 800, vrijMB: 4000 }), inst, staatPad });
+    assert.equal(run1.krap(true), true);
+
+    // Run 2 (nieuw proces): RAM 1150 ligt tussen 900 (stop) en 1400 (hervat) -> moet krap blijven!
+    const run2 = maakBewaker({ lees: () => ({ ok: true, ramMB: 1150, vrijMB: 4000 }), inst, staatPad });
+    assert.equal(run2.krap(true), true, 'hysteresis moet overleven tussen losse runs');
+
+    // Run 3 (nieuw proces): RAM 1500 en vrij 3000 >= hervatgrenzen -> weer vrij en slaat krap=false op
+    const run3 = maakBewaker({ lees: () => ({ ok: true, ramMB: 1500, vrijMB: 3000 }), inst, staatPad });
+    assert.equal(run3.krap(true), false);
+
+    // Run 4 (nieuw proces): RAM 1150 na herstel (wasKrap=false) -> blijft vrij
+    const run4 = maakBewaker({ lees: () => ({ ok: true, ramMB: 1150, vrijMB: 3000 }), inst, staatPad });
+    assert.equal(run4.krap(true), false);
+  } finally {
+    rmSync(map, { recursive: true, force: true });
+  }
+});
+
+test('maakPlaats wacht met hercheckPogingen tot geheugen vrijkomt na één sessie en stopt niet te veel sessies', async () => {
+  const gestopt = [];
+  let wachtKeer = 0;
+  // Begin: krap; na stoppen s-1: 1e check nog krap (OS ruimt nog op), 2e check weer genoeg!
+  const krapReeks = [true, true, false];
+  let idx = 0;
+
+  const uit = await maakPlaats({
+    toegestaan: true,
+    hercheckPogingen: 3,
+    krap: () => krapReeks[Math.min(idx++, krapReeks.length - 1)],
+    sessies: [
+      { id: 's-1', h: 'kilocode', n: 'kilo' },
+      { id: 's-2', h: 'opencode', n: 'opencode' },
+    ],
+    isBezig: () => false,
+    magSlapen: () => true,
+    laatSlapen: async (x) => { gestopt.push(x.id); return true; },
+    wacht: async () => { wachtKeer++; },
+  });
+
+  assert.equal(uit.krap, false);
+  assert.deepEqual(gestopt, ['s-1'], 's-2 mag niet gestopt worden als s-1 bij hercheck al genoeg ruimte gaf');
+  assert.equal(wachtKeer, 2);
+});

@@ -11,8 +11,28 @@
 //   "maxBezig": 4        nooit meer AI's tegelijk aan het werk, de rest komt bij de volgende klik (de twee managers komen er altijd bij)
 // Stand: <thuis>/ao/aanbieders.json. De twee pc's delen die stand via refs/aanbieders/<pc> op GitHub, want ze gebruiken dezelfde accounts.
 //   node porren.cjs                            een manager vraagt het: alleen de bouwers, de managers blijven met rust
+// Kopieer op de laptop zowel porren.cjs (als porren.js) als geheugen.cjs naar <thuis>/ao/; zonder geheugen.cjs sluit de geheugenrem veilig dicht.
 const { spawnSync } = require("node:child_process"), os = require("node:os"), fs = require("node:fs"), path = require("node:path");
-const { maakBewaker, magLokaalSlapen, maakPlaats: maakGeheugenPlaats } = require("./geheugen.cjs");
+function laadGeheugenModule({ dir = __dirname, laad = require } = {}) {
+  const kandidaten = [
+    path.join(dir, "geheugen.cjs"),
+    path.join(dir, "scripts", "ploeg", "geheugen.cjs"),
+    path.join(process.cwd(), "scripts", "ploeg", "geheugen.cjs"),
+  ];
+  for (const pad of kandidaten) {
+    try { return laad(pad); } catch (e) { if (e?.code !== "MODULE_NOT_FOUND") throw e; }
+  }
+  const reden = "geheugen.cjs ontbreekt naast porren.js — kopieer ook scripts/ploeg/geheugen.cjs";
+  return {
+    maakBewaker: () => {
+      const stand = { krap: true, ok: false, ramMB: 0, vrijMB: 0, grenzen: null, reden };
+      return { meet: () => stand, verwerk: () => stand, krap: () => true, stand: () => stand, resetCache: () => {} };
+    },
+    magLokaalSlapen: () => false,
+    maakPlaats: async () => ({ gestopt: [], lokaalGestopt: false, krap: true, overgeslagen: "module-ontbreekt" }),
+  };
+}
+const { maakBewaker, magLokaalSlapen, maakPlaats: maakGeheugenPlaats } = laadGeheugenModule();
 const SF = "https://github.com/BigD2920/softwarefabriek", HL = "https://github.com/BigD2920/HeyLola", WACHT = 120000, BEURT = "komt bij een volgende klik aan de beurt, er werken er genoeg voor deze pc";
 const LIMIET = /limit|quota|Sign up for free|come back later|upgrade your plan|add credits/i, AANMELD = /not (logged|signed) in|please (log|sign) ?in|unauthorized|authentication|invalid (api )?key/i;
 const klok = (ms) => new Date(ms).toLocaleString("nl-BE", { ...(ms - Date.now() > 72e6 && { day: "numeric", month: "long", year: "numeric" }), hour: "2-digit", minute: "2-digit" });
@@ -27,8 +47,13 @@ function limietTot(t, nu = Date.now()) {
 }
 // Is een gesprek bezig? Bij twijfel ja, want een bezige AI storen kost werk en limiet. m = laatste bericht {begin, laatst, af}.
 function isBezig(s, m, nu = Date.now()) {
-  if (s.a === "active" || nu - ts(s.l) < 180000) return true;
-  return !!m && (nu - m.laatst < 300000 || (!m.af && nu - m.laatst < 1800000));
+  if (!s || s.a === "active") return true;
+  if (m?.onbekend === true) return true;
+  const laatstActief = ts(s.l);
+  if (!Number.isFinite(laatstActief) || nu - laatstActief < 180000) return true;
+  if (!m) return false;
+  if (!Number.isFinite(m.laatst)) return true;
+  return nu - m.laatst < 300000 || (!m.af && nu - m.laatst < 1800000);
 }
 // Het verdeelsysteem. A = aanbieders op volgorde van sterkte: {h, stand: vrij|bezig|limiet|fout}. probeer(aanbieder, rol, nr) stuurt een bericht, zet zijn stand en zegt of hij werkt.
 async function verdeel(A, wasManager, max, probeer) {
@@ -88,7 +113,7 @@ function magPloegStarten(argv, geheugenKrap) {
     && !argv.includes("--proef")
     && geheugenKrap === false;
 }
-module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts, magRuimen, magPloegStarten };
+module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts, magRuimen, magPloegStarten, laadGeheugenModule };
 
 async function main() {
   const { DatabaseSync } = require("node:sqlite"), thuis = os.homedir(), map = path.join(thuis, "ao");
@@ -104,7 +129,7 @@ async function main() {
   const instPad = path.join(map, "porren.json");
   let inst = {}; try { inst = JSON.parse(fs.readFileSync(instPad, "utf8").replace(/^\uFEFF/, "")); } catch {}
   let vorige = []; try { vorige = JSON.parse(fs.readFileSync(bewaard, "utf8")).managers.map((m) => m.id); } catch {}
-  const geheugen = maakBewaker({ inst, instPad, cacheMs: 2000 });
+  const geheugen = maakBewaker({ inst, instPad, staatPad: path.join(map, "geheugen-stand.json"), cacheMs: 2000 });
   // Hey Lola-bouwploeg start nooit ongevraagd: alleen met expliciete --met-ploeg én nadat de geheugenrem vrijgeeft.
   const aan = path.join(thuis, "council-bouw", "fabriek", "lola", "aanzetten.mjs");
   if (fs.existsSync(aan) && magPloegStarten(process.argv, geheugen.krap(true))) {
@@ -186,7 +211,8 @@ async function main() {
         if (spawnSync(ao, ["session", "exit-agent", x.id], { windowsHide: true, timeout: 45000 }).status === 0) { x.a = "exited"; return true; }
         return false;
       },
-      wacht: () => slaap(2000),
+      wacht: () => slaap(2500),
+      hercheckPogingen: 4,
     });
   }
   async function stuur(s, tekst, manager) { // geeft de reden terug als het niet lukte
@@ -198,8 +224,7 @@ async function main() {
     }).length;
     if (inst.maxBezig && !manager && s.a !== "active" && bezig() >= inst.maxBezig) return BEURT;
     if (magRuimen(inst) && geheugen.krap(true)) {
-      const r = await maakPlaats(s);
-      if (r.krap && (r.lokaalGestopt || r.gestopt.length)) for (let i = 0; i < 4 && geheugen.krap(true); i++) await slaap(3000);
+      await maakPlaats(s);
     }
     const g = geheugen.meet(true);
     if (g.krap) return `niet aangesproken, ${g.reden}: sluit iets en klik opnieuw`;
@@ -238,7 +263,7 @@ async function main() {
         const n = s.h === "kilocode" ? "kilo" : "opencode", k = new DatabaseSync(`${thuis}\\.local\\share\\${n}\\${n}.db`, { readOnly: true });
         try { const m = k.prepare("select time_updated t, data from message where json_extract(data,'$.agent')=? order by time_created desc limit 1").get("ao-" + s.id), j = m && JSON.parse(m.data); return m && { laatst: m.t, af: j.role === "assistant" && !!(j.error || (j.time?.completed && j.finish !== "tool-calls")) }; } finally { k.close(); }
       }
-    } catch { /* niet te zien */ }
+    } catch { return { onbekend: true }; }
     return null;
   }
 

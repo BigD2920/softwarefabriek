@@ -105,6 +105,23 @@ function leesInstellingen(pad = standaardInstPad()) {
   }
 }
 
+function leesStaat(pad) {
+  if (!pad) return false;
+  try {
+    const j = JSON.parse(fs.readFileSync(pad, "utf8").replace(/^\uFEFF/, ""));
+    return j?.krap === true;
+  } catch {
+    return false;
+  }
+}
+
+function schrijfStaat(pad, data) {
+  if (!pad) return;
+  try {
+    fs.writeFileSync(pad, JSON.stringify(data));
+  } catch { /* schrijfprobleem mag de geheugenrem nooit uitschakelen */ }
+}
+
 function beslis(g, m, wasKrap = false) {
   if (!m || m.ok !== true || !Number.isFinite(m.ramMB) || !Number.isFinite(m.vrijMB) || m.ramMB < 0 || m.vrijMB < 0) {
     return true;
@@ -120,8 +137,8 @@ function redenVan(g, m, krap) {
   return `te weinig geheugen (RAM ${m.ramMB} MB, uitdeelbaar ${m.vrijMB} MB; grenzen ${g.ramStopMB}/${g.ramHervatMB} en ${g.vrijStopMB}/${g.vrijHervatMB} MB)`;
 }
 
-function maakBewaker({ lees = leesGeheugen, inst, instPad, cacheMs = 0, nu = Date.now } = {}) {
-  let wasKrap = false;
+function maakBewaker({ lees = leesGeheugen, inst, instPad, staatPad, cacheMs = 0, nu = Date.now } = {}) {
+  let wasKrap = leesStaat(staatPad);
   let laatst = null;
   let laatstTijd = 0;
 
@@ -139,6 +156,7 @@ function maakBewaker({ lees = leesGeheugen, inst, instPad, cacheMs = 0, nu = Dat
       reden: redenVan(g, m, wasKrap),
     };
     laatstTijd = nu();
+    schrijfStaat(staatPad, { krap: wasKrap, ramMB: laatst.ramMB, vrijMB: laatst.vrijMB, tijd: laatstTijd });
     return laatst;
   }
 
@@ -186,6 +204,7 @@ async function maakPlaats({
   laatSlapen,
   slaapLokaal,
   wacht,
+  hercheckPogingen = 1,
   toegestaan = false,
 } = {}) {
   const gestopt = [];
@@ -200,13 +219,20 @@ async function maakPlaats({
   const veiligMagSlapen = (x) => {
     try { return Boolean(magSlapen(x)); } catch { return false; }
   };
+  const pogingen = Math.max(1, Math.floor(Number(hercheckPogingen) || 1));
+  async function wachtOpRuimte() {
+    for (let i = 0; i < pogingen; i++) {
+      if (wacht) await wacht();
+      nogKrap = Boolean(krap(true));
+      if (!nogKrap) return false;
+    }
+    return true;
+  }
 
   if (slaapLokaal) {
     lokaalGestopt = Boolean(await slaapLokaal());
     if (lokaalGestopt) {
-      if (wacht) await wacht();
-      nogKrap = Boolean(krap(true));
-      if (!nogKrap) return { gestopt, lokaalGestopt, krap: false };
+      if (!(await wachtOpRuimte())) return { gestopt, lokaalGestopt, krap: false };
     }
   }
 
@@ -219,8 +245,7 @@ async function maakPlaats({
     if (veiligBezig(x) || !veiligMagSlapen(x)) continue;
     if (laatSlapen && (await laatSlapen(x))) {
       gestopt.push(x);
-      if (wacht) await wacht();
-      nogKrap = Boolean(krap(true));
+      await wachtOpRuimte();
     }
   }
   return { gestopt, lokaalGestopt, krap: nogKrap };
