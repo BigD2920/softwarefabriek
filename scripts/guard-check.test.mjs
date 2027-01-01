@@ -316,6 +316,18 @@ test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt;
   });
   assert.equal(gereviewed.status, 0, gereviewed.out);
 
+  // 1b+. De huidige exact nagekeken PR blijft vrij; een ongereviewde andere PR blokkeert die niet.
+  const huidig = { headRef: "ai/kilo/oud", openPrs: openKilo, prFiles: codeFiles };
+  const review = { user: { login: "BigD2920" }, state: "APPROVED", commit_id: repo.head, body: "GOED\nNakijker: buffy" };
+  assert.equal(draai(repo, { ...huidig, prReviews: { "999": [review] } }).status, 0);
+  assert.equal(draai(repo, { ...huidig, prReviews: { "999": [{ ...review, commit_id: repo.base }] } }).status, 1);
+  assert.equal(draai(repo, { ...huidig, prReviews: { "999": [{ ...review, commit_id: "" }] } }).status, 1);
+  assert.equal(draai(repo, { ...huidig, prReviews: { "999": [{ ...review, body: "GOED\nNakijker: kilo-pc" }] } }).status, 1);
+  const reviewComment = { user: { login: "BigD2920" }, body: `GOED\nNakijker: buffy\nGeteste head: ${repo.head}` };
+  assert.equal(draai(repo, { ...huidig, prComments: { "999": [reviewComment] } }).status, 0);
+  assert.equal(draai(repo, { ...huidig, prComments: { "999": [{ ...reviewComment, body: "GOED\nNakijker: buffy" }] } }).status, 1);
+  assert.equal(draai(repo, { ...huidig, prComments: { "999": [{ ...reviewComment, body: `GOED\nNakijker: buffy\nGeteste head: ${repo.base}` }] } }).status, 1);
+
   // 1c. Zelf-review door dezelfde familie heft de blokkade NIET op
   const zelfReview = draai(repo, {
     headRef: "ai/kilo/tweede",
