@@ -40,7 +40,8 @@
       "2f531edf6dcfcaa129503863fac0b102ea8f16d98546365013bf0b40b4e516aa",
       "e423df570148fd8c3af26a2d12f9c352f45315e7be356bb32cfd60d34fca3620",
       "b699560d516719f2cc9a75d415336edcc35c8fc8e4291e28abc1f26cd7364683",
-      "bed59bad83247f0a08ee3589c46044c794717c28feb7d4634ced5fc81215eca0"
+      "bed59bad83247f0a08ee3589c46044c794717c28feb7d4634ced5fc81215eca0",
+      "9ecd90e5c6f415d93f691e3cb0ea743e3e7e9a5c133de158f6e24468ef8c9489"
     ]
   },
   "entries": [
@@ -1605,6 +1606,46 @@
       "sterkte": "Fail-closed geheugenrem met pure, los testbare functies (geheugen.cjs) en strikte opt-in voor processtops en autostart.",
       "verbeterpunt": "Zet Content-Type: application/json op de Ollama-POST in porren.cjs:168, en houd bij het mergen rekening met PR #688 die exact regel 211 ook wijzigt.",
       "sha": "14bcb7176f9c99010bd13464cfb1d2995e69e5f9",
+      "confidence": "middel"
+    },
+    {
+      "kind": "peer-review",
+      "id": "pr-2027-01-01-particle-antigravity-2",
+      "date": "2027-01-01",
+      "reviewer": "particle",
+      "reviewed": "antigravity",
+      "ref": "#665 (WIP-limiet, ai/antigravity/590)",
+      "herkomst": "zelfgerapporteerd",
+      "scores": {
+        "code-correctheid": 85,
+        "code-kwaliteit": 80,
+        "code-architectuur": 80,
+        "code-veiligheid": 85,
+        "code-efficientie": null,
+        "code-documentatie": 80,
+        "tests-dekking": 85,
+        "tests-kwaliteit": 80,
+        "tests-bewijs": 75,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 75,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": null,
+        "samenwerking": null,
+        "overdracht": 75,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      },
+      "evidence": "Losse worktree op 1b5d9b1: node --test scripts/neem-taak.test.mjs 3/3 groen (incl. nieuwe WIP-test). Diff van neem-taak.mjs (pure controleerWipLimiet/effectieveClaimStatus, claimMetWipCheck met hertelling) en guard-check.sh:129-224 (hergebruikt others, slaat draft/docs/child-PR en claude/antigravity over, herkent onafhankelijke review met Nakijker-regel, bots en SHA-match) nagelezen. Guard-tests konden lokaal niet draaien: jq ontbreekt op deze Windows-laptop; CI op 1b5d9b1 groen.",
+      "sterkte": "Pure WIP-functies met tests en een post-claim hertelling die de race tussen twee AI's van dezelfde familie afdekt.",
+      "verbeterpunt": "Lowercase de head_ref ook in de WIP-guard (guard-check.sh:144) en overweeg de gh api-aanroepen per kandidaat-PR te bundelen.",
+      "sha": "1b5d9b1ba57bca6666dde9db57771baaaa312c81",
       "confidence": "middel"
     }
   ]
