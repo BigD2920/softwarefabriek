@@ -1,3 +1,6 @@
+## Unreleased - Apparatuur: compacte read-only weergave bovenop het #676-contract
+- Nieuw `launcher/apparatuur/weergave.mjs`: zet een goedgekeurde projectie uit `launcher/apparatuur/kern.mjs` om in korte rijen en meters met de standen online, verouderd, onbekend, geweigerd of alleen demo. Niets meten, openen of starten: `bediening` is altijd `false` en zonder bron blijft alles onbekend. Tests met synthetische projecties in `launcher/tests/apparatuur-weergave.test.mjs`.
+
 ## Unreleased - Sessieroutine ronde 4: drie peer-reviews in de ledger (2027-01-01)
 - Onafhankelijke reviews van PR #670 (kwaliteitscheck #595), #687 (JobHunter AI Studio-link) en #605 (knop opent Orchestrator zelf) vastgelegd; sitrep-pagina opnieuw gerenderd.
 
