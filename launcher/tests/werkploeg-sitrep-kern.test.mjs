@@ -91,3 +91,15 @@ test("a valid slug matching an inherited Object property never invents a propose
  assert.deepEqual(row.evidenceGroups,["code"]);assert.deepEqual(row.categories,["code"]);
  assert.equal(row.label,"constructor");
 });
+test("handmatige controle kent een afzonderlijke datum en exacte 48u-grens",()=>{
+ const x={...fixture(),manualReviewedAt:"2026-12-29"};
+ const at=Date.parse("2026-12-31T00:00:00Z");
+ const recent=leesSitrep(x,{now:at-1}),stale=leesSitrep(x,{now:at});
+ assert.equal(recent.manualReviewedAt,"2026-12-29");
+ assert.equal(recent.freshness.manual,"recent");assert.equal(stale.freshness.manual,"stale");
+ assert.equal(stale.freshness.facts,"stale");
+ assert.equal(leesSitrep({...x,manualReviewedAt:"2027-01-01"},{now:at}).freshness.manual,"unknown");
+ assert.equal(leesSitrep({...x,manualReviewedAt:"2026-02-31"},{now:at}).manualReviewedAt,null);
+ assert.equal(leesSitrep(x,{now:NaN}).freshness.manual,"unknown");
+ assert.equal(leesSitrep(fixture(),{now:at}).freshness.manual,"unknown");
+});

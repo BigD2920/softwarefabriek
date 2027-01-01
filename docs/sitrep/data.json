@@ -3,8 +3,8 @@
   "updatedBy": "lola",
   "nextSteps": [
     "Audit #682: werk eerst de tegenstrijdige onboarding-, manager- en claimregels weg. Controleer actuele PR's, reviews en claims; volg de eigenaarbrief.",
-    "#684: werkersgids inhoudelijk beoordeeld; controleer de herbase naar main, exacte diff, CI en review vóór een eventuele merge.",
-    "#685: managerrooster is nog draft; herstel de stoelwisselbug uit de review en test beide richtingen met verse bewijsstatus.",
+    "Werkwijze #682: houd de drie canonieke ingangsgidsen en rolregels gelijk, met één werkroute en geverifieerde beschikbaarheid.",
+    "Werkploeg #679: toets stoelwissels, exclusieve claims en lokale adapters steeds op de actuele bron; controleer open PR's rechtstreeks op GitHub.",
     "#672: integreer en test de echte update- en synchronisatieketen per toestel voordat een installer wordt vrijgegeven.",
     "#676/#679: apparatuurweergave en Porstok-planner eerst veilig verbinden met een bewezen lokale adapter; geen live werking of beschikbaarheid veronderstellen.",
     "#629: maak meer echte, verschillende ontwerpen voor overige apps; begin met vijf per app en behoud de bestaande 20+20 ontwerpen."
@@ -12,10 +12,15 @@
   "blockers": [
     "#503 stond bij controle 01-01 als draft met mergeconflict; reviewpunten uit 28-12 zijn historisch en moeten opnieuw geverifieerd worden.",
     "#514 stond open op het op 28-12 afgekeurde head; controleer review, claim en afhankelijkheden vóór hervatting.",
-    "#665: de bekende race tussen gelijktijdige claims is op main gereproduceerd; regressietest en atomische afhandeling nodig (#682).",
+    "Claimrace uit #665 is gereproduceerd; correctie moet onafhankelijk worden nagekeken en aantoonbaar op main staan voordat het probleem als opgelost geldt (#682).",
     "Native app-open, echte account-/updateverbindingen en lokale adapters zijn nog niet op de doeltoestellen bewezen."
   ],
   "updates": [
+    {
+      "at": "2027-01-01",
+      "by": "lola",
+      "text": "Gedateerde GitHub-controle: #684 (werkersgids) en #707 (canonieke regels) zijn gemerged. #685 (bf150ac) en #706 (1f87ac6) zijn inhoudelijk onafhankelijk goedgekeurd maar nog niet gemerged; #685 draft, #706 open. Controleer verse status vóór acties."
+    },
     {
       "at": "2027-01-01",
       "by": "lola",
