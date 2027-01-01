@@ -9,6 +9,7 @@
   "permissions": [
     "allow-open-external",
     "allow-discover-known-apps",
-    "allow-open-known-app"
+    "allow-open-known-app",
+    "allow-read-local-ram-usage"
   ]
 }
