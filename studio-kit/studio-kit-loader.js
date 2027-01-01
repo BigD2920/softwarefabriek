@@ -7,7 +7,7 @@
  */
 (function (global) {
   "use strict";
-  var REMOTE = "https://cdn.jsdelivr.net/gh/BigD2920/the-council@main/studio-kit/";
+  var REMOTE = "https://cdn.jsdelivr.net/gh/BigD2920/softwarefabriek@main/studio-kit/";
   var CACHE = "studiokit.lastgood.v1";
   var me = global.document.currentScript;
   var local = (me && me.getAttribute("data-local")) || "studio-kit.js";
