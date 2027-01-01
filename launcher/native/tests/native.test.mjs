@@ -96,6 +96,11 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
   assert.equal(await b.openKnown("other","2"),false);assert.equal(await b.openKnown("jobhunter","../path"),false);assert.equal(calls.length,1);
   assert.equal(await b.discoverKnown(),null);assert.deepEqual(calls.at(-1),["discover_known_apps"]);
   assert.equal(await b.openKnown("jobhunter","2"),true);assert.deepEqual(calls.at(-1),["open_known_app",{appId:"jobhunter",observationId:"2"}]);
+  for(const [raw,expected] of [[0,0],[100,100],[37,37],[null,null],[-1,null],[101,null],["75",null],[{ramPct:75},null]]){
+    const fixture={__TAURI__:{core:{invoke:async(cmd,args)=>{assert.equal(cmd,"read_local_ram_usage");assert.equal(args,undefined);return raw;}}}};
+    assert.equal(await bridge.installeerBridge(fixture,doc).readLocalRamUsage(),expected);
+  }
+  assert.equal(await bridge.installeerBridge({},doc).readLocalRamUsage(),null);
   const backup=JSON.parse(bridge.maakAdresBackup(JSON.stringify({soort:"softwarefabriek-launcher-v1",adressen:{jobhunter:"https://example.test/privaat"},testadressen:{jobhunter:"https://example.test/demo"},wacht:[{app:"jobhunter",tekst:"synthetische privénotitie"}],tellers:{jobhunter:22},volgorde:["jobhunter"],laatst:["jobhunter"]})));
   assert.deepEqual(Object.keys(backup),["soort","adressen","testadressen"]);
   assert(!JSON.stringify(backup).includes("privénotitie"));
@@ -166,7 +171,7 @@ test("native config and ACL are isolated, no remote capability, no sync endpoint
   assert.equal(config.app.security.csp.includes("https://ipc.localhost"),true);
   assert.equal(config.app.windows[0].url,"launcher/index.html");
   assert.equal(config.app.windows[0].create,false);
-  assert.deepEqual(acl.permissions,["allow-open-external","allow-discover-known-apps","allow-open-known-app"]);
+  assert.deepEqual(acl.permissions,["allow-open-external","allow-discover-known-apps","allow-open-known-app","allow-read-local-ram-usage"]);
   assert.deepEqual(acl.windows,["main"]);
   assert.equal(acl.remote,undefined);
   assert.equal(acl.local,true);
@@ -248,7 +253,8 @@ async function testStudioLifecycle(studio,rawApps){
   const doc={createElement:t=>new El(t),createElementNS:(_,t)=>new El(t),querySelector:q=>q==="main"?all(doc.body).find(x=>x.tagName==="MAIN"):null,getElementById:id=>all(doc.body).find(x=>x.id===id)||null};
   doc.body=new El("body");const legacy=new El("main"),hdr=new El("header");legacy.append(hdr);doc.body.append(legacy);
   const calls=[],win={localStorage:{getItem(){return null}},fetch:async()=>({ok:true,json:async()=>rawApps})};
-  const ui=studio.installeerNativeShell(win,doc,{bridge:{mode:"native",open:async u=>{calls.push(u);return true;}},fetcher:win.fetch});
+  let reads=0,resolveMeasurement;
+  const ui=studio.installeerNativeShell(win,doc,{bridge:{mode:"native",open:async u=>{calls.push(u);return true;},readLocalRamUsage:async()=>{reads++;return new Promise(r=>resolveMeasurement=r);}},fetcher:win.fetch});
   assert.ok(ui);await new Promise(r=>setImmediate(r));
   assert.equal(legacy.hidden,true);assert.equal(all(doc.body).filter(x=>x.className==="sf-app-card").length,8);
   assert.equal(studio.installeerNativeShell(win,doc),null,"Never mount a second shell");
@@ -258,6 +264,15 @@ async function testStudioLifecycle(studio,rawApps){
   await ui.toon("instellingen");assert.equal(legacy.hidden,true);
   const toggle=all(doc.body).find(x=>x.textContent==="Open oude bediening / koppelingen");
   toggle.onclick();assert.equal(legacy.hidden,false);toggle.onclick();assert.equal(legacy.hidden,true);
+  await ui.toon("apparatuur");assert.equal(reads,0,"opening tab never samples RAM");
+  const ram=()=>all(doc.getElementById("sf-view-apparatuur")).find(x=>x.textContent==="Meet lokaal RAM eenmalig");
+  let pending=ram().onclick();
+  assert.equal(reads,1);assert.equal(ram().disabled,true);resolveMeasurement(42);await pending;
+  assert.ok(all(doc.body).some(x=>x.textContent?.includes("42% gebruikt (momentopname")));
+  pending=ram().onclick();await ui.toon("apps");await ui.toon("apparatuur");resolveMeasurement(99);await pending;
+  assert.ok(all(doc.getElementById("sf-view-apparatuur")).some(x=>x.textContent==="RAM-meting: nog niet aangevraagd."));
+  assert.equal(reads,2);pending=ram().onclick();resolveMeasurement(null);await pending;
+  assert.ok(all(doc.body).some(x=>x.textContent==="RAM-meting niet beschikbaar; status onbekend."));
   assert.deepEqual(calls,[]);ui.destroy();assert.equal(legacy.hidden,false);
 }
 
