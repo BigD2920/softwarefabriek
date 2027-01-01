@@ -3,7 +3,7 @@
 ## Continuation checkpoint — 2027-01-01 (Particle, tweede taak)
 
 - Bug gevonden bij het natrekken van #690: `node scripts/sitrep.mjs check` faalt op een Windows-checkout met "docs/sitrep/index.html bevat een verouderde kopie van scripts/scoring.mjs". Oorzaak: `scoringScript()` en `embeddedScoring()` vergeleken met de regeleinden van de lokale checkout (CRLF) terwijl de ingebouwde kopie LF is.
-- Fix in `scripts/sitrep.mjs` (regeleinden normaliseren in `scoringScript` en `embeddedScoring`), test in `scripts/sitrep.test.mjs`. Branch `ai/particle/sitrep-check-crlf`. Lokaal op Windows: `node scripts/sitrep.mjs check` nu exit 0; `node --test scripts/sitrep.test.mjs` 9/9 groen.
+- Fix in `scripts/sitrep.mjs` (regeleinden normaliseren in `scoringScript` en `embeddedScoring`), test in `scripts/sitrep.test.mjs`. Branch `ai/particle/sitrep-windows-crlf`. Lokaal op Windows: `node scripts/sitrep.mjs check` nu exit 0; `node --test scripts/sitrep.test.mjs` 9/9 groen.
 
 ## Continuation checkpoint — 2027-01-01 (Particle)
 
