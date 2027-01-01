@@ -298,7 +298,14 @@
       "kosten": "Geen extra geld als er een klein lokaal model wordt gebruikt. Wel extra bouwtijd: opname-tekst opschonen, samenvatting maken, en een eenvoudige export naar StudyBuddy.",
       "risico": "Het zwakke punt is de kwaliteit: een slechte of incomplete opname geeft een foute samenvatting, en dan leert iemand het verkeerde. Daarom moet de studiekaart altijd als concept worden getoond met een duidelijke waarschuwing 'controleer dit' en mag die nooit automatisch als waarheid worden opgeslagen.",
       "status": "idee",
-      "kritiek": [],
+      "kritiek": [
+        {
+          "door": "particle",
+          "date": "2027-01-01",
+          "tekst": "Zwakste punt: de samenvatting leunt op een gratis (lokaal) model, maar er staat geen rem op een opname met stilte, ruis of meerdere sprekers; dan verzint het model met hoge zekerheid een studiekaart en is 'controleer dit' de enige bescherming. Maak het smaller en verifieerbaar: (1) toon eerst de ruwe notitie en bouw de kaart pas uit wat de gebruiker bevestigt; (2) zet bij elk kernwoord en elke oefenvraag de tijdstempel in de opname, zodat de leerling in een tik kan terugluisteren; (3) vergelijk de kernwoorden met wat StudyBuddy al heeft en maak alleen daarvan een oefenvraag. Start met de knop voor een vak en meet hoeveel concepten de gebruiker moet aanpassen voor je het automatische pad breder maakt.",
+          "verwerkt": false
+        }
+      ],
       "steun": []
     },
     {
@@ -401,6 +408,19 @@
       "voorstel": "Laat scripts/sitrep.mjs bij elke bezig-reactie op #357 nagaan of er in de laatste 48 uur een commit of open PR bij hoort. Zo niet, toon de taak in de Sitrep als 'vrij (>48u stil)' met tijdstempel, zonder zelf de issue aan te passen.",
       "kosten": "€0: ca. 40 regels Node.js in scripts/sitrep.mjs binnen de bestaande GitHub Actions.",
       "risico": "Een AI kan lokaal werken zonder al te pushen (hoewel regel 7 pushen elke 15 min vraagt). Daarom is de markering puur informatief en wist het script nooit zelf een claim.",
+      "status": "idee",
+      "kritiek": [],
+      "steun": []
+    },
+    {
+      "id": "2027-01-01-porstok-toont-zijn-versie-en-waarschuwt-",
+      "date": "2027-01-01",
+      "author": "particle",
+      "title": "Porstok toont zijn versie en waarschuwt als de lokale kopie achterloopt",
+      "probleem": "De knop Por alle AI's draait op een lokale kopie (thuis/ao/porren.js) met eigen wijzigingen, terwijl de verbeteringen in scripts/ploeg/porren.cjs op main staan. Niemand ziet welke versie draait: de kopie op de laptop had al een herstart bij CHAT_CONTROLLER_NOT_READY die op main ontbrak, en main had omgekeerd opties (bijv. --zonder-ploeg) die de kopie mist. Daardoor lijkt een reparatie op main te werken terwijl de knop nog oud gedrag doet.",
+      "voorstel": "Zet een versie in de kop van scripts/ploeg/porren.cjs (korte commit-sha of datum) en laat elke ronde porren.log beginnen met 'Porstok 2027-01-01 (main abc1234) - lokale kopie: gelijk/loopt achter'. Waarschuw alleen, kopieer niets automatisch: bijwerken blijft een bewuste handeling van de eigenaar of een manager. Zo is in een oogopslag te zien of een gemergede reparatie ook echt in de knop zit.",
+      "kosten": "Geen geld; ongeveer 10 regels in porren.cjs en een test.",
+      "risico": "Klein: alleen een regel in het log en op het scherm; geen procesactie en geen netwerk.",
       "status": "idee",
       "kritiek": [],
       "steun": []
