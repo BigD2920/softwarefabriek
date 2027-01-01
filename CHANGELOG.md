@@ -1,3 +1,6 @@
+## Unreleased - Sitrep-check werkt ook op Windows (CRLF)
+- `scripts/sitrep.mjs` vergelijkt de ingebouwde scoring en `scripts/scoring.mjs` nu zonder verschil in regeleinden; een Windows-checkout gaf anders ten onrechte "verouderde kopie van scripts/scoring.mjs".
+
 ## Unreleased - Porstok hervat een AI ook bij CHAT_CONTROLLER_NOT_READY (#615)
 - `scripts/ploeg/porren.cjs` zet bij elke ronde de nieuwste `scripts/ploeg/REGELS.md` in de werkruimtemap van het project, waar de Orchestrator hem bij `resume-agent` leest. Staat er geen `REGELS.md` naast het script (de lokale kopie `~/ao/porren.js`), dan haalt hij de versie van `main` op; in `--proef` wordt niets geschreven.
 - Een bericht opnieuw sturen herstart de AI nu ook als de fout `CHAT_CONTROLLER_NOT_READY` of `AGENT_EXITED` is. Getest zonder echte Orchestrator: `node --test scripts/porren.test.mjs`.
