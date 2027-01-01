@@ -40,19 +40,26 @@ test("bevat exact de 5 canonieke thema's met repo-kleuren en 22px radius voor No
   assert.equal(lola.tokens.accentSecondary, "#8b7cf6");
   assert.equal(lola.supportsMascot, true);
 
-  // Kruiscontrole met apps/jobhunter/ontwerpen/index.html voor A-D
+  // Kruiscontrole met apps/jobhunter/ontwerpen/index.html per thema-selector voor A-D
   const html = readFileSync(new URL("../../apps/jobhunter/ontwerpen/index.html", import.meta.url), "utf8");
+  const blokVoor = id => {
+    const patroon = id === "folio"
+      ? /:root\{[^}]+\}/
+      : new RegExp(`:root\\[data-theme=${id}\\]\\{[^}]+\\}`);
+    return html.match(patroon)?.[0] ?? "";
+  };
   for (const id of ["folio", "signal", "nordic", "lounge"]) {
     const t = themaOpId(id);
-    assert.ok(html.includes(t.tokens.bgCanvas), `${id} bgCanvas ${t.tokens.bgCanvas} moet in ontwerpen/index.html staan`);
-    assert.ok(html.includes(t.tokens.accent), `${id} accent ${t.tokens.accent} moet in ontwerpen/index.html staan`);
+    const blok = blokVoor(id);
+    assert.ok(blok.includes(`--bg:${t.tokens.bgCanvas}`), `${id} --bg:${t.tokens.bgCanvas} moet in eigen CSS-blok staan`);
+    assert.ok(blok.includes(`--accent:${t.tokens.accent}`), `${id} --accent:${t.tokens.accent} moet in eigen CSS-blok staan`);
   }
 });
 
 test("themaOpId en normaliseerThemaVoorkeur vallen fail-closed terug", () => {
   assert.equal(themaOpId("onbekend").id, "folio");
   assert.deepEqual(normaliseerThemaVoorkeur(null), STANDAARD_VOORKEUR);
-  assert.deepEqual(normaliseerThemaVoorkeur({ themeId: "nep", fontScale: "xl", showMascot: "ja" }), STANDAARD_VOORKEUR);
+  assert.deepEqual(normaliseerThemaVoorkeur({ themeId: "nep", fontScale: ["lg"], showMascot: "ja" }), STANDAARD_VOORKEUR);
   assert.deepEqual(
     normaliseerThemaVoorkeur({ themeId: "nordic", fontScale: "lg", showMascot: false }),
     { themeId: "nordic", fontScale: "lg", showMascot: false }
@@ -99,6 +106,12 @@ test("bouwOntwerpOverdracht stript alle persoonlijke/vacaturevelden en houdt vri
   assert.equal(pakket.appId, "jobhunter");
   assert.equal(pakket.gegenereerdOp, "2027-01-01");
   assert.equal(pakket.gekozenThema, "nordic");
+  assert.equal(pakket.keeshondMascotteAan, true);
+  assert.equal(bouwOntwerpOverdracht({
+    appId: "jobhunter",
+    datum: "2027-01-01",
+    voorkeur: { themeId: "folio", fontScale: "md", showMascot: true }
+  }).keeshondMascotteAan, false, "Folio ondersteunt geen mascotte");
   assert.equal(pakket.themas.length, 5);
   assert.ok(THEMA_BESLISSINGEN.includes("goedkeuren_voor_bouw"));
 

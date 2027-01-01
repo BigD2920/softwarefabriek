@@ -218,7 +218,9 @@ export function themaOpId(id) {
 export function normaliseerThemaVoorkeur(ruw) {
   if (!ruw || typeof ruw !== "object") return { ...STANDAARD_VOORKEUR };
   const themeId = THEMAS.some(t => t.id === ruw.themeId) ? ruw.themeId : STANDAARD_VOORKEUR.themeId;
-  const fontScale = Object.hasOwn(SCHAAL_GROOTTE, ruw.fontScale) ? ruw.fontScale : STANDAARD_VOORKEUR.fontScale;
+  const fontScale = typeof ruw.fontScale === "string" && Object.hasOwn(SCHAAL_GROOTTE, ruw.fontScale)
+    ? ruw.fontScale
+    : STANDAARD_VOORKEUR.fontScale;
   const showMascot = typeof ruw.showMascot === "boolean" ? ruw.showMascot : STANDAARD_VOORKEUR.showMascot;
   return { themeId, fontScale, showMascot };
 }
@@ -281,7 +283,7 @@ export function bouwOntwerpOverdracht({ appId, datum, voorkeur, beoordelingen = 
     gegenereerdOp: datum,
     gekozenThema: schoonVoorkeur.themeId,
     lettergrootte: schoonVoorkeur.fontScale,
-    keeshondMascotteAan: schoonVoorkeur.showMascot,
+    keeshondMascotteAan: schoonVoorkeur.showMascot && themaOpId(schoonVoorkeur.themeId).supportsMascot,
     privacyGarantie: "Bevat uitsluitend thematokens en gestructureerde scores — geen persoonsgegevens, vrije tekst of vacatures.",
     themas: THEMAS.map(t => ({
       id: t.id,
