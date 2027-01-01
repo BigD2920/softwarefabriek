@@ -1,0 +1,17 @@
+name: Lokale profielopslag (gericht)
+on:
+  pull_request:
+    paths:
+      - 'launcher/local-profile-store/**'
+      - '.github/workflows/local-profile-store-tests.yml'
+permissions:
+  contents: read
+jobs:
+  storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Actual isolated Rust and SQLite tests
+        run: cargo test --locked --manifest-path launcher/local-profile-store/Cargo.toml

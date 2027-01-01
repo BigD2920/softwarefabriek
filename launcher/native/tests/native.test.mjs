@@ -91,6 +91,11 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
   assert.deepEqual(calls,[["open_external",{url:"https://example.test/"}]]);
   assert.equal(await b.open("file:///x"),false);
   assert.equal(calls.length,1);
+  assert.equal(bridge.leesBekendeApps([{appId:"jobhunter",status:"verified",observationId:"2"}]).status,"verified");
+  for(const raw of [[{appId:"other",status:"verified",observationId:"2"}],[{appId:"jobhunter",status:"verified",observationId:"2",path:"fake"}],[{appId:"jobhunter",status:"unverified",observationId:"2"}]])assert.equal(bridge.leesBekendeApps(raw),null);
+  assert.equal(await b.openKnown("other","2"),false);assert.equal(await b.openKnown("jobhunter","../path"),false);assert.equal(calls.length,1);
+  assert.equal(await b.discoverKnown(),null);assert.deepEqual(calls.at(-1),["discover_known_apps"]);
+  assert.equal(await b.openKnown("jobhunter","2"),true);assert.deepEqual(calls.at(-1),["open_known_app",{appId:"jobhunter",observationId:"2"}]);
   const backup=JSON.parse(bridge.maakAdresBackup(JSON.stringify({soort:"softwarefabriek-launcher-v1",adressen:{jobhunter:"https://example.test/privaat"},testadressen:{jobhunter:"https://example.test/demo"},wacht:[{app:"jobhunter",tekst:"synthetische privénotitie"}],tellers:{jobhunter:22},volgorde:["jobhunter"],laatst:["jobhunter"]})));
   assert.deepEqual(Object.keys(backup),["soort","adressen","testadressen"]);
   assert(!JSON.stringify(backup).includes("privénotitie"));
@@ -161,7 +166,7 @@ test("native config and ACL are isolated, no remote capability, no sync endpoint
   assert.equal(config.app.security.csp.includes("https://ipc.localhost"),true);
   assert.equal(config.app.windows[0].url,"launcher/index.html");
   assert.equal(config.app.windows[0].create,false);
-  assert.deepEqual(acl.permissions,["allow-open-external"]);
+  assert.deepEqual(acl.permissions,["allow-open-external","allow-discover-known-apps","allow-open-known-app"]);
   assert.deepEqual(acl.windows,["main"]);
   assert.equal(acl.remote,undefined);
   assert.equal(acl.local,true);

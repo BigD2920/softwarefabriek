@@ -217,3 +217,5 @@
  #sf-native-shell .sf-app-card{min-height:190px}
  #sf-native-shell .sf-app-preview .sf-reference{max-height:152px}
 }
+
+@media(max-width:650px){#sf-native-shell .sf-toolbar{flex-wrap:wrap}#sf-native-shell .sf-toolbar>.sf-btn{width:100%;min-height:44px}}

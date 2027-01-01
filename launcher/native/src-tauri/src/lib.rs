@@ -1,5 +1,6 @@
 use tauri_plugin_opener::OpenerExt;
 use url::Url;
+mod known_apps;
 
 /// Geen commando's, custom protocollen, bestanden, credentials of onbegrensde invoer.
 fn external_url(raw: &str) -> Option<Url> {
@@ -40,9 +41,12 @@ fn open_external(app: tauri::AppHandle, url: String) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder=tauri::Builder::default();
+    #[cfg(target_os="android")]
+    let builder=builder.plugin(jobhunter_known_apps_android::init());
+    builder.manage(known_apps::Book::default())
         .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
-        .invoke_handler(tauri::generate_handler![open_external])
+        .invoke_handler(tauri::generate_handler![open_external,known_apps::discover_known_apps,known_apps::open_known_app])
         .setup(|app| {
             let config = app.config().app.windows.iter().find(|c| c.label == "main")
                 .ok_or("Launcher-venster ontbreekt.")?;
