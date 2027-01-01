@@ -33,9 +33,10 @@ export const DENKTANK_PATH = join(ROOT, "docs", "denktank", "ideas.json");
 
 /** Zet scripts/scoring.mjs om naar een gewoon script (window.CouncilScoring) voor in de pagina. */
 export function scoringScript(source = readFileSync(SCORING_PATH, "utf8")) {
-  const names = [...source.matchAll(/^export (?:function|const) ([A-Za-z0-9_]+)/gm)].map(m => m[1]);
-  if (/^\s*import\s/m.test(source)) throw new Error("scripts/scoring.mjs mag geen imports hebben.");
-  const body = source.replace(/^export (function|const) /gm, "$1 ");
+  const een = String(source).replace(/\r\n/g, "\n"); // een Windows-checkout met CRLF is dezelfde scoring
+  const names = [...een.matchAll(/^export (?:function|const) ([A-Za-z0-9_]+)/gm)].map(m => m[1]);
+  if (/^\s*import\s/m.test(een)) throw new Error("scripts/scoring.mjs mag geen imports hebben.");
+  const body = een.replace(/^export (function|const) /gm, "$1 ");
   return `\n(function(){\n${body}\nwindow.CouncilScoring = { ${names.join(", ")} };\n})();\n`.replace(/<\/script/gi, "<\\/script");
 }
 
@@ -46,7 +47,7 @@ export function embedScoring(html, script = scoringScript()) {
 
 export function embeddedScoring(html) {
   const match = String(html).match(SCORING_RE);
-  return match ? match[2] : null;
+  return match ? match[2].replace(/\r\n/g, "\n") : null;
 }
 
 /** Zet de sitrep ook ín de pagina, zodat index.html ook zonder server (file://) werkt. */

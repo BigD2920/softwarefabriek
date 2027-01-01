@@ -1,3 +1,24 @@
+## Unreleased - Testdekking-check voor de scripts
+- Nieuw `scripts/testdekking.mjs`: faalt als een testbestand in `scripts/` in geen enkele workflow staat, zodat een nieuwe test niet stil buiten CI blijft. `scripts-tests.yml` draait de check en de bijbehorende test `scripts/testdekking.test.mjs`.
+
+## Unreleased - Porstok meldt zijn versie en waarschuwt bij een achterlopende kopie
+- `scripts/ploeg/porren.cjs` heeft een `VERSIE` in de kop en zet bovenaan `porren.log` of de lokale kopie gelijk is aan `main` of achterloopt (`versieRegel`, `leesVersie`); alleen een melding, er wordt niets automatisch overschreven.
+
+## Unreleased - Sitrep-check werkt ook op Windows (CRLF)
+- `scripts/sitrep.mjs` vergelijkt de ingebouwde scoring en `scripts/scoring.mjs` nu zonder verschil in regeleinden; een Windows-checkout gaf anders ten onrechte "verouderde kopie van scripts/scoring.mjs".
+
+## Unreleased - Porstok hervat een AI ook bij CHAT_CONTROLLER_NOT_READY (#615)
+- `scripts/ploeg/porren.cjs` zet bij elke ronde de nieuwste `scripts/ploeg/REGELS.md` in de werkruimtemap van het project, waar de Orchestrator hem bij `resume-agent` leest. Staat er geen `REGELS.md` naast het script (de lokale kopie `~/ao/porren.js`), dan haalt hij de versie van `main` op; in `--proef` wordt niets geschreven.
+- Een bericht opnieuw sturen herstart de AI nu ook als de fout `CHAT_CONTROLLER_NOT_READY` of `AGENT_EXITED` is. Getest zonder echte Orchestrator: `node --test scripts/porren.test.mjs`.
+
+## Unreleased - Revisie 31-12-2026: sitrep-instructies, tests en privacy
+- De workflow Sitrep-instructies mislukte bij elk issue door een oud restant van haar eigen branch. Ze begint nu opnieuw vanaf main als er geen open PR van is.
+- Bestaande tests van JobHunter, StudyBuddy, SneakPeak, de ploegscripts en de Studio-kit draaien nu ook in Scripttests.
+- Voornaam en Windows-gebruikersnaam van de eigenaar uit de openbare bestanden gehaald (#531).
+
+## Unreleased - Launcher: begrensde handmatige Porstok-ronde (P1)
+- Pure volgorde voor één toestel, expliciete selectie, één read-only probe, bestaande kernreservatie en startbewijs, veilige stop/reconciliatie. Nog geen lokale hostadapter of live dispatch.
+
 ## Unreleased - Actuele eigenaarbrief: professionele Softwarefabriek
 - Bindende productacceptatie, per-app detail/themakandidaten, compacte werkploeg/Sitrep, geverifieerde toestelrollen, handmatige Porstok en actuele veilige manageroverdracht in één door iedereen leesbare werkbrief.
 

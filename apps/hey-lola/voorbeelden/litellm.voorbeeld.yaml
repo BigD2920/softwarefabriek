@@ -37,7 +37,7 @@ model_list:
       model: openrouter/meta-llama/llama-3.3-70b-instruct:free
       api_key: os.environ/OPENROUTER_API_KEY
 
-  # --- lola-private: alleen lokaal. Standaard uit (alleen als Diego het aanzet) ---
+  # --- lola-private: alleen lokaal. Standaard uit (alleen als de eigenaar het aanzet) ---
   - model_name: lola-private
     litellm_params:
       model: ollama/qwen3:8b

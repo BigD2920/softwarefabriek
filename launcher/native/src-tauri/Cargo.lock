@@ -2794,8 +2794,11 @@ dependencies = [
 name = "softwarefabriek-launcher"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "sha2",
  "tauri",
  "tauri-build",
+ "tauri-plugin-jobhunter-known-apps-android",
  "tauri-plugin-opener",
  "url",
 ]
@@ -3129,6 +3132,15 @@ dependencies = [
  "serde_json",
  "tauri-utils",
  "walkdir",
+]
+
+[[package]]
+name = "tauri-plugin-jobhunter-known-apps-android"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tauri",
+ "tauri-plugin",
 ]
 
 [[package]]

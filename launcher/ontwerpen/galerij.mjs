@@ -7,7 +7,8 @@ const PAGE=8;
 // Real pilot boards fit; reject oversized combinations before resolver calls.
 export const PIXELBUDGET=24_000_000;
 const DIMENSIES=[["helderheid","Helderheid"],["stijl","Stijl"],["gemak","Gebruiksgemak"]];
-const KEUZES=[["","Nog geen voorkeur"],["bewaren","Bewaren"],["meer-zoals-dit","Meer zoals dit"],["verfijnen","Verfijnen"],["afwijzen","Niet mijn stijl"],["uitgesteld","Later bekijken"]];
+const KEUZES=[["","Nog geen voorkeur"],["bewaren","Bewaar als voorkeur"],["meer-zoals-dit","Meer zoals dit"],["verfijnen","Verfijnen"],["afwijzen","Niet mijn stijl"],["uitgesteld","Later bekijken"]];
+const REDENEN=[["","Kies een reden"],["afstandelijk","Afstandelijk"],["onduidelijk","Onduidelijk"],["te-druk","Te druk"],["niet-passend","Niet passend"],["onpraktisch","Onpraktisch"],["niet-toegankelijk","Niet toegankelijk"],["te-weinig-vernieuwing","Te weinig vernieuwing"],["anders","Anders (zonder vrije tekst)"]];
 const id=t=>typeof t==="string"&&t.length<=LIMIET.id&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t);
 const hash=t=>typeof t==="string"&&/^[a-f0-9]{64}$/.test(t);
 const v=n=>Number.isSafeInteger(n)&&n>0&&n<=LIMIET.versie;
@@ -47,14 +48,14 @@ export function valideerCatalogus(refs){
  * opslag = explicit Storage-compatible adapter; null means session only.
  * All created object URLs revoked when no longer rendered or on destroy.
  */
-export function maakGalerij(container,{catalogus,beeldResolver,opslag=null}={}){
+export function maakGalerij(container,{catalogus,beeldResolver,opslag=null,opslagSoort="apparaat"}={}){
   if(!container?.ownerDocument)throw new TypeError("Galerijcontainer vereist");
   const doc=container.ownerDocument, win=doc.defaultView;
   const refs=valideerCatalogus(catalogus);
   const known=new Map((refs||[]).map(r=>[key(r),r]));
   let local=legeVoorkeuren(), persistent=!!opslag, destroyed=false, persistedRaw=null;
   let pixelsLeft=PIXELBUDGET;
-  let storageMessage=persistent?"Voorkeuren blijven op dit apparaat.":"Voorkeuren alleen voor deze sessie.";
+  let storageMessage=persistent?(opslagSoort==="pagina"?"Voorkeuren blijven alleen in deze open pagina; niet op schijf.":"Voorkeuren blijven op dit apparaat."):"Voorkeuren alleen voor deze sessie.";
   if(persistent){
     try{
       const raw=opslag.getItem(SLEUTEL);
@@ -86,15 +87,15 @@ export function maakGalerij(container,{catalogus,beeldResolver,opslag=null}={}){
   const pagination=e("nav",null,"og-pages");pagination.setAttribute("aria-label","Galerijpagina’s");
   const compare=e("section",null,"og-compare");compare.setAttribute("aria-label","Ontwerpen vergelijken");
   const exportBox=e("textarea",null,"og-export");exportBox.readOnly=true;exportBox.hidden=true;
-  exportBox.setAttribute("aria-label","Gestructureerde lokale voorkeuren (kopieerbaar)");
-  const exportBtn=button("Voorkeuren exporteren",()=>{
+  exportBox.setAttribute("aria-label","Gestructureerde lokale voorkeuren voor alle apps (kopieerbaar)");
+  const exportBtn=button("Voorkeuren exporteren (alle apps)",()=>{
     if(exportBox.hidden){
       exportBox.value=exporteerVoorkeuren(local)||"";
       exportBox.hidden=false;exportBox.focus();exportBox.select();
       exportBtn.textContent="Export sluiten";
-      say("Export is alleen bedoeld om zelf te kopiëren; geen vrije tekst.");
+      say("Export bevat de lokale voorkeuren voor alle apps, ook buiten de huidige appselectie. Alleen zelf kopiëren; geen vrije tekst.");
     }else{
-      exportBox.hidden=true;exportBox.value="";exportBtn.textContent="Voorkeuren exporteren";
+      exportBox.hidden=true;exportBox.value="";exportBtn.textContent="Voorkeuren exporteren (alle apps)";
       exportBtn.focus();
     }
   });
@@ -220,14 +221,34 @@ export function maakGalerij(container,{catalogus,beeldResolver,opslag=null}={}){
     const sel=e("select");sel.setAttribute("aria-label","Voorkeur voor "+labelFor(ref));
     for(const [val,name] of KEUZES){const o=e("option",name);o.value=val;sel.append(o);}
     sel.value=pref?.keuze??"";
+    const redenLabel=e("label",null,"og-reason");redenLabel.append(e("span","Reden (alleen lokale voorkeur)"));
+    const reden=e("select");reden.setAttribute("aria-label","Reden voor "+labelFor(ref));
+    for(const [val,name] of REDENEN){const o=e("option",name);o.value=val;reden.append(o);}
+    reden.value=REDENEN.some(([v])=>v===pref?.afwijzingsreden)?pref.afwijzingsreden:"";
+    redenLabel.hidden=sel.value!=="afwijzen";redenLabel.append(reden);
     sel.addEventListener("change",()=>{
-      if(!save(zetVoorkeur(local,ref,{keuze:sel.value||null})))sel.value=voorkeurVoor(local,ref)?.keuze??"";
+      if(sel.value==="afwijzen"){
+        redenLabel.hidden=false;
+        reden.value="";
+        say("Kies eerst een reden. Dit is alleen een lokale ontwerpvoorkeur.");
+        reden.focus();return;
+      }
+      redenLabel.hidden=true;reden.value="";
+      if(!save(zetVoorkeur(local,ref,{keuze:sel.value||null,afwijzingsreden:""}))){
+        const old=voorkeurVoor(local,ref);sel.value=old?.keuze??"";redenLabel.hidden=sel.value!=="afwijzen";reden.value=old?.afwijzingsreden??"";
+      }
     });
-    l.append(sel);card.append(l);
+    reden.addEventListener("change",()=>{
+      if(sel.value!=="afwijzen"||!reden.value||!REDENEN.some(([v])=>v===reden.value))return;
+      if(!save(zetVoorkeur(local,ref,{keuze:"afwijzen",afwijzingsreden:reden.value}))){
+        const old=voorkeurVoor(local,ref);sel.value=old?.keuze??"";redenLabel.hidden=sel.value!=="afwijzen";reden.value=old?.afwijzingsreden??"";
+      }
+    });
+    l.append(sel);card.append(l,redenLabel);
     const reset=button("Wis mijn voorkeur voor deze versie",()=>{
       if(!save(wisVoorkeur(local,ref)))return;
       if(onlyFav){render();favoriteToggle.focus();return;}
-      updateFavorite();for(const [s] of editors)s.value="";sel.value="";updateCompareRatings();
+      updateFavorite();for(const [s] of editors)s.value="";sel.value="";reden.value="";redenLabel.hidden=true;updateCompareRatings();
     },"og-reset");
     reset.setAttribute("aria-label","Wis voorkeur voor "+labelFor(ref));card.append(reset);
     if(restore?.k===key(ref)&&restore?.action==="compare")focusNext=cmp;
@@ -272,6 +293,12 @@ export function maakGalerij(container,{catalogus,beeldResolver,opslag=null}={}){
     compareInfo.textContent=compared.size<2?"Selecteer "+(2-compared.size)+" ontwerp(en) voor een vergelijking.":"Vergelijk de originele volledige beelden en jouw scores; geen kunstmatige uitsnede.";
     focusNext?.focus();restore=null;
   }
+  // Optional horizontal swipe over non-interactive image/card area changes page only.
+  // No swipe ever saves, approves, rejects or dispatches anything.
+  let touchStart=null;
+  list.addEventListener("touchstart",ev=>{const t=ev.touches?.[0];touchStart=ev.touches?.length===1&&!ev.target?.closest?.("button,select,input,textarea,a")&&t?{x:t.clientX,y:t.clientY}:null;},{passive:true});
+  list.addEventListener("touchcancel",()=>{touchStart=null;},{passive:true});
+  list.addEventListener("touchend",ev=>{const from=touchStart;touchStart=null;const t=ev.changedTouches?.[0];if(!from||!t)return;const dx=t.clientX-from.x,dy=t.clientY-from.y;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5)return;const max=Math.max(0,Math.ceil(filtered().length/PAGE)-1),next=Math.max(0,Math.min(max,page+(dx<0?1:-1)));if(next!==page){page=next;render();}},{passive:true});
   const distinct=k=>[...new Set((refs||[]).map(r=>r[k]))].sort().map(v=>[v,v]);
   selector("App",[["","Alle apps"],...distinct("appId")],v=>filterApp=v);
   selector("Ronde",[["","Alle rondes"],...distinct("roundId")],v=>filterRound=v);

@@ -51,11 +51,16 @@ jobs:
 
       - name: Werkbranch klaarzetten
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           BRANCH: ai/actie/sitrep-instructies
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+          # Alleen verder bouwen op de branch als er nog een open PR van is. Een
+          # overgebleven branch zonder PR veroudert en botst met main; dan opnieuw beginnen.
+          open_prs=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$BRANCH" --jq length)
+          if [ "$open_prs" -gt 0 ]; then
             git fetch origin "$BRANCH"
             git checkout -B "$BRANCH" "origin/$BRANCH"
             git merge --no-edit origin/main
@@ -97,7 +102,9 @@ jobs:
           fi
           git add docs/sitrep/data.json docs/sitrep/sitrep.json docs/sitrep/index.html
           git commit -m "feat(sitrep): instructie uit issue #$ISSUE_NUMBER"
-          git push origin "HEAD:$BRANCH"
+          # De actuele stand van de branch ophalen: zonder open PR vervangt deze push het oude restant.
+          oud=$(git ls-remote --heads origin "$BRANCH" | cut -f1)
+          git push --force-with-lease="refs/heads/$BRANCH:$oud" origin "HEAD:refs/heads/$BRANCH"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
           gh label create instructie --repo "$REPO" --color 1d76db \

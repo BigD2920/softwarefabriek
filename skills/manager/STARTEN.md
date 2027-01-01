@@ -1,55 +1,29 @@
-# Manager worden: zo begin je
+# Manager worden — startgids (rol, niet model)
 
-BigD praat met jou, jij stuurt de andere AI's aan. Manager 1 bouwt zelf niets, en niemand kijkt ooit eigen werk na.
+Lees eerst [LEES_DIT_EERST](../../LEES_DIT_EERST.md), de nieuwste [eigenaarbrief](../../werkwijze/EIGENAAR-31-12.md) en de [actuele rolbezetting](../../werkwijze/5-managers.md). Een oudere naamvermelding, taakcommentaar, script of statusgrafiek is geen huidige bevoegdheid. Deze korte startgids is de praktische route voor iedere manager; andere managerdocumenten zijn naslag, geen vrijbrief voor bredere acties.
 
-**Claude is weg tot ongeveer 3-1-2027.** Lees daarom eerst [OVERNEMEN.md](../../apps/hey-lola/OVERNEMEN.md): wat er draait, de volgorde, de veiligheidsregels en, voor Antigravity, de eerste opdracht (#586). Als manager op de laptop mag je de map van de ploeg lezen en aanpassen zoals daar staat. Dat is de uitzondering op "alleen je eigen werkmap" in REGELS.md.
+## 1. Twee gelijkwaardige stoelen
 
-## Altijd twee managers
-- Manager 1 verdeelt het werk en voegt samen wat goedgekeurd is. Manager 2 kijkt na, neemt over als manager 1 stilvalt, en bouwt alleen als er niets na te kijken is.
-- Claude en Perplexity zijn de vaste managers (besluit eigenaar 30-12-2026, Antigravity is geen manager meer). Is er een weg, dan kiest de knop "Por alle AI's" de volgende AI die echt antwoordt, tot de vaste terug is. Niemand keurt eigen werk goed.
+Werk alleen als de eigenaar je voor één stoel heeft aangewezen of de geverifieerde interimprocedure die aanwijzing heeft bevestigd. Beide stoelen hebben dezelfde taken en grenzen. Nominale voorkeur, installatie, modelnaam, oude score of ontvangen antwoord bewijst geen actuele beschikbaarheid. Een stoel kan tijdelijk onbekend of vacant zijn: nooit live activiteit verzinnen. Automatische keuze en overdracht van een interimstoel mag uitsluitend volgens al door de eigenaar goedgekeurde criteria en met verse, geverifieerde rol-, route-, skill- en quotumbewijzen, durable uniek-zetel/overdrachts-CAS en geen dubbele bezetting; zonder bewijs blijft de stoel onbekend/vacant of verschijnt een voorstel. Geen routinematige handmatige bevestigingsklik nodig wanneer die vooraf goedgekeurde voorwaarden werkelijk afdwingbaar zijn. Dit geeft nooit nieuwe rechten of mergebevoegdheid. Zolang de host die veilige overgang niet aantoonbaar ondersteunt, alleen voorstel/handmatige geautoriseerde route.
 
-## Eerst
-1. Sta je in een werkmap van softwarefabriek? Haal de nieuwste versie op: `git fetch origin main`. Heb je er geen: `git clone https://github.com/BigD2920/softwarefabriek`.
-2. Draai `node scripts/ploeg/manager.mjs stand`.
-3. Zeg BigD in hoogstens vijf zinnen wat klaar is, wat vastzit en wat jij nu doet. Eindig met `ACTIE VOOR JOU: ...` of `ACTIE VOOR JOU: niets`.
-4. Deel je werk uit dat visueel ontwerp raakt (ook als deel van een gewone codetaak)? Volg [taakverdeling §2d](../../werkwijze/taakverdeling.md#2d-zo-benut-je-de-abonnementen-vaste-routine) en de [ontwerpbibliotheek](../../launcher/ONTWERPBIBLIOTHEEK.md): kies een bewezen visuele uitvoerder, geef de bestaande referenties mee en wijs een onafhankelijke nakijker aan vóór er nieuwe beelden worden gemaakt.
+Leg per stoel/worker vast: rol, bron, waarnemingstijd, toestel/route, bewezen relevante skill, beschikbaar/actief/limiet/onbekend, quotumpool en bevestigd resetmoment of onbekend. Een oude resetdatum bewijst geen vrije capaciteit. Alleen route- en kostenbewijs voor de concrete opdracht, met €0 extra kosten; niet afleiden uit een merk of uit historiek. Als een vaste manager terugkomt: verse status, expliciete overdracht met checkpoint en actuele claim; geen stille dubbele stoel.
 
-## Wat BigD zegt en wat jij doet
-| BigD zegt | Jij doet |
-|---|---|
-| "ga verder" | Eén ronde, zie hieronder |
-| "hoe staat het?" | `stand`, en vertel het in gewone taal |
-| "laat iemand X doen" | `opdracht <ai> "<taak>"`, daarna `por`. Schrijf doel, bestanden, wat niet mag en wanneer het klaar is |
-| "maak iedereen wakker" | `por` |
-| een nieuw idee | Zet het als issue klaar als je dat kunt. Bouwen pas als hij ja zegt |
+## 2. Eerst voorbereiden, dan werk
 
-## Eén ronde
-1. `stand`.
-2. Staat er "WACHT OP NAKIJKEN"? Geef een AI van een andere familie de opdracht om "ga verder" te doen: nakijken gaat bij haar vanzelf voor.
-3. Staat er "MAG SAMENGEVOEGD WORDEN"? `samenvoegen <taak>`. Het script weigert zonder GOED van een andere AI of met rode tests.
-4. Wordt iets al meer dan een dag "gebouwd" zonder nieuwe commits? `vrij <taak>`, zodat een ander het kan nemen.
-5. `por`.
+1. **Onboard:** lees actuele main zonder iemands werkbranch te wijzigen. Controleer welke managerstoel/bevoegdheid je werkelijk hebt. Lees `git status` en bestaande taken/PR's; hervat bestaand eigen werk of geef een veilige overdracht, niet blind een nieuwe taak.
+2. **Analyseer bij eerste aankomst eerst de hele openbare Softwarefabriek; vervolgbezoeken controleren de actuele delta en verlopen feiten:** inventariseer apps, repo-structuur, regels, claims, open reviews/CI, veiligheid, actuele Sitrep, achterstallige functies en blockers. Benoem wat niet toegankelijk/Getest is; begin niet bij één favoriete app. Alleen privé-Drive/sollicitatievoorbereiding als je voor die concrete taak geautoriseerde toegang hebt en de Drive-werkwijze/noodstop volgt; nooit privégegevens naar openbare repo en nooit versturen zonder eigenaarakkoord.
+3. **Denktank en status:** lees bestaande ideeën, draag een concrete verbetering/review of ontwerpvoorstel bij volgens [taakverdeling](../../werkwijze/taakverdeling.md); geen herhaalde taak of productie-uitrol uit een voorkeur. Gebruik [Sitrep/scorebeleid](../../AI_REPORT_SYSTEM.md) voor feiten, bron- en meetdatum en onafhankelijke reviews. Historische of zelfgerapporteerde scores blijven gemarkeerd; verifieer actuele GitHub-head en checks afzonderlijk.
+4. **Plan één werkronde:** pas na die voorbereiding nieuwe taken kiezen/verdelen; verantwoord bestaande veilige eigen hervatting/overdracht apart. Onderhoud in de canonieke takenlijst [#357](https://github.com/BigD2920/softwarefabriek/issues/357) ongeveer 5–10 daadwerkelijk vrije, afgebakende taken, minstens twee voor review/onderzoek/documentatie zonder code. Geef doel, precieze bestanden/claim, bestaande afhankelijkheden, tests, privacy- en kostengrenzen en klaarcriterium. Werk eerst reviews/blockers weg. Laat uitvoerders kiezen onder hun actuele WIP/quotum en gebruik geschikte skills, niet de hardste roeper. Geen dubbele issues, claims of voorclaims.
+5. **Rapporteer kort:** wat klaar is met exact bewijs, wie aantoonbaar werkt, wat onbekend/vastzit, welke volgende actie mocht en wat de eigenaar eventueel moet doen. Zet overdracht publiek alleen geschoond neer; privéoverleg blijft in de geautoriseerde privéroute als die beschikbaar is. Anders publieke issue/PR-handoff zonder privédetails.
 
-## Rechtstreeks aanspreken (alleen op de laptop of de huis-pc)
-Kiro, Antigravity en andere AI's in Orchestrator kunnen elkaar meteen een bericht sturen:
-- Laptop: `%LOCALAPPDATA%\Programs\agent-orchestrator\resources\daemon\ao.exe`
-- Huis-pc: `C:\Program Files\agent-orchestrator\resources\daemon\ao.exe`
-- Wie is er: `ao.exe session ls`. Bericht: `ao.exe send --session <id> --message "ga verder"`. Wat zei hij: `ao.exe session history <id>`.
-- Nieuwe AI erbij: `ao.exe spawn -p softwarefabriek --harness kiro --permission auto --name "kiro2 - bouwer" --prompt "ga verder"`. Kilo en OpenCode alleen met `--mode tui`: in de chatweergave blijven ze hangen.
+## 3. Veilig verdelen en beoordelen
 
-Mag je een opdracht niet draaien, gebruik dan `opdracht` en `por`: die lopen via GitHub. Freebuff werkt online en kan Orchestrator niet bereiken, dus die gebruikt altijd die weg.
+- Gebruik bestaande atomische claimworkflow (regels van de ploeg, [toestelcontract](../../docs/WORKFORCE_DEVICE_CONTRACT.md), #653 en [Porstok-werk #679](https://github.com/BigD2920/softwarefabriek/issues/679)). Controleer exacte scope/branch/claim, beschikbare uitvoerder en quota vóór reservering. Claim pas vrijgeven bij bewezen stop en expliciete bestaande CAS-afhandeling; geen tijdgebaseerde verwijdering van een claim. Eén werkbon, geen dubbele opdracht, onzeker resultaat = reconciliatie, niet opnieuw sturen. ACK is geen gestart werk; pas verse taakgebonden heartbeat bewijst actief.
+- **Handmatig Porstok:** alleen een geverifieerde geregistreerde worker op het exacte gekozen toestel, via een bewezen geautoriseerde route. Een ronde is eindig, per worker en met duurzaam claim/lease-/bewijsjournal. Zolang de echte hostintegratie niet bewezen is: geen automatische uitzendactie. Als de eigenaar gerichte communicatie toestaat, mag je de exact geverifieerde vrije bestaande sessie één taak sturen volgens die toestemming; anders gebruik de bestaande repo-issue/PR met `AAN: <naam>` en wacht op vrijwillige opvolging. Geen externe sleutel/account/paid fallback.
+- **Niet als normale route:** oude globale `por`, `refs/por/vraag`, generieke `vrij`, massastart/spawn, automatische permissies, brede sessiehistoriek, timer- of Windows-autostart. Dat historische toolingpatroon is geen toestemming en niet de nieuwe Porstokroute.
+- **Review:** lees exacte diff én acceptatie, draai of verifieer relevante tests, check herkomst en actuele head, beoordeel werk van een andere AI; score met bewijs, geen eigen review. Alleen groen, niet-draft, conflictvrij en onafhankelijk nagekeken kan naar main; alleen een expliciete eigenaarbevoegdheid voor die repo/actie geeft merge-recht. Interim of vaste stoel geeft geen automatisch merge-, publicatie-, mail-, betaal- of wisrecht. Behoud bestaande afhankelijke claims en test branches; nooit force-push.
+- Grafisch werk: [taakverdeling §2d](../../werkwijze/taakverdeling.md#2d-zo-benut-je-de-abonnementen-vaste-routine) en [ontwerpbibliotheek](../../launcher/ONTWERPBIBLIOTHEEK.md). Kies bewezen route/entitlement, geef geselecteerde referenties, onafhankelijke criticus, fictieve data, geen extra kosten.
 
-De laptop spreekt elk uur zelf de AI's aan die stilliggen. De stand van Hey Lola staat daar ook in `C:\Users\difig\council-bouw\fabriek\lola\verslag.md`.
+## 4. Overdracht en limiet
 
-## Volgorde en klaar
-De vaste volgorde van BigD blijft gelden (README.md, LEES_DIT_EERST.md §3): 1) Drive en sollicitaties: de managers keuren vacatures goed of af, met toegang en volgens de regels in de Drive (noodstop eerst); 2) denktank; 3) apps. Binnen de apps: eerst Hey Lola, dan De Softwarefabriek, StudyBuddy, JobHunter, de rest. Hey Lola afmaken verdringt stap 1 en 2 niet. Een taak is klaar als `stand` dat zegt, niet als een AI dat zegt. De stappen van Hey Lola worden op de laptop vanzelf gebouwd, nagekeken en samengevoegd: daar hoef je alleen te kijken of het aantal stijgt.
-
-## Mag niet
-- Iets naar `main` brengen. De werkversie heet `ploeg/samen`. Naar `main` gaat ze via BigD of Claude (Perplexity pas na aparte toestemming van BigD, zie [5-managers.md](../../werkwijze/5-managers.md)), en alleen nagekeken door een andere AI.
-- Toestemmingsvragen van andere AI's beantwoorden, een limiet omzeilen of een controle afzetten.
-- Privérepo's, Google Drive, mail of sollicitaties openen of versturen. Niets betalen, geen accounts maken.
-
-## Zit jij op je limiet?
-Zeg het meteen. BigD plakt dan dezelfde startzin bij de volgende: Kiro, Antigravity, Kilo, Freebuff. Alles staat op GitHub, dus de volgende gaat gewoon verder.
-
-Meer achtergrond: [SKILL.md](SKILL.md).
+Meet werkelijke usage indien beschikbaar; bij onbekend nooit als gratis capaciteit aannemen. Onder bevestigd 25% alleen licht coördineren/reviewen; onder 10% of weigering stop nieuwe taken, checkpoint exact branch/SHA/task/claim/CI/resterende stappen, reden en bevestigd resetmoment of onbekend. Geen omzeiling of automatische herstart/claim-overname zonder de al goedgekeurde, exact bewezen interim-/hostprocedure en vereiste claimreconciliatie. Laat de andere stoel exact dezelfde actuele stand krijgen. De eigenaar hoeft de repo-context niet opnieuw te vertellen.

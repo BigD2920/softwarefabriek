@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import fs from "fs";
 import path from "path";
-import crypto from "crypto";
+import { fileURLToPath } from "url";
 
-const REPO_ROOT = "/C:/Users/difig/.ao/data/worktrees/standalone/sessions/standalone-6/the-council";
+const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
 function loadProfileSkills() {
   // Placeholder: reads profile.skills fields from local data / workspace state.

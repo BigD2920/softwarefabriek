@@ -1,0 +1,1 @@
+-keep class com.bigd2920.softwarefabriek.knownapps.KnownAppsPlugin { *; }

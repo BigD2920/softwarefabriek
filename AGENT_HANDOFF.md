@@ -1,5 +1,26 @@
 # Latest handoff — continuity protocol work — 2026-12-15
 
+## Continuation checkpoint — 2027-01-01 (Particle, T8 testdekking-check)
+
+- Nieuw `scripts/testdekking.mjs` + `scripts/testdekking.test.mjs` (taak T8): een testbestand in `scripts/` dat geen enkele workflow noemt laat de check rood zien. `.github/workflows/scripts-tests.yml` draait beide mee. Branch `ai/particle/testdekking-check`, basis `main` a801e31.
+- Lokaal: `node scripts/testdekking.mjs` → "Testdekking in orde: alle 20 testbestanden in scripts/ staan in een workflow" (exit 0); `node --test scripts/testdekking.test.mjs` → 5/5 groen (na de CodeRabbit-fixes telt alleen een echte `node --test`-regel en wordt een pad exact gematcht).
+
+## Continuation checkpoint — 2027-01-01 (Particle, Porstok-versie)
+
+- Idee 1 uit `ideas/particle.md`: `scripts/ploeg/porren.cjs` heeft nu `VERSIE = "2027-01-01a"` en meldt bovenaan `porren.log` of de lokale kopie (`~/ao/porren.js`) gelijk is aan `main` of achterloopt (`leesVersie`, `versieRegel`, `mainVersie`). Alleen een melding; niets wordt automatisch overschreven. In `--proef` wordt main niet bevraagd.
+- Branch `ai/particle/porstok-versie`, basis `main` 64d28a3. Lokaal: `node --check scripts/ploeg/porren.cjs` OK, `node --test scripts/porren.test.mjs` 11/11 groen. Geen echte Porstok-ronde gedraaid.
+
+## Continuation checkpoint — 2027-01-01 (Particle, tweede taak)
+
+- Bug gevonden bij het natrekken van #690: `node scripts/sitrep.mjs check` faalt op een Windows-checkout met "docs/sitrep/index.html bevat een verouderde kopie van scripts/scoring.mjs". Oorzaak: `scoringScript()` en `embeddedScoring()` vergeleken met de regeleinden van de lokale checkout (CRLF) terwijl de ingebouwde kopie LF is.
+- Fix in `scripts/sitrep.mjs` (regeleinden normaliseren in `scoringScript` en `embeddedScoring`), test in `scripts/sitrep.test.mjs`. Branch `ai/particle/sitrep-windows-crlf`. Lokaal op Windows: `node scripts/sitrep.mjs check` nu exit 0; `node --test scripts/sitrep.test.mjs` 9/9 groen.
+
+## Continuation checkpoint — 2027-01-01 (Particle)
+
+- Issue #615 (prioriteit-1): `scripts/ploeg/porren.cjs`. `zetRegels()` zet bij elke Porstok-ronde de nieuwste `scripts/ploeg/REGELS.md` in de werkruimtemap van het project (`projects.path` van `softwarefabriek`), want daar leest `resume-agent` hem. `stuurBericht()` herstart de AI nu ook bij `CHAT_CONTROLLER_NOT_READY`, niet alleen bij `AGENT_EXITED`, en probeert het bericht daarna opnieuw.
+- Branch `ai/particle/615-porstok-hervat`. Lokaal: `node --check scripts/ploeg/porren.cjs` OK en `node --test scripts/porren.test.mjs` 9/9 groen. Echte Orchestrator/herstart op de laptop: NIET GETEST in deze sessie.
+- Volgende stap: eigenaar of manager kijkt na en merget; daarna kan de lokale kopie `~/ao/porren.js` dezelfde twee wijzigingen overnemen.
+
 ## Latest continuation checkpoint — 2026-12-21 (Kilo)
 
 - Issue #259 [PRIORITEIT 1] zelfverbetering: R1 staat al op main (`ai/council`-branches + verboden paden + Rust-tests, PR #302, gemerged).

@@ -1,12 +1,12 @@
 # Hey Lola — ontwerp: stijl, thema's en workflow-weergave
 
-Datum: 28-12-2026. Bron: 3 ontwerpborden die Diego via Gemini maakte (28-12). De beelden staan in deze map:
+Datum: 28-12-2026. Bron: 3 ontwerpborden die de eigenaar via Gemini maakte (28-12). De beelden staan in deze map:
 - Bord 1, de hoofdstijl met 10 gsm-schermen, staat in de privérepo (`docs/hey-lola-ontwerp/`), want er staan echte gegevens op. Gebruik hier `hoofdscherm.webp`: dezelfde stijl, zonder gegevens.
 - `workflow-kaartketen.webp`, `workflow-cirkel.webp` en `workflow-tijdlijn.webp`: uitgewerkte workflows (28-12). De eigenaar kiest nog.
 - `thema-bord.webp` — bord 2: 10 thema's voor in Instellingen.
 - `workflow-bord.webp` — bord 3: 10 manieren om de workflow te tonen.
 
-Beslissing Diego: **deze stijl in plaats van de oude console-stijl.** Kalm, donker, modern, met de keeshond. Zie `BESLISSINGEN.md` nr. 17.
+Beslissing van de eigenaar: **deze stijl in plaats van de oude console-stijl.** Kalm, donker, modern, met de keeshond. Zie `BESLISSINGEN.md` nr. 17.
 
 ## 1. Hoofdrichting (bord 1)
 
