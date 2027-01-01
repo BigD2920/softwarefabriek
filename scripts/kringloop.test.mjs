@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -41,7 +41,7 @@ test('rode tests, bewaakte bestanden en sleutels komen er niet in', () => {
   assert.equal(k.isSamen('2') || k.isSamen('3') || k.isSamen('4'), false);
 });
 
-test('geblokkeerd geeft de taak vrij, te groot telt niet, en stille claims vervallen', () => {
+test('geblokkeerd geeft de taak vrij, te groot telt niet, en stille claims blijven behouden', () => {
   k.zetRef('refs/claims/91', 'kilo neemt 91');
   assert.throws(() => k.meldGeblokkeerd('kilo', '91', 'Te groot voor een sessie, beter als aparte kleinere taak.'), /geen blokkade/);
   assert.ok(k.refs('refs/claims/91').size);
@@ -51,5 +51,58 @@ test('geblokkeerd geeft de taak vrij, te groot telt niet, en stille claims verva
   assert.ok(k.overslaan('kiro', ['refs/geblokkeerd/91/kilo', 'refs/geblokkeerd/91/opencode']).has('91'));
   k.zetRef('refs/claims/92', 'kiro neemt 92');
   assert.deepEqual(k.ruimOud(), []);
+  const sha = k.refs('refs/claims/92').get('refs/claims/92');
   assert.deepEqual(k.ruimOud(Date.now() + 13 * 3600e3).filter(x => x.startsWith('92')), ['92 (kiro)']);
+  assert.equal(k.refs('refs/claims/92').get('refs/claims/92'), sha, 'oude claim is niet verwijderd');
+  // Verander de ref alleen in deze lokale fixture; oude rollback mag de nieuwe eigenaar niet raken.
+  k.zetRef('refs/claims/92', 'ander neemt 92');
+  const nieuw = k.refs('refs/claims/92').get('refs/claims/92');
+  assert.throws(() => k.wisClaim('92', sha));
+  assert.equal(k.refs('refs/claims/92').get('refs/claims/92'), nieuw);
+  assert.throws(() => k.bewijsClaim('kiro', '92'), /andere AI/);
+  k.wisClaim('92', k.bewijsClaim('ander', '92'));
+  assert.equal(k.refs('refs/claims/92').size, 0);
+});
+
+// Oorspronkelijke race: A was al toegelaten, B meldt een lager taaknummer.
+// Bare repository is lokaal: geen GitHub-refs of echte worker worden geraakt.
+test('WIP na claim: volgende kandidaat uit dezelfde familie trekt alleen zichzelf in, in beide volgordes', async () => {
+  const { claimMetWipCheck } = await import('./ploeg/neem-taak.mjs');
+  for (const [a,b] of [['502','501'],['501','502']]) {
+    const sha = claimMetWipCheck(a,'fixture');
+    assert.match(sha, /^[a-f0-9]{40}$/);
+    assert.equal(claimMetWipCheck(b,'fixture-laptop'),false);
+    assert.equal(k.refs(`refs/claims/${a}`).get(`refs/claims/${a}`),sha);
+    assert.equal(k.refs(`refs/claims/${b}`).size,0);
+    // Een andere familie kan nog wel bouwen.
+    const ander = claimMetWipCheck(b,'fixtureander');
+    assert.match(ander, /^[a-f0-9]{40}$/);
+    k.wisClaim(b, ander);
+    k.wisClaim(a, sha);
+  }
+  // Zelfde taak opnieuw claimen maakt een andere identiteit, niet ABA met
+  // dezelfde commit-boodschap in dezelfde seconde.
+  const eerste = claimMetWipCheck('502','fixture');
+  k.wisClaim('502',eerste);
+  const tweede = claimMetWipCheck('502','fixture');
+  assert.notEqual(eerste,tweede);
+  assert.throws(()=>k.wisClaim('502',eerste));
+  k.wisClaim('502',tweede);
+});
+
+test('gelijktijdige kandidaten uit twee werkmappen worden nooit allebei toegelaten', async () => {
+  const broncode = new URL('./ploeg/neem-taak.mjs', import.meta.url).href;
+  const mappen = [join(map,'worker-a'),join(map,'worker-b')];
+  for (const dir of mappen) execFileSync('git',['clone','-q',bron,dir]);
+  const start = (dir, taak, naam) => new Promise((resolve,reject) => {
+    execFile(process.execPath,['--input-type=module','-e',
+      `import { claimMetWipCheck } from ${JSON.stringify(broncode)}; console.log(JSON.stringify(claimMetWipCheck(${JSON.stringify(taak)},${JSON.stringify(naam)})))`
+    ], {cwd:dir,env:{...process.env,PLOEG_URL:bron}}, (error,stdout) => error ? reject(error) : resolve(JSON.parse(stdout.trim())));
+  });
+  const result = await Promise.all([start(mappen[0],'901','gelijktijdig'),start(mappen[1],'902','gelijktijdig-laptop')]);
+  assert.ok(result.filter(Boolean).length <= 1, 'hoogstens een kandidaat krijgt een opdracht');
+  for (const [i,t] of ['901','902'].entries()) {
+    assert.equal(k.refs(`refs/claims/${t}`).get(`refs/claims/${t}`),result[i] || undefined);
+    if (result[i]) k.wisClaim(t,result[i]);
+  }
 });

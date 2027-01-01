@@ -9,9 +9,10 @@
 //   node scripts/ploeg/neem-taak.mjs <naam> geblokkeerd <taak> <reden>
 //   node scripts/ploeg/neem-taak.mjs lijst                      wie heeft wat (wijzigt niets)
 import { execFileSync, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { existsSync, writeFileSync } from 'node:fs';
-import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, zetRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud } from './kringloop.mjs';
+import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, zetRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud, claimEigenaar, bewijsClaim, wisClaim } from './kringloop.mjs';
 import { bouwerVanBranch, kiesOpenPrVoorNakijken, formatPrNakijkOpdracht, NAKIJK_VERVAL_MS } from './pr-nakijken.mjs';
 const REPO = 'BigD2920/softwarefabriek', LOLA = 'BigD2920/HeyLola';
 const LOLA_URL = `https://github.com/${LOLA}.git`;
@@ -59,11 +60,10 @@ async function alles(pad) {
 }
 function claim(taak, naam) {
   const leeg = git('hash-object', '-t', 'tree', '-w', '--stdin');
-  const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', `${naam} neemt ${taak}`);
-  try { git('push', `--force-with-lease=refs/claims/${taak}:`, SF_URL, `${c}:refs/claims/${taak}`); return true; }
+  const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', `${naam} neemt ${taak}`, '-m', randomUUID());
+  try { git('push', `--force-with-lease=refs/claims/${taak}:`, SF_URL, `${c}:refs/claims/${taak}`); return c; }
   catch (e) { if (/stale info|rejected|already exists/i.test(String(e.stderr))) return false; throw new Error(String(e.stderr).trim()); }
 }
-const wis = taak => wisRef(`refs/claims/${taak}`);
 // Eigen kopie van Hey Lola, met een hook die de gedeelde takken weigert.
 function zetLolaKlaar(naam, t) {
   const m = 'hey-lola-werk', tak = `ai/${naam}/${t}`;
@@ -161,9 +161,9 @@ export function effectieveClaimStatus(taak, huidigeEigenaar, faseInfo) {
 
 function verzamelClaims(bezet) {
   const lijst = [];
-  for (const ref of bezet.keys()) {
+  for (const [ref, sha] of bezet) {
     const t = ref.slice(12);
-    const huidigeEigenaar = eigenaar(t);
+    const huidigeEigenaar = claimEigenaar(t, sha);
     if (!huidigeEigenaar) continue;
     const s = fase(t);
     const item = effectieveClaimStatus(t, huidigeEigenaar, s);
@@ -172,24 +172,24 @@ function verzamelClaims(bezet) {
   return lijst;
 }
 
-// Atomische claim met post-claim hertelling: bij gelijktijdige race rolt de extra claim deterministisch terug.
-function claimMetWipCheck(taak, naam) {
-  if (!claim(taak, naam)) return false;
+// Elke taskclaim gebruikt create-only CAS. De tweede kandidaat die een andere
+// actieve familieclaim ziet, trekt uitsluitend zijn eigen exacte SHA terug.
+// Bij gelijktijdige kandidaten mogen beide terugtrekken (veilig, geen winnaar
+// op basis van taaknummer). Bij onzekere terugtrekking stopt de hele ronde.
+export function claimMetWipCheck(taak, naam) {
+  const sha = claim(taak, naam);
+  if (!sha) return false;
   try {
     const versBezet = refs(SF_URL, 'refs/claims/*');
-    const eigen = verzamelClaims(versBezet).filter(c => familie(c.bouwer) === familie(naam));
-    const actief = eigen.filter(c => c.fase === 'bezig' || c.fase === 'aanpassen').sort((a, b) => a.taak.localeCompare(b.taak));
-    const teVeelActief = actief.length > 1 && actief[0].taak !== String(taak);
-    const teVeelTotaal = eigen.length > 2;
-    if (teVeelActief || teVeelTotaal) {
-      wis(taak);
-      return false;
-    }
-    return true;
+    if (versBezet.get(`refs/claims/${taak}`) !== sha) throw new Error('Eigen claim gewijzigd; stop en controleer.');
+    const overige = verzamelClaims(versBezet).filter(c => c.taak !== String(taak));
+    if (controleerWipLimiet(naam, overige).toegestaan) return sha;
   } catch {
-    wis(taak);
-    return false;
+    // De lokale claim is nog niet als opdracht afgegeven: alleen deze exacte
+    // kandidaat mag worden ingetrokken. Een CAS-fout mag niet worden genegeerd.
   }
+  wisClaim(taak, sha);
+  return false;
 }
 
 async function main() {
@@ -207,13 +207,13 @@ if (actie) {
   if (actie === 'oordeel') { console.log(geefOordeel(naam, taak, rest[0], rest.slice(1).join(' '))); process.exit(0); }
   if (!refs(SF_URL, `refs/claims/${taak}`).size) { console.log('Die taak heeft geen claim.'); process.exit(1); }
   if (eigenaar(taak) !== naam) { console.log('Die taak is van een andere AI. Laat ze met rust.'); process.exit(1); }
-  if (actie === 'vrij') { wis(taak); console.log(`${taak} is weer vrij.`); }
+  if (actie === 'vrij') { wisClaim(taak, bewijsClaim(naam, taak)); console.log(`${taak} is weer vrij.`); }
   else if (actie === 'klaar' && /^\d+$/.test(taak)) { meldKlaar(naam, taak); console.log(`${taak} wacht op een andere AI die het nakijkt. Neem nu de volgende taak.`); }
   else if (actie === 'klaar') { zetRef(`refs/klaar/${taak}`, `${naam} lola`); console.log(`${taak} wordt nagekeken door de ploeg op de laptop. Neem nu de volgende taak.`); }
   else if (actie === 'geblokkeerd') { meldGeblokkeerd(naam, taak, rest.join(' ')); console.log(`${taak} is losgelaten, een andere AI krijgt ze nu. Zet je reden ook als reactie op het issue. Neem nu de volgende taak.`); }
   process.exit(0);
 }
-try { const weg = ruimOud(); if (weg.length) console.log(`Vrijgemaakt, 12 uur stil: ${weg.join(', ')}`); } catch { /* opruimen mag nooit een taak tegenhouden */ }
+try { const weg = ruimOud(); if (weg.length) console.log(`Waarschuwing, 12 uur stil (niet vrijgegeven): ${weg.join(', ')}`); } catch { /* opruimen mag nooit een taak tegenhouden */ }
 // Deelt open PR's zonder onafhankelijke review uit als NAKIJKEN, met 2-uurs claim-ref (#619).
 async function voorrangPr(naam) {
   try {
@@ -293,8 +293,12 @@ if (!wip.toegestaan) {
 }
 const isVrij = t => !bezet.has(`refs/claims/${t}`) && !over.has(String(t));
 const lola = (await lolaTaken()).filter(x => isVrij(x.t));
-for (const { t, wat } of licht ? lichtEerst(lola, x => x.t) : lola) if (claimMetWipCheck(t, naam)) {
-  try { zetLolaKlaar(naam, t); } catch (e) { wis(t); throw e; }
+for (const { t, wat } of licht ? lichtEerst(lola, x => x.t) : lola) {
+  const sha = claimMetWipCheck(t, naam);
+  if (!sha) continue;
+  // Een mislukte voorbereiding kan een onzekere remote tak achterlaten.
+  // Laat de claim daarom staan en meld de gemaakte fout.
+  try { zetLolaKlaar(naam, t); } catch { throw new Error('Hey Lola-voorbereiding mislukt; claim behouden. Controleer en geef expliciet vrij indien veilig.'); }
   console.log(`TAAK ${t} (Hey Lola): ${wat}
 Je werkmap staat klaar: hey-lola-werk, op tak ai/${naam}/${t}, al gepusht als claim.
 Lees .ploeg/BOUWPLAN.md en .ploeg/taken/${t}.md, of de rij in .ploeg/MEEDOEN.md. Geen pull request.`);
