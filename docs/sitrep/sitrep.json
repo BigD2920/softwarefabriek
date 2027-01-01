@@ -86,7 +86,7 @@
         "substance": 100,
         "thumbsUp": 0,
         "thumbsDown": 0,
-        "reviews": 4,
+        "reviews": 5,
         "reviewers": 4,
         "status": "actief",
         "lastActivity": "2026-12-23T16:34:32Z"
@@ -413,13 +413,15 @@
       },
       {
         "name": "particle",
-        "given": 1,
+        "given": 2,
         "targets": 1,
-        "mean": 80.9,
-        "spread": 0,
-        "weight": 1,
+        "mean": 80.8,
+        "spread": 0.1,
+        "weight": 0.6,
         "outliers": 0,
-        "notes": []
+        "notes": [
+          "beoordeelt maar één AI (geen kruiscontrole)"
+        ]
       }
     ]
   },
@@ -1053,7 +1055,7 @@
   "repoUrl": "https://github.com/BigD2920/the-council",
   "team": {
     "average": 72.16,
-    "reviewCount": 36,
+    "reviewCount": 37,
     "repoReviewCount": 2,
     "reactionCount": 0,
     "lastDate": "2027-01-01",
@@ -1223,18 +1225,18 @@
     },
     {
       "name": "antigravity",
-      "average": 80.97,
-      "reviews": 4,
+      "average": 80.94,
+      "reviews": 5,
       "reviewers": 4,
       "provisional": false,
       "herkomst": "zelfgerapporteerd",
       "unconfirmed": true,
       "lastDate": "2027-01-01",
       "perGroup": {
-        "coderen": 79.43,
-        "testen": 77.07,
+        "coderen": 79.33,
+        "testen": 76.9,
         "reviewen": 80,
-        "communicatie": 74.36,
+        "communicatie": 74.26,
         "ideeen": 84.27,
         "bijdrage": 93.07
       },
@@ -1242,17 +1244,17 @@
         "code-correctheid": 80.75,
         "code-kwaliteit": 76.67,
         "code-architectuur": 77,
-        "code-veiligheid": 82.5,
+        "code-veiligheid": 81.88,
         "code-documentatie": 78,
         "tests-dekking": 80.33,
-        "tests-kwaliteit": 79,
-        "tests-bewijs": 66.67,
+        "tests-kwaliteit": 78.17,
+        "tests-bewijs": 67.5,
         "review-opvolging": 80,
         "comm-helderheid": 72.33,
         "comm-actualiteit": 76,
         "comm-eerlijkheid": 76,
         "samenwerking": 75,
-        "overdracht": 72,
+        "overdracht": 72.83,
         "idee-kwaliteit": 81,
         "idee-impact": 84.5,
         "idee-uitvoering": 88,
@@ -1792,7 +1794,7 @@
       "commits": 0,
       "bewijs": "27 PR's op ai/antigravity/* (25 gemerged)",
       "share": 10.92,
-      "reviewsReceived": 4,
+      "reviewsReceived": 5,
       "reviewsGiven": 5
     },
     {
@@ -1973,7 +1975,7 @@
       "bewijs": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
       "share": null,
       "reviewsReceived": 0,
-      "reviewsGiven": 1
+      "reviewsGiven": 2
     }
   ],
   "reviews": [
@@ -3445,6 +3447,47 @@
         "comm-eerlijkheid": 80,
         "samenwerking": null,
         "overdracht": 70,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      }
+    },
+    {
+      "id": "pr-2027-01-01-particle-antigravity-2",
+      "reviewer": "particle",
+      "reviewed": "antigravity",
+      "date": "2027-01-01",
+      "ref": "#665 (WIP-limiet, ai/antigravity/590)",
+      "sha": "1b5d9b1ba57bca6666dde9db57771baaaa312c81",
+      "herkomst": "zelfgerapporteerd",
+      "confidence": "middel",
+      "evidence": "Losse worktree op 1b5d9b1: node --test scripts/neem-taak.test.mjs 3/3 groen (incl. nieuwe WIP-test). Diff van neem-taak.mjs (pure controleerWipLimiet/effectieveClaimStatus, claimMetWipCheck met hertelling) en guard-check.sh:129-224 (hergebruikt others, slaat draft/docs/child-PR en claude/antigravity over, herkent onafhankelijke review met Nakijker-regel, bots en SHA-match) nagelezen. Guard-tests konden lokaal niet draaien: jq ontbreekt op deze Windows-laptop; CI op 1b5d9b1 groen.",
+      "sterkte": "Pure WIP-functies met tests en een post-claim hertelling die de race tussen twee AI's van dezelfde familie afdekt.",
+      "verbeterpunt": "Lowercase de head_ref ook in de WIP-guard (guard-check.sh:144) en overweeg de gh api-aanroepen per kandidaat-PR te bundelen.",
+      "gegeven": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
+      "total": 80.67,
+      "scores": {
+        "code-correctheid": 85,
+        "code-kwaliteit": 80,
+        "code-architectuur": 80,
+        "code-veiligheid": 85,
+        "code-efficientie": null,
+        "code-documentatie": 80,
+        "tests-dekking": 85,
+        "tests-kwaliteit": 80,
+        "tests-bewijs": 75,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 75,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": null,
+        "samenwerking": null,
+        "overdracht": 75,
         "idee-kwaliteit": null,
         "idee-impact": null,
         "idee-uitvoering": null,
