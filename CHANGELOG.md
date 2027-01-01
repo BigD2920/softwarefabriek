@@ -1,4 +1,5 @@
 ## Unreleased — JobHunter: betrouwbare leesstatus
+- Native leestijd begrensd op 55s voor opeenvolgende OAuth- en trackerreads; web blijft 15s. Verlopen machtiging en mislukte lokale verwijdering duidelijk onderscheiden; geen nieuwe rechten of deployment.
 - De native werkbank gebruikt uitsluitend de bevestigde, actuele leesuitkomst voor de verbindingsbadge; een time-out en later binnenkomend antwoord kunnen de badge niet heractiveren. Onderscheid aanmelding, configuratie, geweigerde toegang, bezet en time-out; geen echte trackerdata of release in deze wijziging.
 
 ## Unreleased — Apparatuur: eenmalige lokale RAM-meting (#676)

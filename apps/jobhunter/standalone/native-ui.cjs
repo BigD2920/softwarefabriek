@@ -46,6 +46,7 @@ function nativeUI(win,doc,flow=reviewFlow()){
       CONFIG:['Niet gekoppeld · trackerconfiguratie ontbreekt','Niet gekoppeld'],
       BUSY:['Google-koppeling nog bezig · probeer opnieuw','Even geduld'],
       TIMEOUT:['Tracker antwoordde niet op tijd · ververs opnieuw','Time-out'],
+      LOCAL_CREDENTIAL_ERASE_FAILED:['Opgeslagen machtiging kon niet veilig worden gewist · open Instellingen','Machtiging wissen'],
       LEZEN:['Tracker niet bereikbaar · geen echte gegevens','Leesfout'],
     };
     const msg=messages[stand?.code]||messages.LEZEN;setStatus(msg[0],msg[1]);
@@ -58,7 +59,7 @@ function nativeUI(win,doc,flow=reviewFlow()){
     try{
       const data=await invoke('lees_vacatures');
       if(data?.ok===true&&data.alleen_lezen===true&&Array.isArray(data.items)&&typeof data.noodstop==='boolean'&&[5,10,100].includes(data.score_max)&&geldigeLeestijd(data.gelezen_op))return data;
-      if(data?.ok===false&&['AUTH_REQUIRED','GEEN_TOEGANG','CONFIG','BUSY','TIMEOUT'].includes(data.code))return {ok:false,code:data.code};
+      if(data?.ok===false&&['AUTH_REQUIRED','GEEN_TOEGANG','CONFIG','BUSY','TIMEOUT','LOCAL_CREDENTIAL_ERASE_FAILED'].includes(data.code))return {ok:false,code:data.code};
     }catch{}
     return {ok:false,code:'LEZEN'};
   }

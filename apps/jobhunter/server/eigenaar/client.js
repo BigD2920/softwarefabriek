@@ -70,6 +70,8 @@
     const wis = opties.wisInterval || clearInterval;
     const zetTimer = opties.zetTimeout || setTimeout;
     const wisTimer = opties.wisTimeout || clearTimeout;
+    // Native refresh may include three sequential bounded requests; web stays 15s.
+    const leesTimeoutMs = Number.isInteger(opties.leesTimeoutMs) && opties.leesTimeoutMs >= 15000 && opties.leesTimeoutMs <= 60000 ? opties.leesTimeoutMs : 15000;
     let klok = null;
     let lopend = null;
     // No browser storage: while unauthenticated or offline, show no stale data.
@@ -86,6 +88,7 @@
         CONFIG: 'De trackerconfiguratie is niet compleet.',
         AUTH_REQUIRED: 'Meld je aan met Google in Instellingen.',
         BUSY: 'De Google-koppeling is nog bezig. Probeer straks opnieuw.',
+        LOCAL_CREDENTIAL_ERASE_FAILED: 'Opgeslagen machtiging kon niet veilig worden gewist. Open Instellingen.',
         TIMEOUT: 'De tracker antwoordde niet op tijd. Ververs om opnieuw te proberen.',
         LEZEN: 'De echte tracker kon niet worden geladen. Geen voorbeeldgegevens getoond.',
       })[code] || 'De echte tracker kon niet worden geladen.';
@@ -100,9 +103,9 @@
         try {
           const r = await Promise.race([
             Promise.resolve().then(rpc),
-            new Promise((_, reject) => { timer = zetTimer(() => reject(timeout), 15000); }),
+            new Promise((_, reject) => { timer = zetTimer(() => reject(timeout), leesTimeoutMs); }),
           ]);
-          if (!r || r.ok !== true || !Array.isArray(r.items)) return fout(r && ['GEEN_TOEGANG', 'CONFIG', 'AUTH_REQUIRED', 'BUSY', 'TIMEOUT'].includes(r.code) ? r.code : 'LEZEN');
+          if (!r || r.ok !== true || !Array.isArray(r.items)) return fout(r && ['GEEN_TOEGANG', 'CONFIG', 'AUTH_REQUIRED', 'BUSY', 'TIMEOUT', 'LOCAL_CREDENTIAL_ERASE_FAILED'].includes(r.code) ? r.code : 'LEZEN');
           return meld({
             ok: true, toestand: 'gelijk', code: null, uitleg: '',
             items: kopie(r.items), noodstop: r.noodstop === true,

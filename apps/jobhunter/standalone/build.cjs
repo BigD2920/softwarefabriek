@@ -45,7 +45,7 @@ function maakNative(bronnen,extraCss){
   // Scope this substitution to native bundle, leaving live owner web UI alone.
   js=once(js,/\['filters','k-filter-box',true\],/g,'');
   js=once(js,/window\.JHKaartenBron = window\.JHEigenaarBron\.maakBron\(window\.JHEigenaarBron\.googleRpc\(window\.google\)\);/g,
-    native.script+'\nwindow.JHKaartenBron = window.JHEigenaarBron.maakBron(window.JHNativeUI.lees);\nwindow.JHKaartenBron.opVerandering(window.JHNativeUI.leesStand);');
+    native.script+'\nwindow.JHKaartenBron = window.JHEigenaarBron.maakBron(window.JHNativeUI.lees,{leesTimeoutMs:55000});\nwindow.JHKaartenBron.opVerandering(window.JHNativeUI.leesStand);');
   js=once(js,/acties\.className = 'k-card-actie';acties\.append\(mailKnop,compareKnop\);/g,
     "acties.className = 'k-card-actie';acties.append(mailKnop,compareKnop,window.JHNativeUI.favoriteButton(item,window.JHEigenaarBron.actieveItems(alleItems),card),window.JHNativeUI.rejectPanel(item,window.JHEigenaarBron.actieveItems(alleItems),card));");
   js=once(js,/function tekenAlles\(\) \{/g,'function tekenAlles() { window.JHNativeUI.herstelFavorieten(window.JHEigenaarBron.actieveItems(alleItems));');

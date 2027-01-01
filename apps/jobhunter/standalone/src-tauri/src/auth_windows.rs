@@ -4,7 +4,8 @@
 use crate::auth::{Grant,NativeConfig,Remembered,REQUESTED_SCOPES};
 use oauth2::{AuthType,AuthUrl,AuthorizationCode,ClientId,ClientSecret,CsrfToken,
     PkceCodeChallenge,RedirectUrl,RefreshToken,Scope,TokenResponse,TokenUrl};
-use oauth2::basic::{BasicClient,BasicTokenType};
+use oauth2::basic::{BasicClient,BasicTokenType,BasicErrorResponseType,BasicRequestTokenError};
+use oauth2::RequestTokenError;
 use std::{io::{Read,Write},net::TcpListener,thread,time::{Duration,Instant}};
 use zeroize::Zeroize;
 
@@ -102,6 +103,13 @@ pub async fn authorize(cfg:&NativeConfig,remember:bool)->Result<Grant,&'static s
         expires:token.expires_in().map(|d|d.as_secs()),
         scopes:token.scopes().map(|ss|ss.iter().map(|s|s.as_str().to_owned()).collect()).unwrap_or_default()})
 }
+// Map only the typed OAuth error, never include Google's raw description/body.
+fn refresh_error<E:std::error::Error+'static>(err:BasicRequestTokenError<E>)->&'static str{
+    match err{
+        RequestTokenError::ServerResponse(e) if e.error()==&BasicErrorResponseType::InvalidGrant => "AUTH_REQUIRED",
+        _=>"AUTH",
+    }
+}
 pub async fn refresh(cfg:&NativeConfig,saved:&Remembered)->Result<Grant,&'static str>{
     if !saved.matches(cfg){return Err("CONFIG");}
     let client=BasicClient::new(ClientId::new(cfg.desktop_client_id.clone().ok_or("CONFIG")?))
@@ -111,7 +119,7 @@ pub async fn refresh(cfg:&NativeConfig,saved:&Remembered)->Result<Grant,&'static
     let key=RefreshToken::new(saved.refresh.clone());
     let mut request=client.exchange_refresh_token(&key);
     for scope in REQUESTED_SCOPES{request=request.add_scope(Scope::new(scope.to_owned()));}
-    let token=request.request_async(&http()?).await.map_err(|_|"AUTH")?;
+    let token=request.request_async(&http()?).await.map_err(refresh_error)?;
     if token.token_type()!=&BasicTokenType::Bearer{return Err("AUTH");}
     Ok(Grant{access:token.access_token().secret().to_owned(),refresh:token.refresh_token().map(|r|r.secret().to_owned()),
         expires:token.expires_in().map(|d|d.as_secs()),
@@ -134,6 +142,13 @@ pub fn forget()->bool{
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]fn expired_or_revoked_refresh_requires_new_consent_without_raw_error(){
+        use oauth2::basic::BasicErrorResponse;
+        let invalid:BasicRequestTokenError<std::io::Error>=RequestTokenError::ServerResponse(BasicErrorResponse::new(BasicErrorResponseType::InvalidGrant,Some("PRIVATE_SENTINEL".into()),None));
+        assert_eq!(refresh_error(invalid),"AUTH_REQUIRED");
+        let other:BasicRequestTokenError<std::io::Error>=RequestTokenError::ServerResponse(BasicErrorResponse::new(BasicErrorResponseType::InvalidClient,None,None));
+        assert_eq!(refresh_error(other),"AUTH");
+    }
     #[test]fn callback_exact_path_state_and_single_code(){
         assert!(matches!(callback("GET /oauth2/callback?code=FAKE&state=STATE HTTP/1.1\r\n","STATE"),Callback::Code(c) if c=="FAKE"));
         assert!(matches!(callback("GET /oauth2/callback?error=access_denied&state=STATE HTTP/1.1","STATE"),Callback::Cancelled));

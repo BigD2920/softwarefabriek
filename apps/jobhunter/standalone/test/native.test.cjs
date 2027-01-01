@@ -13,7 +13,7 @@ test('native bundle uses exact owner source and only local static resources',()=
   assert.match(a.html,/<script src="app.js"><\/script>/);
   assert.match(a.html,/<link rel="stylesheet" href="style.css">/);
   assert.doesNotMatch(a.html,/<script>(?:[\s\S]*)<\/script>|\b(?:src|href)="https?:/);
-  assert.match(a.js,/maakBron\(window\.JHNativeUI\.lees\)/);
+  assert.match(a.js,/maakBron\(window\.JHNativeUI\.lees,\{leesTimeoutMs:55000\}\)/);
   assert.doesNotMatch(a.js,/maakBron\(window\.JHEigenaarBron\.googleRpc/);
   assert.match(a.html,/Niet gekoppeld/);
   assert.match(a.html,/Open demo/);assert.match(a.html,/Google aanmelden/);assert.doesNotMatch(a.html,/jn-filter-open|jh-nav-filters/);assert.match(a.html,/jn-advanced-filters/);assert.match(a.html,/jn-mail-envelope/);
@@ -118,12 +118,27 @@ test('committed read status stays failed after a late success, and recovers afte
 });
 
 test('native differentiates authorization, config, busy and malformed read responses without exposing raw errors',async()=>{
-  for(const [code,label] of [['AUTH_REQUIRED','Aanmelden nodig'],['GEEN_TOEGANG','Geen toegang'],['CONFIG','Niet gekoppeld'],['BUSY','Even geduld'],['TIMEOUT','Time-out'],['LEZEN','Leesfout']]){
+  for(const [code,label] of [['AUTH_REQUIRED','Aanmelden nodig'],['GEEN_TOEGANG','Geen toegang'],['CONFIG','Niet gekoppeld'],['BUSY','Even geduld'],['TIMEOUT','Time-out'],['LOCAL_CREDENTIAL_ERASE_FAILED','Machtiging wissen'],['LEZEN','Leesfout']]){
     const h=mock('',async()=>({ok:false,code,private:'DO NOT DISPLAY'}));const ui=nativeUI(h.win,h.doc),b=maakBron(ui.lees);b.opVerandering(ui.leesStand);
     const read=await b.lees();assert.equal(read.code,code);assert.deepEqual(read.items,[]);assert.equal(h.m.get('jn-mode-badge').textContent,label);assert.equal(h.attrs['data-jn-connected'],'false');assert.doesNotMatch(h.m.get('jn-native-state').textContent,/DO NOT DISPLAY/);
   }
   for(const stamp of [null,'bogus','2027-02-30T00:00:00.000Z']){
     const h=mock('',async()=>({ok:true,alleen_lezen:true,noodstop:false,score_max:5,gelezen_op:stamp,items:[{id:'private-placeholder'}]}));const ui=nativeUI(h.win,h.doc),b=maakBron(ui.lees);b.opVerandering(ui.leesStand);
     assert.equal((await b.lees()).ok,false);assert.equal(h.attrs['data-jn-connected'],'false');assert.deepEqual(b.stand().items,[]);
+  }
+});
+
+test('native read budget accommodates a refresh chain, web and invalid overrides stay 15 seconds',async()=>{
+  for(const [options,expected] of [[{},15000],[{leesTimeoutMs:55000},55000],[{leesTimeoutMs:Infinity},15000],[{leesTimeoutMs:60001},15000],[{leesTimeoutMs:0},15000]]){
+    let elapsed,timer,settle,cleared=false;
+    const valid={ok:true,alleen_lezen:true,noodstop:false,score_max:5,gelezen_op:'2027-01-01T10:00:00.000Z',items:[{id:'synthetic'}]};
+    const h=mock('',async()=>new Promise(r=>settle=r));
+    const ui=nativeUI(h.win,h.doc),b=maakBron(ui.lees,{...options,zetTimeout:(fn,ms)=>{timer=fn;elapsed=ms;return 1;},wisTimeout:()=>{cleared=true;}});
+    b.opVerandering(ui.leesStand);const read=b.lees();await Promise.resolve();
+    assert.equal(elapsed,expected);
+    // A native read taking 50s may still succeed; an actual timeout is covered by the late-reply test.
+    if(expected===55000){settle(valid);assert.equal((await read).ok,true);assert.equal(h.attrs['data-jn-connected'],'true');}
+    else {timer();assert.equal((await read).code,'TIMEOUT');settle(valid);}
+    assert.ok(cleared);
   }
 });
