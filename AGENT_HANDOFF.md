@@ -1,5 +1,10 @@
 # Latest handoff — continuity protocol work — 2026-12-15
 
+## Continuation checkpoint — 2027-01-01 (Particle, T8 testdekking-check)
+
+- Nieuw `scripts/testdekking.mjs` + `scripts/testdekking.test.mjs` (taak T8): een testbestand in `scripts/` dat geen enkele workflow noemt laat de check rood zien. `.github/workflows/scripts-tests.yml` draait beide mee. Branch `ai/particle/testdekking-check`, basis `main` a801e31.
+- Lokaal: `node scripts/testdekking.mjs` → "Testdekking in orde: alle 20 testbestanden in scripts/ staan in een workflow" (exit 0); `node --test scripts/testdekking.test.mjs` → 2/2 groen.
+
 ## Continuation checkpoint — 2027-01-01 (Particle)
 
 - Issue #615 (prioriteit-1): `scripts/ploeg/porren.cjs`. `zetRegels()` zet bij elke Porstok-ronde de nieuwste `scripts/ploeg/REGELS.md` in de werkruimtemap van het project (`projects.path` van `softwarefabriek`), want daar leest `resume-agent` hem. `stuurBericht()` herstart de AI nu ook bij `CHAT_CONTROLLER_NOT_READY`, niet alleen bij `AGENT_EXITED`, en probeert het bericht daarna opnieuw.
