@@ -1,3 +1,6 @@
+## Unreleased - Testdekking-check dekt nu ook launcher/ en apps/ (T8)
+- `scripts/testdekking.mjs` scant nu `scripts/`, `launcher/` en `apps/` en telt ook de `scripts.test` van elke `package.json` (met de map ervoor) als dekking. Een bewust ongedekte browser-test staat met reden in `NIET_IN_CI`.
+
 ## Unreleased - Testdekking-check voor de scripts
 - Nieuw `scripts/testdekking.mjs`: faalt als een testbestand in `scripts/` in geen enkele workflow staat, zodat een nieuwe test niet stil buiten CI blijft. `scripts-tests.yml` draait de check en de bijbehorende test `scripts/testdekking.test.mjs`.
 

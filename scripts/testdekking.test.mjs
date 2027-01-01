@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { genoemdeTests, ontbrekendeTests, testBestanden, workflowBronnen } from "./testdekking.mjs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { NIET_IN_CI, genoemdeTests, ontbrekendeTests, pakketPatronen, testBestanden, workflowBronnen } from "./testdekking.mjs";
 
 test("alleen een echte node --test-regel telt, niet een losse vermelding", () => {
   const bron = [
@@ -40,6 +43,20 @@ test("een expliciete uitzondering telt", () => {
   assert.deepEqual(ontbrekendeTests(["scripts/b.test.mjs"], ["node --test scripts/a.test.mjs"], ["scripts/b.test.mjs"]), []);
 });
 
-test("de huidige repo heeft geen testbestand in scripts/ zonder workflow", () => {
-  assert.deepEqual(ontbrekendeTests(testBestanden(), workflowBronnen()), []);
+test("niet elk testbestand in apps/ en launcher/ hoeft in een workflow: een package.json-testscript telt ook", () => {
+  const basis = mkdtempSync(join(tmpdir(), "testdekking-"));
+  try {
+    mkdirSync(join(basis, "apps", "demo"), { recursive: true });
+    writeFileSync(join(basis, "apps", "demo", "package.json"), JSON.stringify({ scripts: { test: "node --test test/*.test.js" } }));
+    const patronen = pakketPatronen(basis);
+    assert.deepEqual(patronen, ["apps/demo/test/*.test.js"]);
+    assert.deepEqual(
+      ontbrekendeTests(["apps/demo/test/a.test.js", "apps/ander/test/b.test.js"], [], NIET_IN_CI, patronen),
+      ["apps/ander/test/b.test.js"],
+    );
+  } finally { rmSync(basis, { recursive: true, force: true }); }
+});
+
+test("de huidige repo heeft geen ongedekt testbestand in scripts/, launcher/ of apps/", () => {
+  assert.deepEqual(ontbrekendeTests(testBestanden(), workflowBronnen(), NIET_IN_CI, pakketPatronen()), []);
 });

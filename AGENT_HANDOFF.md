@@ -1,5 +1,9 @@
 # Latest handoff — continuity protocol work — 2026-12-15
 
+## Continuation checkpoint — 2027-01-01 (Particle, T8 verbreed)
+
+- `scripts/testdekking.mjs` dekt nu `scripts/`, `launcher/` en `apps/` (59 testbestanden) en telt de `package.json`-`scripts.test` per app/launcher-map mee; `NIET_IN_CI` noemt `apps/jobhunter/kaarten/tests/browser.test.mjs` met reden (echte browser). Branch `ai/particle/testdekking-breed`. Lokaal: `node scripts/testdekking.mjs` exit 0; `node --test scripts/testdekking.test.mjs` 6/6 groen.
+
 ## Continuation checkpoint — 2027-01-01 (Particle, T8 testdekking-check)
 
 - Nieuw `scripts/testdekking.mjs` + `scripts/testdekking.test.mjs` (taak T8): een testbestand in `scripts/` dat geen enkele workflow noemt laat de check rood zien. `.github/workflows/scripts-tests.yml` draait beide mee. Branch `ai/particle/testdekking-check`, basis `main` a801e31.
