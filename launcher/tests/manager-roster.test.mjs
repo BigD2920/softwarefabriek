@@ -57,3 +57,19 @@ test("bound policy bytes/revisions, unique seat assignment and proof, forged pol
   const raw=JSON.stringify(policy()).replace('{"revision":7','{"revision":7,"revision":7');
   assert.equal(planManagerRoster(r,raw,{coordinatorId:"coordinator-x",expectedRegisterRevision:0,expectedPolicyRevision:7,authenticatedPolicyRaw:raw,authorized:true},now),null);
 });
+test("an eligible nominal manager returns from the opposite seat without disappearing",()=>{
+  const f=fixture();f.managerSeats[1].workerId="nominal-a";unavailable(f,"nominal-b");
+  const v=plan(build(f));assert.deepEqual(v.seats.map(s=>s.proposedWorkerId),["nominal-a","interim-b"]);
+  assert.deepEqual(v.seats.map(s=>s.assignedWorkerId),["interim-a","nominal-a"]);assert.equal(v.effect,"none");
+  assert.equal(v.seats[0].reason,"preferred-eligible");assert.equal(v.seats[1].reason,"interim-candidate");
+});
+test("crossed eligible nominal incumbents are proposed back in their preferred seats",()=>{
+  const f=fixture();f.managerSeats[0].workerId="nominal-b";f.managerSeats[1].workerId="nominal-a";
+  const v=plan(build(f));assert.deepEqual(v.seats.map(s=>s.proposedWorkerId),["nominal-a","nominal-b"]);
+  assert(v.seats.every(s=>s.reason==="preferred-eligible"));
+});
+test("an unavailable crossed nominal incumbent is not moved, and no pool is reserved twice",()=>{
+  const f=fixture();f.managerSeats[0].workerId="nominal-b";f.managerSeats[1].workerId="nominal-a";
+  unavailable(f,"nominal-a");worker(f,"interim-a").poolId="pool-nominal-b";
+  const v=plan(build(f));assert.deepEqual(v.seats.map(s=>s.proposedWorkerId),["interim-b","nominal-b"]);
+});

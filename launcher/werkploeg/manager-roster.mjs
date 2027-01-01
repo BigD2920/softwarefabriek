@@ -34,10 +34,11 @@ export function planManagerRoster(register,policyRaw,context,now){
     if(!canUse(w))return false;
     selected[i]={workerId:w.workerId,reason};used.add(w.workerId);pools.add(w.poolId);families.add(w.family);return true;
   };
-  // First valid owner-preferred seats, then explicit current incumbents; never steal another
-  // seat or reserve the same worker or pool twice. Rank only eligible unassigned peers.
-  for(let i=0;i<2;i++)if(preferred[i]!==assigned[1-i])choose(i,by(preferred[i]),"preferred-eligible");
-  for(let i=0;i<2;i++)if(!selected[i]&&assigned[i]!==preferred[1-i])choose(i,by(assigned[i]),"assigned-eligible");
+  // First propose valid owner-preferred seats, including a return from the opposite seat.
+  // This is a joint CAS proposal, never a current assignment or a unilateral transfer.
+  // Then retain eligible incumbents not already selected; choose enforces worker/pool uniqueness.
+  for(let i=0;i<2;i++)choose(i,by(preferred[i]),"preferred-eligible");
+  for(let i=0;i<2;i++)if(!selected[i])choose(i,by(assigned[i]),"assigned-eligible");
   for(let i=0;i<2;i++)if(!selected[i]){
     const candidates=p.scores.filter(s=>s.independentReviews>=2&&fresh(s.observedAt,now,GRENS.skill)&&!preferred.includes(s.workerId)&&!assigned.includes(s.workerId)&&canUse(by(s.workerId)));
     if(!candidates.length)continue;
