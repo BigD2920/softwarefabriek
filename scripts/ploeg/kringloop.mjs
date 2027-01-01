@@ -25,12 +25,37 @@ export function leesRef(ref) { git('fetch', '-q', URL_SF, ref); return git('log'
 export const wisRef = ref => git('push', '-q', URL_SF, `:${ref}`);
 export const eigenaar = taak => leesRef(`refs/claims/${taak}`).split(' neemt ')[0];
 
+// Exacte claim-identiteit: lees alleen de refversie uit de snapshot. Bij
+// verandering/verdwijnen stoppen we; een oude observatie is geen eigendomsbewijs.
+export function claimEigenaar(taak, sha) {
+  if (!TAAK.test(String(taak)) || !/^[a-f0-9]{40}$/.test(sha)) throw new Error('Ongeldige claimobservatie.');
+  git('fetch', '-q', URL_SF, `refs/claims/${taak}`);
+  if (git('rev-parse', 'FETCH_HEAD') !== sha) throw new Error('Claim gewijzigd; controleer opnieuw.');
+  const regel = git('log', '-1', '--format=%B', sha).split('\n')[0];
+  const naam = regel.split(' neemt ')[0];
+  if (!NAAM.test(naam) || regel !== `${naam} neemt ${taak}`) throw new Error('Onbekende claim-eigenaar.');
+  return naam;
+}
+export function bewijsClaim(naam, taak) {
+  const sha = refs(`refs/claims/${taak}`).get(`refs/claims/${taak}`);
+  if (!sha || claimEigenaar(taak, sha) !== naam) throw new Error('De claim ontbreekt of is van een andere AI.');
+  return sha;
+}
+// Alleen de exact waargenomen (of zelf zojuist aangemaakte) claim intrekken.
+// Een concurrerende eigenaar wordt nooit stil verwijderd; onzekere uitkomst is een fout.
+export function wisClaim(taak, sha) {
+  if (!TAAK.test(String(taak)) || !/^[a-f0-9]{40}$/.test(sha)) throw new Error('Ongeldige claimobservatie.');
+  const ref = `refs/claims/${taak}`;
+  git('push', '-q', `--force-with-lease=${ref}:${sha}`, URL_SF, `:${ref}`);
+}
+
 // Een AI die echt vastzit, laat de taak los zodat een ander ze kan nemen. "Te groot" is geen blokkade.
 export function meldGeblokkeerd(naam, taak, reden) {
   if (reden.trim().length < 40) throw new Error('Schrijf precies wat je tegenhoudt en wat je probeerde (minstens 40 tekens).');
   if (/te (groot|veel werk)|too (big|large)|duidelijke (spec|grens)|(aparte|kleinere) taak/i.test(reden)) throw new Error('Te groot of onduidelijk is geen blokkade. Doe de taak in stappen op je eigen tak: eerst het kleinste stuk dat werkt, met een test, commit en push, dan het volgende. Kies zelf de eenvoudigste uitleg van wat onduidelijk is en schrijf die keuze in je commit.');
+  const sha = bewijsClaim(naam, taak);
   zetRef(`refs/geblokkeerd/${taak}/${naam}`, reden.trim());
-  wisRef(`refs/claims/${taak}`);
+  wisClaim(taak, sha);
 }
 // Taken die deze AI niet meer krijgt: zelf losgelaten, of al door twee verschillende AI's losgelaten (dan is de manager aan zet).
 export function overslaan(naam, namen = [...refs('refs/geblokkeerd/*').keys()]) {
@@ -38,26 +63,54 @@ export function overslaan(naam, namen = [...refs('refs/geblokkeerd/*').keys()]) 
   for (const r of namen) { const [, , t, wie] = r.split('/'); per.set(t, new Set([...(per.get(t) ?? []), familie(wie)])); }
   return new Set([...per].filter(([, w]) => w.has(familie(naam)) || w.size > 1).map(([t]) => t));
 }
-// Een claim waar 12 uur niets mee gebeurde, houdt de rest niet langer tegen. De tak van de vorige AI blijft bestaan.
+// Stilte is alleen een waarschuwing, geen toestemming om werk vrij te geven.
+// Legacy naam behouden; deze functie meldt alleen waargenomen oude claims.
 export function ruimOud(nu = Date.now(), uren = 12) {
-  const weg = [], klaar = refs('refs/klaar/*');
-  for (const r of refs('refs/claims/*').keys()) {
-    const t = r.slice(12); if (!/^\d+$/.test(t) || klaar.has(`refs/klaar/${t}`)) continue;
-    const wie = eigenaar(t), tijden = [Number(git('log', '-1', '--format=%ct', 'FETCH_HEAD'))], tak = `refs/heads/ai/${wie}/${t}`;
+  const weg = [];
+  for (const [r, sha] of refs('refs/claims/*')) {
+    const t = r.slice(12); if (!/^\d+$/.test(t) || actueleKlaarmelding(t, sha)) continue;
+    const wie = claimEigenaar(t, sha), tijden = [Number(git('log', '-1', '--format=%ct', sha))], tak = `refs/heads/ai/${wie}/${t}`;
     if (refs(tak).size) { leesRef(tak); tijden.push(Number(git('log', '-1', '--format=%ct', 'FETCH_HEAD'))); }
-    if (nu / 1000 - Math.max(...tijden) > uren * 3600) { wisRef(r); weg.push(`${t} (${wie})`); }
+    if (nu / 1000 - Math.max(...tijden) > uren * 3600) weg.push(`${t} (${wie})`);
   }
   return weg;
 }
 
-// De bouwer zegt dat zijn tak af is. Geeft de vingerafdruk (sha) terug die nagekeken moet worden.
+// De bouwer bindt een klaarmelding aan de exacte claimgeneratie en commit.
+// Legacy klaarrefs (twee velden) blijven bewaard, maar tellen niet als bewezen
+// voltooiing voor WIP; de huidige eigenaar kan veilig opnieuw klaar melden.
 export function meldKlaar(naam, taak) {
-  const tak = `refs/heads/ai/${naam}/${taak}`, sha = refs(tak).get(tak);
+  const claimSha = bewijsClaim(naam, taak);
+  const tak = `refs/heads/ai/${naam}/${taak}`, sha = /^\d+$/.test(taak) ? refs(tak).get(tak) : 'lola';
   if (!sha) throw new Error(`Je tak ai/${naam}/${taak} staat niet op GitHub. Push eerst je werk.`);
-  zetRef(`refs/klaar/${taak}`, `${naam} ${sha}`);
+  const ref = `refs/klaar/${taak}`, oud = refs(ref).get(ref) || '';
+  if (claimEigenaar(taak, claimSha) !== naam) throw new Error('Claim gewijzigd; meld niet klaar.');
+  const leeg = git('hash-object', '-t', 'tree', '-w', '--stdin');
+  const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', `${naam} ${sha} ${claimSha}`);
+  git('push', '-q', `--force-with-lease=${ref}:${oud}`, URL_SF, `${c}:${ref}`);
   return sha;
 }
-export function leesKlaar(taak) { const [bouwer, sha] = leesRef(`refs/klaar/${taak}`).split(/\s+/); return { bouwer, sha }; }
+function actueleKlaarmelding(taak, claimSha) {
+  if (!claimSha) return null;
+  const eigenaar = claimEigenaar(taak, claimSha);
+  const ref = `refs/klaar/${taak}`, readySha = refs(ref).get(ref);
+  if (!readySha) return null;
+  git('fetch', '-q', URL_SF, ref);
+  if (git('rev-parse', 'FETCH_HEAD') !== readySha) throw new Error('Klaarmelding gewijzigd; controleer opnieuw.');
+  const velden = git('log', '-1', '--format=%B', readySha).split(/\s+/);
+  const [bouwer, sha, gebondenClaim] = velden;
+  if (velden.length !== 3 || bouwer !== eigenaar || gebondenClaim !== claimSha) return null;
+  if (/^\d+$/.test(taak) ? !/^[a-f0-9]{40}$/.test(sha) : sha !== 'lola') return null;
+  // De claim mag tijdens het lezen niet vervangen zijn.
+  if (claimEigenaar(taak, claimSha) !== eigenaar) throw new Error('Claim gewijzigd; controleer opnieuw.');
+  return { bouwer, sha, claimSha };
+}
+export function leesKlaar(taak) {
+  const claimSha = refs(`refs/claims/${taak}`).get(`refs/claims/${taak}`);
+  const klaar = actueleKlaarmelding(taak, claimSha);
+  if (!klaar) throw new Error('Geen actuele klaarmelding voor deze claim; huidige eigenaar moet opnieuw klaar melden.');
+  return klaar;
+}
 
 // Oordelen over precies deze versie. Een nieuwe push vraagt dus altijd een nieuw oordeel.
 export function oordelen(taak, sha) {
@@ -76,10 +129,20 @@ export function isSamen(taak) {
   git('fetch', '-q', URL_SF, `refs/heads/${WERKTAK}`);
   return git('log', '--format=%s', 'FETCH_HEAD').split('\n').includes(`samenvoegen: ${taak}`);
 }
-export function fase(taak) {
-  if (isSamen(taak)) return { fase: 'samengevoegd' };
-  if (!refs(`refs/klaar/${taak}`).size) return { fase: 'bezig' };
-  const { bouwer, sha } = leesKlaar(taak), lijst = oordelen(taak, sha);
+export function fase(taak, claimSha = refs(`refs/claims/${taak}`).get(`refs/claims/${taak}`)) {
+  const klaar = actueleKlaarmelding(taak, claimSha);
+  if (!klaar) return { fase: 'bezig' };
+  const { bouwer, sha } = klaar;
+  // Hey Lola heeft een eigen reviewroute: dit bewijs telt alleen als klaar voor
+  // de WIP-limiet, nooit als een commit voor de generieke mergeprocedure.
+  if (sha === 'lola') return { fase: 'nakijken', bouwer, sha, lijst: [] };
+  if (isSamen(taak)) {
+    try {
+      git('merge-base', '--is-ancestor', sha, 'FETCH_HEAD');
+      return { fase: 'samengevoegd' };
+    } catch { /* oud samenvoegrecord bewijst deze commit niet */ }
+  }
+  const lijst = oordelen(taak, sha);
   return { fase: mening(bouwer, lijst), bouwer, sha, lijst };
 }
 
@@ -125,6 +188,7 @@ export function samenvoegen(taak) {
 }
 export function geefOordeel(naam, taak, woord, reden) {
   const { bouwer, sha } = leesKlaar(taak);
+  if (sha === 'lola') throw new Error('Hey Lola heeft een eigen nakijkroute.');
   if (familie(naam) === familie(bouwer)) throw new Error('Je eigen werk mag je niet nakijken. Laat het aan een andere AI.');
   if (!['GOED', 'AANPASSEN'].includes(woord)) throw new Error('Het oordeel is precies GOED of AANPASSEN.');
   if ((reden || '').trim().length < 40) throw new Error('Geef bewijs: wat keek je na, in welk bestand, en wat vond je? (minstens 40 tekens)');
