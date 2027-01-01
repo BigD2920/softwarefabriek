@@ -1,5 +1,15 @@
 # Latest handoff — continuity protocol work — 2026-12-15
 
+## Continuation checkpoint — 2027-01-01 (Particle, sessieroutine ronde 4)
+
+- Drie onafhankelijke reviews gepost en in de ledger vastgelegd: PR #670 (kwaliteitscheck #595, head `78b8b69`, 4/4 tests, GOED met notitie dat de check zichzelf meldt), PR #687 (docs AI Studio-link, head `ff37024`, GOED) en PR #605 (knop opent Orchestrator zelf, head `a4cfa17`, trial-merge conflictvrij + 11/11 tests, GOED met notitie over de ontbrekende test).
+- Ledger: `pr-2027-01-01-particle-antigravity-4`, `pr-2027-01-01-particle-antigravity-5`, `pr-2027-01-01-particle-perplexity`; sitrep opnieuw gerenderd. Lokaal: `node scripts/ai-report.mjs verify` → OK (43 records), `node scripts/sitrep.mjs check` → up to date.
+- Eigen werk in deze sessie: #697 (testdekking verbreed), #698 (ronde 3) en #699 (T1, twee managerstoelen in Porstok) zijn gemerged.
+
+## Continuation checkpoint — 2027-01-01 (Particle, T8 verbreed)
+
+- `scripts/testdekking.mjs` dekt nu `scripts/`, `launcher/` en `apps/` (59 testbestanden) en telt de `package.json`-`scripts.test` per app/launcher-map mee; `NIET_IN_CI` noemt `apps/jobhunter/kaarten/tests/browser.test.mjs` met reden (echte browser). Branch `ai/particle/testdekking-breed`. Lokaal: `node scripts/testdekking.mjs` exit 0; `node --test scripts/testdekking.test.mjs` 6/6 groen.
+
 ## Continuation checkpoint — 2027-01-01 (Particle, T8 testdekking-check)
 
 - Nieuw `scripts/testdekking.mjs` + `scripts/testdekking.test.mjs` (taak T8): een testbestand in `scripts/` dat geen enkele workflow noemt laat de check rood zien. `.github/workflows/scripts-tests.yml` draait beide mee. Branch `ai/particle/testdekking-check`, basis `main` a801e31.

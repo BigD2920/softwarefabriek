@@ -1,7 +1,16 @@
 ## Unreleased - Rem op vol geheugen (#586)
-- Nieuw `scripts/ploeg/geheugen.cjs`: leest vrij RAM (`FreePhysicalMemory`) en vrij uitdeelbaar geheugen (`FreeVirtualMemory`) van `Win32_OperatingSystem`, met twee grenzen per soort (stoppen en hoger hervatten, bewaard tussen losse runs via `geheugen-stand.json`) instelbaar in `ao/porren.json` en veilig dicht bij een leesfout. Scheidt de read-only geheugenrem van `maakPlaats()` (`toegestaan: false` als standaard, met hercheck-wachtlus per gestopte sessie) en voegt fail-closed `magLokaalSlapen()` toe.
+- Nieuw `scripts/ploeg/geheugen.cjs`: leest vrij RAM (`FreePhysicalMemory`) en vrij uitdeelbaar geheugen (`FreeVirtualMemory`) van `Win32_OperatingSystem`, met twee grenzen per soort (stoppen en hoger hervatten, bewaard tussen losse runs via `geheugen-stand.json`, alleen-lezen in `--proef`) instelbaar in `ao/porren.json` en veilig dicht bij een leesfout. Scheidt de read-only geheugenrem van `maakPlaats()` (`toegestaan: false` als standaard, met hercheck-wachtlus per gestopte sessie) en voegt fail-closed `magLokaalSlapen()` toe.
 - `scripts/ploeg/porren.cjs` (`VERSIE = "2027-01-01b"`): laadt `geheugen.cjs` fail-closed zonder opstartcrash (`laadGeheugenModule`), faalt dicht bij onleesbare activiteit/tijdstempel (`isBezig`/`laatste`), draait `maakPlaats()` alleen nog met expliciete opt-in `"omBeurt": true` en Hey Lola-start (`aanzetten.mjs`) alleen nog met expliciete `--met-ploeg` ná een geslaagde geheugencheck (geen ongevraagde autostart of processtop).
-- Nieuwe tests in `scripts/geheugen.test.mjs` (opgenomen in `.github/workflows/scripts-tests.yml`) en `scripts/porren.test.mjs` (dubbele grenzen, hysteresis tussen runs, hercheck zonder onnodig stoppen, onleesbaar geheugen/activiteit, missende `geheugen.cjs`, BOM, opt-in default uit, stale/onbekende status fail-closed, geen Hey Lola-autostart, bezige AI blijft ongemoeid). (antigravity-laptop)
+- Nieuwe tests in `scripts/geheugen.test.mjs` (opgenomen in `.github/workflows/scripts-tests.yml`) en `scripts/porren.test.mjs` (dubbele grenzen, hysteresis tussen runs, geen schrijfactie in `--proef`, hercheck zonder onnodig stoppen, onleesbaar geheugen/activiteit, missende `geheugen.cjs`, BOM, opt-in default uit, stale/onbekende status fail-closed, geen Hey Lola-autostart, bezige AI blijft ongemoeid). (antigravity-laptop)
+
+## Unreleased - Sessieroutine ronde 4: drie peer-reviews in de ledger (2027-01-01)
+- Onafhankelijke reviews van PR #670 (kwaliteitscheck #595), #687 (JobHunter AI Studio-link) en #605 (knop opent Orchestrator zelf) vastgelegd; sitrep-pagina opnieuw gerenderd.
+
+## Unreleased - Porstok toont altijd twee managerstoelen (#616)
+- `scripts/ploeg/porren.cjs` heeft nu `managerStoelen()`: er staan altijd twee gelijkwaardige stoelen in de lijst, ook als elke AI op zijn limiet zit, met de echte stand en reden erbij. Zonder betrouwbaar bewijs (of te oud bewijs) staat er expliciet `vacature` / `onbekend`. Geen enkele naam is hard gecodeerd.
+
+## Unreleased - Testdekking-check dekt nu ook launcher/ en apps/ (T8)
+- `scripts/testdekking.mjs` scant nu `scripts/`, `launcher/` en `apps/` en telt ook de `scripts.test` van elke `package.json` (met de map ervoor) als dekking. Een bewust ongedekte browser-test staat met reden in `NIET_IN_CI`.
 
 ## Unreleased - Testdekking-check voor de scripts
 - Nieuw `scripts/testdekking.mjs`: faalt als een testbestand in `scripts/` in geen enkele workflow staat, zodat een nieuwe test niet stil buiten CI blijft. `scripts-tests.yml` draait de check en de bijbehorende test `scripts/testdekking.test.mjs`.

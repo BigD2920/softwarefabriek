@@ -160,7 +160,21 @@ function versieRegel(lokaal, main) {
 async function mainVersie() {
   try { const r = await fetch(VERSIE_URL, { signal: AbortSignal.timeout(5000) }); return r.ok ? leesVersie(await r.text()) : ""; } catch { return ""; }
 }
-module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts, magRuimen, magPloegStarten, laadGeheugenModule, zetRegels, stuurBericht, VERSIE, leesVersie, versieRegel };
+// Twee gelijkwaardige managerstoelen (#616): er staan er altijd twee, ook als er niets vrij is. Een lege stoel noemt de
+// eerstvolgende kandidaat met zijn echte stand (bezig, limiet, fout), of "vacature" als er geen betrouwbaar bewijs is.
+function managerStoelen(A = [], managers = [], nu = Date.now(), maxOud = 36e5) {
+  const naam = (s) => `${(s.n || s.id || "?").slice(0, 45)} (${s.h})`, oud = (x) => typeof x?.t === "number" && nu - x.t > maxOud, stoelen = [];
+  for (let i = 0; i < 2; i++) {
+    const rol = i ? "kijkt na en neemt over" : "verdeelt het werk", m = managers[i];
+    if (m) { stoelen.push({ stoel: i + 1, rol, naam: naam(m.s ?? m), aanbieder: (m.s ?? m).h, stand: "bezet", bewijs: m.proef ? "proef, zou nu een bericht krijgen" : (m.waarom || "") }); continue; }
+    const k = A.find((x) => !managers.includes(x) && !stoelen.some((st) => st.aanbieder === x.h));
+    if (!k) { stoelen.push({ stoel: i + 1, rol, naam: "vacature", aanbieder: "", stand: "onbekend", bewijs: "geen gegevens over deze pc" }); continue; }
+    const vers = !oud(k);
+    stoelen.push({ stoel: i + 1, rol, naam: naam(k.s ?? k), aanbieder: k.h, stand: vers ? k.stand : "onbekend", bewijs: vers ? (k.waarom || "") : "bewijs is te oud" });
+  }
+  return stoelen;
+}
+module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts, magRuimen, magPloegStarten, laadGeheugenModule, zetRegels, stuurBericht, managerStoelen, VERSIE, leesVersie, versieRegel };
 
 async function main() {
   const { DatabaseSync } = require("node:sqlite"), thuis = os.homedir(), map = path.join(thuis, "ao");
@@ -370,8 +384,8 @@ async function main() {
   const { managers, bouwers, reserve } = await verdeel(A, vorigeH, max, met ? probeer : async (x, rol, nr) => rol === "bouwer" ? probeer(x, rol, nr) : (gekozenManagers.add(x.s.id), x.stand = "bezig", x.waarom = "plaats van de manager, niet aangesproken", true));
 
   const zin = (x) => (x.proef ? "proef, zou nu een bericht krijgen" : x.waarom);
-  managers.forEach((x, i) => zet("MANAGERS", `${i + 1}. ${titel(x.s)}`, `${i ? "kijkt na en neemt over" : "verdeelt het werk"}, ${zin(x)}`));
-  if (met && managers.length < 2) zet("MANAGERS", "LET OP", `er ${managers.length ? "is nu maar één AI" : "is nu geen enkele AI"} vrij die manager kan zijn. De bouwploeg van Hey Lola en de lokale AI werken intussen door`);
+  managerStoelen(A, managers, nu).forEach((st) => zet("MANAGERS", `${st.stoel}. ${st.naam}`, st.stand === "bezet" ? `${st.rol}, ${st.bewijs}` : `${st.rol}, ${st.stand}${st.bewijs ? `: ${st.bewijs}` : ""}`));
+  if (met && managers.length < 2) zet("MANAGERS", "LET OP", `er ${managers.length ? "is nu maar één AI" : "is nu geen enkele AI"} vrij die meteen manager kan zijn; de stoelen hierboven tonen wie eerst aan de beurt is. De bouwploeg van Hey Lola en de lokale AI werken intussen door`);
   for (const x of A) if (!managers.includes(x)) {
     if (x.stand === "bezig") zet("WERKT", titel(x.s), zin(x)); else if (reserve.includes(x)) zet("ACHTER DE HAND", titel(x.s), "vrij, wordt ingezet zodra iemand uitvalt"); else zet("WERKT NIET", titel(x.s), x.waarom);
   }
