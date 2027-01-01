@@ -105,7 +105,7 @@ async fn install_native_update(app: tauri::AppHandle, expected_version: String) 
     let herstart = app.clone();
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(500));
-        tauri_plugin_process::restart(&herstart);
+        herstart.request_restart();
     });
     Ok(serde_json::json!({ "installed": true, "restarted": true }))
 }
