@@ -180,7 +180,7 @@ async function main() {
   const instPad = path.join(map, "porren.json");
   let inst = {}; try { inst = JSON.parse(fs.readFileSync(instPad, "utf8").replace(/^\uFEFF/, "")); } catch {}
   let vorige = []; try { vorige = JSON.parse(fs.readFileSync(bewaard, "utf8")).managers.map((m) => m.id); } catch {}
-  const geheugen = maakBewaker({ inst, instPad, staatPad: path.join(map, "geheugen-stand.json"), cacheMs: 2000 });
+  const geheugen = maakBewaker({ inst, instPad, staatPad: path.join(map, "geheugen-stand.json"), alleenLezen: proef, cacheMs: 2000 });
   // Hey Lola-bouwploeg start nooit ongevraagd: alleen met expliciete --met-ploeg én nadat de geheugenrem vrijgeeft.
   const aan = path.join(thuis, "council-bouw", "fabriek", "lola", "aanzetten.mjs");
   if (fs.existsSync(aan) && magPloegStarten(process.argv, geheugen.krap(true))) {

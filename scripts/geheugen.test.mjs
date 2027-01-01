@@ -227,6 +227,12 @@ test('maakBewaker bewaart krap-toestand tussen aparte runs via staatPad (hystere
     // Run 4 (nieuw proces): RAM 1150 na herstel (wasKrap=false) -> blijft vrij
     const run4 = maakBewaker({ lees: () => ({ ok: true, ramMB: 1150, vrijMB: 3000 }), inst, staatPad });
     assert.equal(run4.krap(true), false);
+
+    // Proefrun (alleenLezen: true): mag bij krap geheugen niets naar staatPad schrijven
+    const proef = maakBewaker({ lees: () => ({ ok: true, ramMB: 700, vrijMB: 4000 }), inst, staatPad, alleenLezen: true });
+    assert.equal(proef.krap(true), true);
+    const volgendeEchte = maakBewaker({ lees: () => ({ ok: true, ramMB: 1150, vrijMB: 3000 }), inst, staatPad });
+    assert.equal(volgendeEchte.krap(true), false, 'een proefrun mag de opgeslagen hysteresis niet veranderen voor de volgende echte run');
   } finally {
     rmSync(map, { recursive: true, force: true });
   }

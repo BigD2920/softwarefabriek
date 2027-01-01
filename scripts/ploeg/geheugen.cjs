@@ -137,7 +137,7 @@ function redenVan(g, m, krap) {
   return `te weinig geheugen (RAM ${m.ramMB} MB, uitdeelbaar ${m.vrijMB} MB; grenzen ${g.ramStopMB}/${g.ramHervatMB} en ${g.vrijStopMB}/${g.vrijHervatMB} MB)`;
 }
 
-function maakBewaker({ lees = leesGeheugen, inst, instPad, staatPad, cacheMs = 0, nu = Date.now } = {}) {
+function maakBewaker({ lees = leesGeheugen, inst, instPad, staatPad, alleenLezen = false, cacheMs = 0, nu = Date.now } = {}) {
   let wasKrap = leesStaat(staatPad);
   let laatst = null;
   let laatstTijd = 0;
@@ -156,7 +156,7 @@ function maakBewaker({ lees = leesGeheugen, inst, instPad, staatPad, cacheMs = 0
       reden: redenVan(g, m, wasKrap),
     };
     laatstTijd = nu();
-    schrijfStaat(staatPad, { krap: wasKrap, ramMB: laatst.ramMB, vrijMB: laatst.vrijMB, tijd: laatstTijd });
+    if (!alleenLezen) schrijfStaat(staatPad, { krap: wasKrap, ramMB: laatst.ramMB, vrijMB: laatst.vrijMB, tijd: laatstTijd });
     return laatst;
   }
 
