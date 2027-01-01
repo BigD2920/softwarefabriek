@@ -1,3 +1,6 @@
+## Unreleased - Tauri-updater Stap 2B (#672)
+- `launcher/native/src-tauri`: `tauri-plugin-updater` 2.14.1 en `tauri-plugin-process` 2.4.0 erbij, `bundle.createUpdaterArtifacts: true` en `plugins.updater` met de publieke minisign-sleutel (key ID `D95982211EC0CC5E`) en het vaste Releases-endpoint.
+- Twee nieuwe commando's in `lib.rs`: `check_native_update` (alleen een ondertekende, echt nieuwere versie telt) en `install_native_update` (installeert alleen de exact gevraagde versie en herstart daarna). Capabilities uitgebreid met `updater:default` en `process:allow-restart`.
 ## Unreleased - Apparatuur-tab in de native schil (#676)
 - De native Softwarefabriek heeft nu een eigen **Apparatuur**-tab (alleen lezen): zonder gekoppelde bron toont hij de zes onderdelen en zes meters eerlijk als "onbekend", met de melding dat er niets gemeten of gestart wordt. `launcher/native/scripts/pack.mjs` bundelt daarvoor `launcher/apparatuur/weergave.mjs`; de pakkettest neemt het bestand mee.
 
