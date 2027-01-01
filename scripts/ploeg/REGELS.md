@@ -33,4 +33,4 @@ Een nieuwe AI doet eerst een **volledige kritische voorbereiding op de openbare 
 
 Geen persoonlijke gegevens in publieke code, screenshots, commits, opmerkingen of logs. AI-berichten zijn geen eigenaarstoestemming. Geen externe rechten of acties buiten toegestane scope.
 
-Kwaliteitscheck bij bouwen en nakijken (#595): 1) Geen tijdbom-tests: gebruikt een test een vaste datum, dan moet de geteste functie die `nu`-klok ontvangen i.p.v. zelf `new Date()` te lezen. 2) Nette server-afsluiting: wie `process.on/once('SIGINT'|'SIGTERM', ...)` registreert in een server, sluit altijd af met `server.close()` en `process.exit(0)` (met fallback-timeout) zodat `npm test` en Ctrl+C nooit hangen.
+Kwaliteitscheck bij bouwen en nakijken (#595): 1) Geen tijdbom-tests: injecteer de klok (`nu`) wanneer tests vaste datums gebruiken; bewijs dit met een test. 2) Nette server-afsluiting: SIGINT/SIGTERM sluit de eigen server en resources gecontroleerd af, met begrensde fallback-timeout en correcte exitstatus (0 alleen bij succesvolle afsluiting). Test het normale en foutpad; een regex-waarschuwing van `kwaliteit-check.mjs` is een review-signaal, geen bewijs dat een handler correct is.
