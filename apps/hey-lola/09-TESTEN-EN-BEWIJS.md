@@ -24,12 +24,12 @@ Kort, met echte uitvoer. Geen screenshots van de code. Bij een schermwijziging: 
 | **Unit** | Eén functie, met nep-antwoorden. Snel. | Bij elke taak. |
 | **Contract** | Doet alsof een AI-provider antwoordt: normaal, 429, timeout, ongeldige JSON, lege tekst. | Bij ledger, router, pool, managers, citrep. |
 | **End-to-end** | Echt scherm: Playwright opent de pagina, typt, klikt, leest wat er staat. | Na fase 2 en elke schermtaak. |
-| **Live rooktest** | Echte gratis sleutels, kleine vragen. Alleen waar veilig. | Per fase, handmatig door bouwer of Diego. |
+| **Live rooktest** | Echte gratis sleutels, kleine vragen. Alleen waar veilig. | Per fase, handmatig door bouwer of de eigenaar. |
 
 **Afspraken:**
 - Elke fout die je vindt: eerst een test die de fout nabootst, dan pas de oplossing. De test blijft.
 - Geen test die echte mails/sollicitaties verstuurt, betaalt of publiceert. Mocks.
-- Tests gebruiken een tijdelijke database, nooit `data/lola.db` van Diego.
+- Tests gebruiken een tijdelijke database, nooit `data/lola.db` van de eigenaar.
 - Elke test draait met één commando: `uv run pytest`. Groen vóór elke merge.
 
 ## 3. Stress- en duurproeven (fase 6)
@@ -119,8 +119,8 @@ Een lijst die je van boven naar onder afvinkt, met bewijs.
 ## 5. Wie controleert wat
 
 - De bouwer test zijn eigen taak en schrijft het bewijs.
-- Een **tweede AI** (of Diego) doet de eindcontrole: leest de lijst, probeert 5 dingen zelf, en noteert "GOED" of "AANPASSEN + wat".
-- Diego probeert op het echte scherm: "Hey Lola", één groot werk, één thema, één goedkeuring.
+- Een **tweede AI** (of de eigenaar) doet de eindcontrole: leest de lijst, probeert 5 dingen zelf, en noteert "GOED" of "AANPASSEN + wat".
+- De eigenaar probeert op het echte scherm: "Hey Lola", één groot werk, één thema, één goedkeuring.
 
 ## 6. Wat AI's zelf mogen toevoegen
 

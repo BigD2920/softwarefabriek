@@ -88,7 +88,7 @@ Eén lijst, geen diepe bomen. Elke regel opent een klein paneel.
 
 ## 5. Thema's
 
-Twee soorten, zoals Diego bij The Council gewend is (concept overnemen, geen code):
+Twee soorten, zoals de eigenaar bij The Council gewend is (concept overnemen, geen code):
 
 ### Kleurthema's
 Alleen kleuren: achtergrond, tekst, accent, balken. Voorbeeldnamen: **Lola** (zacht roze op donker, het standaardthema), **Nacht** (bijna zwart), **Papier** (licht, warm wit), **Oceaan**, **Bos**, **Kust**, **Retro**, **Matrix**.
@@ -129,5 +129,5 @@ Beslist 28-12: via het tandwiel onderaan ga je naar **Agents**. Bovenaan staat *
 
 ## 8. Looks: ontwerp 3 en de mic-knop
 
-- **Ontwerp 3** van Diego's voorbeeld (Google Sites) is het **startpunt** voor de look: kleuren, ronding, typografie. Neem over wat past; leesbaarheid en thema's gaan voor. De beelden zijn nog niet in de repo → Diego uploadt ze; tot dan de basislook hierboven.
+- **Ontwerp 3** van het voorbeeld van de eigenaar (Google Sites) is het **startpunt** voor de look: kleuren, ronding, typografie. Neem over wat past; leesbaarheid en thema's gaan voor. De beelden zijn nog niet in de repo → de eigenaar uploadt ze; tot dan de basislook hierboven.
 - **Mic-knop (niet lelijk):** één ronde knop, plat lijntekening-icoon (geen 3D, geen gradient), zachte accentkleur van het thema, kort label eronder. Standen: **rust** (stil), **luistert** (dunne ring die zacht ademt), **denkt** (kleine stip), **spreekt** (ring). Drukken = praten, nog eens = stoppen. Op de telefoon groot genoeg om goed te raken (min. 56 px). Contrast ≥ 4,5:1, te bedienen met spatiebalk en schermlezer ("Praten, knop").

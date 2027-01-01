@@ -3,6 +3,11 @@
 - `scripts/ploeg/porren.cjs`: gebruikt `geheugen.cjs` voor de fail-closed geheugenrem; `maakPlaats()` draait alleen nog met expliciete opt-in `"omBeurt": true` en Hey Lola-start (`aanzetten.mjs`) alleen nog met expliciete `--met-ploeg` ná een geslaagde geheugencheck (geen ongevraagde autostart of processtop).
 - Nieuwe tests in `scripts/geheugen.test.mjs` en `scripts/porren.test.mjs` (dubbele grenzen, onleesbaar geheugen, BOM, opt-in default uit, stale/onbekende status fail-closed, geen Hey Lola-autostart, bezige AI blijft ongemoeid). (antigravity-laptop)
 
+## Unreleased - Revisie 31-12-2026: sitrep-instructies, tests en privacy
+- De workflow Sitrep-instructies mislukte bij elk issue door een oud restant van haar eigen branch. Ze begint nu opnieuw vanaf main als er geen open PR van is.
+- Bestaande tests van JobHunter, StudyBuddy, SneakPeak, de ploegscripts en de Studio-kit draaien nu ook in Scripttests.
+- Voornaam en Windows-gebruikersnaam van de eigenaar uit de openbare bestanden gehaald (#531).
+
 ## Unreleased - Launcher: begrensde handmatige Porstok-ronde (P1)
 - Pure volgorde voor één toestel, expliciete selectie, één read-only probe, bestaande kernreservatie en startbewijs, veilige stop/reconciliatie. Nog geen lokale hostadapter of live dispatch.
 

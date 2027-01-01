@@ -63,11 +63,11 @@ Zie `BESLISSINGEN.md`. Kort: naam Lola / "Hey Lola" · aparte app in `apps/hey-l
 - Mail lezen en antwoorden opstellen (versturen pas na jouw klik).
 - Samen met andere AI's brainstormen over dit project: een map `ideeen/` in de repo, zoals je bij The Council deed.
 - Kleine leerlus: wanneer een antwoord werd afgekeurd, bewaar het als voorbeeld voor de jury ("zo moet het niet"). Niet om modellen te trainen, wel om betere juryvragen te maken.
-- **Desktop maatje: een keeshondje** (beslist 28-12, taak T7.1). Reageert op wat Lola doet: denkt, praat, wacht op jouw klik, klaar. Stijl/foto's volgen van Diego. Eenvoudige getekende versie tot dan.
+- **Desktop maatje: een keeshondje** (beslist 28-12, taak T7.1). Reageert op wat Lola doet: denkt, praat, wacht op jouw klik, klaar. Stijl/foto's volgen van de eigenaar. Eenvoudige getekende versie tot dan.
 
-## Nog te testen (geen beslissing van Diego nodig)
+## Nog te testen (geen beslissing van de eigenaar nodig)
 
-1. Werken `claude` en `agy` headless met Diego's login en mag dat?
+1. Werken `claude` en `agy` headless met de login van de eigenaar en mag dat?
 2. Lukt "Hey Lola" lokaal betrouwbaar? Zo niet: sneltoets (al beslist).
 3. Wat kan de gratis Gemini API met beeld en video?
 4. Kloppen de gratis limieten uit het Gemini-rapport nog?

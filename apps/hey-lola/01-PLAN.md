@@ -2,17 +2,17 @@
 
 > **Let op (28-12-2026):** de app is gebouwd in Node en TypeScript, in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola). De Python-techniek hieronder is achterhaald; bouw geen tweede versie. Stand en vrije taken: [README.md](README.md).
 
-Datum: 28-12-2026. Bron: Diego's woorden (28-12), het Gemini-rapport "The Council: Technische Architectuur…" (27-12-2026) en de eerdere plannen in `voice-werkplek-bouwplan.md`.
-Labels: **zeker** = officiële bron of Diego's eigen woorden. **volgens rapport** = uit het Gemini-rapport, niet zelf nagekeken. **onzeker** = niet getest. **onbekend** = weet ik niet.
+Datum: 28-12-2026. Bron: de woorden van de eigenaar (28-12), het Gemini-rapport "The Council: Technische Architectuur…" (27-12-2026) en de eerdere plannen in `voice-werkplek-bouwplan.md`.
+Labels: **zeker** = officiële bron of de eigen woorden van de eigenaar. **volgens rapport** = uit het Gemini-rapport, niet zelf nagekeken. **onzeker** = niet getest. **onbekend** = weet ik niet.
 
-## 1. Wat Diego wil
+## 1. Wat de eigenaar wil
 
 - Nieuwe app, nieuwe start. Los van The Council en Job Hunter. (zeker)
 - De app heet **Lola**. Het codewoord is **"Hey Lola"**. (zeker)
 - "Hey Lola" laten zeggen → het programma start op, opent het scherm en begint meteen een stemgesprek, zonder toets. (zeker, ontwerp)
 - **Altijd twee managers**: Claude en Antigravity. Zij overzien, verdelen en controleren. (zeker)
 - **Zijn die op**, dan neemt de gratis AI met de hoogste score op de **Citrep** over. (zeker, ontwerp)
-- **Citrep** = het scorebord. AI's geven elkaar **constant** scores. (zeker, Diego's woorden)
+- **Citrep** = het scorebord. AI's geven elkaar **constant** scores. (zeker, de woorden van de eigenaar)
 - Daarna een **werkvolg**: gratis AI's doen het werk. (zeker)
 - Alles gratis, behalve de abonnementen van de twee managers. (zeker)
 - Lokaal: 8 GB RAM, grafische kaart wordt te warm. Geen groot lokaal taalmodel. (zeker)
@@ -73,7 +73,7 @@ Labels: **zeker** = officiële bron of Diego's eigen woorden. **volgens rapport*
 | Router "simpel of groot" | Regels eerst, daarna een snel gratis model met vast JSON-antwoord | < 1 seconde; werkt ook als model faalt | ontwerp |
 | Gratis providers | Groq (kort/snel), Google AI Studio (lang, 1M tokens), OpenRouter `:free` (overloop) | Volgens rapport: gratis limieten in dec 2026 | volgens rapport, **controleer bij bouwen** |
 | Niet gratis meer | Cerebras en Mistral | Volgens rapport: Cerebras enkel $5 promo (kaart nodig), Mistral blokkeert gratis API met 402 | volgens rapport, onzeker |
-| Managers | Lokale CLI's met Diego's eigen login: Claude Code (`claude`) en Antigravity (`agy`) | Abonnement, geen betaalde API-sleutel | **onzeker**: of `agy`/`claude` headless zo mogen en werken, moet getest |
+| Managers | Lokale CLI's met de eigen login van de eigenaar: Claude Code (`claude`) en Antigravity (`agy`) | Abonnement, geen betaalde API-sleutel | **onzeker**: of `agy`/`claude` headless zo mogen en werken, moet getest |
 | STT | Lokaal `faster-whisper` (small, int8, CPU) als hoofd; Groq Whisper als terugval voor lange stukken | Gratis, privé, geen daglimiet; ~1 GB RAM | volgens rapport deels; snelheid op deze pc **onzeker** |
 | TTS | **Piper**, stem `nl_BE-nathalie-medium` (Vlaams) | Gratis, licht, stabiel op Windows | volgens rapport, onzeker |
 | Extra TTS | Kyutai Pocket TTS v4 (NL) | Natuurlijker, maar enkel via Python-server | volgens rapport, optioneel |
@@ -81,12 +81,12 @@ Labels: **zeker** = officiële bron of Diego's eigen woorden. **volgens rapport*
 | Waakwoord | Eigen licht proces; volgorde testen: Vosk klein NL met woordlijst → openWakeWord eigen model → Porcupine → noodoplossing: sneltoets | "Hey Lola" bestaat niet kant-en-klaar | **onbekend of het lukt** |
 | Browser-tools (fase 5) | Playwright MCP + browser-extensie | Vult formulieren in jouw eigen browser, jij klikt op Verzenden | volgens rapport |
 | Pc-besturing (fase 5) | `pyautogui` + `pywinauto` + schermlezen | Nodig voor programma's buiten de browser; altijd zichtbaar en met harde stop | onzeker op deze pc |
-| Media (fase 5) | Gemini Pro (rapport, afbeelding, video) | Sterkte van Diego's abonnement; deels via eigen login | onzeker wat gratis API kan |
+| Media (fase 5) | Gemini Pro (rapport, afbeelding, video) | Sterkte van het abonnement van de eigenaar; deels via eigen login | onzeker wat gratis API kan |
 | Skills & plugins (fase 5) | `SKILL.md`-mappen + `mcp_servers.json` | Open vorm; andere AI's kunnen skills bijdragen | zeker als ontwerp |
 
 **Niet doen in versie 1:** Open WebUI (grote extra laag, eigen scherm is beter), Pipecat (te veel installatie; later eventueel), A2A-sdk, LangGraph/CrewAI, betaalde API-sleutels, grote lokale taalmodellen, The Council-code knippen en plakken (alleen ideeën overnemen), echte mails of sollicitaties versturen.
 
-**Vermogens (fase 5, zie `07-VERMOGENS-EN-TOOLS.md`):** pc-besturing (`pyautogui` + `pywinauto`, altijd zichtbaar, harde stop) · browser (Playwright MCP + extensie in Diego's eigen browser, nooit op Verzenden klikken) · code laten maken door `claude`/`agy`/workers in een projectmap op een eigen branch · media via Gemini Pro (rapport, afbeelding, video; deels onzeker) · skills, plugins en MCP (incl. "skills share") · elke AI toevoegen via sjabloon en wizard · gratis periodes en aanbiedingenwacht · uitsmeerplan zodat Lola nooit zonder AI valt.
+**Vermogens (fase 5, zie `07-VERMOGENS-EN-TOOLS.md`):** pc-besturing (`pyautogui` + `pywinauto`, altijd zichtbaar, harde stop) · browser (Playwright MCP + extensie in de eigen browser van de eigenaar, nooit op Verzenden klikken) · code laten maken door `claude`/`agy`/workers in een projectmap op een eigen branch · media via Gemini Pro (rapport, afbeelding, video; deels onzeker) · skills, plugins en MCP (incl. "skills share") · elke AI toevoegen via sjabloon en wizard · gratis periodes en aanbiedingenwacht · uitsmeerplan zodat Lola nooit zonder AI valt.
 
 **Scherm en thema's (zie `08-SCHERM-EN-THEMAS.md`):** één scherm: boven Lola + project, midden het gesprek, onder de activiteitenbalk met gekleurde bolletjes (klik = details), één tekstvak + microfoon. Home, Sessies, Projecten en Instellingen (onderaan). Thema's met hover-voorbeeld, o.a. Lola, Papier en Dennenbos.
 
@@ -165,6 +165,6 @@ hey-lola/
 5. **Achtergrondrondjes**: alleen als de pc aan staat, tussen 07:00 en 23:00, en niet tijdens een gesprek. (zoals voorgesteld)
 6. **Desktop maatje**: een schattig keeshondje, later (fase 7). Foto's en stijl volgen. (beslist)
 
-**Nog te testen (geen beslissing nodig):** de manager-CLI's met Diego's login en of dat mag; of "Hey Lola" lokaal lukt; wat de gratis Gemini API met beeld en video kan; of de gratis limieten uit het rapport nog kloppen.
+**Nog te testen (geen beslissing nodig):** de manager-CLI's met de login van de eigenaar en of dat mag; of "Hey Lola" lokaal lukt; wat de gratis Gemini API met beeld en video kan; of de gratis limieten uit het rapport nog kloppen.
 
 Zie ook `05-IDEEEN.md` en `06-OPDRACHT-VOOR-BOUWER.md`.

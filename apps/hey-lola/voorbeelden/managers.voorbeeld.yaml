@@ -1,5 +1,5 @@
 # Voorbeeld: config/managers.yaml
-# De twee stoelen. Commando's zijn lokale CLI's met Diego's eigen login.
+# De twee stoelen. Commando's zijn lokale CLI's met de eigen login van de eigenaar.
 # Test in T3.1 of ze headless werken en of dat mag volgens de voorwaarden.
 # Geen betaalde API-sleutels.
 

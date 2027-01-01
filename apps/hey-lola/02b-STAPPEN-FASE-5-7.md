@@ -25,7 +25,7 @@ Dit is het tweede deel van `02-STAPPEN.md`. De afspraken en de volgorde staan da
 - **Doel:** "Lola, wat staat er vandaag in mijn agenda?"
 - **Hangt af van:** T5.1.
 - **Bestanden:** `tools/workspace.py`, tests met mocks.
-- **Stappen:** gebruik de officiële Google Workspace MCP-servers of de lokale Google-tools (gdrive/gdocs/gsheets/gcalendar) met Diego's login. Eerst alleen lezen: agenda, Drive-zoeken, Sheets-lezen. Schrijven pas na goedkeuring (T5.1). Gmail overslaan zolang het niet gekoppeld is.
+- **Stappen:** gebruik de officiële Google Workspace MCP-servers of de lokale Google-tools (gdrive/gdocs/gsheets/gcalendar) met de login van de eigenaar. Eerst alleen lezen: agenda, Drive-zoeken, Sheets-lezen. Schrijven pas na goedkeuring (T5.1). Gmail overslaan zolang het niet gekoppeld is.
 - **Klaar als:** live: agenda van vandaag in spraak + tekst. Test: schrijfactie zonder goedkeuring → geweigerd.
 - **Maat:** M/L. **Onzeker:** opzet van de koppeling.
 
@@ -33,7 +33,7 @@ Dit is het tweede deel van `02-STAPPEN.md`. De afspraken en de volgorde staan da
 - **Doel:** formulieren voorbereiden in jouw eigen browser, nooit zelf versturen.
 - **Hangt af van:** T5.1.
 - **Bestanden:** `tools/browser.py`.
-- **Stappen:** Playwright MCP met de extensie in Diego's browser. Mag: openen, lezen, velden invullen. Mag niet: op Verzenden/Verwijderen/Betalen klikken (policy blokkeert; de knop is voor de gebruiker).
+- **Stappen:** Playwright MCP met de extensie in de browser van de eigenaar. Mag: openen, lezen, velden invullen. Mag niet: op Verzenden/Verwijderen/Betalen klikken (policy blokkeert; de knop is voor de gebruiker).
 - **Klaar als:** live testformulier ingevuld, niet verstuurd. Test: poging tot klikken op Verzenden → geblokkeerd + melding.
 - **Maat:** M/L.
 
@@ -49,7 +49,7 @@ Dit is het tweede deel van `02-STAPPEN.md`. De afspraken en de volgorde staan da
 - **Doel:** Lola zet AI's aan het werk in een projectmap; jij ziet de wijziging en de test.
 - **Hangt af van:** T3.2, T5.1.
 - **Bestanden:** `lola/tools/agent.py`, `lola/skills.py`, `data/skills/`, `tests/test_agent.py`, `tests/test_skills.py`.
-- **Stappen:** (a) Agent: kies projectmap, maak branch `lola/<taak>`, roep `claude`/`agy`/worker aan met een korte opdracht, draai de tests, toon het verschil (bestanden + testuitvoer), wacht op Diego's klik om te mergen. (b) Skills: laad mappen `data/skills/<naam>/SKILL.md` (naam, wanneer gebruiken, stappen), aan/uit per skill; een skill met gevaarlijke rechten toont die vóór toevoegen en krijgt altijd de goedkeuringskaart. (c) Skills share: toevoegen uit een map of GitHub-lijst na jouw klik. (d) "Maak hier een skill van" schrijft een `SKILL.md`.
+- **Stappen:** (a) Agent: kies projectmap, maak branch `lola/<taak>`, roep `claude`/`agy`/worker aan met een korte opdracht, draai de tests, toon het verschil (bestanden + testuitvoer), wacht op de klik van de eigenaar om te mergen. (b) Skills: laad mappen `data/skills/<naam>/SKILL.md` (naam, wanneer gebruiken, stappen), aan/uit per skill; een skill met gevaarlijke rechten toont die vóór toevoegen en krijgt altijd de goedkeuringskaart. (c) Skills share: toevoegen uit een map of GitHub-lijst na jouw klik. (d) "Maak hier een skill van" schrijft een `SKILL.md`.
 - **Klaar als:** tests: skill laden/uitzetten; skill die mail wil → goedkeuring vereist; agent zonder goedkeuring → geen merge. Live: kleine taak in een testproject → branch + test + verschil zichtbaar, niet gemerged.
 - **Maat:** M/L.
 
@@ -57,7 +57,7 @@ Dit is het tweede deel van `02-STAPPEN.md`. De afspraken en de volgorde staan da
 - **Doel:** media-taken als aparte soort in de wachtrij, met resultaat in de chat.
 - **Hangt af van:** T1.6, T5.1.
 - **Bestanden:** `lola/tools/media.py`, `web/app.js`, `tests/test_media.py`, `data/media/`.
-- **Stappen:** taaksoort `media` met keuze rapport / afbeelding / video. Route A: gratis Gemini API als die het kan (controleer). Route B: opdracht klaarzetten en openen in Gemini met Diego's eigen login; starten enkel met toestemming per taaktype. Voortgang in de activiteitenbalk. Klaar → resultaat in de chat (afbeelding of filmpje met afspeelknop) en in `data/media/` (map in `.gitignore`). Mislukt → nette melding + voorstel voor andere AI. Alles in de ledger.
+- **Stappen:** taaksoort `media` met keuze rapport / afbeelding / video. Route A: gratis Gemini API als die het kan (controleer). Route B: opdracht klaarzetten en openen in Gemini met de eigen login van de eigenaar; starten enkel met toestemming per taaktype. Voortgang in de activiteitenbalk. Klaar → resultaat in de chat (afbeelding of filmpje met afspeelknop) en in `data/media/` (map in `.gitignore`). Mislukt → nette melding + voorstel voor andere AI. Alles in de ledger.
 - **Klaar als:** test met mocks: media-taak → klaar → pad en voorvertoning. Live: één afbeelding laten maken en in de chat zien. Video en rapport: minstens de opdracht kunnen klaarzetten; of het lukt hangt af van de limieten (**onzeker**).
 - **Maat:** M/L.
 
@@ -106,10 +106,10 @@ Zie `09-TESTEN-EN-BEWIJS.md`.
 ### T6.3 — Eindcontrole en afwerking
 - **Doel:** de checklist uit `09-TESTEN-EN-BEWIJS.md` §4 afvinken.
 - **Bestanden:** `docs/bewijs/<datum>-eindcontrole.md`.
-- **Stappen:** loop de lijst af. Een andere AI of Diego doet de tweede controle: 5 dingen zelf proberen, "GOED" of "AANPASSEN + wat". Openstaande punten worden taken. `README.md` met installatie in 5 stappen en 1 schermafbeelding.
-- **Klaar als:** de checklist is afgevinkt met bewijs; er staat een korte installatiegids klaar voor Diego.
+- **Stappen:** loop de lijst af. Een andere AI of de eigenaar doet de tweede controle: 5 dingen zelf proberen, "GOED" of "AANPASSEN + wat". Openstaande punten worden taken. `README.md` met installatie in 5 stappen en 1 schermafbeelding.
+- **Klaar als:** de checklist is afgevinkt met bewijs; er staat een korte installatiegids klaar voor de eigenaar.
 - **Maat:** M.
-- **Stopmoment voor Diego:** echte proef: "Hey Lola", één groot werk, één thema, één goedkeuring, één pc-actie.
+- **Stopmoment voor de eigenaar:** echte proef: "Hey Lola", één groot werk, één thema, één goedkeuring, één pc-actie.
 
 ---
 
@@ -119,7 +119,7 @@ Zie `09-TESTEN-EN-BEWIJS.md`.
 - **Doel:** een schattig klein keeshondje op het scherm dat meeleeft met wat Lola doet (denkt, praat, wacht op goedkeuring, klaar).
 - **Hangt af van:** T2.8.
 - **Bestanden:** `web/pet.js`, `web/pet.css`, `tests/test_pet.js`, tekening/sprite in `web/pet/`.
-- **Stappen:** klein, altijd op dezelfde plek (versleepbaar), nooit in de weg. Standen: rust, denkt, praat, wacht op jouw klik, blij, slaapt. Klik erop = statusbalk open. Aan/uit in Instellingen. **Stijl/foto's volgen later van Diego**; tot dan een eenvoudige getekende versie.
+- **Stappen:** klein, altijd op dezelfde plek (versleepbaar), nooit in de weg. Standen: rust, denkt, praat, wacht op jouw klik, blij, slaapt. Klik erop = statusbalk open. Aan/uit in Instellingen. **Stijl/foto's volgen later van de eigenaar**; tot dan een eenvoudige getekende versie.
 - **Klaar als:** test: elke stand kiest de juiste tekening; aan/uit werkt. Live: keeshondje verandert mee met een vraag. Beweging uit bij "minder beweging".
 - **Maat:** S/M. **Beslist 28-12.**
 
