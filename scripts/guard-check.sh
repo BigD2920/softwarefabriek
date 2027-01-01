@@ -127,7 +127,7 @@ if git diff "$BASE_SHA...$HEAD_SHA" -- app/src-tauri/tauri.conf.json app/package
 fi
 
 # WIP-limiet (#590): hoogstens 1 open niet-draft code-PR zonder onafhankelijke review per AI-familie.
-# Uitgezonderd: draft-PR's, pure docs-PR's, parent/child-PR's en vaste managers (claude, antigravity).
+# Uitgezonderd: draft-PR's, pure docs-PR's, parent/child-PR's ongeacht rol of model. Geen naamgebonden uitzondering.
 norm_fam() {
   printf '%s' "$1" | tr 'A-Z' 'a-z' | sed -E 's/-?(laptop|huispc|pc|online)$//; s/-(thuis|v[0-9]+|cli|web|pro|fast|mini|lite|local|lokaal)$//'
 }
@@ -144,7 +144,6 @@ done <<< "$changed"
 if [ "${PR_DRAFT:-false}" != "true" ] && [ "$is_docs_only" = 0 ] && printf '%s\n' "$head_ref" | grep -qE '^ai/[a-z0-9-]+/'; then
   ai_raw=$(printf '%s\n' "$head_ref" | sed -E 's|^ai/([^/]+)/.*|\1|')
   ai_fam=$(norm_fam "$ai_raw")
-  if [ "$ai_fam" != "claude" ] && [ "$ai_fam" != "antigravity" ]; then
     if [ -z "${others:-}" ]; then
       if ! others=$(gh api "repos/$REPO/pulls?state=open&per_page=100"); then
         echo "::error::WIP-limiet (#590): kon open PR's niet ophalen via gh api."
@@ -223,7 +222,6 @@ if [ "${PR_DRAFT:-false}" != "true" ] && [ "$is_docs_only" = 0 ] && printf '%s\n
         fail=1
       fi
     fi
-  fi
 fi
 
 [ "$fail" = 0 ] && echo "Samenwerkingsbewaker: alles in orde."

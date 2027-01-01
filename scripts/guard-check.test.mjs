@@ -289,7 +289,7 @@ test("gedeelde gebieden blokkeren andere open PR's niet; rules blijft exclusief"
   assert.match(clash.out, /gebied 'rules' is al geclaimd door open PR #123/);
 });
 
-test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt; andere familie, docs-PR, child-PR, gereviewde PR en vaste managers mogen wel", t => {
+test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt; andere familie, docs-PR, child-PR, gereviewde PR mogen wel; geen naamuitzondering", t => {
   const repo = maakRepo({ "app/src/nieuw.js": "// code\n" });
   t.after(() => rmSync(repo.dir, { recursive: true, force: true }));
 
@@ -347,15 +347,19 @@ test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt;
   const ander = draai(repo, { headRef: "ai/deepseek/taak", openPrs: openKilo, prFiles: codeFiles });
   assert.equal(ander.status, 0, ander.out);
 
-  // 3. Vaste managers (antigravity, claude) zijn uitgezonderd
-  const openManager = [{
-    number: 502,
-    draft: false,
-    title: "feat: manager taak",
-    base: { ref: "main" },
-    head: { ref: "ai/antigravity/een", repo: { full_name: "BigD2920/the-council" } },
-  }];
-  assert.equal(draai(repo, { headRef: "ai/antigravity/twee", openPrs: openManager }).status, 0);
+  // 3. Ook voorkeursmanagers en interims zijn gebonden aan dezelfde WIP-limiet.
+  for (const naam of ["claude", "antigravity", "perplexity", "lola", "buffy"]) {
+    const openManager = [{
+      number: 502,
+      draft: false,
+      title: "feat: manager taak",
+      base: { ref: "main" },
+      head: { ref: `ai/${naam}/een`, repo: { full_name: "BigD2920/the-council" } },
+    }];
+    const manager = draai(repo, { headRef: `ai/${naam}/twee`, openPrs: openManager, prFiles: { "502": [{ filename: "app/src/een.js" }] } });
+    assert.equal(manager.status, 1, manager.out);
+    assert.match(manager.out, /WIP-limiet/);
+  }
 
   // 4. Pure docs-PR is uitgezonderd
   const docsRepo = maakRepo({ "docs/uitleg.md": "# Uitleg\n" });
