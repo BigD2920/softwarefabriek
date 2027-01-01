@@ -40,8 +40,15 @@ test("real workflow uses protected owner gate and no automatic publication",()=>
   assert.match(workflow,/RELEASE_ACCEPTANCE_PUBLIC_KEY: \$\{\{ secrets\.RELEASE_ACCEPTANCE_PUBLIC_KEY \}\}/);
   assert.doesNotMatch(workflow,/gh release create|gh release edit/);
   assert.match(workflow,/the-council-signed-preview/);
-  assert.ok(script.indexOf("acceptance(candidate)") < script.indexOf('"release",\n      "edit"'));
-  assert.ok(script.indexOf("acceptance(ghJson") < script.indexOf('"release",\n      "edit"'));
+  // Windows checkout may translate LF to CRLF. Require every marker to exist,
+  // then compare their order in BOTH representations.
+  for (const source of [script,script.replace(/\r?\n/g,"\r\n")]) {
+    const normalized = source.replace(/\r\n/g,"\n");
+    const edit = normalized.indexOf('"release",\n      "edit"');
+    const before = normalized.indexOf("acceptance(candidate)");
+    const immediatelyBefore = normalized.indexOf("acceptance(ghJson");
+    assert.ok(edit >= 0 && before >= 0 && immediatelyBefore >= 0 && before < immediatelyBefore && immediatelyBefore < edit);
+  }
 });
 test("owner environment only permits exact main, no self-review or bypass",()=>{
   const env = {name:"owner-release-acceptance",can_admins_bypass:false,
