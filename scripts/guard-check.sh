@@ -133,10 +133,10 @@ norm_fam() {
 }
 
 heeft_onafhankelijke_review() {
-  local review_nr="$1" review_sha="$2" require_exact="$3" review_reviews review_comments
+  local review_nr="$1" review_sha="$2" review_reviews review_comments
         review_reviews=$(gh api "repos/$REPO/pulls/$review_nr/reviews?per_page=100" 2>/dev/null || echo '[]')
         review_comments=$(gh api "repos/$REPO/issues/$review_nr/comments?per_page=100" 2>/dev/null || echo '[]')
-        printf "%s" "$(REVIEWS_JSON="${review_reviews:-[]}" COMMENTS_JSON="${review_comments:-[]}" AI_FAM="$ai_fam" CAND_SHA="${review_sha:-}" REQUIRE_EXACT="$require_exact" node -e '
+        printf "%s" "$(REVIEWS_JSON="${review_reviews:-[]}" COMMENTS_JSON="${review_comments:-[]}" AI_FAM="$ai_fam" CAND_SHA="${review_sha:-}" node -e '
           const norm = (s) => String(s || "").toLowerCase().replace(/-?(laptop|huispc|pc|online)$/, "").replace(/-(thuis|v[0-9]+|cli|web|pro|fast|mini|lite|local|lokaal)$/, "");
           const isBot = (x) => {
             const l = String(x?.user?.login || (typeof x?.author === "object" ? x?.author?.login : x?.author) || "").toLowerCase();
@@ -144,16 +144,10 @@ heeft_onafhankelijke_review() {
           };
           const nakijker = (b) => {
             const s = String(b || "");
-            return (
-              s.match(/^\s*(?:\*\*)?Nakijker(?:\*\*)?\s*:\s*`?([a-z][a-z0-9-]{1,29})`?/im)?.[1]
-              || s.match(/ondertekend\s+met\s+[\x27"`]([a-z][a-z0-9-]{1,29})[\x27"`]/i)?.[1]
-              || s.match(/(?:review|oordeel)\s+door\s+`?([a-z][a-z0-9-]{1,29})`?/i)?.[1]
-              || ""
-            );
+            return s.match(/^\s*(?:\*\*)?Nakijker(?:\*\*)?\s*:\s*`?([a-z][a-z0-9-]{1,29})`?\s*$/im)?.[1] || "";
           };
           const fam = process.env.AI_FAM || "";
           const sha = (process.env.CAND_SHA || "").toLowerCase();
-          const exact = process.env.REQUIRE_EXACT === "true";
           const reviews = (() => { try { const a = JSON.parse(process.env.REVIEWS_JSON || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } })();
           const comments = (() => { try { const a = JSON.parse(process.env.COMMENTS_JSON || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } })();
           const revOk = reviews.some((r) => {
@@ -161,17 +155,15 @@ heeft_onafhankelijke_review() {
             const st = String(r.state || "").toUpperCase();
             if (st !== "APPROVED" && st !== "CHANGES_REQUESTED") return false;
             const cid = String(r.commit_id || r.commitId || "").toLowerCase();
-            if (exact ? !sha || cid !== sha : sha && cid && cid !== sha) return false;
+            if (!/^[0-9a-f]{40}$/.test(sha) || cid !== sha) return false;
             const rn = nakijker(r.body);
             return Boolean(rn) && norm(rn) !== fam;
           });
           const comOk = comments.some((c) => {
             if (!c || isBot(c)) return false;
-            if (!/^\s*(?:\*\*)?(GOED|AANPASSEN)\b/im.test(String(c.body || ""))) return false;
-            if (exact) {
-              const declared = String(c.body || "").match(/^\s*(?:\*\*)?Geteste head(?:\*\*)?\s*:\s*`?([0-9a-f]{40})`?\s*$/im)?.[1];
-              if (!sha || declared?.toLowerCase() !== sha) return false;
-            }
+            if (!/^\s*(?:\*\*)?(?:NAGEKEKEN(?:\*\*)?\s*:\s*)?(?:\*\*)?(GOED|AANPASSEN)\b/im.test(String(c.body || ""))) return false;
+            const declared = String(c.body || "").match(/^\s*(?:\*\*)?Geteste head(?:\*\*)?\s*:\s*`?([0-9a-f]{40})`?\s*$/im)?.[1];
+            if (!/^[0-9a-f]{40}$/.test(sha) || declared?.toLowerCase() !== sha) return false;
             const rn = nakijker(c.body);
             return Boolean(rn) && norm(rn) !== fam;
           });
@@ -200,10 +192,11 @@ if [ "${PR_DRAFT:-false}" != "true" ] && [ "$is_docs_only" = 0 ] && printf '%s\n
       fi
     fi
     # Een huidige, exact gereviewde PR telt zelf niet als ongereviewd WIP.
+    # WIP-signaal, geen merge-machtiging: gedeeld account, alias is zelfgerapporteerd.
     # Alle eerdere gebieds-/herkomst-/versiecontroles blijven ongewijzigd.
     current_review=false
     if [ -n "$others" ]; then
-      current_review=$(heeft_onafhankelijke_review "$PR_NUMBER" "$HEAD_SHA" true)
+      current_review=$(heeft_onafhankelijke_review "$PR_NUMBER" "$HEAD_SHA")
     fi
     if [ -n "$others" ] && [ "$current_review" != "true" ]; then
       cand_prs=$(printf '%s' "$others" | jq -r \
@@ -230,7 +223,7 @@ if [ "${PR_DRAFT:-false}" != "true" ] && [ "$is_docs_only" = 0 ] && printf '%s\n
           [ "$cand_non_docs" = "0" ] && continue
         fi
         # 2. PR met aantoonbare onafhankelijke review (andere AI-familie) blokkeert niet langer
-        heeft_review=$(heeft_onafhankelijke_review "$cand_nr" "$cand_sha" false)
+        heeft_review=$(heeft_onafhankelijke_review "$cand_nr" "$cand_sha")
         [ "$heeft_review" = "true" ] && continue
         wip_blockers="${wip_blockers}${wip_blockers:+ }#${cand_nr}"
       done <<< "$cand_prs"
