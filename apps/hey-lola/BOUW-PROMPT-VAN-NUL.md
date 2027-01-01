@@ -22,7 +22,7 @@ Je bouwt **Hey Lola** van nul op, in `apps/hey-lola/`. Werk in fases. Houd na el
 - Modelnamen en limieten staan in `config/providers.yaml`, nooit hard in code. Onzekere dingen (gratis limieten, CLI's, waakwoord) schrijf je op als onzeker; gok niet.
 - "Werkt" mag je alleen zeggen als je de test of uitvoer zelf zag. Anders: "niet getest".
 
-## Fases met haltes (zo kan Diego de app functioneel checken)
+## Fases met haltes (zo kan de eigenaar de app functioneel checken)
 
 ### Fase 0 — fundament (T0.1–T0.3)
 `uv init --python 3.12`; pin `fastapi uvicorn httpx pydantic pyyaml faster-whisper piper-tts "litellm[proxy]==1.115.1" pytest`. `.gitignore`: `.env data/ *.wav .venv/ __pycache__/`. `.env.example`: `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`. `config/`: `litellm.yaml`, `providers.yaml`, `managers.yaml`, `policy.yaml` (uit `voorbeelden/`). `lola/db.py` met de tabellen uit `01` §6: messages, usage, cooldown, tasks, scores, approvals, memory, manager_calls (`PRAGMA journal_mode=WAL`).
@@ -53,7 +53,7 @@ Eerst `lola/policy.py`: `policy.mag(actie, details)` vóór elke tool, riskante 
 
 ## Klaar als (totaal)
 - `uv run pytest` groen; `start-lola.cmd` start server + proxy + waakproces; app op `http://127.0.0.1:8787`.
-- Handmatige check voor Diego: typen, praten, denktank, groot werk, invaller, thema wisselen, Citrep-scorekaart + diepgaand blad, goedkeuring, noodstop.
+- Handmatige check voor de eigenaar: typen, praten, denktank, groot werk, invaller, thema wisselen, Citrep-scorekaart + diepgaand blad, goedkeuring, noodstop.
 - Alles wat niet werkt of niet getest is, staat in je rapport.
 
 ---
