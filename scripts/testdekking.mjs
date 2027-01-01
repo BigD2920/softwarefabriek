@@ -60,13 +60,14 @@ export function pakketPatronen(root = ROOT) {
     if (!existsSync(basis)) continue;
     for (const f of readdirSync(basis, { recursive: true })) {
       const rel = String(f).replace(/\\/g, "/");
-      if (!rel.endsWith("package.json") || rel.includes("node_modules/")) continue;
+      if (!(rel === "package.json" || rel.endsWith("/package.json")) || rel.includes("node_modules/")) continue;
       try {
         const t = JSON.parse(readFileSync(join(basis, rel), "utf8"))?.scripts?.test;
         if (typeof t !== "string" || !/node\s+--test\b/.test(t)) continue;
         const map = relative(root, join(basis, rel, "..")).replace(/\\/g, "/");
         for (const token of t.trim().split(/\s+/)) {
-          if (token.includes(".test.") && !token.startsWith("-")) uit.push(`${map}/${token.replace(/^\.\//, "")}`);
+          const pad = token.replace(/^["']|["']$/g, "").replace(/^\.\//, "");
+          if (pad.includes(".test.") && !pad.startsWith("-")) uit.push(`${map}/${pad}`);
         }
       } catch { /* ongeldige package.json overslaan */ }
     }
@@ -91,7 +92,7 @@ function main() {
     process.exitCode = 1;
     return;
   }
-  console.log(`Testdekking in orde: alle ${bestanden.length} testbestanden in scripts/, launcher/ en apps/ worden gedraaid.`);
+  console.log(`Testdekking in orde: alle ${bestanden.length} testbestanden in scripts/, launcher/ en apps/ staan in een workflow of package.json-testscript.`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) main();

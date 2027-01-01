@@ -50,6 +50,8 @@ test("niet elk testbestand in apps/ en launcher/ hoeft in een workflow: een pack
     writeFileSync(join(basis, "apps", "demo", "package.json"), JSON.stringify({ scripts: { test: "node --test test/*.test.js" } }));
     const patronen = pakketPatronen(basis);
     assert.deepEqual(patronen, ["apps/demo/test/*.test.js"]);
+    writeFileSync(join(basis, "apps", "demo", "package.json"), JSON.stringify({ scripts: { test: 'node --test "test/*.test.js"' } }));
+    assert.deepEqual(pakketPatronen(basis), ["apps/demo/test/*.test.js"], "aanhalingstekens rond een glob in package.json");
     assert.deepEqual(
       ontbrekendeTests(["apps/demo/test/a.test.js", "apps/ander/test/b.test.js"], [], NIET_IN_CI, patronen),
       ["apps/ander/test/b.test.js"],
