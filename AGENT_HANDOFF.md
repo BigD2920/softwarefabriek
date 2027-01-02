@@ -1,5 +1,10 @@
 # Latest handoff — continuity protocol work — 2026-12-15
 
+## Continuation checkpoint — 2027-01-02 (Particle, sessieroutine ronde 5)
+
+- Drie reviews gepost en in de ledger vastgelegd: #695 (antigravity, vijf thema's, GOED), #696 (kiro, adressen, GOED met notitie over resterende oude repo-verwijzingen) en #715 (lola, JobHunter leesstatus, GOED). Sitrep opnieuw gerenderd;  OK (46 records),  up to date.
+- Eigen werk: #711 (Tauri-updater Stap 2B) gesloten na review van lola; de guard-fix staat als #717 en wacht op de review van #704.
+
 ## Continuation checkpoint — 2027-01-01 (Particle, Apparatuur-tab)
 
 - De native schil heeft nu een **Apparatuur**-tab (alleen lezen) op `launcher/apparatuur/weergave.mjs` (#701): zonder bron zes onderdelen en zes meters als `onbekend`, met de melding dat er niets gemeten of gestart wordt. `pack.mjs` bundelt de module mee; de pakkettest neemt het bestand op.
