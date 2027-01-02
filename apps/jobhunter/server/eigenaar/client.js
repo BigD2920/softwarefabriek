@@ -105,7 +105,7 @@
             Promise.resolve().then(rpc),
             new Promise((_, reject) => { timer = zetTimer(() => reject(timeout), leesTimeoutMs); }),
           ]);
-          if (!r || r.ok !== true || !Array.isArray(r.items)) return fout(r && ['GEEN_TOEGANG', 'CONFIG', 'AUTH_REQUIRED', 'BUSY', 'TIMEOUT', 'LOCAL_CREDENTIAL_ERASE_FAILED'].includes(r.code) ? r.code : 'LEZEN');
+          if (!r || r.ok !== true || r.alleen_lezen !== true || !Array.isArray(r.items)) return fout(r && ['GEEN_TOEGANG', 'CONFIG', 'AUTH_REQUIRED', 'BUSY', 'TIMEOUT', 'LOCAL_CREDENTIAL_ERASE_FAILED'].includes(r.code) ? r.code : 'LEZEN');
           return meld({
             ok: true, toestand: 'gelijk', code: null, uitleg: '',
             items: kopie(r.items), noodstop: r.noodstop === true,
