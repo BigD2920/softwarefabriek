@@ -27,5 +27,6 @@ jobs:
           PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
           REPO: ${{ github.repository }}
         run: bash scripts/guard-check.sh
