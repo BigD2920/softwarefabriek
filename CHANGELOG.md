@@ -1,3 +1,6 @@
+## Unreleased - Sessieroutine ronde 5: drie peer-reviews in de ledger (2027-01-02)
+- Onafhankelijke reviews van PR #695 (vijf thema's), #696 (adressen naar softwarefabriek) en #715 (JobHunter leesstatus) vastgelegd; sitrep-pagina opnieuw gerenderd.
+
 ## Unreleased — JobHunter: betrouwbare leesstatus
 - Native leestijd begrensd op 55s voor opeenvolgende OAuth- en trackerreads; web blijft 15s. Verlopen machtiging en mislukte lokale verwijdering duidelijk onderscheiden; geen nieuwe rechten of deployment.
 - De native werkbank gebruikt uitsluitend de bevestigde, actuele leesuitkomst voor de verbindingsbadge; een time-out en later binnenkomend antwoord kunnen de badge niet heractiveren. Onderscheid aanmelding, configuratie, geweigerde toegang, bezet en time-out; geen echte trackerdata of release in deze wijziging.
