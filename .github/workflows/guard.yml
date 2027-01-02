@@ -7,7 +7,7 @@ name: Samenwerkingsbewaker
 #    a forbidden path from docs/council-selfwork-policy.json (The Council works on itself).
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft]
 permissions:
   contents: read
   pull-requests: read
