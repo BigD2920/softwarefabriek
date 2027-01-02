@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, zetRegels, stuurBericht, managerStoelen, VERSIE, leesVersie, versieRegel } = createRequire(import.meta.url)('./ploeg/porren.cjs');
+const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, telVrijeLolaStappen, zetRegels, stuurBericht, managerStoelen, VERSIE, leesVersie, versieRegel } = createRequire(import.meta.url)('./ploeg/porren.cjs');
 const nu = Date.parse('2026-12-29T02:00:00Z'), u = '2026-12-29 01:51:40.4401419 +0000 UTC';
 
 test('Claude telt alleen mee met een vers weekverbruik onder 75% en zonder limiet', () => {
@@ -139,4 +139,36 @@ test('verouderd bewijs telt niet als stand: dan onbekend', () => {
   assert.equal(st[0].stand, 'onbekend');
   assert.match(st[0].bewijs, /te oud/);
   assert.equal(managerStoelen([{ ...A[0], t: nu - 60000 }], [], nu)[0].stand, 'vrij');
+});
+
+test('overloop (#594): heylola-sessie schakelt bij < 2 vrije stappen door naar neem-taak.mjs met werkmap-waarschuwing; onbekend blijft op Hey Lola', () => {
+  const onbekend = werkPrompt({ p: 'heylola', n: 'kilo - bouwer', h: 'kilocode' }, false, { lolaVrijAantal: undefined });
+  assert.match(onbekend, /\.ploeg\/MEEDOEN\.md/);
+  assert.doesNotMatch(onbekend, /neem-taak\.mjs/);
+
+  const genoeg = werkPrompt({ p: 'heylola', n: 'kilo - bouwer', h: 'kilocode' }, false, { lolaVrijAantal: 2 });
+  assert.match(genoeg, /\.ploeg\/MEEDOEN\.md/);
+  assert.doesNotMatch(genoeg, /neem-taak\.mjs/);
+
+  const overloop = werkPrompt({ p: 'heylola', n: 'kilo - bouwer', h: 'kilocode' }, false, { lolaVrijAantal: 1 });
+  assert.match(overloop, /Softwarefabriek-werkmap/);
+  assert.match(overloop, /neem-taak\.mjs kilo/);
+  assert.match(overloop, /Hey Lola/);
+});
+
+test('overloop (#594): telVrijeLolaStappen telt geen geblokkeerde of dependency-geblokkeerde stappen en is fail-closed bij onbekende status', () => {
+  assert.equal(telVrijeLolaStappen(null), undefined);
+  assert.equal(telVrijeLolaStappen({}), undefined);
+  const aantal = telVrijeLolaStappen({
+    stappen: [
+      { id: '1-a', klaar: true },
+      { id: '2-b', klaar: false, bezig: false, wachtOp: ['1-a'] },
+      { id: '3-c', klaar: false, bezig: false, wachtOp: ['2-b'] },
+      { id: '4-d', klaar: false, bezig: false, pasNa: '2-b' },
+      { id: '5-e', klaar: false, bezig: false, geblokkeerd: true },
+      { id: '6-f', klaar: false, bezig: false, vrij: false },
+      { id: '7-g', klaar: false, bezig: false, status: 'wacht' },
+    ],
+  });
+  assert.equal(aantal, 1);
 });

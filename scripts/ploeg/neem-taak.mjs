@@ -14,6 +14,7 @@ import { pathToFileURL } from 'node:url';
 import { existsSync, writeFileSync } from 'node:fs';
 import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, zetRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud, claimEigenaar, bewijsClaim, wisClaim } from './kringloop.mjs';
 import { bouwerVanBranch, kiesOpenPrVoorNakijken, formatPrNakijkOpdracht, NAKIJK_VERVAL_MS } from './pr-nakijken.mjs';
+import { LOLA_OVERLOOP_DREMPEL, kiesProjectMetOverloop } from './overloop.mjs';
 const REPO = 'BigD2920/softwarefabriek', LOLA = 'BigD2920/HeyLola';
 const LOLA_URL = `https://github.com/${LOLA}.git`;
 const START = 357; // Het issue met de vaste volgorde van BigD. Wijzig de volgorde daar, niet hier.
@@ -193,6 +194,60 @@ export function claimMetWipCheck(taak, naam) {
   return false;
 }
 
+// Kiest en claimt één vrije bouwtaak met automatische overloop als Hey Lola < 2 vrije taken heeft (#594).
+// Gebruikt standaard de geautoriseerde atomaire claimroute (claimMetWipCheck) en dwingt geheugenOk/vrijeSloten af.
+export async function kiesEnClaimBouwTaak({
+  naam,
+  lola = [],
+  bouw = [],
+  isVrij = () => true,
+  licht = false,
+  geheugenOk = true,
+  vrijeSloten = 1,
+  claimFn = claimMetWipCheck,
+  vindIssueFn = async (n) => ({ number: n }),
+  titels = null,
+}) {
+  const vrijeLola = lola.filter(x => x && isVrij(x.t));
+  const overloopActief = vrijeLola.length < LOLA_OVERLOOP_DREMPEL;
+  const geordendLola = licht ? lichtEerst(vrijeLola, x => x.t) : vrijeLola;
+  const geordendBouw = licht && titels ? lichtEerst(bouw, x => titels.get(x) ?? '') : bouw;
+
+  const plan = kiesProjectMetOverloop({
+    lolaVrij: geordendLola,
+    overigeBouw: geordendBouw,
+    isVrij,
+    geheugenOk,
+    vrijeSloten,
+  });
+
+  if (plan.soort === 'pauze') {
+    return { soort: 'pauze', reden: plan.reden, overloop: false, taak: null };
+  }
+
+  if (plan.soort === 'hey-lola') {
+    for (const item of geordendLola) {
+      if (!isVrij(item.t)) continue;
+      const sha = await claimFn(item.t, naam);
+      if (sha) {
+        return { soort: 'hey-lola', overloop: overloopActief, taak: item, sha };
+      }
+    }
+  }
+
+  for (const n of geordendBouw) {
+    if (!isVrij(n)) continue;
+    const issue = await vindIssueFn(n);
+    if (!issue) continue;
+    const sha = await claimFn(n, naam);
+    if (sha) {
+      return { soort: 'overloop', overloop: true, taak: n, issue, sha };
+    }
+  }
+
+  return null;
+}
+
 async function main() {
 vernieuw();
 const licht = process.argv.includes('--licht'), [naam, actie, taak, ...rest] = process.argv.slice(2).filter(a => a !== '--licht');
@@ -294,9 +349,19 @@ if (!wip.toegestaan) {
 }
 const isVrij = t => !bezet.has(`refs/claims/${t}`) && !over.has(String(t));
 const lola = (await lolaTaken()).filter(x => isVrij(x.t));
-for (const { t, wat } of licht ? lichtEerst(lola, x => x.t) : lola) {
-  const sha = claimMetWipCheck(t, naam);
-  if (!sha) continue;
+if (lola.length < LOLA_OVERLOOP_DREMPEL) {
+  console.error(`Overloop actief (#594): Hey Lola heeft nog ${lola.length} vrije taak (< ${LOLA_OVERLOOP_DREMPEL}); vrije AI's stromen door naar de overige projecten.`);
+}
+const gekozenLola = await kiesEnClaimBouwTaak({
+  naam,
+  lola,
+  bouw: [],
+  isVrij,
+  licht,
+  claimFn: claimMetWipCheck,
+});
+if (gekozenLola?.soort === 'hey-lola') {
+  const { t, wat } = gekozenLola.taak;
   // Een mislukte voorbereiding kan een onzekere remote tak achterlaten.
   // Laat de claim daarom staan en meld de gemaakte fout.
   try { zetLolaKlaar(naam, t); } catch { throw new Error('Hey Lola-voorbereiding mislukt; claim behouden. Controleer en geef expliciet vrij indien veilig.'); }
@@ -308,12 +373,20 @@ Lees .ploeg/BOUWPLAN.md en .ploeg/taken/${t}.md, of de rij in .ploeg/MEEDOEN.md.
 const { bouw, denk } = leesVolgorde((await api(`repos/${REPO}/issues/${START}`)).body);
 const prs = await alles(`repos/${REPO}/pulls?state=open`);
 const titels = licht ? new Map((await alles(`repos/${REPO}/issues?state=open`)).map(i => [i.number, i.title])) : null;
-for (const n of licht ? lichtEerst(bouw, x => titels.get(x) ?? '') : bouw) if (isVrij(n)) {
-  const i = await vrijIssue(n, prs);
-  if (i && claimMetWipCheck(n, naam)) {
-    console.log(`TAAK ${n}: ${i.title}\n${i.html_url}\nTak: ai/${naam}/${n} vanaf origin/main. Lees het issue en de reacties. Push je tak en meld klaar. Een pull request is niet nodig.`);
-    process.exit(0);
-  }
+const gekozenOverig = await kiesEnClaimBouwTaak({
+  naam,
+  lola: [],
+  bouw,
+  isVrij,
+  licht,
+  titels,
+  claimFn: claimMetWipCheck,
+  vindIssueFn: (n) => vrijIssue(n, prs),
+});
+if (gekozenOverig?.soort === 'overloop') {
+  const { taak: n, issue: i } = gekozenOverig;
+  console.log(`TAAK ${n}: ${i.title}\n${i.html_url}\nTak: ai/${naam}/${n} vanaf origin/main. Lees het issue en de reacties. Push je tak en meld klaar. Een pull request is niet nodig.`);
+  process.exit(0);
 }
 if (licht) { const n = voorrang(naam, bezet); if (n) { console.log(n); process.exit(0); } }
 const ideeen = [];
