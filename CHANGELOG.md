@@ -1,6 +1,10 @@
 ## Unreleased - Gelijk statusscherm voor laptop en pc (#617)
 - Nieuw `launcher/werkploeg-ui/statuskaart.mjs`: `maakStatuskaart(beeld)` zet een werkploegbeeld om in één regel per AI met de toestelnaam ernaast (`laptop`, `pc`, `telefoon`, `cloud`) en het bewijs (vers, verouderd of onbekend). Alleen lezen; zonder bron of met een ongeldig beeld blijft de lijst leeg. Tests met de fictieve fixture in `launcher/tests/werkploeg-statuskaart.test.mjs`.
 
+## Unreleased - Sessieroutine ronde 5: drie peer-reviews in de ledger (2027-01-02)
+- Onafhankelijke reviews van PR #695 (vijf thema's), #696 (adressen naar softwarefabriek) en #715 (JobHunter leesstatus) vastgelegd; sitrep-pagina opnieuw gerenderd.
+
+
 ## Unreleased — JobHunter: betrouwbare leesstatus
 - Native leestijd begrensd op 55s voor opeenvolgende OAuth- en trackerreads; web blijft 15s. Verlopen machtiging en mislukte lokale verwijdering duidelijk onderscheiden; geen nieuwe rechten of deployment.
 - De native werkbank gebruikt uitsluitend de bevestigde, actuele leesuitkomst voor de verbindingsbadge; een time-out en later binnenkomend antwoord kunnen de badge niet heractiveren. Onderscheid aanmelding, configuratie, geweigerde toegang, bezet en time-out; geen echte trackerdata of release in deze wijziging.
