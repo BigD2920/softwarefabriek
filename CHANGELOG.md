@@ -11,6 +11,8 @@
 
 
 ## Unreleased — Apparatuur: eenmalige lokale RAM-meting (#676)
+
+- Zelfwerk: start de time-out vóór promptinvoer en schrijf stdin gelijktijdig met uitvoerlezers (#94).
 - De native tab biedt één expliciete RAM-meting op het eigen toestel, zonder sensoren, polling of netwerk; bij ontbreken van OS-bewijs blijft de waarde onbekend.
 
 

@@ -972,9 +972,8 @@ fn run_agent_process(agent: &str, args: &[&str], prompt: &str, cwd: &Path, timeo
         .spawn()
         .map_err(|e| format!("{label} kon niet starten ({e}). Controleer of `{agent}` werkt in een terminal."))?;
 
-    if let Some(mut stdin) = child.stdin.take() {
-        let _ = stdin.write_all(prompt.as_bytes());
-    }
+    let started = Instant::now();
+    let stdin = child.stdin.take();
     let stdout = child.stdout.take().ok_or_else(|| format!("Uitvoer van {label} niet beschikbaar."))?;
     let stderr = child.stderr.take().ok_or_else(|| format!("Foutuitvoer van {label} niet beschikbaar."))?;
     // Lees de uitvoer in aparte threads en haal het resultaat via een kanaal op. Een kleinkind
@@ -995,7 +994,12 @@ fn run_agent_process(agent: &str, args: &[&str], prompt: &str, cwd: &Path, timeo
         let _ = err_tx.send(String::from_utf8_lossy(&buf).into_owned());
     });
 
-    let started = Instant::now();
+    if let Some(mut stdin) = stdin {
+        let prompt = prompt.as_bytes().to_vec();
+        std::thread::spawn(move || {
+            let _ = stdin.write_all(&prompt);
+        });
+    }
     let status = loop {
         match child.try_wait() {
             Ok(Some(status)) => break status,
