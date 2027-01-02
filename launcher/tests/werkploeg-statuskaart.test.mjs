@@ -42,3 +42,11 @@ test("statuskaart: leesbare tekst", () => {
   assert.match(tekst, /^Status \(demo\): 7 AI's/);
   assert.match(tekst, /demo-manager-a — laptop: idle, bewijs vers/);
 });
+
+test("statuskaart: een heartbeat in de toekomst geeft nooit vers bewijs", () => {
+  const beeld = structuredClone(fictiefBeeld(NOW));
+  beeld.workers[0].heartbeatAt = NOW + 30000;
+  const kaart = maakStatuskaart(beeld, { now: NOW });
+  assert.equal(kaart.staat, "ongeldig", "het contract weigert een toekomstige heartbeat al");
+  assert.deepEqual(kaart.rijen, []);
+});

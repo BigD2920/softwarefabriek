@@ -15,7 +15,7 @@ export function maakStatuskaart(beeld, { now = Date.now(), maxAgeMs = MAX_LEEFTI
       toestel: d ? TOESTEL[d.kind] ?? "onbekend" : "onbekend",
       toestelStand: d ? d.status : "unknown",
       stand: w.status,
-      bewijs: p.staat === "oud" || leeftijd === null ? "onbekend" : leeftijd > maxAgeMs ? "verouderd" : "vers",
+      bewijs: p.staat === "oud" || leeftijd === null || leeftijd < 0 ? "onbekend" : leeftijd > maxAgeMs ? "verouderd" : "vers",
       reden: w.reden ?? null,
     };
   });
