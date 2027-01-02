@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, zetRegels, stuurBericht, managerStoelen, VERSIE, leesVersie, versieRegel } = createRequire(import.meta.url)('./ploeg/porren.cjs');
+const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, magRuimen, magPloegStarten, laadGeheugenModule, zetRegels, stuurBericht, managerStoelen, VERSIE, leesVersie, versieRegel } = createRequire(import.meta.url)('./ploeg/porren.cjs');
 const nu = Date.parse('2026-12-29T02:00:00Z'), u = '2026-12-29 01:51:40.4401419 +0000 UTC';
 
 test('Claude telt alleen mee met een vers weekverbruik onder 75% en zonder limiet', () => {
@@ -61,6 +61,44 @@ test('limiet tot wanneer', () => {
   assert.equal(limietTot('Free usage limit reached', nu), nu + 36e5);
   assert.equal(limietTot('gewoon tekst', nu), 0);
 });
+test('geen ongevraagde processtop en geen Hey Lola-autostart zonder expliciete opt-in (#586)', () => {
+  assert.equal(magRuimen({}), false);
+  assert.equal(magRuimen({ omBeurt: false }), false);
+  assert.equal(magRuimen({ omBeurt: 'ja' }), false);
+  assert.equal(magRuimen({ omBeurt: true }), true);
+
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--managers'], false), false, 'geen autostart zonder --met-ploeg');
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--met-ploeg'], true), false, 'niet starten bij krap geheugen');
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--met-ploeg'], undefined), false, 'fail-closed bij onbekend geheugen');
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--met-ploeg', '--proef'], false), false, 'niet starten in proefmodus');
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--met-ploeg', '--zonder-ploeg'], false), false, '--zonder-ploeg wint');
+  assert.equal(magPloegStarten(['node', 'porren.cjs', '--met-ploeg'], false), true, 'alleen met expliciete --met-ploeg en voldoende geheugen');
+});
+
+test('isBezig faalt dicht bij onleesbare tijdstempel of onbekende activiteit (#586)', () => {
+  const oud = '2026-12-29 01:00:00 +0000 UTC';
+  assert.equal(isBezig(null, null, nu), true, 'ontbrekende sessie faalt dicht');
+  assert.equal(isBezig({ a: 'idle', l: '' }, null, nu), true, 'lege activity_last_at faalt dicht');
+  assert.equal(isBezig({ a: 'idle', l: 'ongeldig' }, null, nu), true, 'ongeldige activity_last_at faalt dicht');
+  assert.equal(isBezig({ a: 'idle', l: oud }, { onbekend: true }, nu), true, 'onleesbare activiteits-db faalt dicht');
+  assert.equal(isBezig({ a: 'idle', l: oud }, { laatst: Number.NaN, af: true }, nu), true, 'ongeldige m.laatst faalt dicht');
+});
+
+test('laadGeheugenModule faalt veilig dicht zonder crash als geheugen.cjs ontbreekt (#586)', async () => {
+  assert.equal(typeof laadGeheugenModule, 'function');
+  const mod = laadGeheugenModule({
+    dir: '/pad/dat/niet/bestaat',
+    laad: () => { const e = new Error('Cannot find module'); e.code = 'MODULE_NOT_FOUND'; throw e; },
+  });
+  const bewaker = mod.maakBewaker();
+  assert.equal(bewaker.krap(true), true, 'ontbrekende module telt als krap (fail-closed)');
+  assert.match(bewaker.stand().reden, /geheugen\.cjs/i);
+  assert.equal(mod.magLokaalSlapen({ tijd: Date.now(), pauze: false, vraagLoopt: false }, Date.now(), true), false);
+  const plaats = await mod.maakPlaats({ toegestaan: true, krap: () => true });
+  assert.equal(plaats.krap, true);
+  assert.deepEqual(plaats.gestopt, []);
+});
+
 test('de verse REGELS.md komt in de werkruimtemap van het project', async () => {
   const basis = mkdtempSync(join(tmpdir(), 'porren-regels-'));
   try {
@@ -75,6 +113,7 @@ test('de verse REGELS.md komt in de werkruimtemap van het project', async () => 
     assert.equal(await zetRegels('', bron), '', 'zonder werkmap niets doen');
   } finally { rmSync(basis, { recursive: true, force: true }); }
 });
+
 test('zonder REGELS.md naast het script haalt zetRegels de versie van main op', async () => {
   const basis = mkdtempSync(join(tmpdir(), 'porren-regels-main-'));
   try {
@@ -88,6 +127,7 @@ test('zonder REGELS.md naast het script haalt zetRegels de versie van main op', 
     assert.equal(existsSync(join(leeg, 'scripts', 'ploeg', 'REGELS.md')), false);
   } finally { rmSync(basis, { recursive: true, force: true }); }
 });
+
 test('een bericht opnieuw sturen: na CHAT_CONTROLLER_NOT_READY of AGENT_EXITED eerst herstarten', () => {
   const proef = (uitvoer) => {
     let i = 0, herstart = 0;

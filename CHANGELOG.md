@@ -1,3 +1,8 @@
+## Unreleased - Rem op vol geheugen (#586)
+- Nieuw `scripts/ploeg/geheugen.cjs`: leest vrij RAM (`FreePhysicalMemory`) en vrij uitdeelbaar geheugen (`FreeVirtualMemory`) van `Win32_OperatingSystem`, met twee grenzen per soort (stoppen en hoger hervatten, bewaard tussen losse runs via `geheugen-stand.json`, alleen-lezen in `--proef`) instelbaar in `ao/porren.json` en veilig dicht bij een leesfout. Scheidt de read-only geheugenrem van `maakPlaats()` (`toegestaan: false` als standaard, met hercheck-wachtlus per gestopte sessie) en voegt fail-closed `magLokaalSlapen()` toe.
+- `scripts/ploeg/porren.cjs` (`VERSIE = "2027-01-01b"`): laadt `geheugen.cjs` fail-closed zonder opstartcrash (`laadGeheugenModule`), faalt dicht bij onleesbare activiteit/tijdstempel (`isBezig`/`laatste`), draait `maakPlaats()` alleen nog met expliciete opt-in `"omBeurt": true` en Hey Lola-start (`aanzetten.mjs`) alleen nog met expliciete `--met-ploeg` ná een geslaagde geheugencheck (geen ongevraagde autostart of processtop).
+- Nieuwe tests in `scripts/geheugen.test.mjs` (opgenomen in `.github/workflows/scripts-tests.yml`) en `scripts/porren.test.mjs` (dubbele grenzen, hysteresis tussen runs, geen schrijfactie in `--proef`, hercheck zonder onnodig stoppen, onleesbaar geheugen/activiteit, missende `geheugen.cjs`, BOM, opt-in default uit, stale/onbekende status fail-closed, geen Hey Lola-autostart, bezige AI blijft ongemoeid). (antigravity-laptop)
+
 ## Unreleased - Sessieroutine ronde 5: drie peer-reviews in de ledger (2027-01-02)
 - Onafhankelijke reviews van PR #695 (vijf thema's), #696 (adressen naar softwarefabriek) en #715 (JobHunter leesstatus) vastgelegd; sitrep-pagina opnieuw gerenderd.
 
@@ -81,6 +86,7 @@
 - Filteren op reistijd, loon, kanaal en status, zoeken op tekst, sorteren op score, reistijd, loon, deadline, kanaal en status; afgewezen vacatures staan standaard verborgen. Onbekende waarden tonen "onbekend".
 - Goedkeuren en Nee met muis en toetsenbord (`G`/`N`), met 10 seconden ongedaan maken (`U`) en pas daarna opslaan; `L` slaat niets op. De pagina praat met de nep-bron uit `apps/jobhunter/mobiel/sync/nep-bron.js`.
 - Nieuw `apps/jobhunter/mobiel/desktop/desktop.test.js`: 21 Node-tests met verzonnen gegevens (tellers, filters, zoeken, sorteren, formatteren, weekoverzicht, ongedaan maken, 200 vacatures). Nieuw `apps/jobhunter/mobiel/desktop/README.md`.
+
 ## Unreleased - De Softwarefabriek wordt een werkkamer
 - `launcher/WERKKAMER.md`: gebruiken, testen en eraan werken per app, algemene instellingen naast volledige instellingen per app, en de ontwerpbeelden.
 - Elke AI doet bij elk bezoek stap 1 (sollicitaties, met toegang) en stap 2 (ideeën).
