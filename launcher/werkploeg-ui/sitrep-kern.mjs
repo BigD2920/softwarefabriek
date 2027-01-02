@@ -79,13 +79,14 @@ function leesFair(r){
  if(!record(r)||!safeName(r.name)||!number(r.score)||typeof r.complete!=="boolean"||![r.feiten,r.peer,r.eigenaar].every(maybeNumber))return null;
  return frozen({name:r.name,score:r.score,complete:r.complete,feiten:r.feiten,peer:r.peer,eigenaar:r.eigenaar});
 }
-function freshness(generated,factsAt,now){
+function freshness(generated,factsAt,manualReviewedAt,now){
  const t=typeof now==="number"?now:Date.parse(now);
- if(!Number.isFinite(t)||Math.abs(t)>8.64e15)return frozen({snapshot:"unknown",facts:"unknown",factsAgeHours:null});
+ if(!Number.isFinite(t)||Math.abs(t)>8.64e15)return frozen({snapshot:"unknown",facts:"unknown",manual:"unknown",factsAgeHours:null});
  const today=new Date(t).toISOString().slice(0,10);
  const days=(Date.parse(today)-Date.parse(generated))/86400000;
  const h=(t-Date.parse(factsAt))/3600000;
- return frozen({snapshot:days<0?"unknown":days>2?"stale":"recent",facts:h<0?"unknown":h>48?"stale":"recent",factsAgeHours:h>=0?Math.floor(h):null});
+ const manualHours=manualReviewedAt===null?NaN:(t-Date.parse(manualReviewedAt+"T00:00:00Z"))/3600000;
+ return frozen({snapshot:days<0?"unknown":days>2?"stale":"recent",facts:h<0?"unknown":h>=48?"stale":"recent",manual:!Number.isFinite(manualHours)||manualHours<0?"unknown":manualHours>=48?"stale":"recent",factsAgeHours:h>=0?Math.floor(h):null});
 }
 /** Strict projection. Unrelated canonical fields (including recommendations,
  * external URLs and owner instructions) are not returned. No live activity.
@@ -113,7 +114,8 @@ export function leesSitrep(raw,{now=Date.now()}={}){
     hasSitrep:!!(score||bijdrage||eerlijk||reviewsGiven.length||reviewsReceived.length),
     availability:"unknown",machine:"unknown"});
  }).sort((a,b)=>a.label.localeCompare(b.label,"nl"));
- return frozen({version:1,source:SITREP_BRON,generatedAt:x.generatedAt,factsAt:x.fair.factsAt,freshness:freshness(x.generatedAt,x.fair.factsAt,now),
+ const manualReviewedAt=dateOk(x.manualReviewedAt,x.generatedAt)?x.manualReviewedAt:null;
+ return frozen({version:1,source:SITREP_BRON,generatedAt:x.generatedAt,factsAt:x.fair.factsAt,manualReviewedAt,freshness:freshness(x.generatedAt,x.fair.factsAt,manualReviewedAt,now),
   totals:frozen({contributors:contributions.length,scores:scores.length,reviews:reviews.length}),rows:frozen(rows),managers:MANAGERZETELS});
 }
 export function filterSitrep(data,{group="alle",query="",includeProposed=false}={}){

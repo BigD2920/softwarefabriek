@@ -124,11 +124,11 @@ const {bouw}=require('../build.cjs');
     await realPage.addInitScript(()=>{window.__TAURI__={core:{invoke:async cmd=>{
       await window.recordReadCommand(cmd);
       if(cmd==='native_auth_status')return {configured:true,authorized:true};
-      if(cmd==='lees_vacatures')return {ok:true,alleen_lezen:true,noodstop:false,score_max:5,items:[{id:'synthetic-read-only',titel:'Synthetische leesproef',bedrijf:'Voorbeeld',status:'concept_wacht',kanaal:'Mail',brief:'<img src=x onerror=alert(1)>\\nExacte concepttekst',demoMail:{subject:'MAG NIET TONEN',recipient:'fake@example.invalid',attachments:['niet-tonen.pdf']}}]};
+      if(cmd==='lees_vacatures')return {ok:true,alleen_lezen:true,noodstop:false,score_max:5,gelezen_op:'2027-01-01T10:00:00.000Z',items:[{id:'synthetic-read-only',titel:'Synthetische leesproef',bedrijf:'Voorbeeld',status:'concept_wacht',kanaal:'Mail',brief:'<img src=x onerror=alert(1)>\\nExacte concepttekst',demoMail:{subject:'MAG NIET TONEN',recipient:'fake@example.invalid',attachments:['niet-tonen.pdf']}}]};
       throw Error('Niet toegestaan in fixture');
     }}};});
     await realPage.route('**/*',r=>r.request().url().startsWith(host)?r.continue():r.abort());await realPage.goto(host);
-    await realPage.locator('#k-vacatures .k-card').first().waitFor();await realPage.locator('.k-mail-knop').first().click();
+    await realPage.locator('#k-vacatures .k-card').first().waitFor();assert.equal(await realPage.locator('#jn-mode-badge').textContent(),'Tracker gelezen');await realPage.locator('.k-mail-knop').first().click();
     assert.match(await realPage.locator('#k-detail-brief').textContent(),/<img src=x onerror=alert\(1\)>/);
     assert.equal(await realPage.locator('#k-detail-brief img').count(),0);
     assert.doesNotMatch(await realPage.locator('#jn-mail-envelope').textContent(),/MAG NIET TONEN|fake@example.invalid|niet-tonen.pdf/);
