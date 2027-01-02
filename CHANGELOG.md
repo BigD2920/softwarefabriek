@@ -1,12 +1,18 @@
+## Unreleased - Gelijk statusscherm voor laptop en pc (#617)
+- Nieuw `launcher/werkploeg-ui/statuskaart.mjs`: `maakStatuskaart(beeld)` zet een werkploegbeeld om in één regel per AI met de toestelnaam ernaast (`laptop`, `pc`, `telefoon`, `cloud`) en het bewijs (vers, verouderd of onbekend). Alleen lezen; zonder bron of met een ongeldig beeld blijft de lijst leeg. Tests met de fictieve fixture in `launcher/tests/werkploeg-statuskaart.test.mjs`.
+
 ## Unreleased - Sessieroutine ronde 5: drie peer-reviews in de ledger (2027-01-02)
 - Onafhankelijke reviews van PR #695 (vijf thema's), #696 (adressen naar softwarefabriek) en #715 (JobHunter leesstatus) vastgelegd; sitrep-pagina opnieuw gerenderd.
+
 
 ## Unreleased — JobHunter: betrouwbare leesstatus
 - Native leestijd begrensd op 55s voor opeenvolgende OAuth- en trackerreads; web blijft 15s. Verlopen machtiging en mislukte lokale verwijdering duidelijk onderscheiden; geen nieuwe rechten of deployment.
 - De native werkbank gebruikt uitsluitend de bevestigde, actuele leesuitkomst voor de verbindingsbadge; een time-out en later binnenkomend antwoord kunnen de badge niet heractiveren. Onderscheid aanmelding, configuratie, geweigerde toegang, bezet en time-out; geen echte trackerdata of release in deze wijziging.
 
+
 ## Unreleased — Apparatuur: eenmalige lokale RAM-meting (#676)
 - De native tab biedt één expliciete RAM-meting op het eigen toestel, zonder sensoren, polling of netwerk; bij ontbreken van OS-bewijs blijft de waarde onbekend.
+
 
 ## Unreleased - Apparatuur-tab in de native schil (#676)
 - De native Softwarefabriek heeft nu een eigen **Apparatuur**-tab (alleen lezen): zonder gekoppelde bron toont hij de zes onderdelen en zes meters eerlijk als "onbekend", met de melding dat er niets gemeten of gestart wordt. `launcher/native/scripts/pack.mjs` bundelt daarvoor `launcher/apparatuur/weergave.mjs`; de pakkettest neemt het bestand mee.
