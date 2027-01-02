@@ -52,6 +52,22 @@ Goedgekeurd 27-12-2026 (wacht tot PR #413 klaar is: die claimt `providers`)
 - Klaar als: Een unit-test bewijst dat een claim ouder dan 48u zonder nieuwe commit als vervallen wordt gemarkeerd en een actieve claim (<48u) als bezet blijft staan.
 - Zekerheid: zeker
 
+## 17. [AI-workflow / Guard] Trigger `ready_for_review` en `converted_to_draft` afdwingen in `.github/workflows/guard.yml`
+- Probleem: Zodra `guard.yml` `PR_DRAFT` doorgeeft aan `scripts/guard-check.sh` om draft-PR's buiten de WIP-limiet (#590) te houden, ontbreekt `ready_for_review` in `on.pull_request.types` (`[opened, edited, synchronize, reopened]`). Een draft-PR kan daardoor groen worden en na klikken op *Ready for review* zonder hercontrole de WIP-limiet omzeilen.
+- Bewijs: `.github/workflows/guard.yml` regels 9–11 en reviewbevinding op PR #717 (`df5741d5e8`).
+- Oplossing: Voeg `ready_for_review` en `converted_to_draft` toe aan `on.pull_request.types` in `.github/workflows/guard.yml`, en dek het met een statische workflow-check in `scripts/guard-check.test.mjs`.
+- Nut 5 · Werk 1 · Risico 1
+- Klaar als: `scripts/guard-check.test.mjs` faalt als `ready_for_review` of `PR_DRAFT` ontbreekt in `.github/workflows/guard.yml`.
+- Zekerheid: zeker
+
+## 18. [Launcher / Statuskaart] Klokafwijking-beveiliging (fail-closed bij toekomstige timestamps) op alle statuskaarten
+- Probleem: Bij statusweergave over meerdere toestellen (laptop + pc) kan een kleine klokafwijking een toekomstige heartbeat (`heartbeatAt > now`, dus `leeftijd < 0`) opleveren. Als alleen `leeftijd > maxAgeMs` wordt gecontroleerd, wordt zo'n onbetrouwbaar tijdstip onterecht als `"vers"` gemeld.
+- Bewijs: `launcher/werkploeg-ui/statuskaart.mjs` regel 18 in PR #704 (`a0b733a5bf`): `leeftijd > maxAgeMs ? "verouderd" : "vers"`.
+- Oplossing: Behandel `leeftijd < 0` (buiten eventuele kleine expliciete speling) fail-closed als `"onbekend"` en voeg een vaste regressietest met geïnjecteerde `now` toe voor toekomstige timestamps in alle statuskaart- en sitrep-projecties.
+- Nut 4 · Werk 1 · Risico 1
+- Klaar als: Unit-tests bewijzen dat een heartbeat in de toekomst nooit `"vers"` maar `"onbekend"` teruggeeft.
+- Zekerheid: zeker
+
 ## Niet nagekeken
 - De privé-repo met de losse apps is hier niet geciteerd (publieke repo).
 - Echte Windows- en Android-runtimegedragingen (WebView2, Ollama-installatie, Tauri pop-out vensters en echte CLI-aanroepen) zijn niet live getest in deze analyse.
