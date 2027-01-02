@@ -143,6 +143,17 @@ async function main() {
   const { DatabaseSync } = require("node:sqlite"), thuis = os.homedir(), map = path.join(thuis, "ao");
   const ao = [process.env.LOCALAPPDATA + "\\Programs", process.env.ProgramFiles].map((b) => b + "\\agent-orchestrator\\resources\\daemon\\ao.exe").find((f) => fs.existsSync(f));
   if (!ao) throw new Error("Orchestrator staat niet op deze pc.");
+  // Staat Orchestrator uit, dan komt geen enkel bericht aan. De knop en de automatische ronde openen hem zelf, via explorer zodat hij open blijft.
+  const aoKlaar = () => /daemon:\s*ready/i.test(spawnSync(ao, ["status"], { encoding: "utf8", windowsHide: true, timeout: 20000 }).stdout || "");
+  if (!aoKlaar()) {
+    if (process.argv.includes("--proef")) console.log("Orchestrator staat uit; de knop zou hem eerst openen.");
+    else {
+      console.log("Orchestrator staat uit, ik open hem...");
+      spawnSync("explorer.exe", [path.join(ao, "..", "..", "..", "agent-orchestrator.exe")], { windowsHide: true, timeout: 20000 });
+      let klaar = false; for (let i = 0; i < 30 && !klaar; i++) { await new Promise((r) => setTimeout(r, 2000)); klaar = aoKlaar(); }
+      console.log(klaar ? "Orchestrator draait." : "Orchestrator start niet. Open hem zelf en klik daarna opnieuw.");
+    }
+  }
   const heeft = (v) => process.argv.includes(v), proef = heeft("--proef"), stil = heeft("--zonder-ploeg"), PLOEG = ["kilocode", "opencode"];
   const d = new DatabaseSync(thuis + "\\.ao\\data\\ao.db", { readOnly: true }), start = Date.now(), bewaard = path.join(map, "managers.json");
   // Twee keer klikken mag geen twee rondes tegelijk starten: dat kan een kleine pc niet aan.
