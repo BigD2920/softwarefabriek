@@ -1,3 +1,6 @@
+## Unreleased — JobHunter: expliciet alleen-lezen contract
+- Weiger trackerantwoorden zonder expliciete alleen-lezen bevestiging; regressietest voor ontbrekende en onjuiste vlag.
+
 ## Unreleased - Sessieroutine ronde 5: drie peer-reviews in de ledger (2027-01-02)
 - Onafhankelijke reviews van PR #695 (vijf thema's), #696 (adressen naar softwarefabriek) en #715 (JobHunter leesstatus) vastgelegd; sitrep-pagina opnieuw gerenderd.
 
