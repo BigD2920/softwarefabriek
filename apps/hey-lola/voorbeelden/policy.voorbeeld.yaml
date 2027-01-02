@@ -21,7 +21,7 @@ nooit:
 
 verboden_paden:
   - "%USERPROFILE%/projects/AI-manager/Overdracht-Antigravity.md"
-  - "%USERPROFILE%/projects/AI-manager/KENNIS-DIEGO.md"
+  - "%USERPROFILE%/projects/AI-manager/KENNIS-*.md"
 
 kill_switch: "data/KILL_SWITCH"
 auditlog: "data/audit.log"

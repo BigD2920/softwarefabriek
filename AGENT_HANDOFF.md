@@ -1,5 +1,41 @@
 # Latest handoff — continuity protocol work — 2026-12-15
 
+## Continuation checkpoint — 2027-01-01 (Particle, Apparatuur-tab)
+
+- De native schil heeft nu een **Apparatuur**-tab (alleen lezen) op `launcher/apparatuur/weergave.mjs` (#701): zonder bron zes onderdelen en zes meters als `onbekend`, met de melding dat er niets gemeten of gestart wordt. `pack.mjs` bundelt de module mee; de pakkettest neemt het bestand op.
+- Branch `ai/particle/apparatuur-tab`. Lokaal: `launcher/tests/apparatuur-tab.test.mjs` 3/3, alle launcher-tests 221/221, `launcher/native/tests/native.test.mjs` 9/9, `testdekking.mjs` in orde. Geen echte hardware of hostadapter getest.
+
+## Continuation checkpoint — 2027-01-01 (Particle, sessieroutine ronde 4)
+
+- Drie onafhankelijke reviews gepost en in de ledger vastgelegd: PR #670 (kwaliteitscheck #595, head `78b8b69`, 4/4 tests, GOED met notitie dat de check zichzelf meldt), PR #687 (docs AI Studio-link, head `ff37024`, GOED) en PR #605 (knop opent Orchestrator zelf, head `a4cfa17`, trial-merge conflictvrij + 11/11 tests, GOED met notitie over de ontbrekende test).
+- Ledger: `pr-2027-01-01-particle-antigravity-4`, `pr-2027-01-01-particle-antigravity-5`, `pr-2027-01-01-particle-perplexity`; sitrep opnieuw gerenderd. Lokaal: `node scripts/ai-report.mjs verify` → OK (43 records), `node scripts/sitrep.mjs check` → up to date.
+- Eigen werk in deze sessie: #697 (testdekking verbreed), #698 (ronde 3) en #699 (T1, twee managerstoelen in Porstok) zijn gemerged.
+
+## Continuation checkpoint — 2027-01-01 (Particle, T8 verbreed)
+
+- `scripts/testdekking.mjs` dekt nu `scripts/`, `launcher/` en `apps/` (59 testbestanden) en telt de `package.json`-`scripts.test` per app/launcher-map mee; `NIET_IN_CI` noemt `apps/jobhunter/kaarten/tests/browser.test.mjs` met reden (echte browser). Branch `ai/particle/testdekking-breed`. Lokaal: `node scripts/testdekking.mjs` exit 0; `node --test scripts/testdekking.test.mjs` 6/6 groen.
+
+## Continuation checkpoint — 2027-01-01 (Particle, T8 testdekking-check)
+
+- Nieuw `scripts/testdekking.mjs` + `scripts/testdekking.test.mjs` (taak T8): een testbestand in `scripts/` dat geen enkele workflow noemt laat de check rood zien. `.github/workflows/scripts-tests.yml` draait beide mee. Branch `ai/particle/testdekking-check`, basis `main` a801e31.
+- Lokaal: `node scripts/testdekking.mjs` → "Testdekking in orde: alle 20 testbestanden in scripts/ staan in een workflow" (exit 0); `node --test scripts/testdekking.test.mjs` → 5/5 groen (na de CodeRabbit-fixes telt alleen een echte `node --test`-regel en wordt een pad exact gematcht).
+
+## Continuation checkpoint — 2027-01-01 (Particle, Porstok-versie)
+
+- Idee 1 uit `ideas/particle.md`: `scripts/ploeg/porren.cjs` heeft nu `VERSIE = "2027-01-01a"` en meldt bovenaan `porren.log` of de lokale kopie (`~/ao/porren.js`) gelijk is aan `main` of achterloopt (`leesVersie`, `versieRegel`, `mainVersie`). Alleen een melding; niets wordt automatisch overschreven. In `--proef` wordt main niet bevraagd.
+- Branch `ai/particle/porstok-versie`, basis `main` 64d28a3. Lokaal: `node --check scripts/ploeg/porren.cjs` OK, `node --test scripts/porren.test.mjs` 11/11 groen. Geen echte Porstok-ronde gedraaid.
+
+## Continuation checkpoint — 2027-01-01 (Particle, tweede taak)
+
+- Bug gevonden bij het natrekken van #690: `node scripts/sitrep.mjs check` faalt op een Windows-checkout met "docs/sitrep/index.html bevat een verouderde kopie van scripts/scoring.mjs". Oorzaak: `scoringScript()` en `embeddedScoring()` vergeleken met de regeleinden van de lokale checkout (CRLF) terwijl de ingebouwde kopie LF is.
+- Fix in `scripts/sitrep.mjs` (regeleinden normaliseren in `scoringScript` en `embeddedScoring`), test in `scripts/sitrep.test.mjs`. Branch `ai/particle/sitrep-windows-crlf`. Lokaal op Windows: `node scripts/sitrep.mjs check` nu exit 0; `node --test scripts/sitrep.test.mjs` 9/9 groen.
+
+## Continuation checkpoint — 2027-01-01 (Particle)
+
+- Issue #615 (prioriteit-1): `scripts/ploeg/porren.cjs`. `zetRegels()` zet bij elke Porstok-ronde de nieuwste `scripts/ploeg/REGELS.md` in de werkruimtemap van het project (`projects.path` van `softwarefabriek`), want daar leest `resume-agent` hem. `stuurBericht()` herstart de AI nu ook bij `CHAT_CONTROLLER_NOT_READY`, niet alleen bij `AGENT_EXITED`, en probeert het bericht daarna opnieuw.
+- Branch `ai/particle/615-porstok-hervat`. Lokaal: `node --check scripts/ploeg/porren.cjs` OK en `node --test scripts/porren.test.mjs` 9/9 groen. Echte Orchestrator/herstart op de laptop: NIET GETEST in deze sessie.
+- Volgende stap: eigenaar of manager kijkt na en merget; daarna kan de lokale kopie `~/ao/porren.js` dezelfde twee wijzigingen overnemen.
+
 ## Latest continuation checkpoint — 2026-12-21 (Kilo)
 
 - Issue #259 [PRIORITEIT 1] zelfverbetering: R1 staat al op main (`ai/council`-branches + verboden paden + Rust-tests, PR #302, gemerged).

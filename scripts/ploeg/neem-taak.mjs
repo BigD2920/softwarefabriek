@@ -9,9 +9,11 @@
 //   node scripts/ploeg/neem-taak.mjs <naam> geblokkeerd <taak> <reden>
 //   node scripts/ploeg/neem-taak.mjs lijst                      wie heeft wat (wijzigt niets)
 import { execFileSync, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { existsSync, writeFileSync } from 'node:fs';
-import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud } from './kringloop.mjs';
+import { URL_SF as SF_URL, TAAK, git, refs as refsVan, leesRef, zetRef, wisRef, eigenaar, meldKlaar, fase, familie, verschil, geefOordeel, meldGeblokkeerd, overslaan, ruimOud, claimEigenaar, bewijsClaim, wisClaim } from './kringloop.mjs';
+import { bouwerVanBranch, kiesOpenPrVoorNakijken, formatPrNakijkOpdracht, NAKIJK_VERVAL_MS } from './pr-nakijken.mjs';
 import { LOLA_OVERLOOP_DREMPEL, kiesProjectMetOverloop } from './overloop.mjs';
 const REPO = 'BigD2920/softwarefabriek', LOLA = 'BigD2920/HeyLola';
 const LOLA_URL = `https://github.com/${LOLA}.git`;
@@ -59,11 +61,10 @@ async function alles(pad) {
 }
 function claim(taak, naam) {
   const leeg = git('hash-object', '-t', 'tree', '-w', '--stdin');
-  const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', `${naam} neemt ${taak}`);
-  try { git('push', `--force-with-lease=refs/claims/${taak}:`, SF_URL, `${c}:refs/claims/${taak}`); return true; }
+  const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', `${naam} neemt ${taak}`, '-m', randomUUID());
+  try { git('push', `--force-with-lease=refs/claims/${taak}:`, SF_URL, `${c}:refs/claims/${taak}`); return c; }
   catch (e) { if (/stale info|rejected|already exists/i.test(String(e.stderr))) return false; throw new Error(String(e.stderr).trim()); }
 }
-const wis = taak => wisRef(`refs/claims/${taak}`);
 // Eigen kopie van Hey Lola, met een hook die de gedeelde takken weigert.
 function zetLolaKlaar(naam, t) {
   const m = 'hey-lola-werk', tak = `ai/${naam}/${t}`;
@@ -96,7 +97,8 @@ function voorrang(naam, claims, nakijken = true) {
   const klaar = [...refs(SF_URL, 'refs/klaar/*').keys()].map(r => r.slice(11)).filter(t => claims.has(`refs/claims/${t}`));
   let nakijk = '';
   for (const t of klaar) {
-    const s = fase(t);
+    if (!/^\d+$/.test(t)) continue; // Hey Lola heeft een eigen nakijkroute.
+    const s = fase(t, claims.get(`refs/claims/${t}`));
     if (s.fase === 'aanpassen' && s.bouwer === naam) return `VERBETER ${t}: een andere AI vroeg aanpassingen op je tak ai/${naam}/${t}.\n${s.lijst.filter(x => !x.goed).map(x => `${x.wie}: ${x.tekst}`).join('\n')}\nWerk elk punt af, push, en meld opnieuw klaar.`;
     if (!nakijk && s.fase === 'nakijken' && familie(s.bouwer) !== familie(naam)) nakijk = t;
   }
@@ -126,15 +128,83 @@ function vernieuw() {
 // Licht werk eerst voor zwakkere modellen: foutenjachten en issues over tests, teksten of uitleg.
 export const lichtEerst = (lijst, tekst) => [...lijst].sort((a, b) => isLicht(tekst(b)) - isLicht(tekst(a)));
 const isLicht = (t) => /^x-|\b(tests?|testen|tekst(en)?|uitleg|docs?|documentatie|readme|vertaal\w*|typfout\w*)\b/i.test(t);
+// WIP-limiet (#590): hoogstens 1 actief bouw/aanpas-werk per familie, en hoogstens 2 open claims totaal.
+// Samengevoegde taken tellen nooit mee als open claim.
+export function controleerWipLimiet(naam, claimsLijst) {
+  const fam = familie(naam);
+  const eigen = (claimsLijst || []).filter(c => c && c.fase !== 'samengevoegd' && familie(c.bouwer) === fam);
+  const actief = eigen.filter(c => c.fase === 'bezig' || c.fase === 'aanpassen');
+  if (actief.length > 0) {
+    const lijst = actief.map(c => `${c.taak} (${c.fase})`).join(', ');
+    return {
+      toegestaan: false,
+      reden: `WIP-limiet: familie '${fam}' heeft al actief werk op ${lijst}. Maak eerst je huidige taak af en meld klaar (of geef ze vrij met 'vrij') voor je een nieuwe bouwtaak neemt.`,
+    };
+  }
+  if (eigen.length >= 2) {
+    const lijst = eigen.map(c => `${c.taak} (${c.fase})`).join(', ');
+    return {
+      toegestaan: false,
+      reden: `WIP-limiet: familie '${fam}' heeft al ${eigen.length} open claims (${lijst}, maximum 2). Wacht tot er een is afgerond of kijk eerst een taak van een andere familie na.`,
+    };
+  }
+  return { toegestaan: true, reden: '' };
+}
+
+// Bepaalt de effectieve fase van een claim op basis van de huidige eigenaar (negeert achtergebleven refs/klaar van een eerdere bouwer).
+export function effectieveClaimStatus(taak, huidigeEigenaar, faseInfo) {
+  if (!huidigeEigenaar) return null;
+  if (faseInfo?.fase === 'samengevoegd') return null;
+  if (faseInfo?.bouwer && faseInfo.bouwer !== huidigeEigenaar) {
+    return { taak, bouwer: huidigeEigenaar, fase: 'bezig' };
+  }
+  return { taak, bouwer: huidigeEigenaar, fase: faseInfo?.fase || 'bezig' };
+}
+
+function verzamelClaims(bezet) {
+  const lijst = [];
+  for (const [ref, sha] of bezet) {
+    const t = ref.slice(12);
+    const huidigeEigenaar = claimEigenaar(t, sha);
+    if (!huidigeEigenaar) continue;
+    const s = fase(t, sha);
+    const item = effectieveClaimStatus(t, huidigeEigenaar, s);
+    if (item) lijst.push(item);
+  }
+  return lijst;
+}
+
+// Elke taskclaim gebruikt create-only CAS. De tweede kandidaat die een andere
+// actieve familieclaim ziet, trekt uitsluitend zijn eigen exacte SHA terug.
+// Bij gelijktijdige kandidaten mogen beide terugtrekken (veilig, geen winnaar
+// op basis van taaknummer). Bij onzekere terugtrekking stopt de hele ronde.
+export function claimMetWipCheck(taak, naam) {
+  const sha = claim(taak, naam);
+  if (!sha) return false;
+  try {
+    const versBezet = refs(SF_URL, 'refs/claims/*');
+    if (versBezet.get(`refs/claims/${taak}`) !== sha) throw new Error('Eigen claim gewijzigd; stop en controleer.');
+    const overige = verzamelClaims(versBezet).filter(c => c.taak !== String(taak));
+    if (controleerWipLimiet(naam, overige).toegestaan) return sha;
+  } catch {
+    // De lokale claim is nog niet als opdracht afgegeven: alleen deze exacte
+    // kandidaat mag worden ingetrokken. Een CAS-fout mag niet worden genegeerd.
+  }
+  wisClaim(taak, sha);
+  return false;
+}
+
 // Kiest en claimt één vrije bouwtaak met automatische overloop als Hey Lola < 2 vrije taken heeft (#594).
-// Gebruikt atomische claimFn zodat twee vrije AI's nooit dezelfde taak dubbel claimen.
+// Gebruikt standaard de geautoriseerde atomaire claimroute (claimMetWipCheck) en dwingt geheugenOk/vrijeSloten af.
 export async function kiesEnClaimBouwTaak({
   naam,
   lola = [],
   bouw = [],
   isVrij = () => true,
   licht = false,
-  claimFn,
+  geheugenOk = true,
+  vrijeSloten = 1,
+  claimFn = claimMetWipCheck,
   vindIssueFn = async (n) => ({ number: n }),
   titels = null,
 }) {
@@ -147,12 +217,20 @@ export async function kiesEnClaimBouwTaak({
     lolaVrij: geordendLola,
     overigeBouw: geordendBouw,
     isVrij,
+    geheugenOk,
+    vrijeSloten,
   });
+
+  if (plan.soort === 'pauze') {
+    return { soort: 'pauze', reden: plan.reden, overloop: false, taak: null };
+  }
 
   if (plan.soort === 'hey-lola') {
     for (const item of geordendLola) {
-      if (isVrij(item.t) && claimFn(item.t, naam)) {
-        return { soort: 'hey-lola', overloop: overloopActief, taak: item };
+      if (!isVrij(item.t)) continue;
+      const sha = await claimFn(item.t, naam);
+      if (sha) {
+        return { soort: 'hey-lola', overloop: overloopActief, taak: item, sha };
       }
     }
   }
@@ -160,8 +238,10 @@ export async function kiesEnClaimBouwTaak({
   for (const n of geordendBouw) {
     if (!isVrij(n)) continue;
     const issue = await vindIssueFn(n);
-    if (issue && claimFn(n, naam)) {
-      return { soort: 'overloop', overloop: true, taak: n, issue };
+    if (!issue) continue;
+    const sha = await claimFn(n, naam);
+    if (sha) {
+      return { soort: 'overloop', overloop: true, taak: n, issue, sha };
     }
   }
 
@@ -183,48 +263,116 @@ if (actie) {
   if (actie === 'oordeel') { console.log(geefOordeel(naam, taak, rest[0], rest.slice(1).join(' '))); process.exit(0); }
   if (!refs(SF_URL, `refs/claims/${taak}`).size) { console.log('Die taak heeft geen claim.'); process.exit(1); }
   if (eigenaar(taak) !== naam) { console.log('Die taak is van een andere AI. Laat ze met rust.'); process.exit(1); }
-  if (actie === 'vrij') { wis(taak); console.log(`${taak} is weer vrij.`); }
+  if (actie === 'vrij') { wisClaim(taak, bewijsClaim(naam, taak)); console.log(`${taak} is weer vrij.`); }
   else if (actie === 'klaar' && /^\d+$/.test(taak)) { meldKlaar(naam, taak); console.log(`${taak} wacht op een andere AI die het nakijkt. Neem nu de volgende taak.`); }
+  else if (actie === 'klaar') { meldKlaar(naam, taak); console.log(`${taak} wordt nagekeken door de ploeg op de laptop. Neem nu de volgende taak.`); }
   else if (actie === 'geblokkeerd') { meldGeblokkeerd(naam, taak, rest.join(' ')); console.log(`${taak} is losgelaten, een andere AI krijgt ze nu. Zet je reden ook als reactie op het issue. Neem nu de volgende taak.`); }
-  else console.log(`${taak} wordt nagekeken door de ploeg op de laptop. Neem nu de volgende taak.`);
   process.exit(0);
 }
-try { const weg = ruimOud(); if (weg.length) console.log(`Vrijgemaakt, 12 uur stil: ${weg.join(', ')}`); } catch { /* opruimen mag nooit een taak tegenhouden */ }
+try { const weg = ruimOud(); if (weg.length) console.log(`Waarschuwing, 12 uur stil (niet vrijgegeven): ${weg.join(', ')}`); } catch { /* opruimen mag nooit een taak tegenhouden */ }
+// Deelt open PR's zonder onafhankelijke review uit als NAKIJKEN, met 2-uurs claim-ref (#619).
+async function voorrangPr(naam) {
+  try {
+    const prs = await alles(`repos/${REPO}/pulls?state=open`);
+    const open = prs.filter(p => !p.draft);
+    if (!open.length) return '';
+    const openNrs = new Set(open.map(p => p.number));
+    const nakijkRefs = refs(SF_URL, 'refs/nakijk-pr/*');
+    const actieveClaims = new Map();
+    for (const r of nakijkRefs.keys()) {
+      const nr = Number(r.slice('refs/nakijk-pr/'.length));
+      if (!Number.isInteger(nr) || !openNrs.has(nr)) continue;
+      try {
+        const d = JSON.parse(leesRef(r));
+        if (d && d.wie) actieveClaims.set(nr, d);
+      } catch { /* corrupte ref negeren */ }
+    }
+    const eigenNaam = String(naam || '').toLowerCase();
+    const eigenFam = familie(eigenNaam);
+    const nuMs = Date.now();
+    for (const p of open) {
+      const bouwer = bouwerVanBranch(p.head?.ref || '');
+      if (bouwer && familie(bouwer) === eigenFam) continue;
+      const bestaande = actieveClaims.get(p.number);
+      if (bestaande && bestaande.wie) {
+        const laatstActiefMs = Math.max(Number(bestaande.laatsteActiviteitMs || 0), Number(bestaande.sindsMs || 0));
+        if (nuMs - laatstActiefMs < NAKIJK_VERVAL_MS && String(bestaande.wie).toLowerCase() !== eigenNaam) continue;
+      }
+      let reviews, comments;
+      try {
+        [reviews, comments] = await Promise.all([
+          alles(`repos/${REPO}/pulls/${p.number}/reviews`),
+          alles(`repos/${REPO}/issues/${p.number}/comments`),
+        ]);
+      } catch {
+        // Onvolledige API-opvraging mag nooit als "geen review" worden behandeld
+        continue;
+      }
+      const kandidaat = {
+        number: p.number,
+        title: p.title,
+        draft: p.draft,
+        headRef: p.head?.ref || '',
+        headSha: p.head?.sha || '',
+        reviews,
+        comments,
+      };
+      const keuze = kiesOpenPrVoorNakijken({ naam, prs: [kandidaat], actieveClaims, nuMs });
+      if (!keuze) continue;
+      const refNaam = `refs/nakijk-pr/${keuze.number}`;
+      const oudeSha = nakijkRefs.get(refNaam) || '';
+      const leeg = git('hash-object', '-t', 'tree', '-w', '--stdin');
+      const tijd = Date.now();
+      const c = git('-c', 'user.name=ploeg', '-c', 'user.email=ploeg@users.noreply.github.com', 'commit-tree', leeg, '-m', JSON.stringify({ wie: naam, sindsMs: tijd, laatsteActiviteitMs: tijd }));
+      try {
+        git('push', `--force-with-lease=${refNaam}:${oudeSha}`, SF_URL, `${c}:${refNaam}`);
+      } catch {
+        return '';
+      }
+      return formatPrNakijkOpdracht(naam, REPO, keuze);
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
 const bezet = refs(SF_URL, 'refs/claims/*'), over = overslaan(naam);
-const eerst = voorrang(naam, bezet, !licht);
+const eerst = voorrang(naam, bezet, !licht) || (!licht ? await voorrangPr(naam) : '');
 if (eerst) { console.log(eerst); process.exit(0); }
+const wip = controleerWipLimiet(naam, verzamelClaims(bezet));
+if (!wip.toegestaan) {
+  // Bij WIP-limiet geen nieuwe bouwtaak uitdelen, maar een nakijk-opdracht (ook voor --licht) mag nog wel.
+  const nakijkFallback = licht ? voorrang(naam, bezet, true) : '';
+  console.log(nakijkFallback || wip.reden);
+  process.exit(0);
+}
 const isVrij = t => !bezet.has(`refs/claims/${t}`) && !over.has(String(t));
 const lola = (await lolaTaken()).filter(x => isVrij(x.t));
 if (lola.length < LOLA_OVERLOOP_DREMPEL) {
   console.error(`Overloop actief (#594): Hey Lola heeft nog ${lola.length} vrije taak (< ${LOLA_OVERLOOP_DREMPEL}); vrije AI's stromen door naar de overige projecten.`);
 }
-let { bouw, denk } = { bouw: [], denk: [] };
-let prs = null;
-let titels = null;
-const laadOverig = async () => {
-  if (prs) return;
-  ({ bouw, denk } = leesVolgorde((await api(`repos/${REPO}/issues/${START}`)).body));
-  prs = await alles(`repos/${REPO}/pulls?state=open`);
-  titels = licht ? new Map((await alles(`repos/${REPO}/issues?state=open`)).map(i => [i.number, i.title])) : null;
-};
-if (lola.length === 0) await laadOverig();
 const gekozenLola = await kiesEnClaimBouwTaak({
   naam,
   lola,
   bouw: [],
   isVrij,
   licht,
-  claimFn: claim,
+  claimFn: claimMetWipCheck,
 });
 if (gekozenLola?.soort === 'hey-lola') {
   const { t, wat } = gekozenLola.taak;
-  try { zetLolaKlaar(naam, t); } catch (e) { wis(t); throw e; }
+  // Een mislukte voorbereiding kan een onzekere remote tak achterlaten.
+  // Laat de claim daarom staan en meld de gemaakte fout.
+  try { zetLolaKlaar(naam, t); } catch { throw new Error('Hey Lola-voorbereiding mislukt; claim behouden. Controleer en geef expliciet vrij indien veilig.'); }
   console.log(`TAAK ${t} (Hey Lola): ${wat}
 Je werkmap staat klaar: hey-lola-werk, op tak ai/${naam}/${t}, al gepusht als claim.
 Lees .ploeg/BOUWPLAN.md en .ploeg/taken/${t}.md, of de rij in .ploeg/MEEDOEN.md. Geen pull request.`);
   process.exit(0);
 }
-await laadOverig();
+const { bouw, denk } = leesVolgorde((await api(`repos/${REPO}/issues/${START}`)).body);
+const prs = await alles(`repos/${REPO}/pulls?state=open`);
+const titels = licht ? new Map((await alles(`repos/${REPO}/issues?state=open`)).map(i => [i.number, i.title])) : null;
 const gekozenOverig = await kiesEnClaimBouwTaak({
   naam,
   lola: [],
@@ -232,7 +380,7 @@ const gekozenOverig = await kiesEnClaimBouwTaak({
   isVrij,
   licht,
   titels,
-  claimFn: claim,
+  claimFn: claimMetWipCheck,
   vindIssueFn: (n) => vrijIssue(n, prs),
 });
 if (gekozenOverig?.soort === 'overloop') {

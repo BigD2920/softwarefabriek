@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-04",
+  "candidateId": "r04-21-sollicitatieweek",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "5d23f7c38039189649aa497288ed6751a8aa04921184e8c1cb023694bdbe6b37",
+      "mediaType": "image/png",
+      "width": 767,
+      "height": 479,
+      "panels": [
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "concept": {
+    "label": "J21",
+    "title": "Sollicitatieweek",
+    "hypothesis": "Weekoverzicht met fictieve beoordelingstaken, bekende/onbekende statussen en geen verzending.",
+    "traits": [
+      "tijdlijn",
+      "overzicht",
+      "navigatie"
+    ]
+  },
+  "review": {
+    "privacy": "passed",
+    "privacyEvidence": "Origineel synthetisch contact sheet visueel gecontroleerd; fictieve UI en gegevens, geen echte personen, sollicitaties, apparaten, geheimen of foto's. Exact ongeschaald extract opnieuw gecodeerd naar PNG zonder bronmetadata; alle RGB-pixels onafhankelijk teruggedecodeerd en vergeleken met dezelfde rechthoek.",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending"
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "unscaled-panel-extraction-png-reencode",
+    "sourceName": "replenishment board 1 panel 1 — J21 Sollicitatieweek",
+    "sourceSha256": "d812b34f1bc33539278baf9d20683fd7666a5c0cba1514e6fbb72aba7480f327",
+    "sourceWidth": 1536,
+    "sourceHeight": 1024,
+    "sourceCrop": [
+      0,
+      0,
+      767,
+      479
+    ],
+    "missingMetadataReason": "Built-in ImageGen backendmodelversie en oorspronkelijke prompt-/fixturehash niet vastgelegd; geen extra aankoopactie, werkelijke kosten onbekend. Broncontactblad niet gepubliceerd, afzonderlijk extract is exacte PNG kandidaatasset; geen licentieclaim."
+  },
+  "inspiredBy": [],
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "not-selected",
+  "selectionFeedback": "Nieuw functioneel ontwerpvoorstel, nog niet door eigenaar beoordeeld.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build",
+    "note": "Uitsluitend statisch synthetisch creatief concept; geen toestemming voor implementatie, inzet, opslag, dispatch of verzending."
+  }
+}

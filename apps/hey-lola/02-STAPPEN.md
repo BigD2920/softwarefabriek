@@ -3,14 +3,14 @@
 > **Let op (28-12-2026):** de app is gebouwd in Node en TypeScript, in [BigD2920/HeyLola](https://github.com/BigD2920/HeyLola). De Python-techniek hieronder is achterhaald; bouw geen tweede versie. Stand en vrije taken: [README.md](README.md).
 
 Datum: 28-12-2026. Elke taak heeft een **klaar-als** (een test of controle). Een taak is pas af als die controle slaagt.
-Nieuwe beslissing van Diego? Zet ze eerst in `BESLISSINGEN.md` en maak er dan hier een taak of stap van.
+Nieuwe beslissing van de eigenaar? Zet ze eerst in `BESLISSINGEN.md` en maak er dan hier een taak of stap van.
 
 ## Afspraken voor bouwer-AI's
 
-- Werk **één taak per keer**. Maak een branch `taak/T1.2-denktank` en merge zelf na een groene test. (Diego: "die mergen ook zelf".)
+- Werk **één taak per keer**. Maak een branch `taak/T1.2-denktank` en merge zelf na een groene test. (De eigenaar: "die mergen ook zelf".)
 - Volg de volgorde hieronder. Een taak met "hangt af van" mag pas als die taak af is. Taken zonder onderlinge afhankelijkheid mogen parallel.
 - **Testen:** elke taak krijgt tests in `tests/`. Gebruik nep-antwoorden (mocks) voor netwerk. Echte aanroepen alleen voor de "live"-controle, met gratis sleutels.
-- **Nooit** in tests: echte mails of sollicitaties versturen, betalen, publiceren, sleutels loggen, `KENNIS-DIEGO.md` of `Overdracht-Antigravity.md` lezen of kopiëren.
+- **Nooit** in tests: echte mails of sollicitaties versturen, betalen, publiceren, sleutels loggen, het privé-kennisbestand of `Overdracht-Antigravity.md` lezen of kopiëren.
 - **Geen betaalde API-sleutels.** Enkel gratis sleutels van Groq, Google AI Studio en OpenRouter.
 - **Rapporteer** na elke taak kort: wat je deed, welk commando de test draaide, wat er faalde of niet getest is. Geen "werkt" zeggen als je het niet zag.
 - **Onbekend?** Schrijf het op in het commit- of PR-bericht. Gok niet.
@@ -32,7 +32,7 @@ FASE 7  later                 niet in versie 1
 
 Na fase 1 heb je een tekst-assistent. Na fase 2 kun je praten, met thema's en de activiteitenbalk. Na fase 3 zijn er altijd twee managers en het scorebord. Na fase 4 start het met "Hey Lola". Na fase 5 kan Lola de pc en de browser overnemen, code laten maken, media maken, AI's en skills toevoegen. Fase 6 bewijst met proeven dat alles echt werkt.
 
-**Stopmomenten voor Diego:** na fase 1, 2, 4, 5 en 6 even laten proberen.
+**Stopmomenten voor de eigenaar:** na fase 1, 2, 4, 5 en 6 even laten proberen.
 **Lees vóór fase 5:** `07-VERMOGENS-EN-TOOLS.md`. **Lees vóór fase 2 (scherm):** `08-SCHERM-EN-THEMAS.md`. **Lees vóór fase 6:** `09-TESTEN-EN-BEWIJS.md`.
 
 ---
@@ -112,7 +112,7 @@ Na fase 1 heb je een tekst-assistent. Na fase 2 kun je praten, met thema's en de
 - **Stappen:** koppel router, pool en ledger. Toon onder het antwoord: gebruikte AI's, resterende daglimiet.
 - **Klaar als:** live: 3 verschillende vragen geven een antwoord met bron-AI. Zet één sleutel fout → antwoord komt van de volgende. Alle 3 voorbeelden in `tests/` slagen.
 - **Maat:** S.
-- **Stopmoment voor Diego:** probeer 5 vragen.
+- **Stopmoment voor de eigenaar:** probeer 5 vragen.
 
 ---
 
@@ -155,7 +155,7 @@ Na fase 1 heb je een tekst-assistent. Na fase 2 kun je praten, met thema's en de
 - **Stappen:** vaste meldingen in gewoon Nederlands voor: microfoon geweigerd, geen internet, alle AI's op (met tijd), STT duurt te lang, TTS mislukt, onbekende fout. Altijd een knop "Opnieuw".
 - **Klaar als:** test: elke fout code geeft de juiste melding en de app blijft werken.
 - **Maat:** S.
-- **Stopmoment voor Diego:** probeer een gesprek.
+- **Stopmoment voor de eigenaar:** probeer een gesprek.
 
 ### T2.7 — Thema's met hover-voorbeeld
 - **Doel:** kleurthema's en stijlthema's, zoals bij The Council (concept).
@@ -187,7 +187,7 @@ Na fase 1 heb je een tekst-assistent. Na fase 2 kun je praten, met thema's en de
 - **Stappen:** server luistert op het thuisnetwerk (0.0.0.0) met een eenvoudige pincode per sessie; toon het adres in de app. Geen poort openzetten naar buiten.
 - **Klaar als:** gsm opent de pagina en kan praten. Test: verkeerde pincode → geen toegang.
 - **Maat:** S. **Verplicht in versie 1, na de computer** (beslist 28-12).
-- **Stopmoment voor Diego:** probeer een gesprek, het thema Dennenbos en de activiteitenbalk.
+- **Stopmoment voor de eigenaar:** probeer een gesprek, het thema Dennenbos en de activiteitenbalk.
 
 ---
 
@@ -196,7 +196,7 @@ Na fase 1 heb je een tekst-assistent. Na fase 2 kun je praten, met thema's en de
 Zie `03-MANAGERS-EN-SCOREBORD.md` voor de regels. Hier alleen de taken.
 
 ### T3.1 — Manager-koppeling (CLI's)
-- **Doel:** Lola kan Claude en Antigravity aanroepen via hun lokale CLI met Diego's login.
+- **Doel:** Lola kan Claude en Antigravity aanroepen via hun lokale CLI met de login van de eigenaar.
 - **Hangt af van:** T0.2.
 - **Bestanden:** `lola/managers.py`, `tests/test_managers.py`.
 - **Stappen:** lees `config/managers.yaml`. Roep het commando aan met timeout (bv. 120 s) en zonder shell-injectie. Herken uitval: exitcode ≠ 0, "quota", "limit", "not logged in", "unavailable" → stoel leeg + cooldown (standaard 6 u, instelbaar). Elke aanroep in `manager_calls`. Prompts voor de rollen (plan, verdeel, review) staan in `managers.yaml`.
@@ -259,13 +259,13 @@ Zie `03-MANAGERS-EN-SCOREBORD.md` voor de regels. Hier alleen de taken.
 - **Stappen:** bij `soort` = plan/code/risico: stoel 1 maakt een kort plan (stappen, wat klaar is); stoel 2 kiest de workers en verdeelt; workers voeren uit (gratis pool, parallel waar kan); stoel 1 of 2 keurt het eindantwoord goed/af met één regel reden. Antwoord + plan + wie wat deed naar het scherm.
 - **Klaar als:** live: één samengestelde vraag ("Vergelijk 3 laptops voor programmeerwerk en zeg welke") loopt door de werkvolg; aantal manager-aanroepen ≤ 3; log toont de stappen.
 - **Maat:** M.
-- **Stopmoment voor Diego:** kijk hoe een gesprek met een "groot" werk loopt.
+- **Stopmoment voor de eigenaar:** kijk hoe een gesprek met een "groot" werk loopt.
 
 ### T3.9 — Gratis periodes en aanbiedingenwacht
 - **Doel:** officiële gratis periodes (bv. 3 of 6 maanden) netjes benutten, en op tijd waarschuwen.
 - **Hangt af van:** T1.6, T3.7.
 - **Bestanden:** `config/providers.yaml` (veld `proef_tot` + `bron`), `lola/aanbiedingen.py`, `web/app.js`, `tests/test_aanbiedingen.py`.
-- **Stappen:** bij elke provider: einddatum en bron. Waarschuwing 14, 7 en 3 dagen voor de einddatum in de statusbalk. Daarna schakelt de ledger automatisch over. Kaart in het scherm: wat je krijgt, hoe lang, wat ze vragen, officiële link. Toevoegen doet Diego zelf. Regel in `policy.yaml`: nooit een betaalmiddel invullen, nooit meerdere accounts. Optioneel (uit): 1× per week gratis op het web zoeken naar officiële gratis lagen die nog niet in de lijst staan, als voorstel — nooit zelf toevoegen.
+- **Stappen:** bij elke provider: einddatum en bron. Waarschuwing 14, 7 en 3 dagen voor de einddatum in de statusbalk. Daarna schakelt de ledger automatisch over. Kaart in het scherm: wat je krijgt, hoe lang, wat ze vragen, officiële link. Toevoegen doet de eigenaar zelf. Regel in `policy.yaml`: nooit een betaalmiddel invullen, nooit meerdere accounts. Optioneel (uit): 1× per week gratis op het web zoeken naar officiële gratis lagen die nog niet in de lijst staan, als voorstel — nooit zelf toevoegen.
 - **Klaar als:** tests: waarschuwing op de juiste dagen; na einddatum geen aanroepen meer; voorstel wordt nooit automatisch actief. Live: één testaanbieding met einddatum morgen → waarschuwing verschijnt.
 - **Maat:** S.
 
@@ -307,4 +307,4 @@ Zie `04-STEM-EN-HEY-LOLA.md`. Het waakwoord is **onbekend** tot het getest is. V
 - **Stappen:** venstertitel "Hey Lola", begroeting "Ja, ik luister.", afscheid "Tot straks." Verwijder overal "Council".
 - **Klaar als:** titel, begroeting en spraak zeggen Lola. Test: geen "Council" in de zichtbare teksten.
 - **Maat:** S.
-- **Stopmoment voor Diego:** echte proef met "Hey Lola".
+- **Stopmoment voor de eigenaar:** echte proef met "Hey Lola".

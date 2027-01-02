@@ -13,6 +13,8 @@
 //   node porren.cjs                            een manager vraagt het: alleen de bouwers, de managers blijven met rust
 const { spawnSync } = require("node:child_process"), os = require("node:os"), fs = require("node:fs"), path = require("node:path");
 const SF = "https://github.com/BigD2920/softwarefabriek", HL = "https://github.com/BigD2920/HeyLola", WACHT = 120000, BEURT = "komt bij een volgende klik aan de beurt, er werken er genoeg voor deze pc";
+// Versie van deze knop: bij elke wijziging ophogen. De ronde vergelijkt hem met main en waarschuwt als de lokale kopie achterloopt.
+const VERSIE = "2027-01-01b", VERSIE_URL = "https://raw.githubusercontent.com/BigD2920/softwarefabriek/main/scripts/ploeg/porren.cjs";
 const LIMIET = /limit|quota|Sign up for free|come back later|upgrade your plan|add credits/i, AANMELD = /not (logged|signed) in|please (log|sign) ?in|unauthorized|authentication|invalid (api )?key/i;
 const klok = (ms) => new Date(ms).toLocaleString("nl-BE", { ...(ms - Date.now() > 72e6 && { day: "numeric", month: "long", year: "numeric" }), hour: "2-digit", minute: "2-digit" });
 const ts = (s) => Date.parse(String(s).replace(/^(\S+) (\d\d:\d\d:\d\d)(\.\d{1,3})?\d* \+0000 UTC$/, "$1T$2$3Z"));
@@ -70,15 +72,109 @@ const managerPrompt = (naam, rol) => `Jij bent ${naam} en nu manager ${rol} van 
   ? "Jij verdeelt het werk. Doe nu een ronde: stand bekijken, opdrachten geven, wat goedgekeurd is samenvoegen, daarna por."
   : `Jij kijkt werk na met node scripts/ploeg/neem-taak.mjs ${naam} en neemt over als manager 1 stilvalt. Geeft dat script je een bouwtaak omdat er niets na te kijken is, bouw die dan gewoon.`} Je eigen werk keur je nooit goed. Hey Lola (${HL}) gaat voor. Zet niets op main.`;
 const LOLA_OVERLOOP_DREMPEL = 2;
+// Telt enkel aantoonbaar vrije, niet-geblokkeerde Hey Lola-stappen (fail-closed bij onbekende status).
+function telVrijeLolaStappen(ploeg) {
+  if (!ploeg || !Array.isArray(ploeg.stappen)) return undefined;
+  const klaar = new Set();
+  for (const st of ploeg.stappen) {
+    if (!st || typeof st !== "object") continue;
+    const id = String(st.t ?? st.id ?? st.naam ?? "").trim();
+    const status = typeof st.status === "string" ? st.status.trim().toLowerCase() : "";
+    if (id && (st.klaar === true || status === "klaar")) klaar.add(id);
+  }
+  let vrij = 0;
+  for (const st of ploeg.stappen) {
+    if (!st || typeof st !== "object") continue;
+    if (st.klaar === true || st.bezig === true || st.geblokkeerd === true) continue;
+    if (typeof st.vrij === "boolean" && !st.vrij) continue;
+    if (typeof st.status === "string") {
+      const s = st.status.trim().toLowerCase();
+      if (!["vrij", "open"].includes(s)) continue;
+    }
+    const deps = Array.isArray(st.wachtOp) ? st.wachtOp : Array.isArray(st.wacht_op) ? st.wacht_op : Array.isArray(st.deps) ? st.deps : null;
+    if (deps && deps.some((dep) => !klaar.has(String(dep).trim()))) continue;
+    if (typeof st.pasNa === "string") {
+      const raw = st.pasNa.trim();
+      if (raw && raw.toLowerCase() !== "niets") {
+        const nodig = raw.split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
+        if (nodig.some((dep) => !klaar.has(dep))) continue;
+      }
+    }
+    vrij++;
+  }
+  return vrij;
+}
 function werkPrompt(s, licht, opties = {}) {
   const naam = naamVan(s);
   if (s.p === "drive") return `Jij bent ${naam} en werkt in het project Drive. Alles blijft in deze map op deze pc: zet niets op GitHub of online en verstuur niets. Lees REGELS, PROFIEL, TAKEN en AL-GEDAAN in deze map. Dit is een nieuwe beurt. Werk eerst je open taak af, neem anders de volgende uit TAKEN en zet je resultaat in resultaten/${naam}/. Lukt iets niet, schrijf dan precies op waarom.`;
   const overloopNaarPloeg = s.p === "heylola" && Number.isFinite(opties.lolaVrijAantal) && opties.lolaVrijAantal < LOLA_OVERLOOP_DREMPEL;
   if (s.p === "heylola" && !overloopNaarPloeg) return `Jij bent ${naam} en bouwt mee aan Hey Lola: ${HL}. Haal de laatste versie op en lees .ploeg/MEEDOEN.md op de tak ploeg/samen. Dit is een nieuwe beurt. Werk eerst je open stap af, neem anders de volgende vrije stap zoals daar staat. Werk op je eigen tak, test je werk en push het. Een andere AI kijkt het na. Zit je vast, schrijf dan precies op waarom.`;
   if (s.p !== "softwarefabriek" && !overloopNaarPloeg) return "ga verder";
-  return `Jij bent ${naam} en werkt als bouwer mee aan De Softwarefabriek: ${SF}. Je bent nu geen manager. Haal de laatste versie op met git fetch origin main en lees scripts/ploeg/REGELS.md. Dit is een nieuwe beurt, je teller van 3 taken begint opnieuw. Werk eerst je open taak af. Neem anders een taak met node scripts/ploeg/neem-taak.mjs ${naam}${licht ? " --licht" : ""}: dat script kiest zelf de juiste, Hey Lola (${HL}) gaat voor, en geeft ook werk van een andere AI om na te kijken of een idee om uit te werken. Werk op je eigen tak, test, push en meld klaar. Geef een taak niet te snel op: is ze echt geblokkeerd, schrijf dan precies op waarom en wat je probeerde voor je ze loslaat.`;
+  const overloopUitleg = overloopNaarPloeg
+    ? `Overloop actief: Hey Lola heeft minder dan ${LOLA_OVERLOOP_DREMPEL} vrije stappen. Schakel eerst naar je lokale Softwarefabriek-werkmap (niet de Hey Lola-checkout) voordat je het ploegscript draait. `
+    : "";
+  return `${overloopUitleg}Jij bent ${naam} en werkt als bouwer mee aan De Softwarefabriek: ${SF}. Je bent nu geen manager. Haal de laatste versie op met git fetch origin main en lees scripts/ploeg/REGELS.md. Dit is een nieuwe beurt, je teller van 3 taken begint opnieuw. Werk eerst je open taak af. Neem anders een taak met node scripts/ploeg/neem-taak.mjs ${naam}${licht ? " --licht" : ""}: dat script kiest zelf de juiste, Hey Lola (${HL}) gaat voor, en geeft ook werk van een andere AI om na te kijken of een idee om uit te werken. Werk op je eigen tak, test, push en meld klaar. Geef een taak niet te snel op: is ze echt geblokkeerd, schrijf dan precies op waarom en wat je probeerde voor je ze loslaat.`;
 }
-module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, ts };
+const REGELS_URL = "https://raw.githubusercontent.com/BigD2920/softwarefabriek/main/scripts/ploeg/REGELS.md";
+// De Orchestrator leest bij resume-agent scripts/ploeg/REGELS.md in de werkruimtemap van het project. Staat hij daar niet
+// of is hij oud, dan zet elke ronde de nieuwste versie erin: van naast dit script (zo draait de repo-kopie), anders van main.
+async function haalRegels() {
+  try { const r = await fetch(REGELS_URL, { signal: AbortSignal.timeout(10000) }); return r.ok ? await r.text() : ""; } catch { return ""; }
+}
+async function zetRegels(werkmap, bron = path.join(__dirname, "REGELS.md"), haal = haalRegels) {
+  if (!werkmap) return "";
+  const doel = path.join(werkmap, "scripts", "ploeg", "REGELS.md");
+  try {
+    const eigen = fs.existsSync(doel) ? fs.readFileSync(doel, "utf8") : "";
+    let tekst = fs.existsSync(bron) ? fs.readFileSync(bron, "utf8") : "";
+    if (!tekst) tekst = (await haal()) || "";
+    if (!tekst || tekst === eigen) return "";
+    fs.mkdirSync(path.dirname(doel), { recursive: true });
+    fs.writeFileSync(doel, tekst);
+    return doel;
+  } catch { return ""; }
+}
+// Stuurt een bericht en probeert het opnieuw zolang de AI nog niet klaar is. Zegt de fout dat de AI afgesloten is of
+// dat de chatcontroller nog niet klaar is, dan eerst herstarten.
+function stuurBericht(send, herstart, slaap, pogingen = 4) {
+  let r, uit = "";
+  for (let i = 0; i < pogingen; i++) {
+    r = send(); uit = (r.stderr || "") + (r.stdout || "");
+    if (r.status === 0 || !/NOT_READY|AGENT_EXITED/.test(uit)) return r;
+    if (i < pogingen - 1) {
+      if (/AGENT_EXITED|CHAT_CONTROLLER_NOT_READY/.test(uit)) herstart();
+      slaap(10000);
+    }
+  }
+  return r;
+}
+// Welke versie draait de knop, en is die gelijk aan die op main? Alleen melden; nooit automatisch overschrijven.
+function leesVersie(tekst) {
+  return /const VERSIE = "([^"]+)"/.exec(String(tekst ?? ""))?.[1] ?? "";
+}
+function versieRegel(lokaal, main) {
+  if (main === null || main === undefined) return `Porstok ${lokaal} (versie op main niet gecontroleerd)`;
+  if (!main) return `Porstok ${lokaal} (versie op main onbekend)`;
+  return main === lokaal ? `Porstok ${lokaal} (gelijk aan main)` : `Porstok ${lokaal}, maar main heeft ${main}: werk de lokale kopie bij (${SF})`;
+}
+async function mainVersie() {
+  try { const r = await fetch(VERSIE_URL, { signal: AbortSignal.timeout(5000) }); return r.ok ? leesVersie(await r.text()) : ""; } catch { return ""; }
+}
+// Twee gelijkwaardige managerstoelen (#616): er staan er altijd twee, ook als er niets vrij is. Een lege stoel noemt de
+// eerstvolgende kandidaat met zijn echte stand (bezig, limiet, fout), of "vacature" als er geen betrouwbaar bewijs is.
+function managerStoelen(A = [], managers = [], nu = Date.now(), maxOud = 36e5) {
+  const naam = (s) => `${(s.n || s.id || "?").slice(0, 45)} (${s.h})`, oud = (x) => typeof x?.t === "number" && nu - x.t > maxOud, stoelen = [];
+  for (let i = 0; i < 2; i++) {
+    const rol = i ? "kijkt na en neemt over" : "verdeelt het werk", m = managers[i];
+    if (m) { stoelen.push({ stoel: i + 1, rol, naam: naam(m.s ?? m), aanbieder: (m.s ?? m).h, stand: "bezet", bewijs: m.proef ? "proef, zou nu een bericht krijgen" : (m.waarom || "") }); continue; }
+    const k = A.find((x) => !managers.includes(x) && !stoelen.some((st) => st.aanbieder === x.h));
+    if (!k) { stoelen.push({ stoel: i + 1, rol, naam: "vacature", aanbieder: "", stand: "onbekend", bewijs: "geen gegevens over deze pc" }); continue; }
+    const vers = !oud(k);
+    stoelen.push({ stoel: i + 1, rol, naam: naam(k.s ?? k), aanbieder: k.h, stand: vers ? k.stand : "onbekend", bewijs: vers ? (k.waarom || "") : "bewijs is te oud" });
+  }
+  return stoelen;
+}
+module.exports = { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, telVrijeLolaStappen, ts, zetRegels, stuurBericht, managerStoelen, VERSIE, leesVersie, versieRegel };
 
 async function main() {
   const { DatabaseSync } = require("node:sqlite"), thuis = os.homedir(), map = path.join(thuis, "ao");
@@ -90,6 +186,10 @@ async function main() {
   const slot = path.join(map, "porren.slot");
   try { const pid = +fs.readFileSync(slot, "utf8"); if (pid !== process.pid && Date.now() - fs.statSync(slot).mtimeMs < 18e5) { process.kill(pid, 0); console.log("Er loopt al een ronde. Wacht tot die klaar is."); return; } } catch {}
   fs.writeFileSync(slot, String(process.pid)); process.on("exit", () => { try { fs.unlinkSync(slot); } catch {} });
+  // De Orchestrator leest bij resume-agent scripts/ploeg/REGELS.md in de werkruimtemap van het project: zet daar elke ronde de nieuwste versie neer (niet in --proef).
+  if (!proef) {
+    try { const w = d.prepare("select path from projects where id='softwarefabriek'").get()?.path; if (w) await zetRegels(w); } catch { /* geen projectmap te zien */ }
+  }
   const groepen = { "MANAGERS": [], "WERKT": [], "ACHTER DE HAND": [], "WERKT NIET": [], "OVERGESLAGEN": [] }, zet = (g, naam, t) => groepen[g].push(`${naam}: ${t}`), titel = (s) => `${(s.n || s.id).slice(0, 45)} (${s.h})`;
   // Staat de bouwploeg van Hey Lola op deze pc? Zet dan aan wat uit staat: ploeg, schermpje, wakker houden en de lokale AI. Dat werkt zonder Claude en Antigravity.
   const aan = path.join(thuis, "council-bouw", "fabriek", "lola", "aanzetten.mjs");
@@ -160,12 +260,12 @@ async function main() {
     for (let i = 0; i < 12 && krap(); i++) slaap(5000);
     if (krap()) return "niet aangesproken, te weinig vrij geheugen: sluit iets en klik opnieuw";
     console.log(`${titel(s)} aanspreken...`);
-    if (s.a === "exited") { spawnSync(ao, ["session", "resume-agent", s.id], { windowsHide: true, timeout: 45000 }); slaap(6000); }
+    const herstart = () => spawnSync(ao, ["session", "resume-agent", s.id], { windowsHide: true, timeout: 45000 });
+    if (s.a === "exited") { herstart(); slaap(6000); }
     s.sinds = Date.now() - 1000;
-    let r; for (let i = 0; i < 4; i++) { // een herstarte AI is soms pas na een halve minuut klaar
-      r = spawnSync(ao, ["send", "--session", s.id, "--message", tekst], { encoding: "utf8", windowsHide: true, timeout: 45000 });
-      if (r.status === 0 || !/NOT_READY|AGENT_EXITED/.test(r.stderr + r.stdout)) break; slaap(10000);
-    }
+    const r = stuurBericht(
+      () => spawnSync(ao, ["send", "--session", s.id, "--message", tekst], { encoding: "utf8", windowsHide: true, timeout: 45000 }),
+      herstart, slaap);
     return r.status === 0 ? "" : `bericht niet aangekomen, ${(r.stderr || "geen antwoord").trim().slice(0, 140)}`;
   }
   async function volg(lijst) { // wacht tot elke AI duidelijk werkt of niet
@@ -232,7 +332,7 @@ async function main() {
     return x;
   });
 
-  const lolaVrijAantal = Array.isArray(ploeg.stappen) ? ploeg.stappen.filter((st) => st && !st.klaar && !st.bezig).length : undefined;
+  const lolaVrijAantal = telVrijeLolaStappen(ploeg);
   async function probeer(x, rol, nr) {
     const s = x.s, naam = titel(s), tekst = rol === "manager" ? managerPrompt(naamVan(s), nr) : werkPrompt(s, licht.includes(s.h), { lolaVrijAantal });
     if (proef) { x.stand = "bezig"; x.proef = true; return true; }
@@ -244,8 +344,8 @@ async function main() {
   const { managers, bouwers, reserve } = await verdeel(A, vorigeH, max, met ? probeer : async (x, rol, nr) => rol === "bouwer" ? probeer(x, rol, nr) : (x.stand = "bezig", x.waarom = "plaats van de manager, niet aangesproken", true));
 
   const zin = (x) => (x.proef ? "proef, zou nu een bericht krijgen" : x.waarom);
-  managers.forEach((x, i) => zet("MANAGERS", `${i + 1}. ${titel(x.s)}`, `${i ? "kijkt na en neemt over" : "verdeelt het werk"}, ${zin(x)}`));
-  if (met && managers.length < 2) zet("MANAGERS", "LET OP", `er ${managers.length ? "is nu maar één AI" : "is nu geen enkele AI"} vrij die manager kan zijn. De bouwploeg van Hey Lola en de lokale AI werken intussen door`);
+  managerStoelen(A, managers, nu).forEach((st) => zet("MANAGERS", `${st.stoel}. ${st.naam}`, st.stand === "bezet" ? `${st.rol}, ${st.bewijs}` : `${st.rol}, ${st.stand}${st.bewijs ? `: ${st.bewijs}` : ""}`));
+  if (met && managers.length < 2) zet("MANAGERS", "LET OP", `er ${managers.length ? "is nu maar één AI" : "is nu geen enkele AI"} vrij die meteen manager kan zijn; de stoelen hierboven tonen wie eerst aan de beurt is. De bouwploeg van Hey Lola en de lokale AI werken intussen door`);
   for (const x of A) if (!managers.includes(x)) {
     if (x.stand === "bezig") zet("WERKT", titel(x.s), zin(x)); else if (reserve.includes(x)) zet("ACHTER DE HAND", titel(x.s), "vrij, wordt ingezet zodra iemand uitvalt"); else zet("WERKT NIET", titel(x.s), x.waarom);
   }
@@ -263,7 +363,8 @@ async function main() {
       if (k) git("push", "-q", SF + ".git", `+${k}:refs/aanbieders/${pc}`);
     } catch { /* volgende keer */ }
   }
-  const uit = Object.entries(groepen).filter(([g, r]) => r.length || !["MANAGERS", "ACHTER DE HAND"].includes(g)).map(([g, r]) => `${g} (${r.length})\n${r.map((x) => "  - " + x).join("\n")}\n`).join("\n") + `
+  const kop = versieRegel(VERSIE, proef ? null : await mainVersie());
+  const uit = kop + "\n" + Object.entries(groepen).filter(([g, r]) => r.length || !["MANAGERS", "ACHTER DE HAND"].includes(g)).map(([g, r]) => `${g} (${r.length})\n${r.map((x) => "  - " + x).join("\n")}\n`).join("\n") + `
 ZELF OPENEN (daar kan deze knop geen bericht naartoe sturen)
   Freebuff: open het programma en plak deze zin:
     ${werkPrompt({ p: "softwarefabriek", h: "freebuff" })}

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "appId": "jobhunter",
+  "roundId": "ronde-04",
+  "candidateId": "r04-26-carrierekompas",
+  "version": 1,
+  "parentVersion": null,
+  "baseCommit": null,
+  "promptHash": null,
+  "fixtureHash": null,
+  "generatorId": "openai-imagegen",
+  "model": null,
+  "createdAt": "2026-12-31",
+  "kind": "static-mockup",
+  "assets": {
+    "reference": {
+      "path": "reference.png",
+      "sha256": "e59855e297b20ca39fb9cec45267e4d383f91ec38ac405aedc7d01e4c455f345",
+      "mediaType": "image/png",
+      "width": 764,
+      "height": 494,
+      "panels": [
+        "desktop"
+      ]
+    },
+    "mobile": null,
+    "desktop": null,
+    "tokens": null
+  },
+  "concept": {
+    "label": "J26",
+    "title": "Carrièrekompas",
+    "hypothesis": "Zelfgekozen leerdoelen en creatieve routekaart met optionele stappen; geen geautomatiseerde beroepskeuze.",
+    "traits": [
+      "kaart",
+      "verhaal",
+      "canvas"
+    ]
+  },
+  "review": {
+    "privacy": "passed",
+    "privacyEvidence": "Origineel synthetisch contact sheet visueel gecontroleerd; fictieve UI en gegevens, geen echte personen, sollicitaties, apparaten, geheimen of foto's. Exact ongeschaald extract opnieuw gecodeerd naar PNG zonder bronmetadata; alle RGB-pixels onafhankelijk teruggedecodeerd en vergeleken met dezelfde rechthoek.",
+    "accessibility": "pending",
+    "functional": "not-tested",
+    "independent": "pending"
+  },
+  "provenance": {
+    "origin": "synthetic-gen-image",
+    "licence": "not-declared",
+    "transform": "unscaled-panel-extraction-png-reencode",
+    "sourceName": "replenishment board 2 panel 2 — J26 Carrièrekompas",
+    "sourceSha256": "4c8a04d41681bc1e45ab997914a8c8e7dd110ca367c955c0f52cd89e2f81ce01",
+    "sourceWidth": 1536,
+    "sourceHeight": 1024,
+    "sourceCrop": [
+      772,
+      0,
+      1536,
+      494
+    ],
+    "missingMetadataReason": "Built-in ImageGen backendmodelversie en oorspronkelijke prompt-/fixturehash niet vastgelegd; geen extra aankoopactie, werkelijke kosten onbekend. Broncontactblad niet gepubliceerd, afzonderlijk extract is exacte PNG kandidaatasset; geen licentieclaim."
+  },
+  "inspiredBy": [],
+  "cost": {
+    "maxEur": 0,
+    "actualEur": null
+  },
+  "selectionStatus": "not-selected",
+  "selectionFeedback": "Nieuw functioneel ontwerpvoorstel, nog niet door eigenaar beoordeeld.",
+  "status": "te-beoordelen",
+  "approval": {
+    "state": "not-approved-for-build",
+    "note": "Uitsluitend statisch synthetisch creatief concept; geen toestemming voor implementatie, inzet, opslag, dispatch of verzending."
+  }
+}

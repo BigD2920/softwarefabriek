@@ -2,7 +2,7 @@
 
 > **Eerst verplicht lezen: [`LEES_DIT_EERST.md`](LEES_DIT_EERST.md)**: de korte versie van alle regels, de vaste routine per sessie en de bouwvolgorde. Dit document blijft de volledige regels en de claimtabel bevatten.
 
-> **Na elke analyse van deze repo:** vul je top 100 aan met nieuwe ideeën in `ideas/<jouw-naam>.md`, ook als de eigenaar er niet om vraagt. Aantal en vorm: [`ideas/README.md`](ideas/README.md).
+> De [actuele eigenaarbrief](werkwijze/EIGENAAR-31-12.md) en één rolgids zijn leidend; na eerste volledige repo-voorbereiding volgt per sessie alleen delta. Denktankbijdragen volgens [`ideas/README.md`](ideas/README.md), geen duplicaten of verplichte vulling.
 
 This is the repository-wide entry point for Claude, ChatGPT, GitHub Copilot, Cursor, local agents and human contributors.
 
@@ -15,7 +15,7 @@ Meerdere AI's (Claude, ChatGPT, Copilot, Antigravity, lokale agents) werken tege
 4. **Klein houden:** één taak per PR. Gedeelde bestanden (`app/src/main.js`, `app/src/style.css`, `app/src-tauri/src/lib.rs`) alleen met kleine, gerichte wijzigingen.
 5. **Nooit:** force-push, `git reset --hard` op een gedeelde branch, een andere AI's branch rebasen, eigen PR mergen, geheimen committen.
 6. **Eén versielijn:** versienummers zet alleen `.github/workflows/release.yml`. Verander `version` niet in `tauri.conf.json`, `package.json` of `Cargo.toml`.
-7. **Groen vóór merge:** *Samenwerkingsbewaker* moet groen zijn, en bij wijzigingen in `app/` ook *Windows desktop build*. De eigenaar merget, of een van de managers Claude en Antigravity (besluit 28-12-2026, `LEES_DIT_EERST.md` §2 regel 5); PR's met alleen documentatie merget de workflow *Automatisch mergen* namens hem (§6). Andere AI's mergen nooit.
+7. **Groen vóór merge:** *Samenwerkingsbewaker* moet groen zijn, en bij wijzigingen in `app/` ook *Windows desktop build*. Alleen de eigenaar of een afzonderlijk uitdrukkelijk gemandateerde uitvoerder binnen de exacte scope merget na onafhankelijk GOED op actuele head, zonder blokkerende review, conflict of draft; een managerstoel geeft geen merge-recht (zie `LEES_DIT_EERST.md` §2 regel 5); PR's met alleen documentatie merget de workflow *Automatisch mergen* namens hem (§6). Andere AI's mergen nooit.
 8. **Updater en release extra voorzichtig:** wijzigingen aan het gebied `updater` mogen de geïnstalleerde app nooit afsluiten van updates (`BigD2920/the-council` is publiek voor gratis builds, terwijl `BigD2920/the-council-data` strikt privé blijft; de updater blijft de GitHub-sleutel van de eigenaar ondersteunen en verifieert Ed25519 + SHA-256). Beschrijf in de PR hoe een bestaande installatie naar deze versie én de volgende versie update.
 9. **Zeg de eigenaar altijd duidelijk wat hij moet doen.** De eigenaar volgt PR's niet zelf op. Eindig elk antwoord aan de eigenaar met één regel `ACTIE VOOR JOU:` gevolgd door precies wat er moet gebeuren ("merge PR #17", "niets, wacht op build", "beslis X"), of `ACTIE VOOR JOU: niets`. Zet dezelfde regel bovenaan je PR-beschrijving. Werkt een andere AI op dezelfde zaak, zeg dan welke PR eerst gemerged moet worden.
 10. **Afronden:** tests draaien en resultaten in de PR zetten; CHANGELOG.md bijwerken; open punten eerlijk vermelden.
@@ -44,8 +44,8 @@ De gebieden, hun bestandspatronen en de vlag `gedeeld` staan in `docs/claim-area
 **Wat dit niet kan afdwingen:** de bewaker ziet alleen PR's. Een AI die rechtstreeks naar `main` pusht of zonder PR werkt, wordt niet tegengehouden, tenzij `main` beschermd is (zie `docs/BRANCH_PROTECTION.md`). Twee AI's die tegelijk een gedeeld bestand zoals `main.js` wijzigen, kunnen nog een mergeconflict krijgen: los dat op door de nieuwste `main` in je eigen branch te mergen, nooit door andermans werk weg te gooien. Of de app echt werkt op Windows, bewijst geen enkele check.
 
 ## Before doing anything
-1. Read LEES_DIT_EERST.md first. It wins over this file when they differ. Take your task from issue #357.
-2. Read the documents below only when your task touches them: AI_CONTEXT_PACK.md (background), AI_COLLABORATION_PROTOCOL.md (handoff template, section 6A).
+1. Read LEES_DIT_EERST.md and the current owner brief first; follow one role guide and the canonical sequence: documented first full public-repo preparation (later delta), authorized Drive → think tank → own open work/review → one free task in #357. No task before preparation, current claims and quota checks.
+2. Use AI_CONTEXT_PACK.md and AI_COLLABORATION_PROTOCOL.md (handoff template, section 6A) as reference. No unauthorized private access.
 3. Look up the owner's requirements and approved decisions in USER_REQUIREMENTS_AND_DECISIONS.md.
 4. Read the top section of AGENT_HANDOFF.md for the implementation state. It does not decide which task is next.
 5. Read the relevant architecture, security and app documentation before editing affected areas.
@@ -100,6 +100,6 @@ Regels voor opname:
 3. Vermeld concreet wat is getest: lokaal, CI, echte Windows-pc en/of echt Android-toestel. Zeg expliciet wanneer runtime-validatie ontbreekt; een groene build is geen bewijs van runtime-werking.
 4. Een ontbrekende, verouderde, lopende of niet aan de actuele head gekoppelde check betekent **niet mergeklaar**. Verzin nooit CI- of reviewstatus.
 5. Als geen enkele PR aan alle voorwaarden voldoet, toon dan toch de tabel met één rij: `Geen PR's — momenteel niets volledig mergeklaar`. Leg eventuele bijna-mergeklare PR's in de hoofdtekst uit, maar zet ze niet in de mergeklare tabel.
-6. De tabel is een advies/statusoverzicht, geen merge-opdracht. Alleen de eigenaar mergeert; voer nooit zelf een merge uit.
+6. De tabel is een advies/statusoverzicht, geen merge-opdracht. Alleen de eigenaar of een afzonderlijk uitdrukkelijk gemandateerde uitvoerder binnen exacte scope kan mergen; de tabel verleent geen bevoegdheid.
 
 Dit overzicht vervangt niet de bestaande verplichte regel `ACTIE VOOR JOU:`; beide moeten aanwezig blijven.

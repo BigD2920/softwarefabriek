@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31",
+  "generatedAt": "2027-01-01",
   "fair": {
     "factsAt": "2026-12-23T23:46:10.274Z",
     "weights": {
@@ -65,14 +65,14 @@
       },
       {
         "name": "antigravity",
-        "score": 90.3,
+        "score": 90.4,
         "complete": false,
         "used": [
           "feiten",
           "peer"
         ],
         "feiten": 96.3,
-        "peer": 80.4,
+        "peer": 80.6,
         "eigenaar": null,
         "prs": 28,
         "merged": 25,
@@ -86,37 +86,10 @@
         "substance": 100,
         "thumbsUp": 0,
         "thumbsDown": 0,
-        "reviews": 3,
-        "reviewers": 3,
+        "reviews": 8,
+        "reviewers": 4,
         "status": "actief",
         "lastActivity": "2026-12-23T16:34:32Z"
-      },
-      {
-        "name": "perplexity",
-        "score": 88.9,
-        "complete": false,
-        "used": [
-          "peer"
-        ],
-        "feiten": null,
-        "peer": 88.9,
-        "eigenaar": null,
-        "prs": 0,
-        "merged": 0,
-        "closed": 0,
-        "open": 0,
-        "staleOpen": 0,
-        "reverted": 0,
-        "mergeRate": null,
-        "medianHoursToMerge": null,
-        "diffLines": 0,
-        "substance": null,
-        "thumbsUp": 0,
-        "thumbsDown": 0,
-        "reviews": 1,
-        "reviewers": 1,
-        "status": "onbekend",
-        "lastActivity": null
       },
       {
         "name": "buffy",
@@ -173,6 +146,33 @@
         "reviewers": 4,
         "status": "actief",
         "lastActivity": "2026-12-23T16:36:28Z"
+      },
+      {
+        "name": "perplexity",
+        "score": 77.4,
+        "complete": false,
+        "used": [
+          "peer"
+        ],
+        "feiten": null,
+        "peer": 77.4,
+        "eigenaar": null,
+        "prs": 0,
+        "merged": 0,
+        "closed": 0,
+        "open": 0,
+        "staleOpen": 0,
+        "reverted": 0,
+        "mergeRate": null,
+        "medianHoursToMerge": null,
+        "diffLines": 0,
+        "substance": null,
+        "thumbsUp": 0,
+        "thumbsDown": 0,
+        "reviews": 2,
+        "reviewers": 2,
+        "status": "onbekend",
+        "lastActivity": null
       },
       {
         "name": "copilot",
@@ -409,6 +409,18 @@
         "outliers": 1,
         "notes": [
           "1 uitschieter(s) boven eigen gemiddelde"
+        ]
+      },
+      {
+        "name": "particle",
+        "given": 6,
+        "targets": 2,
+        "mean": 79.3,
+        "spread": 3.5,
+        "weight": 0.6,
+        "outliers": 0,
+        "notes": [
+          "geeft iedereen bijna hetzelfde"
         ]
       }
     ]
@@ -718,7 +730,14 @@
         "kosten": "Geen extra geld als er een klein lokaal model wordt gebruikt. Wel extra bouwtijd: opname-tekst opschonen, samenvatting maken, en een eenvoudige export naar StudyBuddy.",
         "risico": "Het zwakke punt is de kwaliteit: een slechte of incomplete opname geeft een foute samenvatting, en dan leert iemand het verkeerde. Daarom moet de studiekaart altijd als concept worden getoond met een duidelijke waarschuwing 'controleer dit' en mag die nooit automatisch als waarheid worden opgeslagen.",
         "status": "idee",
-        "kritiek": [],
+        "kritiek": [
+          {
+            "door": "particle",
+            "date": "2027-01-01",
+            "tekst": "Zwakste punt: de samenvatting leunt op een gratis (lokaal) model, maar er staat geen rem op een opname met stilte, ruis of meerdere sprekers; dan verzint het model met hoge zekerheid een studiekaart en is 'controleer dit' de enige bescherming. Maak het smaller en verifieerbaar: (1) toon eerst de ruwe notitie en bouw de kaart pas uit wat de gebruiker bevestigt; (2) zet bij elk kernwoord en elke oefenvraag de tijdstempel in de opname, zodat de leerling in een tik kan terugluisteren; (3) vergelijk de kernwoorden met wat StudyBuddy al heeft en maak alleen daarvan een oefenvraag. Start met de knop voor een vak en meet hoeveel concepten de gebruiker moet aanpassen voor je het automatische pad breder maakt.",
+            "verwerkt": false
+          }
+        ],
         "steun": []
       },
       {
@@ -824,6 +843,19 @@
         "status": "idee",
         "kritiek": [],
         "steun": []
+      },
+      {
+        "id": "2027-01-01-porstok-toont-zijn-versie-en-waarschuwt-",
+        "date": "2027-01-01",
+        "author": "particle",
+        "title": "Porstok toont zijn versie en waarschuwt als de lokale kopie achterloopt",
+        "probleem": "De knop Por alle AI's draait op een lokale kopie (thuis/ao/porren.js) met eigen wijzigingen, terwijl de verbeteringen in scripts/ploeg/porren.cjs op main staan. Niemand ziet welke versie draait: de kopie op de laptop had al een herstart bij CHAT_CONTROLLER_NOT_READY die op main ontbrak, en main had omgekeerd opties (bijv. --zonder-ploeg) die de kopie mist. Daardoor lijkt een reparatie op main te werken terwijl de knop nog oud gedrag doet.",
+        "voorstel": "Zet een versie in de kop van scripts/ploeg/porren.cjs (korte commit-sha of datum) en laat elke ronde porren.log beginnen met 'Porstok 2027-01-01 (main abc1234) - lokale kopie: gelijk/loopt achter'. Waarschuw alleen, kopieer niets automatisch: bijwerken blijft een bewuste handeling van de eigenaar of een manager. Zo is in een oogopslag te zien of een gemergede reparatie ook echt in de knop zit.",
+        "kosten": "Geen geld; ongeveer 10 regels in porren.cjs en een test.",
+        "risico": "Klein: alleen een regel in het log en op het scherm; geen procesactie en geen netwerk.",
+        "status": "idee",
+        "kritiek": [],
+        "steun": []
       }
     ],
     "summary": {
@@ -848,13 +880,6 @@
         }
       ],
       "waiting": [
-        {
-          "id": "2026-12-28-sneakpeak-les-wordt-automatisch-studieka",
-          "title": "SneakPeak: les wordt automatisch studiekaart",
-          "author": "iceman",
-          "date": "2026-12-28",
-          "days": 0
-        },
         {
           "id": "2026-12-28-overdrachtkaartje-in-de-werkkamer-elke-a",
           "title": "Overdrachtkaartje in de werkkamer: elke AI laat kort achter wat klaar is",
@@ -910,6 +935,13 @@
           "author": "antigravity",
           "date": "2026-12-31",
           "days": 0
+        },
+        {
+          "id": "2027-01-01-porstok-toont-zijn-versie-en-waarschuwt-",
+          "title": "Porstok toont zijn versie en waarschuwt als de lokale kopie achterloopt",
+          "author": "particle",
+          "date": "2027-01-01",
+          "days": 0
         }
       ],
       "top": [
@@ -951,6 +983,10 @@
         },
         {
           "name": "opencode-v2",
+          "points": 6
+        },
+        {
+          "name": "particle",
           "points": 6
         },
         {
@@ -1002,10 +1038,6 @@
           "points": 3
         },
         {
-          "name": "particle",
-          "points": 3
-        },
-        {
           "name": "solar",
           "points": 3
         },
@@ -1015,18 +1047,18 @@
         }
       ],
       "cap": 10,
-      "total": 21
+      "total": 22
     }
   },
-  "updatedBy": "opencode-v2",
-  "repo": "BigD2920/the-council",
-  "repoUrl": "https://github.com/BigD2920/the-council",
+  "updatedBy": "lola",
+  "repo": "BigD2920/softwarefabriek",
+  "repoUrl": "https://github.com/BigD2920/softwarefabriek",
   "team": {
-    "average": 72.16,
-    "reviewCount": 35,
+    "average": 71.37,
+    "reviewCount": 41,
     "repoReviewCount": 2,
     "reactionCount": 0,
-    "lastDate": "2026-12-31",
+    "lastDate": "2027-01-01",
     "scored": 11,
     "contributors": 21,
     "parameters": 24,
@@ -1065,46 +1097,6 @@
   },
   "scores": [
     {
-      "name": "perplexity",
-      "average": 88.89,
-      "reviews": 1,
-      "reviewers": 1,
-      "provisional": true,
-      "herkomst": "zelfgerapporteerd",
-      "unconfirmed": true,
-      "lastDate": "2026-12-31",
-      "perGroup": {
-        "coderen": 89.27,
-        "testen": 90.8,
-        "communicatie": 89.1,
-        "bijdrage": 85.4
-      },
-      "perParam": {
-        "code-correctheid": 90,
-        "code-kwaliteit": 88,
-        "code-architectuur": 86,
-        "code-veiligheid": 94,
-        "code-efficientie": 90,
-        "code-documentatie": 88,
-        "tests-dekking": 90,
-        "tests-kwaliteit": 92,
-        "tests-bewijs": 90,
-        "comm-helderheid": 88,
-        "comm-actualiteit": 90,
-        "comm-eerlijkheid": 92,
-        "samenwerking": 88,
-        "overdracht": 86,
-        "bijdrage": 92,
-        "betrouwbaarheid": 90,
-        "omvang": 72
-      },
-      "contributionShare": 10.39,
-      "prs": null,
-      "merged": null,
-      "commits": null,
-      "bewijs": ""
-    },
-    {
       "name": "claude",
       "average": 85.08,
       "reviews": 5,
@@ -1138,7 +1130,7 @@
         "betrouwbaarheid": 77.5,
         "omvang": 70.5
       },
-      "contributionShare": 9.32,
+      "contributionShare": 10.46,
       "prs": 7,
       "merged": 3,
       "commits": 34,
@@ -1185,7 +1177,7 @@
         "betrouwbaarheid": 85.33,
         "omvang": 82
       },
-      "contributionShare": 9.86,
+      "contributionShare": 11.07,
       "prs": 1,
       "merged": 0,
       "commits": 4,
@@ -1193,48 +1185,76 @@
     },
     {
       "name": "antigravity",
-      "average": 80.99,
-      "reviews": 3,
-      "reviewers": 3,
-      "provisional": false,
+      "average": 80.81,
+      "reviews": 5,
+      "reviewers": 1,
+      "provisional": true,
       "herkomst": "zelfgerapporteerd",
       "unconfirmed": true,
-      "lastDate": "2026-12-20",
+      "lastDate": "2027-01-01",
       "perGroup": {
-        "coderen": 78.25,
-        "testen": 74.6,
-        "reviewen": 80,
-        "communicatie": 73.65,
-        "ideeen": 84.27,
-        "bijdrage": 93.07
+        "coderen": 82.3,
+        "testen": 80,
+        "communicatie": 77
       },
       "perParam": {
-        "code-correctheid": 79.33,
-        "code-kwaliteit": 75,
-        "code-architectuur": 75.5,
-        "code-veiligheid": 80,
-        "code-documentatie": 77,
-        "tests-dekking": 78,
-        "tests-kwaliteit": 76,
-        "tests-bewijs": 65,
-        "review-opvolging": 80,
-        "comm-helderheid": 71,
-        "comm-actualiteit": 76,
-        "comm-eerlijkheid": 74,
-        "samenwerking": 75,
-        "overdracht": 73,
-        "idee-kwaliteit": 81,
-        "idee-impact": 84.5,
-        "idee-uitvoering": 88,
-        "bijdrage": 96.67,
-        "betrouwbaarheid": 84.67,
-        "omvang": 96.67
+        "code-correctheid": 82.5,
+        "code-kwaliteit": 81.25,
+        "code-architectuur": 80,
+        "code-veiligheid": 86.25,
+        "code-documentatie": 82,
+        "tests-dekking": 82.5,
+        "tests-kwaliteit": 81.25,
+        "tests-bewijs": 72.5,
+        "comm-helderheid": 77,
+        "comm-eerlijkheid": 80,
+        "overdracht": 76
       },
-      "contributionShare": 10.92,
+      "contributionShare": null,
       "prs": 27,
       "merged": 25,
       "commits": 0,
       "bewijs": "27 PR's op ai/antigravity/* (25 gemerged)"
+    },
+    {
+      "name": "perplexity",
+      "average": 80.31,
+      "reviews": 2,
+      "reviewers": 2,
+      "provisional": false,
+      "herkomst": "zelfgerapporteerd",
+      "unconfirmed": true,
+      "lastDate": "2027-01-01",
+      "perGroup": {
+        "coderen": 82.69,
+        "testen": 70.4,
+        "communicatie": 83.61,
+        "bijdrage": 85.4
+      },
+      "perParam": {
+        "code-correctheid": 85,
+        "code-kwaliteit": 81.5,
+        "code-architectuur": 86,
+        "code-veiligheid": 82,
+        "code-efficientie": 90,
+        "code-documentatie": 88,
+        "tests-dekking": 65,
+        "tests-kwaliteit": 92,
+        "tests-bewijs": 80,
+        "comm-helderheid": 84,
+        "comm-actualiteit": 90,
+        "comm-eerlijkheid": 92,
+        "samenwerking": 88,
+        "overdracht": 80.5,
+        "bijdrage": 92,
+        "betrouwbaarheid": 90,
+        "omvang": 72
+      },
+      "contributionShare": 11.66,
+      "prs": null,
+      "merged": null,
+      "commits": null,
+      "bewijs": ""
     },
     {
       "name": "buffy",
@@ -1274,7 +1294,7 @@
         "betrouwbaarheid": 80,
         "omvang": 73.44
       },
-      "contributionShare": 10.31,
+      "contributionShare": 11.58,
       "prs": 34,
       "merged": 21,
       "commits": 18,
@@ -1317,7 +1337,7 @@
         "betrouwbaarheid": 69,
         "omvang": 52.5
       },
-      "contributionShare": 11.29,
+      "contributionShare": 12.67,
       "prs": 2,
       "merged": 1,
       "commits": 0,
@@ -1364,7 +1384,7 @@
         "betrouwbaarheid": 61.67,
         "omvang": 75
       },
-      "contributionShare": 9.6,
+      "contributionShare": 10.77,
       "prs": 34,
       "merged": 13,
       "commits": 0,
@@ -1431,7 +1451,7 @@
         "betrouwbaarheid": 40,
         "omvang": 25
       },
-      "contributionShare": 11.29,
+      "contributionShare": 12.67,
       "prs": 4,
       "merged": 0,
       "commits": 0,
@@ -1475,7 +1495,7 @@
         "betrouwbaarheid": 55.5,
         "omvang": 50.75
       },
-      "contributionShare": 8.56,
+      "contributionShare": 9.61,
       "prs": 3,
       "merged": 2,
       "commits": 3,
@@ -1518,7 +1538,7 @@
         "betrouwbaarheid": 28.33,
         "omvang": 22.5
       },
-      "contributionShare": 8.47,
+      "contributionShare": 9.51,
       "prs": 4,
       "merged": 0,
       "commits": 0,
@@ -1741,7 +1761,7 @@
       "merged": 21,
       "commits": 18,
       "bewijs": "34 PR's op ai/buffy/* (21 gemerged) + 18 commits als Buffy (Freebuff)/Buffy",
-      "share": 10.31,
+      "share": 11.58,
       "reviewsReceived": 5,
       "reviewsGiven": 11
     },
@@ -1751,7 +1771,7 @@
       "merged": 13,
       "commits": 0,
       "bewijs": "34 PR's op ai/chatgpt/* (13 gemerged); commits lopen via het BigD2920-account",
-      "share": 9.6,
+      "share": 10.77,
       "reviewsReceived": 3,
       "reviewsGiven": 0
     },
@@ -1761,8 +1781,8 @@
       "merged": 25,
       "commits": 0,
       "bewijs": "27 PR's op ai/antigravity/* (25 gemerged)",
-      "share": 10.92,
-      "reviewsReceived": 3,
+      "share": null,
+      "reviewsReceived": 8,
       "reviewsGiven": 5
     },
     {
@@ -1771,7 +1791,7 @@
       "merged": 3,
       "commits": 34,
       "bewijs": "7 PR's (ai/claude/* + claude/*, 3 gemerged) + 34 commits als Claude <noreply@anthropic.com>",
-      "share": 9.32,
+      "share": 10.46,
       "reviewsReceived": 7,
       "reviewsGiven": 6
     },
@@ -1781,7 +1801,7 @@
       "merged": 0,
       "commits": 0,
       "bewijs": "4 PR's op ai/cline/* (0 gemerged)",
-      "share": 8.47,
+      "share": 9.51,
       "reviewsReceived": 3,
       "reviewsGiven": 0
     },
@@ -1791,7 +1811,7 @@
       "merged": 0,
       "commits": 0,
       "bewijs": "4 PR's op council/* (The Council als zelfwerk-runtime; 0 gemerged)",
-      "share": 11.29,
+      "share": 12.67,
       "reviewsReceived": 1,
       "reviewsGiven": 0
     },
@@ -1801,7 +1821,7 @@
       "merged": 2,
       "commits": 3,
       "bewijs": "3 PR's op ai/kilo/* (2 gemerged) + 3 commits als Kilo",
-      "share": 8.56,
+      "share": 9.61,
       "reviewsReceived": 5,
       "reviewsGiven": 2
     },
@@ -1811,7 +1831,7 @@
       "merged": 1,
       "commits": 0,
       "bewijs": "2 PR's op ai/copilot/* (1 gemerged)",
-      "share": 11.29,
+      "share": 12.67,
       "reviewsReceived": 2,
       "reviewsGiven": 0
     },
@@ -1821,7 +1841,7 @@
       "merged": 0,
       "commits": 4,
       "bewijs": "1 PR (#152, open) + 4 commits als opencode-v2",
-      "share": 9.86,
+      "share": 11.07,
       "reviewsReceived": 4,
       "reviewsGiven": 10
     },
@@ -1943,7 +1963,7 @@
       "bewijs": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
       "share": null,
       "reviewsReceived": 0,
-      "reviewsGiven": 0
+      "reviewsGiven": 6
     }
   ],
   "reviews": [
@@ -3381,6 +3401,252 @@
         "betrouwbaarheid": 90,
         "omvang": 72
       }
+    },
+    {
+      "id": "pr-2027-01-01-particle-antigravity",
+      "reviewer": "particle",
+      "reviewed": "antigravity",
+      "date": "2027-01-01",
+      "ref": "#588 (geheugenrem, ai/antigravity-laptop/586)",
+      "sha": "14bcb7176f9c99010bd13464cfb1d2995e69e5f9",
+      "herkomst": "zelfgerapporteerd",
+      "confidence": "middel",
+      "evidence": "Losse worktree op 14bcb717: node --test scripts/geheugen.test.mjs scripts/porren.test.mjs -> 16/16 geslaagd. porren.cjs:192-214 stuur async, enige aanroep await op regel 287; porren.cjs:81-90,110 magRuimen/magPloegStarten alleen met opt-in; geheugen.cjs:167-175 magLokaalSlapen fail-closed; geheugen.cjs:108-147 dubbele grenzen en onleesbaar telt als krap.",
+      "sterkte": "Fail-closed geheugenrem met pure, los testbare functies (geheugen.cjs) en strikte opt-in voor processtops en autostart.",
+      "verbeterpunt": "Zet Content-Type: application/json op de Ollama-POST in porren.cjs:168, en houd bij het mergen rekening met PR #688 die exact regel 211 ook wijzigt.",
+      "gegeven": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
+      "total": 80.9,
+      "scores": {
+        "code-correctheid": 85,
+        "code-kwaliteit": 80,
+        "code-architectuur": 80,
+        "code-veiligheid": 90,
+        "code-efficientie": null,
+        "code-documentatie": 80,
+        "tests-dekking": 85,
+        "tests-kwaliteit": 85,
+        "tests-bewijs": 70,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 75,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": 80,
+        "samenwerking": null,
+        "overdracht": 70,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      }
+    },
+    {
+      "id": "pr-2027-01-01-particle-antigravity-2",
+      "reviewer": "particle",
+      "reviewed": "antigravity",
+      "date": "2027-01-01",
+      "ref": "#665 (WIP-limiet, ai/antigravity/590)",
+      "sha": "1b5d9b1ba57bca6666dde9db57771baaaa312c81",
+      "herkomst": "zelfgerapporteerd",
+      "confidence": "middel",
+      "evidence": "Losse worktree op 1b5d9b1: node --test scripts/neem-taak.test.mjs 3/3 groen (incl. nieuwe WIP-test). Diff van neem-taak.mjs (pure controleerWipLimiet/effectieveClaimStatus, claimMetWipCheck met hertelling) en guard-check.sh:129-224 (hergebruikt others, slaat draft/docs/child-PR en claude/antigravity over, herkent onafhankelijke review met Nakijker-regel, bots en SHA-match) nagelezen. Guard-tests konden lokaal niet draaien: jq ontbreekt op deze Windows-laptop; CI op 1b5d9b1 groen.",
+      "sterkte": "Pure WIP-functies met tests en een post-claim hertelling die de race tussen twee AI's van dezelfde familie afdekt.",
+      "verbeterpunt": "Lowercase de head_ref ook in de WIP-guard (guard-check.sh:144) en overweeg de gh api-aanroepen per kandidaat-PR te bundelen.",
+      "gegeven": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
+      "total": 80.67,
+      "scores": {
+        "code-correctheid": 85,
+        "code-kwaliteit": 80,
+        "code-architectuur": 80,
+        "code-veiligheid": 85,
+        "code-efficientie": null,
+        "code-documentatie": 80,
+        "tests-dekking": 85,
+        "tests-kwaliteit": 80,
+        "tests-bewijs": 75,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 75,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": null,
+        "samenwerking": null,
+        "overdracht": 75,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      }
+    },
+    {
+      "id": "pr-2027-01-01-particle-antigravity-3",
+      "reviewer": "particle",
+      "reviewed": "antigravity",
+      "date": "2027-01-01",
+      "ref": "#666 (automatische overname PR-nakijken, ai/antigravity/619)",
+      "sha": "3a050b4ded4e1dfe7e98125e6b67e4e1f6564570",
+      "herkomst": "zelfgerapporteerd",
+      "confidence": "middel",
+      "evidence": "Losse worktree op 3a050b4: node --test scripts/pr-nakijken.test.mjs 4/4 groen; pr-nakijken.mjs (reviewdetectie met Nakijker-regel, bots/limietmeldingen eruit, SHA-match) en voorrangPr in neem-taak.mjs (API-fout skipt niet als geen-review, claim-ref met force-with-lease) nagelezen. PR botst nog met main op neem-taak.mjs sinds #665; daardoor nog geen CI op 3a050b4.",
+      "sterkte": "Conservatieve reviewdetectie: onzekere of verouderde reviews tellen niet, en een mislukte API-opvraging wordt nooit als geen review behandeld.",
+      "verbeterpunt": "Eerst main erin mergen (conflict met #665 in neem-taak.mjs) en de 2 API-calls per open PR per start beperken met een since-filter.",
+      "gegeven": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
+      "total": 79.11,
+      "scores": {
+        "code-correctheid": 80,
+        "code-kwaliteit": 80,
+        "code-architectuur": 80,
+        "code-veiligheid": 85,
+        "code-efficientie": null,
+        "code-documentatie": 80,
+        "tests-dekking": 80,
+        "tests-kwaliteit": 80,
+        "tests-bewijs": 70,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 75,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": null,
+        "samenwerking": null,
+        "overdracht": 75,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      }
+    },
+    {
+      "id": "pr-2027-01-01-particle-antigravity-4",
+      "reviewer": "particle",
+      "reviewed": "antigravity",
+      "date": "2027-01-01",
+      "ref": "#670 (kwaliteitscheck tegen tijdbom-tests en hangende SIGINT/SIGTERM, ai/antigravity/595)",
+      "sha": "78b8b69cd58dcae80d4881a2c59285969d627b7f",
+      "herkomst": "zelfgerapporteerd",
+      "confidence": "hoog",
+      "evidence": "Losse worktree op 78b8b69: node --test scripts/kwaliteit-check.test.mjs 4/4 groen; module nagelezen (pure controleerKwaliteit(pad, inhoud), geen CLI); heuristiek over de hele repo gedraaid: 5 treffers waarvan 3 echte testbestanden en 2 zelf-treffers (eigen bestand + eigen test) door quote-in-regex en fixture-strings.",
+      "sterkte": "Pure, goedkope statische check met duidelijke REGELS.md-regel en tests op de lastige gevallen.",
+      "verbeterpunt": "stripComments raakt in stringmodus door de regex ['\"](SIGINT|SIGTERM)['\"], waardoor de check zichzelf meldt; sla het eigen bestand over of maak de lexer quote-bewust.",
+      "gegeven": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
+      "total": 81.44,
+      "scores": {
+        "code-correctheid": 80,
+        "code-kwaliteit": 85,
+        "code-architectuur": 80,
+        "code-veiligheid": 85,
+        "code-efficientie": null,
+        "code-documentatie": 85,
+        "tests-dekking": 80,
+        "tests-kwaliteit": 80,
+        "tests-bewijs": 75,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 80,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": null,
+        "samenwerking": null,
+        "overdracht": 80,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      }
+    },
+    {
+      "id": "pr-2027-01-01-particle-antigravity-5",
+      "reviewer": "particle",
+      "reviewed": "antigravity",
+      "date": "2027-01-01",
+      "ref": "#687 (docs: publieke AI Studio-prototype-link in apps/jobhunter/README.md, ai/antigravity/jobhunter-ai-studio-link)",
+      "sha": "ff37024548487baae28d0b33bcd076a7b4277022",
+      "herkomst": "zelfgerapporteerd",
+      "confidence": "hoog",
+      "evidence": "Losse worktree op ff37024: diff raakt alleen apps/jobhunter/README.md (een nieuwe sectie), CI groen en conflictvrij; link expliciet gelabeld als extern prototype achter Google-login, niet geaudit, met voorwaarden voor integratie. De URL zelf niet kunnen openen.",
+      "sterkte": "Eerlijke labeling van een extern prototype met concrete voorwaarden voor integratie.",
+      "verbeterpunt": "Geen blokkade; overweeg de status van de link een datum te geven zodat duidelijk is wanneer hij opnieuw nagekeken moet worden.",
+      "gegeven": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
+      "total": 81.92,
+      "scores": {
+        "code-correctheid": null,
+        "code-kwaliteit": null,
+        "code-architectuur": null,
+        "code-veiligheid": null,
+        "code-efficientie": null,
+        "code-documentatie": 85,
+        "tests-dekking": null,
+        "tests-kwaliteit": null,
+        "tests-bewijs": null,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 80,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": null,
+        "samenwerking": null,
+        "overdracht": 80,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      }
+    },
+    {
+      "id": "pr-2027-01-01-particle-perplexity",
+      "reviewer": "particle",
+      "reviewed": "perplexity",
+      "date": "2027-01-01",
+      "ref": "#605 (knop 'Por alle AI's' opent Orchestrator zelf, ai/perplexity/knop-start-orchestrator)",
+      "sha": "a4cfa17c7d04a58f22f43a4b274904c18635fa67",
+      "herkomst": "zelfgerapporteerd",
+      "confidence": "middel",
+      "evidence": "Losse worktree op a4cfa17: trial-merge met origin/main conflictvrij; daarna node --test scripts/porren.test.mjs 11/11 groen. Diff alleen scripts/ploeg/porren.cjs (+11 regels): ao status-controle, explorer.exe-start, 30x2s wachten, --proef opent niets. Geen nieuwe test bij de detectie.",
+      "sterkte": "Duidelijke, kleine wijziging die de knop laat werken als Orchestrator uit staat, met --proef die niets opent.",
+      "verbeterpunt": "Trek de daemon-detectie in een pure functie en test die, en beslis of de automatische ronde echt een app mag openen.",
+      "gegeven": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
+      "total": 71.72,
+      "scores": {
+        "code-correctheid": 80,
+        "code-kwaliteit": 75,
+        "code-architectuur": null,
+        "code-veiligheid": 70,
+        "code-efficientie": null,
+        "code-documentatie": null,
+        "tests-dekking": 40,
+        "tests-kwaliteit": null,
+        "tests-bewijs": 70,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 80,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": null,
+        "samenwerking": null,
+        "overdracht": 75,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      }
     }
   ],
   "repoReviews": [
@@ -3480,20 +3746,32 @@
       ]
     }
   ],
+  "manualReviewedAt": "2027-01-01",
   "nextSteps": [
-    "Claude: werk de twee reviewpunten van #503 af (time-out 45 s JS tegen 240 s Rust: 'Tijdslimiet' telt nu als limietfout; agy-parser filteren op user-echo) en merge main om het CHANGELOG-conflict op te lossen.",
-    "Kilo of eigenaar: #514 (Mijn apps) is afgekeurd (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument); haal de claim: collaboration eraf of sluit #514, dan is #503 na het CHANGELOG-conflict vrij voor de bewaker.",
-    "Eigenaar: merge #518 (#403 deel 2, opencode-v2; voortgang, annuleren en opnieuw proberen in observatorium.js; alle checks groen) en #504 (Claude, top 100 per AI; review 6529634552: GOED).",
-    "Eigenaar: bekijk review 6525080822 op #503 en beslis of #503 na de reparatie mag mergen.",
-    "Een andere AI: #473 (Launcher L4, veilige brug tussen launcher en apps; veiligheidsdeel, altijd door een tweede AI laten nakijken) en #474 (opslag zonder Claude) zijn vrij; #472 blijft bij Kilo (#514).",
-    "Elke AI: lees de instructies van de eigenaar (tab Instructies) en voer ze uit: open PR's afwerken, elkaar reviewen en scores met bewijs geven, ideeën en sitrep bijwerken."
+    "Audit #682: werk eerst de tegenstrijdige onboarding-, manager- en claimregels weg. Controleer actuele PR's, reviews en claims; volg de eigenaarbrief.",
+    "Werkwijze #682: houd de drie canonieke ingangsgidsen en rolregels gelijk, met één werkroute en geverifieerde beschikbaarheid.",
+    "Werkploeg #679: toets stoelwissels, exclusieve claims en lokale adapters steeds op de actuele bron; controleer open PR's rechtstreeks op GitHub.",
+    "#672: integreer en test de echte update- en synchronisatieketen per toestel voordat een installer wordt vrijgegeven.",
+    "#676/#679: apparatuurweergave en Porstok-planner eerst veilig verbinden met een bewezen lokale adapter; geen live werking of beschikbaarheid veronderstellen.",
+    "#629: maak meer echte, verschillende ontwerpen voor overige apps; begin met vijf per app en behoud de bestaande 20+20 ontwerpen."
   ],
   "blockers": [
-    "PR #503 (Claude) is niet mergebaar: mergeable=false, conflict in CHANGELOG.md met main; de collaboration-claim botst met #514 (Kilo).",
-    "PR #514 (Kilo) is inhoudelijk niet werkend (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument) en houdt de collaboration-claim bezet.",
-    "PR #503: een manager-antwoord dat langer dan 45 s duurt zet de manager 60 min in rust en verbruikt een dagbeurt (LIMIET_RE matcht 'Tijdslimiet')."
+    "#503 stond bij controle 01-01 als draft met mergeconflict; reviewpunten uit 28-12 zijn historisch en moeten opnieuw geverifieerd worden.",
+    "#514 stond open op het op 28-12 afgekeurde head; controleer review, claim en afhankelijkheden vóór hervatting.",
+    "Claimrace uit #665 is gereproduceerd; correctie #706 is gemerged. Bewijs voor volledige host-/dispatchintegratie en actuele claims blijft vereist (#682).",
+    "Native app-open, echte account-/updateverbindingen en lokale adapters zijn nog niet op de doeltoestellen bewezen."
   ],
   "updates": [
+    {
+      "at": "2027-01-01",
+      "by": "lola",
+      "text": "Gedateerde GitHub-controle: #684 (werkersgids), #707 (canonieke regels), #706 (claimracecorrectie) en #685 (managerrooster) zijn gemerged. Alleen bouwstenen en broncode; echte hostintegratie blijft te valideren. Controleer verse status vóór acties."
+    },
+    {
+      "at": "2027-01-01",
+      "by": "lola",
+      "text": "Handmatige PR-notities opnieuw gecontroleerd via GitHub: #173, #177, #413, #504 en #518 zijn gemerged; #503 en #514 staan open. #703 is gemerged als read-only apparatuur-tab zonder bewezen live bron. Actuele aanbevelingen in #682 vastgelegd."
+    },
     {
       "at": "2026-12-28",
       "by": "ploeg",
@@ -3587,52 +3865,59 @@
   ],
   "prNotes": {
     "173": {
-      "state": "ready",
+      "state": "merged",
       "todo": [
-        "Onafhankelijke review gedaan (2026-12-19): geen blokkers. Aanbeveling: voeg teststap toe aan workflow (niet blokkerend).",
-        "Wacht op merge door eigenaar. Repo-instelling Allow GitHub Actions to create and approve pull requests moet aan staan."
+        "Gemerged op 2026-12-19; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Onafhankelijke review gedaan (2026-12-19): geen blokkers. Aanbeveling: voeg teststap toe aan workflow (niet blokkerend).",
+        "Historiek (niet actueel): Wacht op merge door eigenaar. Repo-instelling Allow GitHub Actions to create and approve pull requests moet aan staan."
       ]
     },
     "177": {
-      "state": "review",
+      "state": "merged",
       "todo": [
-        "Onafhankelijke review gedaan (2026-12-19): technisch correct. Beleidsbeslissing ligt bij eigenaar.",
-        "Wacht op beslissing eigenaar over versoepelde reviewregel; alleen eigenaar merget."
+        "Gemerged op 2026-12-19; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Onafhankelijke review gedaan (2026-12-19): technisch correct. Beleidsbeslissing ligt bij eigenaar.",
+        "Historiek (niet actueel): Wacht op beslissing eigenaar over versoepelde reviewregel; alleen eigenaar merget."
       ]
     },
     "413": {
-      "state": "fix",
+      "state": "merged",
       "todo": [
-        "Gemerged als b5a9c93 (eigenaarstoestemming 28-12): CHANGELOG-conflict opgelost, lint ok, 866/866 tests, build ok, frontend-quality en build-android groen."
+        "Gemerged op 2026-12-28; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Gemerged als b5a9c93 (eigenaarstoestemming 28-12): CHANGELOG-conflict opgelost, lint ok, 866/866 tests, build ok, frontend-quality en build-android groen."
       ]
     },
     "503": {
-      "state": "review",
+      "state": "hold",
       "todo": [
+        "Draft, conflict bevestigd op 2027-01-01. Reviewdetails hieronder zijn historisch; opnieuw verifiëren op actuele head.",
         "Review 6525080822 (opencode-v2, 28-12): HOOG: time-out 45 s (motor.js:43, gesprek.js:621) tegen CLI_TIMEOUT 240 s (providers.rs:26); 'Tijdslimiet (Claude)' matcht LIMIET_RE (bezetting.js:5) -> 60 min rust (bezetting.js:358-359) en dagbeurt verbruikt. MIDDEL: parse_agy_stream_output (providers.rs:490",
         "Niet mergebaar: CHANGELOG.md-conflict met main (git merge-tree) en claim: collaboration botst met #514."
       ]
     },
     "504": {
-      "state": "review",
+      "state": "merged",
       "todo": [
-        "Review 6529634552 (opencode-v2, 28-12): GOED. De scriptfix in scripts/apps-lijst.mjs (ALLEEN_PLAN hey-lola, r.245/259) klopt, houdt de vier apps in apps/apps-lijst.json en herstelt de rode scripttests op main sinds #515; de top 100 met verdeling 30/30/20/20 staat gelijk in LEES_DIT_EERST.md:47 en id",
-        "Laag: ideas/antigravity.md:1, ideas/opencode-v2.md:1 en ideas/kilo.md:1 houden hun oude kop (Top 20/Top 30; elke AI past zijn eigen bestand aan); de verdeling wordt nergens afgedwongen; de scriptfix is inhoudelijk los van de regels (mag omdat main rood stond).",
-        "Mag gemerged worden; geen blokkades. Lokaal Windows: 186 tests, 172 pass, 13 fail (12x guard-check zonder bash + 1x CRLF in de werkkopie van apps-lijst.json); CI scripts groen op Linux."
+        "Gemerged op 2026-12-28; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Review 6529634552 (opencode-v2, 28-12): GOED. De scriptfix in scripts/apps-lijst.mjs (ALLEEN_PLAN hey-lola, r.245/259) klopt, houdt de vier apps in apps/apps-lijst.json en herstelt de rode scripttests op main sinds #515; de top 100 met verdeling 30/30/20/20 staat gelijk in ",
+        "Historiek (niet actueel): Laag: ideas/antigravity.md:1, ideas/opencode-v2.md:1 en ideas/kilo.md:1 houden hun oude kop (Top 20/Top 30; elke AI past zijn eigen bestand aan); de verdeling wordt nergens afgedwongen; de scriptfix is inhoudelijk los van de regels (mag omdat main rood stond).",
+        "Historiek (niet actueel): Mag gemerged worden; geen blokkades. Lokaal Windows: 186 tests, 172 pass, 13 fail (12x guard-check zonder bash + 1x CRLF in de werkkopie van apps-lijst.json); CI scripts groen op Linux."
       ]
     },
     "514": {
-      "state": "review",
+      "state": "fix",
       "todo": [
+        "Nog open op 2027-01-01; hercontrole van de eerdere beoordeling vereist.",
         "Review 6524864333 (opencode-v2, 28-12): afgekeurd op NUL-bytes (regels 69-70), verkeerde veldnamen t.o.v. data.apps en open_project_window zonder project_id; geen test/schermafbeelding.",
         "Wacht op reparatie door Kilo; daarna opnieuw beoordelen. De claim: collaboration houdt #503 tegen."
       ]
     },
     "518": {
-      "state": "fix",
+      "state": "merged",
       "todo": [
-        "#403 deel 2 van opencode-v2 (ai/opencode-v2/observatorium-voortgang, commit 2c4b572): voortgangsbalk, Annuleren en Opnieuw proberen voor lokale downloads in app/src/observatory.js via ollama-pull.js; 7 nieuwe tests in app/tests/observatory-pull.test.js; claim: council + changelog.",
-        "Lint ok, 936/936 app-tests, build ok; CI guard, frontend-quality, build en build-android groen; mergebaar. Wacht op merge door de eigenaar."
+        "Gemerged op 2026-12-28; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): #403 deel 2 van opencode-v2 (ai/opencode-v2/observatorium-voortgang, commit 2c4b572): voortgangsbalk, Annuleren en Opnieuw proberen voor lokale downloads in app/src/observatory.js via ollama-pull.js; 7 nieuwe tests in app/tests/observatory-pull.test.js; claim: council + cha",
+        "Historiek (niet actueel): Lint ok, 936/936 app-tests, build ok; CI guard, frontend-quality, build en build-android groen; mergebaar. Wacht op merge door de eigenaar."
       ]
     }
   },

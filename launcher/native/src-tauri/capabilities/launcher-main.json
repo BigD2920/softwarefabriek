@@ -1,12 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "launcher-main",
-  "description": "Alleen deze lokale, gebundelde launcher kan een gecontroleerd extern adres openen.",
+  "description": "Alleen deze lokale, gebundelde launcher kan een gecontroleerd extern adres of vers geverifieerde vaste native app openen.",
   "local": true,
   "windows": [
     "main"
   ],
   "permissions": [
-    "allow-open-external"
+    "allow-open-external",
+    "allow-discover-known-apps",
+    "allow-open-known-app",
+    "allow-read-local-ram-usage"
   ]
 }

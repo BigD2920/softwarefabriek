@@ -35,6 +35,6 @@ Zie `docs/ontwerp/ONTWERP.md` voor de 3 ontwerpborden, `ONTWERP-PROMPT.md` voor 
 - **Doel:** de keeshond op Home die meeleeft met Lola.
 - **Hangt af van:** T2.11.
 - **Bestanden:** `web/mascot/` (svg of png), `web/mascot.js`, `tests/test_mascot.py`.
-- **Stappen:** standen: rust, luistert (oren omhoog), denkt, spreekt, wacht op jouw klik, slaapt, noodstop (hesje, rood scherm). Klik = statusbalk open. Aan/uit in Instellingen. Stijl zoals bord 1 (zachte tekening). Later foto's van Diego (zie T7.1).
+- **Stappen:** standen: rust, luistert (oren omhoog), denkt, spreekt, wacht op jouw klik, slaapt, noodstop (hesje, rood scherm). Klik = statusbalk open. Aan/uit in Instellingen. Stijl zoals bord 1 (zachte tekening). Later foto's van de eigenaar (zie T7.1).
 - **Klaar als:** test: stand → juiste tekening; aan/uit werkt. Live: mascotte verandert bij een vraag. Schermafbeelding per stand in `docs/bewijs/`.
 - **Maat:** S/M.

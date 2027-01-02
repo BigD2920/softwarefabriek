@@ -15,7 +15,9 @@ export function monteerSitrep(root,{snapshot=null,inventory=null,now=()=>Date.no
  if(data){
   const facts=data.freshness.facts==="stale"?"Historische GitHub-feiten zijn verouderd":data.freshness.facts==="recent"?"GitHub-feiten uit een momentopname":"Actuele leeftijd van GitHub-feiten onbekend";
   const snap=data.freshness.snapshot==="stale"?" · momentopname verouderd":data.freshness.snapshot==="unknown"?" · momentopnameleeftijd onbekend":"";
-  freshness.textContent="Momentopname "+data.generatedAt+snap+" · "+facts+" ("+data.factsAt+"). Geen live activiteit of beschikbaarheid.";
+  const manual=data.freshness.manual==="unknown"?"Handmatige controledatum onbekend":data.freshness.manual==="stale"?"Handmatige momentopname verouderd ("+data.manualReviewedAt+")":"Handmatig nagekeken "+data.manualReviewedAt;
+  const manualWarning=data.freshness.manual==="recent"?"Niet live; controleer actuele GitHub-status vóór actie.":"Verouderd of onbekend; controleer actuele GitHub-status.";
+  freshness.textContent="Weergave "+data.generatedAt+snap+" · "+facts+" ("+data.factsAt+"). "+manual+". "+manualWarning+" Geen live activiteit of beschikbaarheid.";
  }else freshness.textContent="Canonieke SITREP niet beschikbaar of ongeldig. Geen scores of reviews verzonnen.";
  const managers=el("div","sr-managers");managers.setAttribute("aria-label","Twee vaste managerzetels");
  for(const m of MANAGERZETELS){

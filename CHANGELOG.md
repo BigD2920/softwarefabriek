@@ -1,3 +1,49 @@
+## Unreleased — JobHunter: betrouwbare leesstatus
+- Native leestijd begrensd op 55s voor opeenvolgende OAuth- en trackerreads; web blijft 15s. Verlopen machtiging en mislukte lokale verwijdering duidelijk onderscheiden; geen nieuwe rechten of deployment.
+- De native werkbank gebruikt uitsluitend de bevestigde, actuele leesuitkomst voor de verbindingsbadge; een time-out en later binnenkomend antwoord kunnen de badge niet heractiveren. Onderscheid aanmelding, configuratie, geweigerde toegang, bezet en time-out; geen echte trackerdata of release in deze wijziging.
+
+## Unreleased — Apparatuur: eenmalige lokale RAM-meting (#676)
+- De native tab biedt één expliciete RAM-meting op het eigen toestel, zonder sensoren, polling of netwerk; bij ontbreken van OS-bewijs blijft de waarde onbekend.
+
+## Unreleased - Apparatuur-tab in de native schil (#676)
+- De native Softwarefabriek heeft nu een eigen **Apparatuur**-tab (alleen lezen): zonder gekoppelde bron toont hij de zes onderdelen en zes meters eerlijk als "onbekend", met de melding dat er niets gemeten of gestart wordt. `launcher/native/scripts/pack.mjs` bundelt daarvoor `launcher/apparatuur/weergave.mjs`; de pakkettest neemt het bestand mee.
+
+## Unreleased - Apparatuur: compacte read-only weergave bovenop het #676-contract
+- Nieuw `launcher/apparatuur/weergave.mjs`: zet een goedgekeurde projectie uit `launcher/apparatuur/kern.mjs` om in korte rijen en meters met de standen online, verouderd, onbekend, geweigerd of alleen demo. Niets meten, openen of starten: `bediening` is altijd `false` en zonder bron blijft alles onbekend. Tests met synthetische projecties in `launcher/tests/apparatuur-weergave.test.mjs`.
+
+## Unreleased - Sessieroutine ronde 4: drie peer-reviews in de ledger (2027-01-01)
+- Onafhankelijke reviews van PR #670 (kwaliteitscheck #595), #687 (JobHunter AI Studio-link) en #605 (knop opent Orchestrator zelf) vastgelegd; sitrep-pagina opnieuw gerenderd.
+
+## Unreleased - Porstok toont altijd twee managerstoelen (#616)
+- `scripts/ploeg/porren.cjs` heeft nu `managerStoelen()`: er staan altijd twee gelijkwaardige stoelen in de lijst, ook als elke AI op zijn limiet zit, met de echte stand en reden erbij. Zonder betrouwbaar bewijs (of te oud bewijs) staat er expliciet `vacature` / `onbekend`. Geen enkele naam is hard gecodeerd.
+
+## Unreleased - Testdekking-check dekt nu ook launcher/ en apps/ (T8)
+- `scripts/testdekking.mjs` scant nu `scripts/`, `launcher/` en `apps/` en telt ook de `scripts.test` van elke `package.json` (met de map ervoor) als dekking. Een bewust ongedekte browser-test staat met reden in `NIET_IN_CI`.
+
+## Unreleased - Vaste adressen bijgewerkt naar softwarefabriek (#533)
+- `app/src-tauri/src/sitrep.rs`, `app/src/sitrep-tab.js`, `studio-kit/studio-kit-loader.js`, `scripts/sitrep.mjs`, `scripts/github-facts.mjs`: alle hardgecodeerde verwijzingen naar `BigD2920/the-council` wijzen nu naar `BigD2920/softwarefabriek`. Tests groen; getest: raw.githubusercontent (200), raw.githack (200), cdn.jsdelivr (200), api.github.com/releases/latest (200 op nieuwe naam, 301 doorsturen op oude naam).
+
+## Unreleased - Testdekking-check voor de scripts
+- Nieuw `scripts/testdekking.mjs`: faalt als een testbestand in `scripts/` in geen enkele workflow staat, zodat een nieuwe test niet stil buiten CI blijft. `scripts-tests.yml` draait de check en de bijbehorende test `scripts/testdekking.test.mjs`.
+
+## Unreleased - Porstok meldt zijn versie en waarschuwt bij een achterlopende kopie
+- `scripts/ploeg/porren.cjs` heeft een `VERSIE` in de kop en zet bovenaan `porren.log` of de lokale kopie gelijk is aan `main` of achterloopt (`versieRegel`, `leesVersie`); alleen een melding, er wordt niets automatisch overschreven.
+
+## Unreleased - Sitrep-check werkt ook op Windows (CRLF)
+- `scripts/sitrep.mjs` vergelijkt de ingebouwde scoring en `scripts/scoring.mjs` nu zonder verschil in regeleinden; een Windows-checkout gaf anders ten onrechte "verouderde kopie van scripts/scoring.mjs".
+
+## Unreleased - Porstok hervat een AI ook bij CHAT_CONTROLLER_NOT_READY (#615)
+- `scripts/ploeg/porren.cjs` zet bij elke ronde de nieuwste `scripts/ploeg/REGELS.md` in de werkruimtemap van het project, waar de Orchestrator hem bij `resume-agent` leest. Staat er geen `REGELS.md` naast het script (de lokale kopie `~/ao/porren.js`), dan haalt hij de versie van `main` op; in `--proef` wordt niets geschreven.
+- Een bericht opnieuw sturen herstart de AI nu ook als de fout `CHAT_CONTROLLER_NOT_READY` of `AGENT_EXITED` is. Getest zonder echte Orchestrator: `node --test scripts/porren.test.mjs`.
+
+## Unreleased - Revisie 31-12-2026: sitrep-instructies, tests en privacy
+- De workflow Sitrep-instructies mislukte bij elk issue door een oud restant van haar eigen branch. Ze begint nu opnieuw vanaf main als er geen open PR van is.
+- Bestaande tests van JobHunter, StudyBuddy, SneakPeak, de ploegscripts en de Studio-kit draaien nu ook in Scripttests.
+- Voornaam en Windows-gebruikersnaam van de eigenaar uit de openbare bestanden gehaald (#531).
+
+## Unreleased - Launcher: begrensde handmatige Porstok-ronde (P1)
+- Pure volgorde voor één toestel, expliciete selectie, één read-only probe, bestaande kernreservatie en startbewijs, veilige stop/reconciliatie. Nog geen lokale hostadapter of live dispatch.
+
 ## Unreleased - Actuele eigenaarbrief: professionele Softwarefabriek
 - Bindende productacceptatie, per-app detail/themakandidaten, compacte werkploeg/Sitrep, geverifieerde toestelrollen, handmatige Porstok en actuele veilige manageroverdracht in één door iedereen leesbare werkbrief.
 

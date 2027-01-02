@@ -30,7 +30,7 @@ Alles draait op de laptop, in `%USERPROFILE%\council-bouw\fabriek\lola` (hierond
 4. `powershell -ExecutionPolicy Bypass -File bewaar.ps1 -bericht "wat je deed"`. Dat zet de kopie op GitHub en weigert bij een privéwoord.
 5. Toch fout? `node terugzetten.mjs <bestand> lijst` toont de versies, `node terugzetten.mjs <bestand> <commit>` zet er een terug.
 
-De porstok pas je aan in deze repo, met een PR. Daarna kopieer je `porren.cjs` naar `%USERPROFILE%\ao\porren.js` en draai je `node porren.js --managers --proef`: dat toont alleen wat hij zou doen.
+De porstok pas je aan in deze repo, met een PR. Daarna kopieer je `porren.cjs` naar `%USERPROFILE%\ao\porren.js` en draai je `node porren.js --managers --proef`: dat toont alleen wat hij zou doen. Zet je `scripts/ploeg/REGELS.md` naast `porren.js`, dan gebruikt Porstok die versie; staat hij er niet, dan haalt elke echte ronde de nieuwste van `main` en zet die in de werkruimtemap van het project.
 
 **De stand van nu:** [stand.json](https://github.com/BigD2920/HeyLola/blob/ploeg/stand/stand.json), en op de laptop `verslag.md`.
 
@@ -84,7 +84,7 @@ Er is ook een aparte privé-app met een eigen privérepo. Die is alleen voor Ant
 | Alles ligt stil | Vijf minuten wachten: de bewaker herstart. Daarna `node herstart.mjs alles`, of dubbelklik op "Hey Lola verder bouwen" |
 | "Wacht tot er weer een AI vrij is" | Niets. Gratis limieten komen vanzelf terug |
 | Een stap blijft hangen | Lees de reden in `verslag.md`. Maak de opdracht in `.ploeg/taken/` kleiner of duidelijker |
-| Een AI maakt haar claim niet af | `node scripts/ploeg/manager.mjs vrij <taak>` |
+| Een AI maakt haar claim niet af | Geen automatische vrijgave. Laat de huidige eigenaar na veilig stoppen zelf vrijgeven via `node scripts/ploeg/neem-taak.mjs <eigen-naam> vrij <taak>`; anders gecontroleerde reconciliatie. De legacy manager-vrij is uitgeschakeld. |
 | Lokale AI pauzeert | Kijk waarom in het schermpje: warm, batterij of geheugen. Laat de rem zijn werk doen |
 | Schermpje fout | `schermpje.fout` lezen, of terugzetten zoals in deel 2 |
 | Klep dicht | De laptop slaapt en alles stopt. Na het openen gaat het verder |

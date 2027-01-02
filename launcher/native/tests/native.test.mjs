@@ -4,7 +4,10 @@ import { mkdir, mkdtemp, readFile, writeFile, rm, symlink, readdir } from "node:
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { bouwPakket } from "../scripts/pack.mjs";
+import { bouwPakket,valideerOntwerpPaden } from "../scripts/pack.mjs";
+import { leesBegrensdeRespons } from "../../ontwerpen/mount-contract.mjs";
+import { controleerReferentieBytes } from "../../ontwerpen/kern.mjs";
+import { maakWerkploegRegister, maakWerkploegBeeld } from "../../werkploeg/kern.mjs";
 import { androidPreviewGradle } from "../scripts/android-target.mjs";
 import { SYNC_SOORT, SYNC_STATUS, leesVoorkeurProfiel, leesSyncSnapshot, planProfielSync } from "../web/sync-contract.mjs";
 
@@ -16,7 +19,9 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
   t.after(() => rm(map,{recursive:true,force:true}));
   // Use exact canonical source fixture; no users' storage.
   for (const pad of ["launcher/index.html","launcher/kern.mjs","launcher/scherm.mjs","apps/overzicht.json",
-    "launcher/native/web/native-entry.mjs","launcher/native/web/native-bridge.mjs","launcher/native/web/sync-contract.mjs"]) {
+    "launcher/native/web/native-entry.mjs","launcher/native/web/native-bridge.mjs","launcher/native/web/sync-contract.mjs",
+    "launcher/native/web/werkploeg-entry.mjs","launcher/native/web/werkploeg-entry.css","launcher/native/web/native-shell.mjs","launcher/native/web/native-shell.css",
+    "launcher/werkploeg-ui/dashboard.mjs","launcher/werkploeg-ui/dashboard.css","launcher/apparatuur/weergave.mjs"]) {
     await mkdir(dirname(join(map,pad)),{recursive:true}); await writeFile(join(map,pad),await bron(pad));
   }
   await writeFile(join(map,"launcher/private-placeholder.txt"),"synthetic unwanted");
@@ -31,6 +36,44 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
     assert.deepEqual(await readFile(join(dist,pad)),await bron(pad));
   }
   assert.equal(result.galleryMounted,false);
+  assert.equal(result.workforceManualAvailable,true);assert.equal(result.styleLibraryAvailable,false);assert.equal(result.ideasAvailable,false);assert.equal(result.sitrepAvailable,false);assert.equal(result.inventoryAvailable,false);
+  assert.match(html,/native-shell\.css/);assert.match(html,/werkploeg-ui\/dashboard\.css/);
+  await assert.rejects(readFile(join(dist,'launcher/werkploeg-ui/fictieve-fixture.mjs')));
+  await assert.rejects(readFile(join(dist,'launcher/werkploeg/kern.mjs')));
+  const studio=await import(pathToFileURL(join(dist,'launcher/native-shell.mjs')).href);
+  // Native custom protocol may omit length; exact package metadata supplies it only for declared paths while the canonical reader enforces actual size.
+  const path="./assets/jobhunter/selected-reference/r01-04-folio/v1/reference.png";
+  const files={[path]:{bytes:33,type:"image/png"}};
+  let fetchCount=0;let resp;
+  const adapter=studio.maakNativeGalerijFetcher(async()=>{fetchCount++;return resp;},files);
+  const bytes=new Uint8Array(33);
+  for(const [type,size,length] of [["image/png",33,null],["image/png",33,"33"]]){
+    resp=new Response(new Uint8Array(size),{headers:{"content-type":type,...(length?{"content-length":length}:{})}});
+    assert.equal((await leesBegrensdeRespons(await adapter(path),"image/png",100)).length,33);
+  }
+  for(const headers of [{},{"content-type":"text/html"},{"content-type":"image/png","content-length":"34"}]){
+    resp=new Response(bytes,{headers});await assert.rejects(adapter(path));
+  }
+  for(const len of [32,34]){
+    resp=new Response(new Uint8Array(len),{headers:{"content-type":"image/png"}});
+    await assert.rejects(leesBegrensdeRespons(await adapter(path),"image/png",100));
+  }
+  const header=new Uint8Array(33);header.set([137,80,78,71,13,10,26,10]);const view=new DataView(header.buffer);view.setUint32(8,13);view.setUint32(12,0x49484452);view.setUint32(16,1);view.setUint32(20,1);
+  resp=new Response(header,{headers:{"content-type":"image/png"}});
+  const read=await leesBegrensdeRespons(await adapter(path),"image/png",100);
+  assert.equal(await controleerReferentieBytes(read,{mediaType:"image/png",assetSha256:"0".repeat(64),width:1,height:1}),false);
+  const before=fetchCount;await assert.rejects(adapter("https://example.invalid/x"));await assert.rejects(adapter("./assets/../private.png"));assert.equal(fetchCount,before);
+  const rawApps=JSON.parse(await readFile(join(dist,'apps/overzicht.json'),'utf8'));
+  const portfolio=studio.leesPortefeuille(rawApps);
+  assert.equal(portfolio.length,8);assert.equal(portfolio.some(x=>x.id==='launcher'),false);
+  assert.equal(studio.veiligeAppLink(portfolio.find(x=>x.id==='hey-lola'),{adressen:{}}),null);
+  assert.equal(studio.veiligeAppLink(portfolio[0],{adressen:{[portfolio[0].id]:'javascript:alert(1)'}}),null);
+  assert.equal(studio.veiligeAppLink(portfolio[0],{adressen:{[portfolio[0].id]:'https://tauri.localhost./'}}),null);
+  assert.equal(studio.leesPortefeuille([{id:'fake',naam:'fake'}]),null);
+  assert.equal(studio.veiligeAppLink(portfolio[0],{adressen:{[portfolio[0].id]:'https://example.invalid/app'}}).bron,'Bewaarde koppeling');
+  await testStudioLifecycle(studio,rawApps);
+  const w=await import(pathToFileURL(join(dist,'launcher/werkploeg-entry.mjs')).href);
+  testManualWorkbon(w);
   const manifest = JSON.parse(await readFile(join(dist,"native-build.json"),"utf8"));
   assert(manifest.entries.every(e=>/^[a-f0-9]{64}$/.test(e.sha256)));
   await assert.rejects(readFile(join(dist,"launcher/private-placeholder.txt")));
@@ -48,6 +91,16 @@ test("native entrypoint packs canonical offline UI, no Node server or broad repo
   assert.deepEqual(calls,[["open_external",{url:"https://example.test/"}]]);
   assert.equal(await b.open("file:///x"),false);
   assert.equal(calls.length,1);
+  assert.equal(bridge.leesBekendeApps([{appId:"jobhunter",status:"verified",observationId:"2"}]).status,"verified");
+  for(const raw of [[{appId:"other",status:"verified",observationId:"2"}],[{appId:"jobhunter",status:"verified",observationId:"2",path:"fake"}],[{appId:"jobhunter",status:"unverified",observationId:"2"}]])assert.equal(bridge.leesBekendeApps(raw),null);
+  assert.equal(await b.openKnown("other","2"),false);assert.equal(await b.openKnown("jobhunter","../path"),false);assert.equal(calls.length,1);
+  assert.equal(await b.discoverKnown(),null);assert.deepEqual(calls.at(-1),["discover_known_apps"]);
+  assert.equal(await b.openKnown("jobhunter","2"),true);assert.deepEqual(calls.at(-1),["open_known_app",{appId:"jobhunter",observationId:"2"}]);
+  for(const [raw,expected] of [[0,0],[100,100],[37,37],[null,null],[-1,null],[101,null],["75",null],[{ramPct:75},null]]){
+    const fixture={__TAURI__:{core:{invoke:async(cmd,args)=>{assert.equal(cmd,"read_local_ram_usage");assert.equal(args,undefined);return raw;}}}};
+    assert.equal(await bridge.installeerBridge(fixture,doc).readLocalRamUsage(),expected);
+  }
+  assert.equal(await bridge.installeerBridge({},doc).readLocalRamUsage(),null);
   const backup=JSON.parse(bridge.maakAdresBackup(JSON.stringify({soort:"softwarefabriek-launcher-v1",adressen:{jobhunter:"https://example.test/privaat"},testadressen:{jobhunter:"https://example.test/demo"},wacht:[{app:"jobhunter",tekst:"synthetische privénotitie"}],tellers:{jobhunter:22},volgorde:["jobhunter"],laatst:["jobhunter"]})));
   assert.deepEqual(Object.keys(backup),["soort","adressen","testadressen"]);
   assert(!JSON.stringify(backup).includes("privénotitie"));
@@ -118,7 +171,7 @@ test("native config and ACL are isolated, no remote capability, no sync endpoint
   assert.equal(config.app.security.csp.includes("https://ipc.localhost"),true);
   assert.equal(config.app.windows[0].url,"launcher/index.html");
   assert.equal(config.app.windows[0].create,false);
-  assert.deepEqual(acl.permissions,["allow-open-external"]);
+  assert.deepEqual(acl.permissions,["allow-open-external","allow-discover-known-apps","allow-open-known-app","allow-read-local-ram-usage"]);
   assert.deepEqual(acl.windows,["main"]);
   assert.equal(acl.remote,undefined);
   assert.equal(acl.local,true);
@@ -157,4 +210,79 @@ test("native manual export remains disabled until safe handler, even during or a
   uit.onclick=()=>{}; // placeholder for already-installed safe handler
   succes(true);
   assert.equal(uit.disabled,false);
+});
+
+function testManualWorkbon(w){
+  const now=Date.parse("2026-12-31T18:10:00Z");
+  const h=n=>Number(n).toString(16).padStart(64,"0");
+  const r=maakWerkploegRegister("coordinator-1",{
+    observedAt:now,devices:[{id:"laptop",kind:"laptop",inventoryAt:now,inventoryProof:h(1),heartbeatAt:now,heartbeatProof:h(2),routeKind:"orchestrator-local",routeId:"route-laptop",routeAt:now,routeProof:h(3)}],
+    workers:[{id:"worker-1",deviceId:"laptop",family:"familie-a",poolId:"pool-a",roles:["worker"],projectIds:["jobhunter"],capabilities:[{skill:"code",status:"passed",evidenceCount:3,score:85,verifiedAt:now,evidenceHash:h(4)}],inventoryAt:now,inventoryProof:h(5),heartbeatAt:now,heartbeatProof:h(6),activity:"idle",activeTaskId:null}],
+    pools:[{id:"pool-a",unit:"dispatch-ticket",status:"available",observedAt:now,proof:h(7),remainingUnits:50,remainingPct:80,resetAt:null,hardFreeStop:true,extraCostMaxEur:0}],
+    tasks:[{id:"101",projectId:"jobhunter",requiredSkills:["code"],preferredDeviceId:null,dependsOn:[],priority:50,units:1,scopeHash:h(8),sourceState:"queued",claim:{ref:"refs/claims/101",state:"free",ownerId:null,sha:null,observedAt:now,proof:h(9)}}],
+    managerSeats:[{seat:1,workerId:null},{seat:2,workerId:null}]
+  },now);
+  assert.ok(r,"Exact merged core fixture should be valid");
+  const view=maakWerkploegBeeld(r,now),selection={device:"laptop",project:"jobhunter",worker:"worker-1",task:"101"};
+  const proposta=w.maakHandmatigeOpdracht(view,selection,now);
+  assert.ok(proposta);assert.equal(proposta.url,"https://github.com/BigD2920/softwarefabriek/issues/357");
+  assert.match(proposta.prompt,/Taak-ID uit lokale projectie: 101/);
+  assert.doesNotMatch(proposta.prompt,/worker-1|route-laptop|scopeHash|api.?key/i);
+  assert.equal(w.maakHandmatigeOpdracht(view,{...selection,task:"102"},now),null);
+  assert.equal(w.maakHandmatigeOpdracht(view,{...selection,worker:"worker-2"},now),null);
+  assert.equal(w.maakHandmatigeOpdracht(view,selection,now+180000),null);
+  assert.equal(w.maakHandmatigeOpdracht({...view,mode:"synthetic"},selection,now),null);
+  const unknown=structuredClone(view);unknown.workers[0].quotaStatus="unknown";
+  assert.equal(w.maakHandmatigeOpdracht(unknown,selection,now),null);
+  const blocked=structuredClone(view);blocked.tasks[0].state="reserved";
+  assert.equal(w.maakHandmatigeOpdracht(blocked,selection,now),null);
+  assert.equal(w.maakHandmatigeOpdracht(null,selection,now),null);
+}
+
+async function testStudioLifecycle(studio,rawApps){
+  // Strict small DOM fixture for navigation/archive, not a layout/browser claim.
+  class El{
+    constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.hidden=false;this.attributes={};this.dataset={};this.value="";this.parent=null;this.ownerDocument=doc;}
+    append(...xs){for(const x of xs){if(x.parent)x.remove();this.children.push(x);x.parent=this;}}
+    replaceChildren(...xs){for(const x of this.children)x.parent=null;this.children=[];this.append(...xs);}
+    remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);this.parent=null;}
+    setAttribute(k,v){this.attributes[k]=String(v);}removeAttribute(k){delete this.attributes[k];}focus(){}
+    querySelector(q){return all(this).find(x=>q==="header"&&x.tagName==="HEADER"||q==="h1"&&x.tagName==="H1")??null;}
+  }
+  const all=n=>n.children.flatMap(x=>[x,...all(x)]);
+  const doc={createElement:t=>new El(t),createElementNS:(_,t)=>new El(t),querySelector:q=>q==="main"?all(doc.body).find(x=>x.tagName==="MAIN"):null,getElementById:id=>all(doc.body).find(x=>x.id===id)||null};
+  doc.body=new El("body");const legacy=new El("main"),hdr=new El("header");legacy.append(hdr);doc.body.append(legacy);
+  const calls=[],win={localStorage:{getItem(){return null}},fetch:async()=>({ok:true,json:async()=>rawApps})};
+  let reads=0,resolveMeasurement;
+  const ui=studio.installeerNativeShell(win,doc,{bridge:{mode:"native",open:async u=>{calls.push(u);return true;},readLocalRamUsage:async()=>{reads++;return new Promise(r=>resolveMeasurement=r);}},fetcher:win.fetch});
+  assert.ok(ui);await new Promise(r=>setImmediate(r));
+  assert.equal(legacy.hidden,true);assert.equal(all(doc.body).filter(x=>x.className==="sf-app-card").length,8);
+  assert.equal(studio.installeerNativeShell(win,doc),null,"Never mount a second shell");
+  const card=all(doc.body).find(x=>x.dataset.app==="jobhunter");all(card).find(x=>x.textContent==="Dossier").onclick();
+  await Promise.resolve();assert.equal(doc.getElementById("sf-view-appdetail").hidden,false);
+  assert.ok(all(doc.getElementById("sf-view-appdetail")).some(x=>x.textContent==="JobHunter"));
+  await ui.toon("instellingen");assert.equal(legacy.hidden,true);
+  const toggle=all(doc.body).find(x=>x.textContent==="Open oude bediening / koppelingen");
+  toggle.onclick();assert.equal(legacy.hidden,false);toggle.onclick();assert.equal(legacy.hidden,true);
+  await ui.toon("apparatuur");assert.equal(reads,0,"opening tab never samples RAM");
+  const ram=()=>all(doc.getElementById("sf-view-apparatuur")).find(x=>x.textContent==="Meet lokaal RAM eenmalig");
+  let pending=ram().onclick();
+  assert.equal(reads,1);assert.equal(ram().disabled,true);resolveMeasurement(42);await pending;
+  assert.ok(all(doc.body).some(x=>x.textContent?.includes("42% gebruikt (momentopname")));
+  pending=ram().onclick();await ui.toon("apps");await ui.toon("apparatuur");resolveMeasurement(99);await pending;
+  assert.ok(all(doc.getElementById("sf-view-apparatuur")).some(x=>x.textContent==="RAM-meting: nog niet aangevraagd."));
+  assert.equal(reads,2);pending=ram().onclick();resolveMeasurement(null);await pending;
+  assert.ok(all(doc.body).some(x=>x.textContent==="RAM-meting niet beschikbaar; status onbekend."));
+  assert.deepEqual(calls,[]);ui.destroy();assert.equal(legacy.hidden,false);
+}
+
+
+test("native registry projection supports future verified corpus counts/versions without broadening paths",()=>{
+ const items=Array.from({length:22},(_,i)=>({appId:"jobhunter",assetPath:"candidate-"+i+"/v2/reference.png",assetSha256:(i+1).toString(16).padStart(64,"0")}));
+ const data={schemaVersion:1,kind:"static-design-corpus",sections:[{appId:"jobhunter",scope:"not-selected",state:"ready",items}]};
+ const paths=items.map(x=>"/launcher/ontwerpen/assets/jobhunter/not-selected/"+x.assetPath),reg={assetCount:22,paths};
+ assert.equal(valideerOntwerpPaden(reg,data,new Set(["jobhunter"])).size,22);
+ assert.throws(()=>valideerOntwerpPaden({...reg,paths:[...paths.slice(1),paths[1]]},data,new Set(["jobhunter"])));
+ assert.throws(()=>valideerOntwerpPaden(reg,data,new Set(["other"])));
+ assert.throws(()=>valideerOntwerpPaden(reg,{...data,sections:[{...data.sections[0],items:[{...items[0],assetPath:"../secret.png"},...items.slice(1)]}]},new Set(["jobhunter"])));
 });

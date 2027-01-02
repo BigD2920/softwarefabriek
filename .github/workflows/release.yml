@@ -92,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -111,27 +111,19 @@ jobs:
             exit 1
           fi
           node scripts/sign-update-manifest.mjs ../release-files/SHA256SUMS.txt
-      - name: Retire the old unsigned update
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view v0.2.1 --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release edit v0.2.1 --prerelease --repo "${{ github.repository }}"
-          fi
-      - name: Publish signed test release (prerelease)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="v0.2.${{ github.run_number }}"
-          gh release create "$TAG" release-files/* \
-            --repo "${{ github.repository }}" \
-            --target "${{ github.sha }}" \
-            --title "The Council $TAG (test)" \
-            --notes "Signed automatic test build of main (${{ github.sha }}). Promote manually to stable (max once per week). See CHANGELOG.md." \
-            --prerelease
+      - name: Retain signed CI test artifacts (not a GitHub Release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-council-signed-preview
+          path: release-files/*
+          if-no-files-found: error
+          retention-days: 7
 
   promote-stable:
-    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'promote-stable'
+    # Configure owner-release-acceptance with owner review and an environment-scoped
+    # acceptance secret. Missing evidence always blocks the promotion script.
+    environment: owner-release-acceptance
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.mode == 'promote-stable'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -147,4 +139,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           TARGET_TAG: ${{ inputs.tag }}
+          RELEASE_ACCEPTANCE_EVIDENCE: ${{ secrets.RELEASE_ACCEPTANCE_EVIDENCE }}
+          RELEASE_ACCEPTANCE_PUBLIC_KEY: ${{ secrets.RELEASE_ACCEPTANCE_PUBLIC_KEY }}
         run: node app/scripts/promote-stable-release.mjs --apply

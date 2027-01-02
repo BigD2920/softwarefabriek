@@ -126,5 +126,113 @@ if git diff "$BASE_SHA...$HEAD_SHA" -- app/src-tauri/tauri.conf.json app/package
   fail=1
 fi
 
+# WIP-limiet (#590): hoogstens 1 open niet-draft code-PR zonder onafhankelijke review per AI-familie.
+# Uitgezonderd: draft-PR's, pure docs-PR's, parent/child-PR's ongeacht rol of model. Geen naamgebonden uitzondering.
+norm_fam() {
+  printf '%s' "$1" | tr 'A-Z' 'a-z' | sed -E 's/-?(laptop|huispc|pc|online)$//; s/-(thuis|v[0-9]+|cli|web|pro|fast|mini|lite|local|lokaal)$//'
+}
+
+heeft_onafhankelijke_review() {
+  local review_nr="$1" review_sha="$2" review_reviews review_comments
+        review_reviews=$(gh api "repos/$REPO/pulls/$review_nr/reviews?per_page=100" 2>/dev/null || echo '[]')
+        review_comments=$(gh api "repos/$REPO/issues/$review_nr/comments?per_page=100" 2>/dev/null || echo '[]')
+        printf "%s" "$(REVIEWS_JSON="${review_reviews:-[]}" COMMENTS_JSON="${review_comments:-[]}" AI_FAM="$ai_fam" CAND_SHA="${review_sha:-}" node -e '
+          const norm = (s) => String(s || "").toLowerCase().replace(/-?(laptop|huispc|pc|online)$/, "").replace(/-(thuis|v[0-9]+|cli|web|pro|fast|mini|lite|local|lokaal)$/, "");
+          const isBot = (x) => {
+            const l = String(x?.user?.login || (typeof x?.author === "object" ? x?.author?.login : x?.author) || "").toLowerCase();
+            return !l || l.endsWith("[bot]") || l.includes("coderabbit") || l.includes("github-actions");
+          };
+          const nakijker = (b) => {
+            const s = String(b || "");
+            return s.match(/^\s*(?:\*\*)?Nakijker(?:\*\*)?\s*:\s*`?([a-z][a-z0-9-]{1,29})`?\s*$/im)?.[1] || "";
+          };
+          const fam = process.env.AI_FAM || "";
+          const sha = (process.env.CAND_SHA || "").toLowerCase();
+          const reviews = (() => { try { const a = JSON.parse(process.env.REVIEWS_JSON || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } })();
+          const comments = (() => { try { const a = JSON.parse(process.env.COMMENTS_JSON || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } })();
+          const revOk = reviews.some((r) => {
+            if (!r || isBot(r)) return false;
+            const st = String(r.state || "").toUpperCase();
+            if (st !== "APPROVED" && st !== "CHANGES_REQUESTED") return false;
+            const cid = String(r.commit_id || r.commitId || "").toLowerCase();
+            if (!/^[0-9a-f]{40}$/.test(sha) || cid !== sha) return false;
+            const rn = nakijker(r.body);
+            return Boolean(rn) && norm(rn) !== fam;
+          });
+          const comOk = comments.some((c) => {
+            if (!c || isBot(c)) return false;
+            if (!/^\s*(?:\*\*)?(?:NAGEKEKEN(?:\*\*)?\s*:\s*)?(?:\*\*)?(GOED|AANPASSEN)\b/im.test(String(c.body || ""))) return false;
+            const declared = String(c.body || "").match(/^\s*(?:\*\*)?Geteste head(?:\*\*)?\s*:\s*`?([0-9a-f]{40})`?\s*$/im)?.[1];
+            if (!/^[0-9a-f]{40}$/.test(sha) || declared?.toLowerCase() !== sha) return false;
+            const rn = nakijker(c.body);
+            return Boolean(rn) && norm(rn) !== fam;
+          });
+          process.stdout.write(revOk || comOk ? "true" : "false");
+        ' 2>/dev/null || echo 'false')"
+
+}
+
+is_docs_only=1
+while IFS= read -r pad; do
+  [ -z "$pad" ] && continue
+  if ! printf '%s\n' "$pad" | grep -qE '(^docs/|^ideas/|\.md$)'; then
+    is_docs_only=0
+    break
+  fi
+done <<< "$changed"
+
+if [ "${PR_DRAFT:-false}" != "true" ] && [ "$is_docs_only" = 0 ] && printf '%s\n' "$head_ref" | grep -qE '^ai/[a-z0-9-]+/'; then
+  ai_raw=$(printf '%s\n' "$head_ref" | sed -E 's|^ai/([^/]+)/.*|\1|')
+  ai_fam=$(norm_fam "$ai_raw")
+    if [ -z "${others:-}" ]; then
+      if ! others=$(gh api "repos/$REPO/pulls?state=open&per_page=100"); then
+        echo "::error::WIP-limiet (#590): kon open PR's niet ophalen via gh api."
+        fail=1
+        others=""
+      fi
+    fi
+    # Een huidige, exact gereviewde PR telt zelf niet als ongereviewd WIP.
+    # WIP-signaal, geen merge-machtiging: gedeeld account, alias is zelfgerapporteerd.
+    # Alle eerdere gebieds-/herkomst-/versiecontroles blijven ongewijzigd.
+    current_review=false
+    if [ -n "$others" ]; then
+      current_review=$(heeft_onafhankelijke_review "$PR_NUMBER" "$HEAD_SHA")
+    fi
+    if [ -n "$others" ] && [ "$current_review" != "true" ]; then
+      cand_prs=$(printf '%s' "$others" | jq -r \
+        --argjson pr "$PR_NUMBER" \
+        --arg fam "$ai_fam" \
+        --arg base "${PR_BASE_REF:-}" \
+        --arg head "$head_ref" \
+        --arg repo "$REPO" \
+        '.[] | select(.number != $pr)
+          | select((.draft // false) == false)
+          | select(.head.ref != $base or (.head.repo.full_name // $repo) != $repo)
+          | select((.base.ref // "") != $head or (.head.repo.full_name // $repo) != $repo)
+          | select((.head.ref // "") | test("^ai/[^/]+/"))
+          | select(((((.head.ref | split("/")[1]) | ascii_downcase)
+              | sub("-?(laptop|huispc|pc|online)$"; "")
+              | sub("-(thuis|v[0-9]+|cli|web|pro|fast|mini|lite|local|lokaal)$"; ""))) == $fam)
+          | "\(.number)\t\(.head.sha // "")"')
+      wip_blockers=""
+      while IFS=$'\t' read -r cand_nr cand_sha; do
+        [ -z "$cand_nr" ] && continue
+        # 1. Pure docs-PR overslaan op basis van de echt gewijzigde bestanden van de kandidaat
+        if cand_files=$(gh api "repos/$REPO/pulls/$cand_nr/files?per_page=100" 2>/dev/null) && printf '%s' "$cand_files" | jq -e 'type == "array" and length > 0' >/dev/null 2>&1; then
+          cand_non_docs=$(printf '%s' "$cand_files" | jq -r '[.[] | .filename // "" | select(test("(^docs/|^ideas/|\\.md$)") | not)] | length')
+          [ "$cand_non_docs" = "0" ] && continue
+        fi
+        # 2. PR met aantoonbare onafhankelijke review (andere AI-familie) blokkeert niet langer
+        heeft_review=$(heeft_onafhankelijke_review "$cand_nr" "$cand_sha")
+        [ "$heeft_review" = "true" ] && continue
+        wip_blockers="${wip_blockers}${wip_blockers:+ }#${cand_nr}"
+      done <<< "$cand_prs"
+      if [ -n "$wip_blockers" ]; then
+        echo "::error::WIP-limiet (#590): familie '$ai_fam' heeft al een open code-PR zonder review ($wip_blockers). Maak eerst je vorige PR reviewklaar of kijk een PR van een andere AI na."
+        fail=1
+      fi
+    fi
+fi
+
 [ "$fail" = 0 ] && echo "Samenwerkingsbewaker: alles in orde."
 exit $fail

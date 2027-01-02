@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt } = createRequire(import.meta.url)('./ploeg/porren.cjs');
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+const { verdeel, isBezig, limietTot, uitleg, naamVan, claudeStand, volgorde, managerPrompt, werkPrompt, telVrijeLolaStappen, zetRegels, stuurBericht, managerStoelen, VERSIE, leesVersie, versieRegel } = createRequire(import.meta.url)('./ploeg/porren.cjs');
 const nu = Date.parse('2026-12-29T02:00:00Z'), u = '2026-12-29 01:51:40.4401419 +0000 UTC';
 
 test('Claude telt alleen mee met een vers weekverbruik onder 75% en zonder limiet', () => {
@@ -58,13 +61,114 @@ test('limiet tot wanneer', () => {
   assert.equal(limietTot('Free usage limit reached', nu), nu + 36e5);
   assert.equal(limietTot('gewoon tekst', nu), 0);
 });
+test('de verse REGELS.md komt in de werkruimtemap van het project', async () => {
+  const basis = mkdtempSync(join(tmpdir(), 'porren-regels-'));
+  try {
+    const bron = join(basis, 'REGELS.md'), werkmap = join(basis, 'werkmap');
+    writeFileSync(bron, 'eerste regels');
+    assert.equal(await zetRegels(werkmap, bron), join(werkmap, 'scripts', 'ploeg', 'REGELS.md'));
+    assert.equal(readFileSync(join(werkmap, 'scripts', 'ploeg', 'REGELS.md'), 'utf8'), 'eerste regels');
+    assert.equal(await zetRegels(werkmap, bron), '', 'gelijk bestand niet opnieuw schrijven');
+    writeFileSync(bron, 'nieuwere regels');
+    await zetRegels(werkmap, bron);
+    assert.equal(readFileSync(join(werkmap, 'scripts', 'ploeg', 'REGELS.md'), 'utf8'), 'nieuwere regels', 'elke ronde de nieuwste versie');
+    assert.equal(await zetRegels('', bron), '', 'zonder werkmap niets doen');
+  } finally { rmSync(basis, { recursive: true, force: true }); }
+});
+test('zonder REGELS.md naast het script haalt zetRegels de versie van main op', async () => {
+  const basis = mkdtempSync(join(tmpdir(), 'porren-regels-main-'));
+  try {
+    const werkmap = join(basis, 'werkmap'), ontbreekt = join(basis, 'bestaat-niet.md');
+    const haal = async () => 'regels van main';
+    assert.equal(await zetRegels(werkmap, ontbreekt, haal), join(werkmap, 'scripts', 'ploeg', 'REGELS.md'));
+    assert.equal(readFileSync(join(werkmap, 'scripts', 'ploeg', 'REGELS.md'), 'utf8'), 'regels van main');
+    assert.equal(await zetRegels(werkmap, ontbreekt, haal), '', 'al gelijk, niets te doen');
+    const leeg = join(basis, 'werkmap2');
+    assert.equal(await zetRegels(leeg, ontbreekt, async () => ''), '', 'niets op te halen, niets schrijven');
+    assert.equal(existsSync(join(leeg, 'scripts', 'ploeg', 'REGELS.md')), false);
+  } finally { rmSync(basis, { recursive: true, force: true }); }
+});
+test('een bericht opnieuw sturen: na CHAT_CONTROLLER_NOT_READY of AGENT_EXITED eerst herstarten', () => {
+  const proef = (uitvoer) => {
+    let i = 0, herstart = 0;
+    const geslapen = [];
+    const r = stuurBericht(() => uitvoer[i++] ?? { status: 0, stderr: '', stdout: '' }, () => { herstart++; }, (ms) => geslapen.push(ms));
+    return { r, herstart, geslapen, pogingen: i };
+  };
+  const klaar = { status: 0, stderr: '', stdout: '' }, fout = (tekst) => ({ status: 1, stderr: tekst, stdout: '' });
+  assert.deepEqual(proef([fout('error: CHAT_CONTROLLER_NOT_READY'), klaar]), { r: klaar, herstart: 1, geslapen: [10000], pogingen: 2 });
+  assert.deepEqual(proef([fout('AGENT_EXITED'), fout('AGENT_EXITED'), klaar]), { r: klaar, herstart: 2, geslapen: [10000, 10000], pogingen: 3 });
+  assert.equal(proef([fout('NOT_READY'), klaar]).herstart, 0, 'alleen wachten als de AI nog opstart');
+  assert.equal(proef([fout('onbekende fout')]).geslapen.length, 0, 'andere fout meteen teruggeven');
+  assert.deepEqual(proef([fout('AGENT_EXITED'), fout('AGENT_EXITED'), fout('AGENT_EXITED'), fout('AGENT_EXITED'), klaar]), { r: fout('AGENT_EXITED'), herstart: 3, geslapen: [10000, 10000, 10000], pogingen: 4 }, 'hoogstens vier pogingen, geen herstart meer na de laatste');
+});
 
-test('overloop (#594): heylola-sessie schakelt bij < 2 vrije stappen door naar neem-taak.mjs', () => {
+test('de knop meldt zijn versie en waarschuwt als main nieuwer is', () => {
+  assert.equal(leesVersie(readFileSync(join(import.meta.dirname, 'ploeg', 'porren.cjs'), 'utf8')), VERSIE, 'de versie in de kop is leesbaar');
+  assert.equal(leesVersie('geen versie hier'), '');
+  assert.match(versieRegel(VERSIE, VERSIE), /gelijk aan main/);
+  assert.match(versieRegel('2026-12-31a', VERSIE), new RegExp('main heeft ' + VERSIE + '.*werk de lokale kopie bij'));
+  assert.match(versieRegel(VERSIE, ''), /onbekend/);
+  assert.match(versieRegel(VERSIE, null), /niet gecontroleerd/);
+});
+
+test('altijd twee managerstoelen, ook bij volle limieten: namen met hun echte stand', () => {
+  const A = [
+    { h: 'claude-code', s: { id: 's7', h: 'claude-code', n: 'Claude' }, stand: 'limiet', waarom: 'limiet op tot 03:00' },
+    { h: 'agy', s: { id: 's2', h: 'agy', n: 'Antigravity' }, stand: 'limiet', waarom: 'limiet op tot 04:00' },
+    { h: 'opencode', s: { id: 's5', h: 'opencode', n: 'OpenCode' }, stand: 'fout', waarom: 'gaf een fout: quota' },
+  ];
+  const st = managerStoelen(A, [], nu);
+  assert.equal(st.length, 2);
+  assert.deepEqual(st.map((x) => [x.stoel, x.naam, x.stand]), [[1, 'Claude (claude-code)', 'limiet'], [2, 'Antigravity (agy)', 'limiet']]);
+  assert.match(st[0].bewijs, /limiet op tot 03:00/);
+  assert.match(st[1].bewijs, /limiet op tot 04:00/);
+  assert.equal(st[0].aanbieder === st[1].aanbieder, false, 'nooit twee keer dezelfde aanbieder in de stoelen');
+});
+test('bezette stoelen houden hun rol, lege stoel zonder bewijs is een vacature', () => {
+  const A = [{ h: 'kilocode', s: { id: 's4', h: 'kilocode', n: 'kilo' }, stand: 'vrij', waarom: '' }];
+  const bezet = managerStoelen(A, [{ ...A[0], waarom: 'is echt begonnen (2 stappen gezien)' }, { h: 'opencode', s: { id: 's5', h: 'opencode', n: 'oc' }, waarom: 'verdeelt' }], nu);
+  assert.deepEqual(bezet.map((x) => [x.naam, x.stand, x.rol]), [['kilo (kilocode)', 'bezet', 'verdeelt het werk'], ['oc (opencode)', 'bezet', 'kijkt na en neemt over']]);
+  const leeg = managerStoelen([], [], nu);
+  assert.deepEqual(leeg.map((x) => [x.naam, x.stand]), [['vacature', 'onbekend'], ['vacature', 'onbekend']]);
+  assert.equal(leeg[0].rol, 'verdeelt het werk'); assert.equal(leeg[1].rol, 'kijkt na en neemt over');
+});
+test('verouderd bewijs telt niet als stand: dan onbekend', () => {
+  const A = [{ h: 'agy', s: { id: 's2', h: 'agy', n: 'Antigravity' }, stand: 'vrij', waarom: 'vrij', t: nu - 2 * 36e5 }];
+  const st = managerStoelen(A, [], nu);
+  assert.equal(st[0].stand, 'onbekend');
+  assert.match(st[0].bewijs, /te oud/);
+  assert.equal(managerStoelen([{ ...A[0], t: nu - 60000 }], [], nu)[0].stand, 'vrij');
+});
+
+test('overloop (#594): heylola-sessie schakelt bij < 2 vrije stappen door naar neem-taak.mjs met werkmap-waarschuwing; onbekend blijft op Hey Lola', () => {
+  const onbekend = werkPrompt({ p: 'heylola', n: 'kilo - bouwer', h: 'kilocode' }, false, { lolaVrijAantal: undefined });
+  assert.match(onbekend, /\.ploeg\/MEEDOEN\.md/);
+  assert.doesNotMatch(onbekend, /neem-taak\.mjs/);
+
   const genoeg = werkPrompt({ p: 'heylola', n: 'kilo - bouwer', h: 'kilocode' }, false, { lolaVrijAantal: 2 });
   assert.match(genoeg, /\.ploeg\/MEEDOEN\.md/);
   assert.doesNotMatch(genoeg, /neem-taak\.mjs/);
 
   const overloop = werkPrompt({ p: 'heylola', n: 'kilo - bouwer', h: 'kilocode' }, false, { lolaVrijAantal: 1 });
+  assert.match(overloop, /Softwarefabriek-werkmap/);
   assert.match(overloop, /neem-taak\.mjs kilo/);
   assert.match(overloop, /Hey Lola/);
+});
+
+test('overloop (#594): telVrijeLolaStappen telt geen geblokkeerde of dependency-geblokkeerde stappen en is fail-closed bij onbekende status', () => {
+  assert.equal(telVrijeLolaStappen(null), undefined);
+  assert.equal(telVrijeLolaStappen({}), undefined);
+  const aantal = telVrijeLolaStappen({
+    stappen: [
+      { id: '1-a', klaar: true },
+      { id: '2-b', klaar: false, bezig: false, wachtOp: ['1-a'] },
+      { id: '3-c', klaar: false, bezig: false, wachtOp: ['2-b'] },
+      { id: '4-d', klaar: false, bezig: false, pasNa: '2-b' },
+      { id: '5-e', klaar: false, bezig: false, geblokkeerd: true },
+      { id: '6-f', klaar: false, bezig: false, vrij: false },
+      { id: '7-g', klaar: false, bezig: false, status: 'wacht' },
+    ],
+  });
+  assert.equal(aantal, 1);
 });

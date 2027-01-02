@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildSitrep, normalizeData, embedSitrep, embeddedSitrep, renderSitrep, OUTPUT_PATH, HTML_PATH } from "./sitrep.mjs";
+import { buildSitrep, normalizeData, manualReviewDate, embedSitrep, embeddedSitrep, renderSitrep, OUTPUT_PATH, HTML_PATH, SCORING_PATH, scoringScript, embeddedScoring } from "./sitrep.mjs";
 
 const peer = (reviewed, reviewer, bijdrage = 80, date = "2026-12-19") => ({
   kind: "peer-review", id: `pr-${reviewed}-${reviewer}`, date, reviewer, reviewed,
@@ -116,4 +116,55 @@ test("de gecommitte sitrep.json en de ingebouwde kopie in index.html zijn up to 
   const strip = value => ({ ...value, generatedAt: undefined });
   assert.deepEqual(strip(existing), strip(fresh), "draai node scripts/sitrep.mjs build na een wijziging in data.json of de ledger");
   assert.deepEqual(embeddedSitrep(readFileSync(HTML_PATH, "utf8")), existing);
+});
+
+test("een Windows-checkout met CRLF geeft geen valse melding dat de scoring verouderd is", () => {
+  const lf = readFileSync(SCORING_PATH, "utf8").replace(/\r\n/g, "\n");
+  const crlf = lf.replace(/\n/g, "\r\n");
+  assert.equal(scoringScript(crlf), scoringScript(lf), "CRLF en LF geven dezelfde ingebouwde scoring");
+  const pagina = `<script id="embedded-scoring">${scoringScript(lf)}</script>`.replace(/\n/g, "\r\n");
+  assert.equal(embeddedScoring(pagina), scoringScript(lf), "CRLF in index.html telt niet als verouderde kopie");
+  assert.equal(embeddedScoring(pagina), scoringScript(crlf), "ook met CRLF in scripts/scoring.mjs klopt de check");
+});
+
+test("handmatige broncontrole blijft gedateerd na een nieuwe render", () => {
+  const data = {manualReviewedAt:"2026-12-28", prNotes: {"504": {state:"merged", todo:["Historiek"]}}};
+  const s = buildSitrep({data, date:"2027-01-01"});
+  assert.equal(s.generatedAt, "2027-01-01");
+  assert.equal(s.manualReviewedAt, "2026-12-28");
+  assert.equal(s.prNotes["504"].state, "merged");
+  assert.equal(manualReviewDate("2026-02-31"), null);
+  assert.equal(manualReviewDate("2026-12-28T00:00:00Z"), null);
+  assert.equal(normalizeData({}).manualReviewedAt, null);
+  const html = readFileSync(HTML_PATH, "utf8");
+  assert.ok(html.includes("Handmatige momentopname"));
+  assert.ok(html.includes("Verouderd of onbekend; controleer actuele GitHub-status."));
+  assert.ok(html.includes("geregistreerde historische bijdragen"));
+});
+
+test("webbronversheid: offline oude canonieke bron telt geen huidige activiteit", () => {
+  const html = readFileSync(HTML_PATH, "utf8");
+  const source = html.split("// ---------- Bronversheid (pure helpers; ook offline getest) ----------")[1].split("// ---------- Einde bronversheid ----------")[0];
+  const helper = new Function(source + "\nreturn {manualSource, contributionSource, historicalContribution, sourceInstant};")();
+  const canonical = JSON.parse(readFileSync(OUTPUT_PATH, "utf8"));
+  const old = helper.contributionSource(canonical.fair.rows, canonical.fair.factsAt, Date.parse("2027-01-02T00:00:00Z"));
+  assert.equal(old.status,"stale"); assert.equal(old.recorded,null);
+  assert.equal(helper.historicalContribution(canonical.fair.rows.find(r=>r.lastActivity),old).label,"historische bijdrage");
+  assert.doesNotMatch(html,/<small>[^<]*Actieve AI's/);
+  assert.ok(html.includes('source.recorded ?? "–"'));
+  assert.ok(html.includes("Onbekend: bronmeting verouderd"));
+  assert.ok(html.includes("Historische PR-notities (geen actuele GitHub-status)"));
+  const fact="2026-12-31T12:00:00Z";
+  const recent = [{status:"actief",lastActivity:"2026-12-31T12:00:01Z"},{status:"actief",lastActivity:"garbage"},{status:"stil",lastActivity:"2026-12-31T11:00:00Z"}];
+  assert.equal(helper.contributionSource(recent,fact,Date.parse(fact)).recorded,1);
+  assert.equal(helper.contributionSource(recent,fact,Date.parse(fact)+48*3600000).recorded,null);
+  assert.equal(helper.contributionSource(recent,"2026-02-31T00:00:00Z",Date.parse(fact)).status,"unknown");
+  assert.equal(helper.contributionSource(recent,fact,Date.parse(fact)-1).status,"unknown");
+  const now=Date.parse("2027-01-01T00:00:00Z");
+  for (const date of [null,"garbage","2026-02-31","2026-12-31T00:00:00Z","2027-01-02"]) {
+    assert.equal(helper.manualSource(date,"2027-01-02",now).status,"unknown");
+    assert.equal(helper.manualSource(date,"2027-01-02",now).date,null);
+  }
+  assert.equal(helper.manualSource("2026-12-30","2027-01-01",now).status,"stale");
+  assert.equal(helper.manualSource("2026-12-30","2027-01-01",now-1).status,"recent");
 });

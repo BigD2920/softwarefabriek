@@ -21,7 +21,7 @@ function raw(port,path,headers={},method="GET"){
    const chunks=[];res.on("data",b=>chunks.push(b));res.on("end",()=>ok({status:res.statusCode,headers:res.headers,bytes:Buffer.concat(chunks)}));
  });req.on("error",fail);req.end();});
 }
-test("same launcher strict gallery route, exact 37 PNGs, security headers, no broad docs or aliases",{timeout:30000},async t=>{
+test("same launcher strict gallery route, exact 53 PNGs, security headers, no broad docs or aliases",{timeout:30000},async t=>{
  const {base,port}=await startServer(t);
  const canonical=await fetch(base+"/launcher/");assert.equal(canonical.status,200);
  const page=await fetch(base+"/launcher/ontwerpen/");assert.equal(page.status,200);
@@ -46,12 +46,14 @@ test("same launcher strict gallery route, exact 37 PNGs, security headers, no br
    if(count===0){const head=await fetch(base+path,{method:"HEAD"});assert.equal(head.status,200);assert.equal((await head.arrayBuffer()).byteLength,0);assert.equal(head.headers.get("content-length"),asset.headers.get("content-length"));}
    count++;
  }
- assert.equal(count,37);
+ assert.equal(count,53);
  for(const path of [
    "/launcher/ontwerpen/corpus.json?raw=1","/launcher/ontwerpen//corpus.json","/launcher/ontwerpen/./corpus.json",
    "/launcher/ontwerpen/%63orpus.json","/launcher/ontwerpen/../index.html","/launcher/ontwerpen/%2e%2e/index.html",
    "/launcher/ontwerpen/assetregister.mjs","/launcher/ontwerpen/kandidaat-pins.mjs","/launcher/ontwerpen/levenscyclus.mjs",
    "/launcher/ontwerpen/assets/jobhunter/selected-reference/index.json",
+   "/launcher/ontwerpen/assets/jobhunter/not-selected/candidate-index-r04.json",
+   "/launcher/ontwerpen/assets/softwarefabriek/not-selected/candidate-index-r02.json",
    "/launcher/ontwerpen/assets/jobhunter/not-selected/r01-04-folio/v1/reference.png",
    "/docs/design/templates/jobhunter/index.json","/.git/config"
  ])assert.equal((await raw(port,path)).status,404,path);

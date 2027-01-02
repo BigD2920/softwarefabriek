@@ -329,6 +329,23 @@ export function meldReview(register,context,now,taskId,leaseId,checkpointSha,pro
 }
 
 const MANAGER_SKILLS=["manage","plan","review","dispatch"];
+/** Read-only compatibility boundary for a separate, owner-policy roster planner.
+ * Host still authenticates the underlying register; these are eligibility observations, not authority.
+ * Do not turn a quota reset timestamp into proof of new capacity. No assignment or dispatch.
+ */
+export function leesManagerGeschiktheid(register,now){
+  const r=schoon(register);if(!r||!tijd(now)||now<r.lastAt)return null;
+  return {revision:r.revision,asOf:now,managerSeats:clone(r.managerSeats),workers:r.workers.filter(w=>w.roles.includes("manager")).map(w=>{
+    const d=by(r.devices,w.deviceId),p=by(r.pools,w.poolId);
+    const quotaVers=p&&vers(p.observedAt,now,GRENS.quota)&&!(p.resetAt!==null&&p.resetAt>p.observedAt&&p.resetAt<=now);
+    const routeVers=d.routeKind!=="none"&&vers(d.routeAt,now,GRENS.heartbeat);
+    const eligible=Boolean(quotaVers&&routeVers&&available(r,w,MANAGER_SKILLS,1,now,{manager:true}));
+    return {workerId:w.id,family:w.family,poolId:w.poolId,eligible,
+      status:eligible?"available":!live(r,w,now)||!quotaVers||!routeVers||p.status==="unknown"?"unknown":"blocked",
+      workerObservedAt:w.heartbeatAt,quotaObservedAt:quotaVers?p.observedAt:null,
+      quotaStatus:quotaVers?p.status:"unknown",quotaResetAt:quotaVers?p.resetAt:null};
+  })};
+}
 /** Gelijke managementvaardigheden, alleen expliciet geautoriseerde rol. Geen automatische benoeming/mergerechten. */
 export function planManagerPloeg(register,now){
   const r=schoon(register);if(!r||!tijd(now)||now<r.lastAt)return null;
