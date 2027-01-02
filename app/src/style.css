@@ -280,6 +280,30 @@ body.companion-body #app{display:block;min-height:100vh}
 .app-card p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}.app-conf{font-size:12px;color:#f2c14e}
 .app-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}.app-actions .primary{font-size:12px}.app-actions a{color:var(--accent-soft);font-size:12px;text-decoration:none}.app-actions button:not(.primary){background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:12px;cursor:pointer}
 .app-new .conn-row{display:flex;gap:8px;flex-wrap:wrap}.app-new .search{flex:1 1 220px;margin:0}
+
+/* Mijn apps - launcher dashboard (issue #472) */
+.mijn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
+.mijn-tile{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;transition:transform .15s,border-color .15s}
+.mijn-tile:hover{transform:translateY(-2px);border-color:var(--accent)}
+.mijn-tile:active{transform:scale(.995)}
+.mijn-tile.mijn-grijs{opacity:.65;filter:grayscale(.7);border-color:var(--line);cursor:default}
+.mijn-tile.mijn-grijs:hover{transform:none;border-color:var(--line)}
+.mijn-head{display:flex;gap:10px;align-items:flex-start}
+.mijn-pic{width:40px;height:40px;border-radius:8px;background:var(--bg-2);border:1px solid var(--line);object-fit:cover;flex:none}
+.mijn-pic-leeg{width:40px;height:40px;border-radius:8px;background:var(--bg-2);border:1px solid var(--line);display:grid;place-items:center;font-size:16px;color:var(--muted);flex:none}
+.mijn-info{flex:1;min-width:0}
+.mijn-naam{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.mijn-status{font-size:9px;color:#f2c14e;background:color-mix(in srgb,#f2c14e 15%,transparent);border:1px solid color-mix(in srgb,#f2c14e 30%,transparent);padding:1px 6px;border-radius:9px;margin-left:6px}
+.mijn-teller{font-size:11px;color:var(--muted)}
+.mijn-desc{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.mijn-voertuig{font-size:10px;color:var(--muted);margin-top:auto}
+.mijn-wacht{font-size:11px;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:8px}
+
+@media(max-width:480px){
+  .mijn-grid{grid-template-columns:1fr}
+  .mijn-tile{min-height:120px}
+}
+
 .dev-roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.dev-role{background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}.dev-role b{font-size:13px;display:flex;justify-content:space-between}.dev-role b span{color:var(--muted)}.dev-role small{font-size:12px;color:var(--muted);line-height:1.45}
 
 .obs-get{display:grid;gap:6px;margin-top:8px}

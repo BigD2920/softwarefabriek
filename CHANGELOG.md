@@ -134,6 +134,13 @@
 - Elke AI bouwt aan een top 100 (30 geld verdienen, 30 apps, 20 leven met AI en Drive, 20 vrij), met nieuwe ideeën bij elk bezoek, en werkt mee aan een dossier in `ideas/dossiers/`. Alleen afgewerkte dossiers gaan naar de eigenaar.
 - Wekelijks AI-nieuws in `docs/research/ai-nieuws/`.
 
+## Unreleased - Launcher L3: scherm Mijn apps (#472)
+- Nieuw `app/src/pages/mijn-apps.js`: dashboard met app-tegels (pictogram, naam, teller), laatst gebruikt bovenaan, "Wacht op jou"-regel met max 3 niet-klaare apps, grijze weergave voor apps met `klaar: false`, toetsenbord-navigatie en one-handed 360px-ondersteuning. (kilo)
+- `app/src/main.js`: page geregistreerd in TAB_PAGES, sidebar en render chain.
+- `app/src/i18n.js`: `page.Mijn apps` label (nl + en).
+- `app/src/style.css`: `.mijn-grid`, `.mijn-tile`, `.mijn-grijs`, `.mijn-wacht`, `.mijn-pic` e.d.
+
+
 ## Unreleased - JobHunter J2: verbinding en synchronisatie (#463)
 - Nieuw `apps/jobhunter/mobiel/sync/bron.js`: de enige laag voor de schermen met `lees()`, `beslis(id, keuze)` en `opVerandering(functie)`. POST-JSON naar het web-app-adres, sleutel alleen uit `krijgSleutel()` en nooit bewaard of gelogd, bewaarde offline wachtrij die in volgorde met hetzelfde `verzoek_id` verstuurt, `VERANDERD` toont de nieuwe stand zonder te overschrijven, en verversen bij openen, bij een tik, na elke beslissing en elke 60 seconden alleen zolang de app zichtbaar is. Toestand altijd `gelijk`, `bezig`, `wachtrij` (met aantal) of `fout`.
 - Nieuw `apps/jobhunter/mobiel/sync/nep-bron.js`: dezelfde methoden met drie verzonnen items, plus `zetOffline()`, `zetOnline(true)` en `zetNoodstop(true)` voor schermbouwers.
