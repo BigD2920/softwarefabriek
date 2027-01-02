@@ -170,7 +170,7 @@ test('RPC alleen lijst, beslis gebruikt geen RPC; fout wist data, geen demo',asy
     withFailureHandler(fn){fout=fn;return this;},
     jhLijstVoorEigenaar(){
       lijstPogingen++;
-      if(lijstPogingen===1) succes({ok:true,items:[{id:'demo-test'}],noodstop:false,alleen_lezen:false});
+      if(lijstPogingen===1) succes({ok:true,items:[{id:'demo-test'}],noodstop:false,alleen_lezen:true});
       else fout(new Error('privé-fout'));
     },
   };
@@ -336,7 +336,7 @@ test('gebundelde owner-UI zoekt, sorteert, combineert filters, vergelijkt en wis
   ];
   let success,failure,reads=0,broken=false;
   const rpc={withSuccessHandler(fn){success=fn;return rpc;},withFailureHandler(fn){failure=fn;return rpc;},
-    jhLijstVoorEigenaar(){reads++;if(broken)failure(new Error('privé'));else success({ok:true,score_max:5,items});}};
+    jhLijstVoorEigenaar(){reads++;if(broken)failure(new Error('privé'));else success({ok:true,alleen_lezen:true,score_max:5,items});}};
   const sandbox=vm.createContext({document:doc,google:{script:{run:rpc}},setTimeout,clearTimeout,setInterval:()=>1,clearInterval(){},addEventListener(){},URL});
   sandbox.window=sandbox;
   vm.runInContext(bundle().match(/<script>([\s\S]*)<\/script>/)[1],sandbox);
@@ -405,4 +405,14 @@ test('eenduidig gelabelde trackerdeadline sorteert op expliciete datum, nooit op
   }
   assert.equal(Object.fromEntries(samenvatting(rows[0],5,()=> 'Te beoordelen')).Deadline,'2027-01-19');
   assert.equal(Object.fromEntries(samenvatting(rows[6],5,()=> 'Te beoordelen')).Deadline,'Onbekend / niet eenduidig');
+});
+
+ test('leescontract weigert ontbrekende of onjuiste alleen-lezen bevestiging', async () => {
+  for (const vlag of [undefined, false, 'true']) {
+    const b = maakBron(async () => ({ok:true, alleen_lezen:vlag, items:[{id:'voorbeeld'}]}));
+    const r = await b.lees();
+    assert.equal(r.ok,false);
+    assert.equal(r.code,'LEZEN');
+    assert.deepEqual(r.items,[]);
+  }
 });
