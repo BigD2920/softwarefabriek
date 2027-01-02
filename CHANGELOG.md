@@ -1,3 +1,6 @@
+## Unreleased - Guard draait ook bij ready_for_review en converted_to_draft (#590)
+- `.github/workflows/guard.yml` geeft `PR_DRAFT` mee aan `scripts/guard-check.sh` en draait ook bij `ready_for_review` en `converted_to_draft`; een regressietest in `scripts/guard-check.test.mjs` borgt dat.
+
 ## Unreleased - Gelijk statusscherm voor laptop en pc (#617)
 - Nieuw `launcher/werkploeg-ui/statuskaart.mjs`: `maakStatuskaart(beeld)` zet een werkploegbeeld om in één regel per AI met de toestelnaam ernaast (`laptop`, `pc`, `telefoon`, `cloud`) en het bewijs (vers, verouderd of onbekend). Alleen lezen; zonder bron of met een ongeldig beeld blijft de lijst leeg. Tests met de fictieve fixture in `launcher/tests/werkploeg-statuskaart.test.mjs`.
 

@@ -393,3 +393,12 @@ test("WIP-limiet (#590): tweede ongereviewde code-PR van dezelfde familie faalt;
   assert.equal(apiFout.status, 1, apiFout.out);
   assert.match(apiFout.out, /kon open PR's niet ophalen/);
 });
+
+test("guard-workflow geeft PR_DRAFT door en draait ook bij ready_for_review en converted_to_draft", () => {
+  const workflow = readFileSync(resolve(here, "..", ".github", "workflows", "guard.yml"), "utf8");
+  assert.match(workflow, /PR_DRAFT:\s*\$\{\{\s*github\.event\.pull_request\.draft\s*\}\}/, "PR_DRAFT moet in de env staan");
+  const types = /types:\s*\[([^\]]+)\]/.exec(workflow)?.[1] ?? "";
+  for (const t of ["ready_for_review", "converted_to_draft"]) {
+    assert.ok(types.includes(t), `on.pull_request.types mist ${t}`);
+  }
+});
