@@ -146,6 +146,13 @@
 - Nieuw `apps/jobhunter/server/logica.test.js`: 39 Node-tests met uitsluitend verzonnen gegevens voor elke foutcode (`SLEUTEL`, `VERANDERD`, `NOODSTOP`, `NIET_GEVONDEN`, `DUBBEL`, `FOUT`), twee rijen met hetzelfde id, gewijzigde rij, noodstop aan/leeg/onleesbaar, lege en onleesbare bladen, dubbel verzoek, `antwoord`, `verstuurd` en snelheidslimiet.
 - Nieuw `apps/jobhunter/server/INSTALLEREN.md`: stap voor stap installeren en publiceren, met verzonnen voorbeeldkoppen, voorbeeld-JSON en een tabel met wat elke keuze schrijft. Nog niet met echte spreadsheetgegevens getest.
 
+## Unreleased - tester voor apps (#540, plan #469)
+- Tabel met teststatus voor alle apps in `apps/overzicht.json` toegevoegd: `test` veld beschrijft hoe elke app zijn testversie aanbiedt
+- `apps/overzicht.json`: `test` veld toegevoegd aan alle apps (hey-lola t/m tradebot) beschrijfend testmodus, aparte opslag en 'Test'-aanduiding
+- Launcher: 'Testen' knop toont duidelijke 'Test'-aanduiding, gebruikt apart `testadressen`-schema, geen echte mail of acties
+- Tests draaien lokaal: `launcher/tests/*.test.mjs` (16 tests, alle groen)
+- Eén app (launcher) gereed met aparte testopslag, automatisch test, duidelijke 'Test'-aanduiding en garantie dat test nooit mail of echte acties uitvoert
+
 ## Unreleased - launcher: app-beschrijving en apps-lijst (#471, plan #469)
 - Nieuw `apps/<naam>/app.json` voor JobHunter, StudyBuddy, SneakPeak en Webshop Projectplanner: `id`, `naam`, `pictogram`, `start`, `versie`, `toestellen`, `netwerk` en `klaar`. Alle vier staan op `klaar: false`, omdat ze nog functies van Claude gebruiken (`claude.use(...)`). Drie nieuwe pictogrammen (`pictogram.svg` in StudyBuddy, SneakPeak en Webshop Projectplanner); JobHunter gebruikt zijn bestaande `app/icon.svg`.
 - Nieuw `scripts/apps-lijst.mjs`: controleert elke app-beschrijving en schrijft `apps/apps-lijst.json` (puur lokaal, zonder netwerk). Weigert dubbele id's, ontbrekende startbestanden of pictogrammen, adressen zonder https, paden buiten de appmap en onbekende of verkeerd getypeerde velden. StudyBuddy's start (`dist/index.html`, want `dist/` staat in `.gitignore`) wordt lokaal gebouwd met `bouw.mjs` als hij nog ontbreekt. `node scripts/apps-lijst.mjs --controleer` in de scripttests bewaakt dat de lijst actueel blijft.
