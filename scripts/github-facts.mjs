@@ -12,14 +12,14 @@ import { compactPRs } from "./scoring.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const FACTS_PATH = process.env.AI_FACTS_PATH || join(HERE, "..", "docs", "ai-report", "facts.json");
-const REPO = "BigD2920/the-council";
+const REPO = "BigD2920/softwarefabriek";
 const MAX_PAGES = 10;
 const DETAIL_WORKERS = 4;
 
 async function pages(path) {
   const all = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const headers = { Accept: "application/vnd.github+json", "User-Agent": "the-council-sitrep" };
+    const headers = { Accept: "application/vnd.github+json", "User-Agent": "softwarefabriek-sitrep" };
     if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
     const res = await fetch(`https://api.github.com/repos/${REPO}/${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`, { headers });
     if (!res.ok) throw new Error(`GitHub ${res.status} op ${path}`);
@@ -46,7 +46,7 @@ export async function withSizes(pulls, fetchImpl = fetch, token = process.env.GI
     while (next < todo.length) {
       const p = todo[next++];
       try {
-        const headers = { Accept: "application/vnd.github+json", "User-Agent": "the-council-sitrep" };
+        const headers = { Accept: "application/vnd.github+json", "User-Agent": "softwarefabriek-sitrep" };
         if (token) headers.Authorization = `Bearer ${token}`;
         const res = await fetchImpl(`https://api.github.com/repos/${REPO}/pulls/${p.number}`, { headers });
         if (!res || !res.ok) continue;

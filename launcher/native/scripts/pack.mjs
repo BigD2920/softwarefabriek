@@ -152,6 +152,7 @@ export async function bouwPakket(rootIn = ROOT, nativeIn = NATIVE) {
   html = vervangEen(html, /<\/head>/g, styleLinks.map(p=>'<link rel="stylesheet" href="'+p+'">').join("")+'</head>');
   bestanden.set("launcher/index.html", Buffer.from(html));
   for (const naam of ["native-entry.mjs", "native-bridge.mjs", "werkploeg-entry.mjs", "werkploeg-entry.css", "native-shell.mjs", "native-shell.css"]) bestanden.set("launcher/" + naam, await lees(root, "launcher/native/web/" + naam));
+  bestanden.set("launcher/apparatuur/weergave.mjs", await lees(root, "launcher/apparatuur/weergave.mjs"));
   // Root is één lokale entry; er is geen dev-/runtime-webserver, redirect of internet nodig.
   bestanden.set("index.html", Buffer.from('<!doctype html><html lang="nl"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=launcher/index.html"><title>De Softwarefabriek</title></html>'));
   controleerGebundeldeImports(bestanden);

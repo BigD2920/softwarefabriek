@@ -15,31 +15,53 @@ function nativeUI(win,doc,flow=reviewFlow()){
     {id:'demo-e',titel:'Voorraadbeheerder',bedrijf:'Demomagazijn',gemeente:'Voorbeeldstad',status:'concept_wacht',score:3,reistijd_min:22,loon_tot:3100,kanaal:'Formulier'},
     {id:'demo-h',titel:'Afgeronde voorbeeldfunctie',bedrijf:'Proefbedrijf',status:'vervallen',score:3}
   ];
-  function setStatus(s){
+  // The committed owner-source state (not an in-flight IPC result) is the
+  // only authority for connection status. A late reply after timeout cannot
+  // revive the badge or make a failed read look connected.
+  function setStatus(s,badge='Niet gekoppeld',connected=false){
     get('jn-native-state').textContent=s;
-    const connected=!demo&&s.startsWith('Privé');
-    get('jn-mode-badge').textContent=demo?'DEMO · geen sync':connected?'Tracker gelezen':'Niet gekoppeld';
+    get('jn-mode-badge').textContent=demo?'DEMO · geen sync':badge;
     get('jn-mode-badge').setAttribute('aria-label',s);
-    doc.documentElement.setAttribute('data-jn-connected',String(connected));
+    doc.documentElement.setAttribute('data-jn-connected',String(!demo&&connected));
     get('jn-demo-toggle').textContent=demo?'Stop demo':'Open demo';
     doc.documentElement.setAttribute('data-jn-demo',demo?'true':'false');
+  }
+  function geldigeLeestijd(value){
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value))return false;
+    const date=new Date(value);return Number.isFinite(date.getTime())&&date.toISOString()===value;
+  }
+  function leesStand(stand){
+    if(demo){setStatus('DEMO · fictieve vacatures · geen sync');return;}
+    if(stand?.toestand==='bezig'){
+      const old=geldigeLeestijd(stand.gelezen_op);
+      setStatus(old?'Tracker verversen · vorige leesstand, niet actueel':'Tracker laden · wachten op Google','Verversen…');return;
+    }
+    if(stand?.toestand==='gelijk'&&stand.ok===true&&stand.alleen_lezen===true&&geldigeLeestijd(stand.gelezen_op)){
+      const time=new Date(stand.gelezen_op).toLocaleString('nl-BE',{dateStyle:'short',timeStyle:'short'});
+      setStatus('Privé · Alleen lezen · Tracker gelezen op '+time,stand.noodstop?'Noodstop · gelezen':'Tracker gelezen',true);return;
+    }
+    const messages={
+      AUTH_REQUIRED:['Niet aangemeld · open Instellingen','Aanmelden nodig'],
+      GEEN_TOEGANG:['Geen eigenaarstoegang · alleen lezen','Geen toegang'],
+      CONFIG:['Niet gekoppeld · trackerconfiguratie ontbreekt','Niet gekoppeld'],
+      BUSY:['Google-koppeling nog bezig · probeer opnieuw','Even geduld'],
+      TIMEOUT:['Tracker antwoordde niet op tijd · ververs opnieuw','Time-out'],
+      LOCAL_CREDENTIAL_ERASE_FAILED:['Opgeslagen machtiging kon niet veilig worden gewist · open Instellingen','Machtiging wissen'],
+      LEZEN:['Tracker niet bereikbaar · geen echte gegevens','Leesfout'],
+    };
+    const msg=messages[stand?.code]||messages.LEZEN;setStatus(msg[0],msg[1]);
   }
   async function lees(){
     review.close();
     if(demo)return {ok:true,alleen_lezen:true,score_max:5,noodstop:false,items:demoRecords()};
     const invoke=api();
-    if(typeof invoke!=='function'){setStatus('Niet gekoppeld · geen echte gegevens');return {ok:false,code:'CONFIG'};}
+    if(typeof invoke!=='function')return {ok:false,code:'CONFIG'};
     try{
       const data=await invoke('lees_vacatures');
-      if(data?.ok===true&&data.alleen_lezen===true&&Array.isArray(data.items)&&typeof data.noodstop==='boolean'&&[5,10,100].includes(data.score_max)){
-        setStatus('Privé · Alleen lezen · Tracker gelezen');
-        return data;
-      }
-      if(data?.code==='AUTH_REQUIRED'){setStatus('Niet aangemeld · open Instellingen');return {ok:false,code:'CONFIG'};}
-      if(data?.code==='GEEN_TOEGANG'){setStatus('Geen eigenaarstoegang · alleen lezen');return {ok:false,code:'GEEN_TOEGANG'};}
+      if(data?.ok===true&&data.alleen_lezen===true&&Array.isArray(data.items)&&typeof data.noodstop==='boolean'&&[5,10,100].includes(data.score_max)&&geldigeLeestijd(data.gelezen_op))return data;
+      if(data?.ok===false&&['AUTH_REQUIRED','GEEN_TOEGANG','CONFIG','BUSY','TIMEOUT','LOCAL_CREDENTIAL_ERASE_FAILED'].includes(data.code))return {ok:false,code:data.code};
     }catch{}
-    setStatus('Niet gekoppeld · geen echte trackerdata');
-    return {ok:false,code:'CONFIG'};
+    return {ok:false,code:'LEZEN'};
   }
   function show(next){
     if(!['jobs','favorites','compare','history','settings'].includes(next))next='jobs';
@@ -278,11 +300,10 @@ function nativeUI(win,doc,flow=reviewFlow()){
       ob.observe(get('jh-vergelijk-kop'),{childList:true,subtree:true,characterData:true});
       ob.observe(get('jh-vergelijk-melding'),{childList:true,subtree:true,characterData:true});
     }
-    setStatus(demo?'DEMO · fictieve vacatures · geen sync':'Niet gekoppeld · geen echte trackerdata');
     show('jobs');naKaarten();void authStatus();
   }
   setStatus(demo?'DEMO · fictieve vacatures · geen sync':'Niet gekoppeld · geen echte trackerdata');
-  return {lees,install,favoriteButton,herstelFavorieten,naKaarten,filterScreen,isUnique,markOpen,openen,sluiten,detail,rejectPanel,setRender:fn=>{render=fn;}};
+  return {lees,leesStand,install,favoriteButton,herstelFavorieten,naKaarten,filterScreen,isUnique,markOpen,openen,sluiten,detail,rejectPanel,setRender:fn=>{render=fn;}};
 }
 const script='window.JHNativeUI = ('+nativeUI.toString()+')(window,document,('+reviewFlow.toString()+')());';
 const navIcons={jobs:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M4 12h16"/>',favorites:'<path d="m12 3 2.8 5.9 6.5 1-4.7 4.7 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.7-4.7 6.5-1z"/>',compare:'<path d="M4 5h6v14H4zM14 5h6v14h-6zM10 12h4"/>',history:'<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M10 3h4l1 3 3 1 3 3v4l-3 3-3 1-1 3h-4l-1-3-3-1-3-3v-4l3-3 3-1z"/>',filters:'<path d="M4 6h16M4 12h16M4 18h16"/>'};

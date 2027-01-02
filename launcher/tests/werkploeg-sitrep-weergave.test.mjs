@@ -46,3 +46,13 @@ test("inherited-property contributor safely renders as an ordinary evidence row"
  monteerSitrep(root,{snapshot:raw});assert.match(root.textContent,/constructor/);assert.match(root.textContent,/Code · SITREP/);
  assert.doesNotMatch(root.textContent,/Voorgestelde rol: undefined/);
 });
+test("primary native UI onderscheidt weergave, GitHub-feiten en handmatig gecontroleerde bron",()=>{
+ const doc=new Doc(),root=doc.createElement("div");
+ monteerSitrep(root,{snapshot:{...snap,manualReviewedAt:"2026-12-28"},now:()=>Date.parse("2026-12-31T12:00:00Z")});
+ assert.match(root.textContent,/Weergave 2026-12-31/);
+ assert.match(root.textContent,/2026-12-23T00:00:00.000Z/);
+ assert.match(root.textContent,/Handmatige momentopname verouderd \(2026-12-28\)/);
+ assert.match(root.textContent,/controleer actuele GitHub-status/);
+ monteerSitrep(root,{snapshot:snap,now:()=>Date.parse("2026-12-31T12:00:00Z")});
+ assert.match(root.textContent,/Handmatige controledatum onbekend/);
+});

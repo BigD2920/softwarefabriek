@@ -63,7 +63,7 @@ export function embeddedSitrep(html) {
   try { return JSON.parse(match[2]); } catch { return null; }
 }
 export const PROPOSALS_PATH = join(ROOT, "docs", "ai-proposals", "proposals.json");
-export const REPO = "BigD2920/the-council";
+export const REPO = "BigD2920/softwarefabriek";
 export const REPO_URL = `https://github.com/${REPO}`;
 const PROPOSAL_STATUSES = ["open", "aangenomen", "aan eigenaar", "uitgevoerd", "afgewezen"];
 
@@ -75,11 +75,19 @@ function loadJson(path, fallback = null) {
 /** Escape-vrij: de website escapet zelf; hier alleen data normaliseren. */
 const text = (value, max = 400) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
+// Source-review date is independent of the rendering date and the GitHub facts.
+export function manualReviewDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = Date.parse(value + "T00:00:00Z");
+  return Number.isFinite(parsed) && new Date(parsed).toISOString().slice(0, 10) === value ? value : null;
+}
+
 export function normalizeData(data = {}) {
   const list = (value) => (Array.isArray(value) ? value : []);
   return {
     version: 1,
     updatedBy: text(data.updatedBy, 40) || "onbekend",
+    manualReviewedAt: manualReviewDate(data.manualReviewedAt),
     nextSteps: list(data.nextSteps).map(s => text(s, 300)).filter(Boolean),
     blockers: list(data.blockers).map(s => text(s, 300)).filter(Boolean),
     updates: list(data.updates)
@@ -89,7 +97,7 @@ export function normalizeData(data = {}) {
     prNotes: Object.fromEntries(Object.entries(data.prNotes && typeof data.prNotes === "object" ? data.prNotes : {})
       .filter(([number, note]) => /^\d+$/.test(number) && note && typeof note === "object")
       .map(([number, note]) => [number, {
-        state: ["fix", "review", "blocked", "ready", "hold"].includes(note.state) ? note.state : "fix",
+        state: ["fix", "review", "blocked", "ready", "hold", "merged", "closed"].includes(note.state) ? note.state : "fix",
         todo: list(note.todo).map(t => text(t, 300)).filter(Boolean),
       }])),
     instructions: list(data.instructions)

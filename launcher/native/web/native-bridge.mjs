@@ -41,6 +41,7 @@ export function installeerBridge(win, doc) {
   };
   const discoverKnown=async()=>{if(typeof invoke!=="function")return null;try{return leesBekendeApps(await invoke("discover_known_apps"));}catch{return null;}};
   const openKnown=async(appId,observationId)=>{if(typeof invoke!=="function"||!geldigeBekendeStart(appId,observationId))return false;try{await invoke("open_known_app",{appId,observationId});return true;}catch{return false;}};
+  const readLocalRamUsage=async()=>{if(typeof invoke!=="function")return null;try{const n=await invoke("read_local_ram_usage");return Number.isInteger(n)&&n>=0&&n<=100?n:null;}catch{return null;}};
   // De bestaande canonical UI gebruikt window.open; nooit terugvallen op originele pop-up.
   Object.defineProperty(win, "open", { configurable: false, writable: false, value: raw => { void open(raw); return null; } });
   // Externe tekstlinks in Eraan werken evenzeer; echte lokale downloadbestanden blijven apart.
@@ -54,7 +55,7 @@ export function installeerBridge(win, doc) {
       void open(href);
     }
   }, true);
-  return Object.freeze({ open, discoverKnown, openKnown, mode: typeof invoke === "function" ? "native" : "unavailable" });
+  return Object.freeze({ open, discoverKnown, openKnown, readLocalRamUsage, mode: typeof invoke === "function" ? "native" : "unavailable" });
 }
 
 /** Lokaal, expliciet privéadressenbestand; géén notities, tellers, geschiedenis of synchronisatie. */

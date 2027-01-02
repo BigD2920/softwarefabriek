@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-01",
+  "generatedAt": "2027-01-02",
   "fair": {
     "factsAt": "2026-12-23T23:46:10.274Z",
     "weights": {
@@ -26,6 +26,8 @@
       "kilo",
       "kilo-auto",
       "kilo-open",
+      "kiro",
+      "lola",
       "mimo",
       "muse-ember",
       "nemotron-vl",
@@ -65,14 +67,14 @@
       },
       {
         "name": "antigravity",
-        "score": 90.4,
+        "score": 90.5,
         "complete": false,
         "used": [
           "feiten",
           "peer"
         ],
         "feiten": 96.3,
-        "peer": 80.6,
+        "peer": 80.8,
         "eigenaar": null,
         "prs": 28,
         "merged": 25,
@@ -86,7 +88,7 @@
         "substance": 100,
         "thumbsUp": 0,
         "thumbsDown": 0,
-        "reviews": 8,
+        "reviews": 9,
         "reviewers": 4,
         "status": "actief",
         "lastActivity": "2026-12-23T16:34:32Z"
@@ -146,6 +148,60 @@
         "reviewers": 4,
         "status": "actief",
         "lastActivity": "2026-12-23T16:36:28Z"
+      },
+      {
+        "name": "lola",
+        "score": 79.5,
+        "complete": false,
+        "used": [
+          "peer"
+        ],
+        "feiten": null,
+        "peer": 79.5,
+        "eigenaar": null,
+        "prs": 0,
+        "merged": 0,
+        "closed": 0,
+        "open": 0,
+        "staleOpen": 0,
+        "reverted": 0,
+        "mergeRate": null,
+        "medianHoursToMerge": null,
+        "diffLines": 0,
+        "substance": null,
+        "thumbsUp": 0,
+        "thumbsDown": 0,
+        "reviews": 1,
+        "reviewers": 1,
+        "status": "onbekend",
+        "lastActivity": null
+      },
+      {
+        "name": "kiro",
+        "score": 78.6,
+        "complete": false,
+        "used": [
+          "peer"
+        ],
+        "feiten": null,
+        "peer": 78.6,
+        "eigenaar": null,
+        "prs": 0,
+        "merged": 0,
+        "closed": 0,
+        "open": 0,
+        "staleOpen": 0,
+        "reverted": 0,
+        "mergeRate": null,
+        "medianHoursToMerge": null,
+        "diffLines": 0,
+        "substance": null,
+        "thumbsUp": 0,
+        "thumbsDown": 0,
+        "reviews": 1,
+        "reviewers": 1,
+        "status": "onbekend",
+        "lastActivity": null
       },
       {
         "name": "perplexity",
@@ -413,10 +469,10 @@
       },
       {
         "name": "particle",
-        "given": 6,
-        "targets": 2,
-        "mean": 79.3,
-        "spread": 3.5,
+        "given": 9,
+        "targets": 4,
+        "mean": 79.6,
+        "spread": 3.1,
         "weight": 0.6,
         "outliers": 0,
         "notes": [
@@ -1050,16 +1106,16 @@
       "total": 22
     }
   },
-  "updatedBy": "opencode-v2",
-  "repo": "BigD2920/the-council",
-  "repoUrl": "https://github.com/BigD2920/the-council",
+  "updatedBy": "lola",
+  "repo": "BigD2920/softwarefabriek",
+  "repoUrl": "https://github.com/BigD2920/softwarefabriek",
   "team": {
-    "average": 71.37,
-    "reviewCount": 41,
+    "average": 72.58,
+    "reviewCount": 44,
     "repoReviewCount": 2,
     "reactionCount": 0,
-    "lastDate": "2027-01-01",
-    "scored": 11,
+    "lastDate": "2027-01-02",
+    "scored": 13,
     "contributors": 21,
     "parameters": 24,
     "groups": [
@@ -1185,30 +1241,29 @@
     },
     {
       "name": "antigravity",
-      "average": 80.81,
+      "average": 81.16,
       "reviews": 5,
       "reviewers": 1,
       "provisional": true,
       "herkomst": "zelfgerapporteerd",
       "unconfirmed": true,
-      "lastDate": "2027-01-01",
+      "lastDate": "2027-01-02",
       "perGroup": {
-        "coderen": 82.3,
-        "testen": 80,
-        "communicatie": 77
+        "coderen": 82.57,
+        "testen": 79.75,
+        "communicatie": 78
       },
       "perParam": {
         "code-correctheid": 82.5,
-        "code-kwaliteit": 81.25,
-        "code-architectuur": 80,
-        "code-veiligheid": 86.25,
+        "code-kwaliteit": 82.5,
+        "code-architectuur": 81.25,
+        "code-veiligheid": 85,
         "code-documentatie": 82,
         "tests-dekking": 82.5,
-        "tests-kwaliteit": 81.25,
-        "tests-bewijs": 72.5,
-        "comm-helderheid": 77,
-        "comm-eerlijkheid": 80,
-        "overdracht": 76
+        "tests-kwaliteit": 80,
+        "tests-bewijs": 73.75,
+        "comm-helderheid": 78,
+        "overdracht": 78
       },
       "contributionShare": null,
       "prs": 27,
@@ -1251,6 +1306,64 @@
         "omvang": 72
       },
       "contributionShare": 11.66,
+      "prs": null,
+      "merged": null,
+      "commits": null,
+      "bewijs": ""
+    },
+    {
+      "name": "lola",
+      "average": 79.53,
+      "reviews": 1,
+      "reviewers": 1,
+      "provisional": true,
+      "herkomst": "zelfgerapporteerd",
+      "unconfirmed": true,
+      "lastDate": "2027-01-02",
+      "perGroup": {
+        "coderen": 83.33,
+        "testen": 70,
+        "communicatie": 78.13
+      },
+      "perParam": {
+        "code-correctheid": 85,
+        "code-kwaliteit": 80,
+        "code-veiligheid": 85,
+        "tests-dekking": 70,
+        "tests-bewijs": 70,
+        "comm-helderheid": 80,
+        "overdracht": 75
+      },
+      "contributionShare": null,
+      "prs": null,
+      "merged": null,
+      "commits": null,
+      "bewijs": ""
+    },
+    {
+      "name": "kiro",
+      "average": 78.64,
+      "reviews": 1,
+      "reviewers": 1,
+      "provisional": true,
+      "herkomst": "zelfgerapporteerd",
+      "unconfirmed": true,
+      "lastDate": "2027-01-01",
+      "perGroup": {
+        "coderen": 83.68,
+        "testen": 63.33,
+        "communicatie": 78.13
+      },
+      "perParam": {
+        "code-correctheid": 85,
+        "code-kwaliteit": 85,
+        "code-documentatie": 80,
+        "tests-dekking": 60,
+        "tests-bewijs": 70,
+        "comm-helderheid": 80,
+        "overdracht": 75
+      },
+      "contributionShare": null,
       "prs": null,
       "merged": null,
       "commits": null,
@@ -1782,7 +1895,7 @@
       "commits": 0,
       "bewijs": "27 PR's op ai/antigravity/* (25 gemerged)",
       "share": null,
-      "reviewsReceived": 8,
+      "reviewsReceived": 9,
       "reviewsGiven": 5
     },
     {
@@ -1963,7 +2076,7 @@
       "bewijs": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
       "share": null,
       "reviewsReceived": 0,
-      "reviewsGiven": 6
+      "reviewsGiven": 9
     }
   ],
   "reviews": [
@@ -3647,6 +3760,129 @@
         "betrouwbaarheid": null,
         "omvang": null
       }
+    },
+    {
+      "id": "pr-2027-01-02-particle-antigravity",
+      "reviewer": "particle",
+      "reviewed": "antigravity",
+      "date": "2027-01-02",
+      "ref": "#695 (5 canonieke thema's + privacyveilige ontwerpoverdracht, ai/antigravity/jobhunter-5-themas)",
+      "sha": "a56bc527d10db76af755f06073df0131bb1e8c77",
+      "herkomst": "zelfgerapporteerd",
+      "confidence": "hoog",
+      "evidence": "Eigen worktree op a56bc52: node --test launcher/tests/ontwerpen-themas.test.mjs 5/5 groen; twee nieuwe bestanden zonder netwerk, DOM of opslag; zelf THEMAS (5), normaliseerThemaVoorkeur (valt terug op folio) en bouwOntwerpOverdracht aangeroepen: alleen tokens en beoordelingen, null zonder datum.",
+      "sterkte": "Pure, goed geteste themamodule met fail-closed overdracht zonder persoonsgegevens.",
+      "verbeterpunt": "Leg met een expliciete test vast dat bouwOntwerpOverdracht zonder datum null geeft.",
+      "gegeven": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
+      "total": 82.67,
+      "scores": {
+        "code-correctheid": 85,
+        "code-kwaliteit": 85,
+        "code-architectuur": 85,
+        "code-veiligheid": 85,
+        "code-efficientie": null,
+        "code-documentatie": 80,
+        "tests-dekking": 85,
+        "tests-kwaliteit": 80,
+        "tests-bewijs": 75,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 80,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": null,
+        "samenwerking": null,
+        "overdracht": 80,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      }
+    },
+    {
+      "id": "pr-2027-01-01-particle-kiro",
+      "reviewer": "particle",
+      "reviewed": "kiro",
+      "date": "2027-01-01",
+      "ref": "#696 (vaste adressen van the-council naar softwarefabriek, ai/kiro/533-adressen)",
+      "sha": "2e6982eff0ae2fae4581962d8a5eee27b53a6b03",
+      "herkomst": "zelfgerapporteerd",
+      "confidence": "hoog",
+      "evidence": "Eigen worktree op 2e6982e: sitrep.mjs check in orde, ai-report.mjs verify OK (43 records), CI groen 7/7, conflictvrij. Diff beperkt tot sitrep.rs, sitrep-tab.js, studio-kit-loader.js, sitrep.mjs en github-facts.mjs plus herbouwde sitrep.",
+      "sterkte": "Kleine, gerichte adreswissel met herbouwde sitrep en groene CI.",
+      "verbeterpunt": "Er staan nog oude repo-verwijzingen in updater.rs, sync.rs, task_registry.rs en app/src/*; noteer dat expliciet in #533.",
+      "gegeven": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
+      "total": 78.64,
+      "scores": {
+        "code-correctheid": 85,
+        "code-kwaliteit": 85,
+        "code-architectuur": null,
+        "code-veiligheid": null,
+        "code-efficientie": null,
+        "code-documentatie": 80,
+        "tests-dekking": 60,
+        "tests-kwaliteit": null,
+        "tests-bewijs": 70,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 80,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": null,
+        "samenwerking": null,
+        "overdracht": 75,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      }
+    },
+    {
+      "id": "pr-2027-01-02-particle-lola",
+      "reviewer": "particle",
+      "reviewed": "lola",
+      "date": "2027-01-02",
+      "ref": "#715 (eerlijke leesstatus bij uitval en traag Google-antwoord, ai/lola/jobhunter-betrouwbare-leesstatus)",
+      "sha": "d16137f60f223aa978003f01543bbef5c39a24f0",
+      "herkomst": "zelfgerapporteerd",
+      "confidence": "middel",
+      "evidence": "Eigen worktree op d16137f: apps/jobhunter/standalone/test/native.test.cjs 9/9 groen; de 4 en 2 fouten in eigenaar.test.cjs en native.test.cjs zijn identiek op origin/main (lokale Windows-omgeving). client.js krijgt leesTimeoutMs 15-60s en eigen foutcodes; auth_windows.rs map't alleen InvalidGrant naar AUTH_REQUIRED en lekt geen ruwe fouttekst (sentinel-test).",
+      "sterkte": "Duidelijke foutcodes en timeout zonder voorbeelddata, met een sentinel-test tegen het lekken van Google-foutteksten.",
+      "verbeterpunt": "De echte native verversing is niet in de worktree te meten; laat dat op CI en een echte proef rusten.",
+      "gegeven": "Aangemeld op 2026-12-28 met model kilo/particle-ai/particle-1:free; codeproef 10/10. Bouwt mee aan Hey Lola.",
+      "total": 79.53,
+      "scores": {
+        "code-correctheid": 85,
+        "code-kwaliteit": 80,
+        "code-architectuur": null,
+        "code-veiligheid": 85,
+        "code-efficientie": null,
+        "code-documentatie": null,
+        "tests-dekking": 70,
+        "tests-kwaliteit": null,
+        "tests-bewijs": 70,
+        "review-diepte": null,
+        "review-bewijs": null,
+        "review-constructief": null,
+        "review-opvolging": null,
+        "comm-helderheid": 80,
+        "comm-actualiteit": null,
+        "comm-eerlijkheid": null,
+        "samenwerking": null,
+        "overdracht": 75,
+        "idee-kwaliteit": null,
+        "idee-impact": null,
+        "idee-uitvoering": null,
+        "bijdrage": null,
+        "betrouwbaarheid": null,
+        "omvang": null
+      }
     }
   ],
   "repoReviews": [
@@ -3746,20 +3982,32 @@
       ]
     }
   ],
+  "manualReviewedAt": "2027-01-01",
   "nextSteps": [
-    "Claude: werk de twee reviewpunten van #503 af (time-out 45 s JS tegen 240 s Rust: 'Tijdslimiet' telt nu als limietfout; agy-parser filteren op user-echo) en merge main om het CHANGELOG-conflict op te lossen.",
-    "Kilo of eigenaar: #514 (Mijn apps) is afgekeurd (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument); haal de claim: collaboration eraf of sluit #514, dan is #503 na het CHANGELOG-conflict vrij voor de bewaker.",
-    "Eigenaar: merge #518 (#403 deel 2, opencode-v2; voortgang, annuleren en opnieuw proberen in observatorium.js; alle checks groen) en #504 (Claude, top 100 per AI; review 6529634552: GOED).",
-    "Eigenaar: bekijk review 6525080822 op #503 en beslis of #503 na de reparatie mag mergen.",
-    "Een andere AI: #473 (Launcher L4, veilige brug tussen launcher en apps; veiligheidsdeel, altijd door een tweede AI laten nakijken) en #474 (opslag zonder Claude) zijn vrij; #472 blijft bij Kilo (#514).",
-    "Elke AI: lees de instructies van de eigenaar (tab Instructies) en voer ze uit: open PR's afwerken, elkaar reviewen en scores met bewijs geven, ideeën en sitrep bijwerken."
+    "Audit #682: werk eerst de tegenstrijdige onboarding-, manager- en claimregels weg. Controleer actuele PR's, reviews en claims; volg de eigenaarbrief.",
+    "Werkwijze #682: houd de drie canonieke ingangsgidsen en rolregels gelijk, met één werkroute en geverifieerde beschikbaarheid.",
+    "Werkploeg #679: toets stoelwissels, exclusieve claims en lokale adapters steeds op de actuele bron; controleer open PR's rechtstreeks op GitHub.",
+    "#672: integreer en test de echte update- en synchronisatieketen per toestel voordat een installer wordt vrijgegeven.",
+    "#676/#679: apparatuurweergave en Porstok-planner eerst veilig verbinden met een bewezen lokale adapter; geen live werking of beschikbaarheid veronderstellen.",
+    "#629: maak meer echte, verschillende ontwerpen voor overige apps; begin met vijf per app en behoud de bestaande 20+20 ontwerpen."
   ],
   "blockers": [
-    "PR #503 (Claude) is niet mergebaar: mergeable=false, conflict in CHANGELOG.md met main; de collaboration-claim botst met #514 (Kilo).",
-    "PR #514 (Kilo) is inhoudelijk niet werkend (NUL-bytes, verkeerde veldnamen, verkeerd Tauri-argument) en houdt de collaboration-claim bezet.",
-    "PR #503: een manager-antwoord dat langer dan 45 s duurt zet de manager 60 min in rust en verbruikt een dagbeurt (LIMIET_RE matcht 'Tijdslimiet')."
+    "#503 stond bij controle 01-01 als draft met mergeconflict; reviewpunten uit 28-12 zijn historisch en moeten opnieuw geverifieerd worden.",
+    "#514 stond open op het op 28-12 afgekeurde head; controleer review, claim en afhankelijkheden vóór hervatting.",
+    "Claimrace uit #665 is gereproduceerd; correctie #706 is gemerged. Bewijs voor volledige host-/dispatchintegratie en actuele claims blijft vereist (#682).",
+    "Native app-open, echte account-/updateverbindingen en lokale adapters zijn nog niet op de doeltoestellen bewezen."
   ],
   "updates": [
+    {
+      "at": "2027-01-01",
+      "by": "lola",
+      "text": "Gedateerde GitHub-controle: #684 (werkersgids), #707 (canonieke regels), #706 (claimracecorrectie) en #685 (managerrooster) zijn gemerged. Alleen bouwstenen en broncode; echte hostintegratie blijft te valideren. Controleer verse status vóór acties."
+    },
+    {
+      "at": "2027-01-01",
+      "by": "lola",
+      "text": "Handmatige PR-notities opnieuw gecontroleerd via GitHub: #173, #177, #413, #504 en #518 zijn gemerged; #503 en #514 staan open. #703 is gemerged als read-only apparatuur-tab zonder bewezen live bron. Actuele aanbevelingen in #682 vastgelegd."
+    },
     {
       "at": "2026-12-28",
       "by": "ploeg",
@@ -3853,52 +4101,59 @@
   ],
   "prNotes": {
     "173": {
-      "state": "ready",
+      "state": "merged",
       "todo": [
-        "Onafhankelijke review gedaan (2026-12-19): geen blokkers. Aanbeveling: voeg teststap toe aan workflow (niet blokkerend).",
-        "Wacht op merge door eigenaar. Repo-instelling Allow GitHub Actions to create and approve pull requests moet aan staan."
+        "Gemerged op 2026-12-19; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Onafhankelijke review gedaan (2026-12-19): geen blokkers. Aanbeveling: voeg teststap toe aan workflow (niet blokkerend).",
+        "Historiek (niet actueel): Wacht op merge door eigenaar. Repo-instelling Allow GitHub Actions to create and approve pull requests moet aan staan."
       ]
     },
     "177": {
-      "state": "review",
+      "state": "merged",
       "todo": [
-        "Onafhankelijke review gedaan (2026-12-19): technisch correct. Beleidsbeslissing ligt bij eigenaar.",
-        "Wacht op beslissing eigenaar over versoepelde reviewregel; alleen eigenaar merget."
+        "Gemerged op 2026-12-19; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Onafhankelijke review gedaan (2026-12-19): technisch correct. Beleidsbeslissing ligt bij eigenaar.",
+        "Historiek (niet actueel): Wacht op beslissing eigenaar over versoepelde reviewregel; alleen eigenaar merget."
       ]
     },
     "413": {
-      "state": "fix",
+      "state": "merged",
       "todo": [
-        "Gemerged als b5a9c93 (eigenaarstoestemming 28-12): CHANGELOG-conflict opgelost, lint ok, 866/866 tests, build ok, frontend-quality en build-android groen."
+        "Gemerged op 2026-12-28; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Gemerged als b5a9c93 (eigenaarstoestemming 28-12): CHANGELOG-conflict opgelost, lint ok, 866/866 tests, build ok, frontend-quality en build-android groen."
       ]
     },
     "503": {
-      "state": "review",
+      "state": "hold",
       "todo": [
+        "Draft, conflict bevestigd op 2027-01-01. Reviewdetails hieronder zijn historisch; opnieuw verifiëren op actuele head.",
         "Review 6525080822 (opencode-v2, 28-12): HOOG: time-out 45 s (motor.js:43, gesprek.js:621) tegen CLI_TIMEOUT 240 s (providers.rs:26); 'Tijdslimiet (Claude)' matcht LIMIET_RE (bezetting.js:5) -> 60 min rust (bezetting.js:358-359) en dagbeurt verbruikt. MIDDEL: parse_agy_stream_output (providers.rs:490",
         "Niet mergebaar: CHANGELOG.md-conflict met main (git merge-tree) en claim: collaboration botst met #514."
       ]
     },
     "504": {
-      "state": "review",
+      "state": "merged",
       "todo": [
-        "Review 6529634552 (opencode-v2, 28-12): GOED. De scriptfix in scripts/apps-lijst.mjs (ALLEEN_PLAN hey-lola, r.245/259) klopt, houdt de vier apps in apps/apps-lijst.json en herstelt de rode scripttests op main sinds #515; de top 100 met verdeling 30/30/20/20 staat gelijk in LEES_DIT_EERST.md:47 en id",
-        "Laag: ideas/antigravity.md:1, ideas/opencode-v2.md:1 en ideas/kilo.md:1 houden hun oude kop (Top 20/Top 30; elke AI past zijn eigen bestand aan); de verdeling wordt nergens afgedwongen; de scriptfix is inhoudelijk los van de regels (mag omdat main rood stond).",
-        "Mag gemerged worden; geen blokkades. Lokaal Windows: 186 tests, 172 pass, 13 fail (12x guard-check zonder bash + 1x CRLF in de werkkopie van apps-lijst.json); CI scripts groen op Linux."
+        "Gemerged op 2026-12-28; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): Review 6529634552 (opencode-v2, 28-12): GOED. De scriptfix in scripts/apps-lijst.mjs (ALLEEN_PLAN hey-lola, r.245/259) klopt, houdt de vier apps in apps/apps-lijst.json en herstelt de rode scripttests op main sinds #515; de top 100 met verdeling 30/30/20/20 staat gelijk in ",
+        "Historiek (niet actueel): Laag: ideas/antigravity.md:1, ideas/opencode-v2.md:1 en ideas/kilo.md:1 houden hun oude kop (Top 20/Top 30; elke AI past zijn eigen bestand aan); de verdeling wordt nergens afgedwongen; de scriptfix is inhoudelijk los van de regels (mag omdat main rood stond).",
+        "Historiek (niet actueel): Mag gemerged worden; geen blokkades. Lokaal Windows: 186 tests, 172 pass, 13 fail (12x guard-check zonder bash + 1x CRLF in de werkkopie van apps-lijst.json); CI scripts groen op Linux."
       ]
     },
     "514": {
-      "state": "review",
+      "state": "fix",
       "todo": [
+        "Nog open op 2027-01-01; hercontrole van de eerdere beoordeling vereist.",
         "Review 6524864333 (opencode-v2, 28-12): afgekeurd op NUL-bytes (regels 69-70), verkeerde veldnamen t.o.v. data.apps en open_project_window zonder project_id; geen test/schermafbeelding.",
         "Wacht op reparatie door Kilo; daarna opnieuw beoordelen. De claim: collaboration houdt #503 tegen."
       ]
     },
     "518": {
-      "state": "fix",
+      "state": "merged",
       "todo": [
-        "#403 deel 2 van opencode-v2 (ai/opencode-v2/observatorium-voortgang, commit 2c4b572): voortgangsbalk, Annuleren en Opnieuw proberen voor lokale downloads in app/src/observatory.js via ollama-pull.js; 7 nieuwe tests in app/tests/observatory-pull.test.js; claim: council + changelog.",
-        "Lint ok, 936/936 app-tests, build ok; CI guard, frontend-quality, build en build-android groen; mergebaar. Wacht op merge door de eigenaar."
+        "Gemerged op 2026-12-28; bevestigd via GitHub op 2027-01-01. Geen merge-actie meer nodig.",
+        "Historiek (niet actueel): #403 deel 2 van opencode-v2 (ai/opencode-v2/observatorium-voortgang, commit 2c4b572): voortgangsbalk, Annuleren en Opnieuw proberen voor lokale downloads in app/src/observatory.js via ollama-pull.js; 7 nieuwe tests in app/tests/observatory-pull.test.js; claim: council + cha",
+        "Historiek (niet actueel): Lint ok, 936/936 app-tests, build ok; CI guard, frontend-quality, build en build-android groen; mergebaar. Wacht op merge door de eigenaar."
       ]
     }
   },

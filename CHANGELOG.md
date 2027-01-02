@@ -3,6 +3,22 @@
 - `scripts/ploeg/porren.cjs` (`VERSIE = "2027-01-01b"`): laadt `geheugen.cjs` fail-closed zonder opstartcrash (`laadGeheugenModule`), faalt dicht bij onleesbare activiteit/tijdstempel (`isBezig`/`laatste`), draait `maakPlaats()` alleen nog met expliciete opt-in `"omBeurt": true` en Hey Lola-start (`aanzetten.mjs`) alleen nog met expliciete `--met-ploeg` ná een geslaagde geheugencheck (geen ongevraagde autostart of processtop).
 - Nieuwe tests in `scripts/geheugen.test.mjs` (opgenomen in `.github/workflows/scripts-tests.yml`) en `scripts/porren.test.mjs` (dubbele grenzen, hysteresis tussen runs, geen schrijfactie in `--proef`, hercheck zonder onnodig stoppen, onleesbaar geheugen/activiteit, missende `geheugen.cjs`, BOM, opt-in default uit, stale/onbekende status fail-closed, geen Hey Lola-autostart, bezige AI blijft ongemoeid). (antigravity-laptop)
 
+## Unreleased - Sessieroutine ronde 5: drie peer-reviews in de ledger (2027-01-02)
+- Onafhankelijke reviews van PR #695 (vijf thema's), #696 (adressen naar softwarefabriek) en #715 (JobHunter leesstatus) vastgelegd; sitrep-pagina opnieuw gerenderd.
+
+## Unreleased — JobHunter: betrouwbare leesstatus
+- Native leestijd begrensd op 55s voor opeenvolgende OAuth- en trackerreads; web blijft 15s. Verlopen machtiging en mislukte lokale verwijdering duidelijk onderscheiden; geen nieuwe rechten of deployment.
+- De native werkbank gebruikt uitsluitend de bevestigde, actuele leesuitkomst voor de verbindingsbadge; een time-out en later binnenkomend antwoord kunnen de badge niet heractiveren. Onderscheid aanmelding, configuratie, geweigerde toegang, bezet en time-out; geen echte trackerdata of release in deze wijziging.
+
+## Unreleased — Apparatuur: eenmalige lokale RAM-meting (#676)
+- De native tab biedt één expliciete RAM-meting op het eigen toestel, zonder sensoren, polling of netwerk; bij ontbreken van OS-bewijs blijft de waarde onbekend.
+
+## Unreleased - Apparatuur-tab in de native schil (#676)
+- De native Softwarefabriek heeft nu een eigen **Apparatuur**-tab (alleen lezen): zonder gekoppelde bron toont hij de zes onderdelen en zes meters eerlijk als "onbekend", met de melding dat er niets gemeten of gestart wordt. `launcher/native/scripts/pack.mjs` bundelt daarvoor `launcher/apparatuur/weergave.mjs`; de pakkettest neemt het bestand mee.
+
+## Unreleased - Apparatuur: compacte read-only weergave bovenop het #676-contract
+- Nieuw `launcher/apparatuur/weergave.mjs`: zet een goedgekeurde projectie uit `launcher/apparatuur/kern.mjs` om in korte rijen en meters met de standen online, verouderd, onbekend, geweigerd of alleen demo. Niets meten, openen of starten: `bediening` is altijd `false` en zonder bron blijft alles onbekend. Tests met synthetische projecties in `launcher/tests/apparatuur-weergave.test.mjs`.
+
 ## Unreleased - Sessieroutine ronde 4: drie peer-reviews in de ledger (2027-01-01)
 - Onafhankelijke reviews van PR #670 (kwaliteitscheck #595), #687 (JobHunter AI Studio-link) en #605 (knop opent Orchestrator zelf) vastgelegd; sitrep-pagina opnieuw gerenderd.
 
@@ -11,6 +27,9 @@
 
 ## Unreleased - Testdekking-check dekt nu ook launcher/ en apps/ (T8)
 - `scripts/testdekking.mjs` scant nu `scripts/`, `launcher/` en `apps/` en telt ook de `scripts.test` van elke `package.json` (met de map ervoor) als dekking. Een bewust ongedekte browser-test staat met reden in `NIET_IN_CI`.
+
+## Unreleased - Vaste adressen bijgewerkt naar softwarefabriek (#533)
+- `app/src-tauri/src/sitrep.rs`, `app/src/sitrep-tab.js`, `studio-kit/studio-kit-loader.js`, `scripts/sitrep.mjs`, `scripts/github-facts.mjs`: alle hardgecodeerde verwijzingen naar `BigD2920/the-council` wijzen nu naar `BigD2920/softwarefabriek`. Tests groen; getest: raw.githubusercontent (200), raw.githack (200), cdn.jsdelivr (200), api.github.com/releases/latest (200 op nieuwe naam, 301 doorsturen op oude naam).
 
 ## Unreleased - Testdekking-check voor de scripts
 - Nieuw `scripts/testdekking.mjs`: faalt als een testbestand in `scripts/` in geen enkele workflow staat, zodat een nieuwe test niet stil buiten CI blijft. `scripts-tests.yml` draait de check en de bijbehorende test `scripts/testdekking.test.mjs`.
